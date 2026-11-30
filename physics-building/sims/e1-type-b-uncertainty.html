@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>B 類不確定度與 A、B 合成</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070a12;--bg2:#0c111d;--panel:#111726;--panel2:#161d2e;--line:#222c42;--txt:#e8edf6;--muted:#8492aa;--dim:#5b6880;--acc:#43d6ff;--phos:#7dffc4;--amber:#ffcf6b;--red:#ff7a7a;--pt:#6fa8ff;--vio:#b18cff}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--txt);font-family:"Noto Sans TC",system-ui,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
+body{padding:clamp(12px,2.2vw,28px);background:radial-gradient(900px 500px at 80% -10%,rgba(67,214,255,.08),transparent 60%),var(--bg)}
+.wrap{max-width:1180px;margin:0 auto}
+.eyebrow{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.2em;color:var(--acc);margin-bottom:6px}
+h1{font-size:clamp(22px,3.2vw,34px);line-height:1.25}
+.lede{color:var(--muted);max-width:76ch;margin-top:6px;font-size:15px}
+.modebar{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.modebar button{padding:8px 14px;font-size:14px}
+.modebar button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#04121a;font-weight:700}
+.grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:16px;margin-top:14px}
+@media(max-width:880px){.grid{grid-template-columns:minmax(0,1fr)}}
+.col{display:flex;flex-direction:column;gap:16px;min-width:0}
+.card{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:16px;overflow:hidden;min-width:0}
+.pad{padding:14px 16px}
+.head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;padding:12px 16px 4px}
+.head .t{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.14em;color:var(--dim)}
+.head .n{font-size:12.5px;color:var(--muted)}
+.box{margin:6px 14px 12px;border-radius:10px;overflow:hidden;border:1px solid #1b2336;background:#04060b;touch-action:none}
+canvas{display:block;width:100%}
+#cvLine{height:230px;cursor:ew-resize}
+#cvHist{height:220px}
+#cvTri{height:240px}
+#cvN{height:230px}
+@media(max-width:560px){#cvLine{height:210px}#cvHist{height:190px}#cvTri{height:210px}#cvN{height:200px}}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);padding:0 16px 12px}
+.legend i{display:inline-block;width:14px;height:4px;border-radius:2px;vertical-align:middle;margin-right:5px}
+.lcdrow{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:8px 16px 2px}
+.lcd{font-family:"JetBrains Mono",monospace;font-weight:700;font-size:clamp(30px,6vw,42px);letter-spacing:.06em;color:#c9ffd9;background:#0d1f17;border:2px solid #2c4a3b;border-radius:10px;padding:2px 16px;text-shadow:0 0 12px rgba(125,255,196,.45);min-width:0}
+.lcd small{font-size:.45em;color:#8fd8ae;margin-left:6px}
+.lcdnote{font-size:13px;color:var(--muted);flex:1 1 200px;min-width:0}
+.ro-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border-radius:12px;overflow:hidden;margin-bottom:12px}
+.ro{background:var(--panel2);padding:9px 12px;min-width:0}
+.ro .k{font-size:11.5px;color:var(--muted)}
+.ro .v{font-family:"JetBrains Mono",monospace;font-weight:700;font-size:17px;margin-top:2px;line-height:1.25;overflow-wrap:anywhere}
+.ro .u{font-size:12px;color:var(--dim);font-weight:400}
+.ro.big{grid-column:1/-1;background:linear-gradient(120deg,rgba(125,255,196,.10),rgba(67,214,255,.04))}
+.ro.big .v{font-size:24px;color:var(--phos)}
+.ctl{margin-bottom:12px}
+.ctl .row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:5px;gap:8px}
+.ctl label,.ctl .lb{font-size:13.5px;font-weight:500}
+.ctl .val{font-family:"JetBrains Mono",monospace;font-size:13.5px;color:var(--acc);text-align:right}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;background:#26314a;border-radius:4px;outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid #0c1322;box-shadow:0 0 0 1px #fff;cursor:pointer}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid #0c1322;cursor:pointer}
+button{font-family:inherit;font-size:13px;font-weight:500;border:1px solid var(--line);background:var(--panel2);color:var(--txt);padding:7px 12px;border-radius:9px;cursor:pointer}
+button:hover{border-color:var(--acc)}
+button.primary{background:var(--phos);border-color:var(--phos);color:#05140d;font-weight:700}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin:2px 0 12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.chips button{padding:4px 10px;font-size:12.5px}
+.chips button[aria-pressed="true"]{border-color:var(--amber);color:var(--amber)}
+.tg{display:flex;align-items:center;gap:9px;font-size:13.5px;color:var(--muted);cursor:pointer;margin-top:4px}
+.tg input{width:17px;height:17px;accent-color:var(--acc)}
+.datain{width:100%;font-family:"JetBrains Mono",monospace;font-size:13px;background:#0a0f1a;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:7px 9px;resize:vertical;min-height:58px}
+.datain:focus{outline:2px solid var(--acc);border-color:transparent}
+.steps{font-size:13.5px;color:var(--txt);display:flex;flex-direction:column;gap:6px}
+.steps .f{font-family:"JetBrains Mono",monospace;font-size:13px;color:var(--amber);overflow-wrap:anywhere}
+.steps b{color:var(--acc);font-weight:700}
+.tips{font-size:13.5px;color:var(--muted);display:flex;flex-direction:column;gap:7px}
+.tips li{margin-left:18px}
+.tips strong{color:var(--txt)}
+.msg{margin:0 14px 12px;padding:8px 12px;border-radius:9px;font-size:13px;background:rgba(67,214,255,.08);border:1px solid rgba(67,214,255,.35);color:#cbeefa}
+.msg.warn{background:rgba(255,207,107,.08);border-color:rgba(255,207,107,.4);color:#ffe7b5}
+.msg.good{background:rgba(125,255,196,.08);border-color:rgba(125,255,196,.4);color:#d2ffe9}
+.src{font-size:12px;color:var(--dim);margin-top:14px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:right;font-family:"JetBrains Mono",monospace}
+th{color:var(--muted);font-weight:500;font-family:"Noto Sans TC",sans-serif;font-size:12px}
+td:first-child,th:first-child{text-align:left;font-family:"Noto Sans TC",sans-serif}
+.tblwrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;margin-bottom:12px}
+.q{font-size:14px;margin-bottom:10px}
+.q b{color:var(--acc)}
+.ans{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 8px;align-items:center;font-size:13px;margin-bottom:10px}
+.ans input{width:110px;max-width:100%;font-family:"JetBrains Mono",monospace;font-size:13px;background:#0a0f1a;color:var(--txt);border:1px solid var(--line);border-radius:6px;padding:4px 7px;text-align:right}
+.ans .ok{color:var(--phos)} .ans .no{color:var(--red)}
+.mk{display:inline-block;min-width:16px;margin-left:4px;font-weight:700}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">選修物理一 Ch01・1-1 B 類不確定度／1-2 A、B 類合成</div>
+  <h1>B 類不確定度與 A、B 合成</h1>
+  <p class="lede">數位儀器只顯示到最小位數：讀數 60.5 kg 表示真值可能在 60.4500～60.5499 kg 之間的任何地方，機會都一樣（均勻分布）。這種不是靠重複測量、而是由儀器精確度估計的不確定度叫 B 類，u<sub>B</sub> = 精確度／(2√3) ≈ 0.2887 × 精確度。重複測量得到的 A 類 u<sub>A</sub> 再和它合成：u = √(u<sub>A</sub>² + u<sub>B</sub>²)。</p>
+
+  <div class="modebar" role="group" aria-label="模式">
+    <button type="button" data-mode="b" aria-pressed="true">① B 類：數位讀數</button>
+    <button type="button" data-mode="ab" aria-pressed="false">② A、B 合成</button>
+    <button type="button" data-mode="led" aria-pressed="false">③ 章末練習：LED 電流</button>
+  </div>
+
+  <!-- ========== 模式 ① ========== -->
+  <div class="grid" id="pB">
+    <div class="col">
+      <div class="card">
+        <div class="head"><span class="t">儀器顯示 vs. 真值可能的位置</span><span class="n">拖曳圖上的紫色真值看讀數何時跳格</span></div>
+        <div class="lcdrow"><div class="lcd" id="lcd">60.5<small>kg</small></div><div class="lcdnote" id="lcdNote"></div></div>
+        <div class="box"><canvas id="cvLine" aria-label="數線：讀數對應的真值範圍與 ±u_B"></canvas></div>
+        <div class="legend">
+          <span><i style="background:rgba(255,207,107,.8)"></i>這個讀數對應的真值範圍（寬 = 精確度）</span>
+          <span><i style="background:var(--phos)"></i>讀數 ± u<sub>B</sub></span>
+          <span id="lgT"><i style="background:var(--vio)"></i>真值（實際測量時不知道）</span>
+        </div>
+        <div class="msg" id="msgB"></div>
+      </div>
+      <div class="card">
+        <div class="head"><span class="t">為什麼是 2√3？抽很多個「可能的真值」</span><span class="n" id="histNote"></span></div>
+        <div class="box"><canvas id="cvHist" aria-label="可能真值的分布直方圖"></canvas></div>
+        <div class="legend">
+          <span><i style="background:#6fa8ff"></i>隨機抽出的真值 − 讀數</span>
+          <span><i style="background:var(--amber)"></i>均勻分布（高度都一樣）</span>
+          <span><i style="background:var(--phos)"></i>± 標準差 = ± 寬／√12</span>
+        </div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card pad">
+        <div class="ctl"><div class="row"><span class="lb">儀器與情境</span></div>
+          <div class="chips" id="presetB">
+            <button type="button" data-p="scale" aria-pressed="true">體重計 60.5 kg</button>
+            <button type="button" data-p="thermo" aria-pressed="false">範例 1-2 溫度計 27.2 ℃</button>
+            <button type="button" data-p="amm" aria-pressed="false">章末 數位電流表 3.1 mA</button>
+            <button type="button" data-p="bal" aria-pressed="false">電子天平 12.34 g</button>
+          </div>
+        </div>
+        <div class="ctl"><div class="row"><span class="lb">儀器精確度（最小顯示位數）</span><span class="val" id="vDel"></span></div>
+          <div class="chips" id="delChips"></div>
+        </div>
+        <div class="ctl"><div class="row"><label for="sT">真值（模擬用，可左右微調）</label><span class="val" id="vT"></span></div>
+          <input id="sT" type="range" min="0" max="1000" step="1" value="500">
+        </div>
+        <label class="tg"><input type="checkbox" id="tShowT" checked>顯示真值</label>
+        <div class="ro-grid" style="margin-top:12px">
+          <div class="ro"><div class="k">儀器讀數</div><div class="v" id="bR">—</div></div>
+          <div class="ro"><div class="k">精確度 Δ</div><div class="v" id="bD">—</div></div>
+          <div class="ro big" style="background:var(--panel2)"><div class="k">真值可能的範圍</div><div class="v" id="bRange" style="font-size:17px;color:var(--amber)">—</div></div>
+          <div class="ro"><div class="k">u<sub>B</sub> = Δ／(2√3)（計算值）</div><div class="v" id="bU">—</div></div>
+          <div class="ro"><div class="k">u<sub>B</sub> 取 2 位有效數字</div><div class="v" id="bU2">—</div></div>
+          <div class="ro big"><div class="k">測量結果 X ± u(X)</div><div class="v" id="bRes">—</div></div>
+        </div>
+        <div class="btns">
+          <button type="button" class="primary" id="bDraw">抽 2000 個可能的真值</button>
+          <button type="button" id="bClear">清除直方圖</button>
+        </div>
+      </div>
+      <div class="card pad"><div class="steps" id="stepsB"></div></div>
+      <div class="card pad">
+        <ul class="tips">
+          <li><strong>半格的範圍：</strong>讀數 60.5 kg、精確度 0.1 kg，真值可能是 60.4500～60.5499 kg，範圍寬度剛好是一個精確度 Δ，在裡面任何一點的機會都一樣。</li>
+          <li><strong>2√3 從哪來：</strong>寬度 Δ 的均勻分布，標準差是 Δ／√12 = Δ／(2√3) ≈ 0.2887Δ。下方抽樣的標準差會很接近這個值，±u<sub>B</sub> 大約涵蓋 58 % 的可能真值。</li>
+          <li><strong>寫結果：</strong>u<sub>B</sub> = 0.1／(2√3) = 0.028867… → 取 2 位有效數字 0.029 kg，讀數補零對齊到同一位：(60.500 ± 0.029) kg。</li>
+          <li><strong>想一想：</strong>換成精確度 0.01 kg 的體重計，u<sub>B</sub> 變成多少？顯示的位數多一位，B 類不確定度就變成 1/10。</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== 模式 ② ========== -->
+  <div class="grid" id="pAB" hidden>
+    <div class="col">
+      <div class="card">
+        <div class="head"><span class="t">u = √(u<sub>A</sub>² + u<sub>B</sub>²)：像直角三角形的斜邊</span><span class="n" id="triNote"></span></div>
+        <div class="box"><canvas id="cvTri" aria-label="u_A、u_B 與合成 u 的直角三角形"></canvas></div>
+        <div class="msg" id="msgAB"></div>
+      </div>
+      <div class="card">
+        <div class="head"><span class="t">多量幾次會怎樣？</span><span class="n">u<sub>A</sub> 隨 √n 變小，u<sub>B</sub> 不變</span></div>
+        <div class="box"><canvas id="cvN" aria-label="不確定度與測量次數的關係"></canvas></div>
+        <div class="legend">
+          <span><i style="background:#6fa8ff"></i>u<sub>A</sub> = s／√n</span>
+          <span><i style="background:var(--amber)"></i>u<sub>B</sub>（與 n 無關）</span>
+          <span><i style="background:var(--phos)"></i>合成 u</span>
+        </div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card pad">
+        <div class="ctl"><div class="row"><span class="lb">情境</span></div>
+          <div class="chips" id="presetAB">
+            <button type="button" data-p="thermo" aria-pressed="true">溫度計量 4 次都是 27.2 ℃</button>
+            <button type="button" data-p="scale" aria-pressed="false">站上體重計，讀數跳動</button>
+            <button type="button" data-p="watch" aria-pressed="false">手按碼錶量單擺週期</button>
+            <button type="button" data-p="led" aria-pressed="false">LED 電流（數位電流表）</button>
+          </div>
+        </div>
+        <div class="ctl"><div class="row"><label for="sSig">每次測量的隨機散布 σ</label><span class="val" id="vSig"></span></div>
+          <input id="sSig" type="range" min="0" max="60" step="1" value="2">
+        </div>
+        <div class="ctl"><div class="row"><span class="lb">儀器精確度 Δ</span><span class="val" id="vDel2"></span></div>
+          <div class="chips" id="delChips2"></div>
+        </div>
+        <div class="ctl"><div class="row"><label for="sN">測量次數 n</label><span class="val" id="vN"></span></div>
+          <input id="sN" type="range" min="2" max="40" step="1" value="4">
+        </div>
+        <div class="btns"><button type="button" class="primary" id="bRe">重新量一組</button></div>
+        <div class="ctl"><div class="row"><label for="dataIn">各次讀數（可直接改，用逗號或空白分開）</label></div>
+          <textarea id="dataIn" class="datain" rows="2" spellcheck="false"></textarea>
+        </div>
+        <div class="ro-grid">
+          <div class="ro"><div class="k">平均值 x̄</div><div class="v" id="aM">—</div></div>
+          <div class="ro"><div class="k">樣本標準差 s</div><div class="v" id="aS">—</div></div>
+          <div class="ro"><div class="k">A 類 u<sub>A</sub> = s／√n</div><div class="v" id="aUA" style="color:#6fa8ff">—</div></div>
+          <div class="ro"><div class="k">B 類 u<sub>B</sub> = Δ／(2√3)</div><div class="v" id="aUB" style="color:var(--amber)">—</div></div>
+          <div class="ro"><div class="k">合成 u（計算值）</div><div class="v" id="aU">—</div></div>
+          <div class="ro"><div class="k">u 取 2 位有效數字</div><div class="v" id="aU2">—</div></div>
+          <div class="ro big"><div class="k">測量結果 X ± u(X)</div><div class="v" id="aRes">—</div></div>
+        </div>
+      </div>
+      <div class="card pad"><div class="steps" id="stepsAB"></div></div>
+      <div class="card pad">
+        <ul class="tips">
+          <li><strong>讀數都一樣不代表沒有不確定度：</strong>溫度計 4 次都顯示 27.2 ℃，s = 0、u<sub>A</sub> = 0，但真值仍可能在 27.15～27.25 ℃ 之間，u = u<sub>B</sub> = 0.029 ℃。</li>
+          <li><strong>誰主導？</strong>u<sub>A</sub> 遠大於 u<sub>B</sub> 時 u ≈ u<sub>A</sub>，多量幾次有用；u<sub>B</sub> 遠大於 u<sub>A</sub> 時 u ≈ u<sub>B</sub>，再多量也降不到 u<sub>B</sub> 以下，要換更精密的儀器。</li>
+          <li><strong>合成後一定比較大：</strong>斜邊比兩股都長，所以 u 同時大於 u<sub>A</sub> 和 u<sub>B</sub>（u &gt; u<sub>B</sub>）。</li>
+          <li><strong>想一想：</strong>把 n 拉到 40，綠色的 u 曲線最後貼著哪一條線？</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== 模式 ③ ========== -->
+  <div class="grid" id="pLED" hidden>
+    <div class="col">
+      <div class="card pad">
+        <p class="q"><b>章末習題 1-1</b>：兩位同學用指針式電流表測量通過 LED 的電流，各量 4 次，記錄如下（樣本標準差 s 已算好）。</p>
+        <div class="tblwrap"><table>
+          <thead><tr><th>同學</th><th>1</th><th>2</th><th>3</th><th>4</th><th>s</th></tr></thead>
+          <tbody>
+            <tr><td>第 1 位</td><td>3.0</td><td>3.2</td><td>3.1</td><td>3.6</td><td>0.26299</td></tr>
+            <tr><td>第 2 位</td><td>3.2</td><td>3.0</td><td>2.9</td><td>3.8</td><td>0.40311</td></tr>
+          </tbody></table></div>
+        <p class="q" style="font-size:13px;color:var(--muted)">（單位 mA）先算每位同學的平均值、A 類不確定度 u<sub>A</sub> = s／√n，寫出測量結果；不確定度取 2 位有效數字。</p>
+        <div class="ans" id="ans1"></div>
+        <div class="btns"><button type="button" class="primary" id="chk1">核對</button><button type="button" id="sol1">看解答</button></div>
+        <div class="steps" id="solText1" hidden></div>
+      </div>
+      <div class="card pad">
+        <p class="q"><b>章末習題 1-1 (3)</b>：改用數位電流表量 LED 的電流，顯示 <b>3.1 mA</b>，電流表的精確度為 0.1 mA。測量結果應如何記錄？</p>
+        <div class="ans" id="ans2"></div>
+        <div class="btns"><button type="button" class="primary" id="chk2">核對</button><button type="button" id="sol2">看解答</button><button type="button" id="goB">到 ① 看數線</button></div>
+        <div class="steps" id="solText2" hidden></div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card pad">
+        <div class="head" style="padding:0 0 8px"><span class="t">比一比兩位同學</span></div>
+        <div class="box" style="margin:0 0 10px"><canvas id="cvLed" style="height:200px" aria-label="兩位同學與數位電流表的結果比較"></canvas></div>
+        <ul class="tips">
+          <li><strong>同樣的平均：</strong>兩位同學的平均值都是 3.225 mA，第 2 位同學數據比較分散，u<sub>A</sub> 比較大，測量品質較差。</li>
+          <li><strong>延伸（不是課本題目）：</strong>如果第 1 位同學這 4 次是用精確度 0.1 mA 的數位電流表量的，就要再合成 B 類：u = √(0.1315² + 0.0289²) ≈ 0.135 → 0.13 mA，B 類幾乎不影響結果。到 ② 選「LED 電流」試試。</li>
+        </ul>
+        <p class="src">來源：選修物理一 Ch01 1-1 p.11–12 公式 1.6、範例 1-2；1-2 p.13 公式 1.7；章末習題 p.23。</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  const rnd=(x,d)=>{const p=Math.pow(10,d);return Math.round(Number((x*p).toPrecision(12)))/p;};
+  const fmt=(x,d)=>d>=0?rnd(x,d).toFixed(d):String(rnd(x,d));
+  const decOf=D=>Math.max(0,-Math.floor(Math.log10(D)+1e-9));
+  function sig2(u){ if(!(u>0)) return {val:0,d:3}; let e=Math.floor(Math.log10(u)),d=1-e,v=rnd(u,d); if(v>=Math.pow(10,e+1)-1e-12){e+=1;d=1-e;v=rnd(u,d);} return {val:v,d}; }
+  const K=1/(2*Math.sqrt(3));
+  function gauss(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+  function fit(c){const r=window.devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;c.width=Math.round(w*r);c.height=Math.round(h*r);const ctx=c.getContext("2d");ctx.setTransform(r,0,0,r,0,0);return {ctx,w,h};}
+  const sup=s=>s.replace(/_B/g,"ᴮ");
+
+  /* ---------------- 模式切換 ---------------- */
+  let mode="b";
+  function setMode(m){mode=m;document.querySelectorAll(".modebar button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mode===m?"true":"false"));
+    $("pB").hidden=m!=="b";$("pAB").hidden=m!=="ab";$("pLED").hidden=m!=="led";redraw();}
+  document.querySelectorAll(".modebar button").forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
+
+  /* ---------------- 模式 ① B 類 ---------------- */
+  const PB={
+    scale:{name:"體重計",unit:"kg",R:60.5,D:0.1,dels:[1,0.1,0.01]},
+    thermo:{name:"電子式溫度計",unit:"℃",R:27.2,D:0.1,dels:[1,0.1,0.01]},
+    amm:{name:"數位電流表",unit:"mA",R:3.1,D:0.1,dels:[1,0.1,0.01]},
+    bal:{name:"電子天平",unit:"g",R:12.34,D:0.01,dels:[0.1,0.01,0.001]}
+  };
+  let pb="scale", D=0.1, T=60.52, hist=[];
+  const readOf=t=>rnd(Math.floor(t/D+0.5)*D,decOf(D));   // 四捨五入到最小位數
+  function tRange(){const p=PB[pb];return [p.R-1.5*p.dels[0]/1, p.R+1.5*p.dels[0]];}
+  function setPB(k){pb=k;const p=PB[k];D=p.D;T=p.R+0.23*D;hist=[];
+    document.querySelectorAll("#presetB button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.p===k?"true":"false"));
+    $("delChips").innerHTML=p.dels.map(d=>`<button type="button" data-d="${d}" aria-pressed="${d===D}">${d} ${p.unit}</button>`).join("");
+    document.querySelectorAll("#delChips button").forEach(b=>b.onclick=()=>{D=+b.dataset.d;hist=[];document.querySelectorAll("#delChips button").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));syncT();updB();});
+    syncT();updB();}
+  // 真值滑桿：以預設讀數為中心 ±1.5 個「該情境最大精確度的 1/10」… 改成依目前 Δ 的 ±2Δ
+  function syncT(){const p=PB[pb],lo=p.R-2*D,hi=p.R+2*D;T=Math.min(hi,Math.max(lo,T));$("sT").value=Math.round((T-lo)/(hi-lo)*1000);}
+  $("sT").oninput=e=>{const p=PB[pb],lo=p.R-2*D,hi=p.R+2*D;T=lo+(hi-lo)*e.target.value/1000;updB(true);};
+  document.querySelectorAll("#presetB button").forEach(b=>b.onclick=()=>setPB(b.dataset.p));
+  $("tShowT").onchange=()=>updB(true);
+  $("bDraw").onclick=()=>{for(let i=0;i<2000;i++)hist.push((Math.random()-0.5)*D);if(hist.length>20000)hist=hist.slice(-20000);updB(true);};
+  $("bClear").onclick=()=>{hist=[];updB(true);};
+
+  function updB(keepHist){
+    const p=PB[pb],U=p.unit,dd=decOf(D),R=readOf(T),uB=D*K,q=sig2(uB),X=fmt(R,q.d),uS=fmt(q.val,q.d);
+    const lo=R-D/2, hi=R+D/2, ld=dd+3;
+    $("lcd").innerHTML=`${R.toFixed(dd)}<small>${U}</small>`;
+    $("lcdNote").textContent=`${p.name}只顯示到 ${D} ${U}，真值在下方黃色區間內的任何地方都會顯示 ${R.toFixed(dd)}。`;
+    $("vDel").textContent=`${D} ${U}`;
+    $("vT").textContent=$("tShowT").checked?`${T.toFixed(dd+2)} ${U}`:"（隱藏）";
+    $("bR").innerHTML=`${R.toFixed(dd)} <span class="u">${U}</span>`;
+    $("bD").innerHTML=`${D} <span class="u">${U}</span>`;
+    $("bRange").innerHTML=`${lo.toFixed(ld)} ～ ${(hi-Math.pow(10,-ld)).toFixed(ld)} <span class="u">${U}</span>`;
+    $("bU").innerHTML=`${uB.toPrecision(5)} <span class="u">${U}</span>`;
+    $("bU2").innerHTML=`${uS} <span class="u">${U}</span>`;
+    $("bRes").textContent=`(${X} ± ${uS}) ${U}`;
+    $("stepsB").innerHTML=`<div>① 讀數與精確度</div><div class="f">讀數 = ${R.toFixed(dd)} ${U}，精確度 Δ = ${D} ${U}</div>
+      <div>② 真值範圍（均勻分布，寬 = Δ）</div><div class="f">${lo.toFixed(ld)} ～ ${(hi-Math.pow(10,-ld)).toFixed(ld)} ${U}</div>
+      <div>③ B 類不確定度（公式 1.6）</div><div class="f">u(X) = Δ ÷ (2√3) = ${D} ÷ ${(2*Math.sqrt(3)).toFixed(4)} = ${uB.toPrecision(5)} → <b>${uS}</b> ${U}</div>
+      <div>④ 讀數補零對齊，寫出結果</div><div class="f">X = ${X} ${U}　→　(${X} ± ${uS}) ${U}</div>`;
+    const inside=T>=lo-1e-12&&T<hi-1e-12;
+    $("msgB").textContent=($("tShowT").checked?`真值 ${T.toFixed(dd+2)} ${U} 四捨五入到 ${D} ${U} 就顯示 ${R.toFixed(dd)}。`:"")+
+      `B 類不確定度不是重複測量算出來的，是由儀器精確度估計：u_B = ${uS} ${U}，約是精確度的 0.29 倍。`;
+    $("histNote").textContent=hist.length?`已抽 ${hist.length} 個`:"還沒抽";
+    drawLine(R,lo,hi,uB,q,dd,U); drawHist(uB,U,dd);
+  }
+  function drawLine(R,lo,hi,uB,q,dd,U){
+    const {ctx,w,h}=fit($("cvLine"));ctx.clearRect(0,0,w,h);
+    const L=18,Rm=18,x0=R-2*D,x1=R+2*D,X=v=>L+(v-x0)/(x1-x0)*(w-L-Rm);
+    const yAx=h-58, top=30;
+    // 相鄰讀數的區間
+    for(let k=-2;k<=2;k++){const c=R+k*D,a=Math.max(x0,c-D/2),b=Math.min(x1,c+D/2);
+      ctx.fillStyle=k===0?"rgba(255,207,107,.22)":"rgba(111,168,255,.06)";ctx.fillRect(X(a),top,X(b)-X(a),yAx-top);
+      ctx.strokeStyle=k===0?"rgba(255,207,107,.85)":"rgba(111,168,255,.25)";ctx.lineWidth=1;ctx.strokeRect(X(a)+.5,top+.5,X(b)-X(a)-1,yAx-top-1);
+      ctx.fillStyle=k===0?"#ffcf6b":"#5b6880";ctx.font=(k===0?"700 13px":"12px")+" JetBrains Mono, monospace";ctx.textAlign="center";
+      if(X(b)-X(a)>30) ctx.fillText("顯示 "+rnd(c,dd).toFixed(dd),(X(a)+X(b))/2,top-8);}
+    // ±u_B
+    ctx.fillStyle="rgba(125,255,196,.18)";ctx.fillRect(X(R-uB),top+(yAx-top)*.35,X(R+uB)-X(R-uB),(yAx-top)*.3);
+    ctx.strokeStyle="#7dffc4";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(X(R-uB),top+(yAx-top)*.5);ctx.lineTo(X(R+uB),top+(yAx-top)*.5);ctx.stroke();
+    [R-uB,R+uB].forEach(v=>{ctx.beginPath();ctx.moveTo(X(v),top+(yAx-top)*.35);ctx.lineTo(X(v),top+(yAx-top)*.65);ctx.stroke();});
+    ctx.fillStyle="#7dffc4";ctx.font="12px JetBrains Mono, monospace";ctx.textAlign="center";ctx.textAlign="left";ctx.fillText("± u_B",X(R+uB)+6,top+(yAx-top)*.5+4);
+    // 軸
+    ctx.strokeStyle="#3a4660";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(L,yAx);ctx.lineTo(w-Rm,yAx);ctx.stroke();
+    ctx.fillStyle="#8492aa";ctx.font="11px JetBrains Mono, monospace";
+    const ticks=[R-D,R-D/2,R,R+D/2,R+D];
+    ticks.forEach((v,i)=>{ctx.beginPath();ctx.moveTo(X(v),yAx);ctx.lineTo(X(v),yAx+5);ctx.stroke();
+      const narrow=w<520&&(i===1||i===3);ctx.fillText(v.toFixed(dd+(i%2?2:0)),X(v),yAx+(narrow?32:18));});
+    ctx.fillStyle="#5b6880";ctx.font="12px Noto Sans TC, sans-serif";ctx.fillText(`真值（${U}）`,(L+w-Rm)/2,h-6);
+    // 真值
+    if($("tShowT").checked){ctx.strokeStyle="#b18cff";ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(X(T),top-2);ctx.lineTo(X(T),yAx);ctx.stroke();
+      ctx.fillStyle="#b18cff";ctx.beginPath();ctx.moveTo(X(T)-7,yAx+1);ctx.lineTo(X(T)+7,yAx+1);ctx.lineTo(X(T),yAx-10);ctx.closePath();ctx.fill();
+      ctx.beginPath();ctx.arc(X(T),top+(yAx-top)*.82,7,0,7);ctx.fill();}
+    $("cvLine")._map={x0,x1,L,Rm};
+  }
+  // 拖曳真值
+  (function(){const c=$("cvLine");let drag=false;
+    const setFrom=e=>{const m=c._map;if(!m)return;const r=c.getBoundingClientRect();const v=m.x0+(e.clientX-r.left-m.L)/(r.width-m.L-m.Rm)*(m.x1-m.x0);
+      const p=PB[pb];T=Math.min(p.R+2*D,Math.max(p.R-2*D,v));$("tShowT").checked=true;syncT();updB(true);};
+    c.addEventListener("pointerdown",e=>{drag=true;c.setPointerCapture(e.pointerId);setFrom(e);});
+    c.addEventListener("pointermove",e=>{if(drag)setFrom(e);});
+    c.addEventListener("pointerup",()=>drag=false);c.addEventListener("pointercancel",()=>drag=false);})();
+  function drawHist(uB,U,dd){
+    const {ctx,w,h}=fit($("cvHist"));ctx.clearRect(0,0,w,h);
+    const L=40,Rm=14,T0=20,B0=38,x0=-0.75*D,x1=0.75*D,X=v=>L+(v-x0)/(x1-x0)*(w-L-Rm);
+    const nb=20,bw=D/nb,counts=new Array(nb).fill(0);
+    hist.forEach(v=>{const i=Math.min(nb-1,Math.max(0,Math.floor((v+D/2)/bw)));counts[i]++;});
+    const expect=hist.length/nb, ymax=Math.max(expect*1.6,...counts,1), Y=c=>h-B0-(c/ymax)*(h-B0-T0);
+    ctx.strokeStyle="#3a4660";ctx.beginPath();ctx.moveTo(L,T0);ctx.lineTo(L,h-B0);ctx.lineTo(w-Rm,h-B0);ctx.stroke();
+    if(hist.length){counts.forEach((c,i)=>{const a=-D/2+i*bw;ctx.fillStyle="rgba(111,168,255,.75)";ctx.fillRect(X(a)+1,Y(c),X(a+bw)-X(a)-2,h-B0-Y(c));});}
+    // 均勻分布線
+    const ye=hist.length?Y(expect):Y(ymax/1.6);
+    ctx.strokeStyle="#ffcf6b";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(X(x0),h-B0);ctx.lineTo(X(-D/2),h-B0);ctx.lineTo(X(-D/2),ye);ctx.lineTo(X(D/2),ye);ctx.lineTo(X(D/2),h-B0);ctx.lineTo(X(x1),h-B0);ctx.stroke();
+    // ±σ
+    let sd=uB; if(hist.length>1){const m=hist.reduce((a,b)=>a+b,0)/hist.length;sd=Math.sqrt(hist.reduce((a,b)=>a+(b-m)*(b-m),0)/(hist.length-1));}
+    ctx.strokeStyle="#7dffc4";ctx.setLineDash([5,4]);ctx.lineWidth=1.5;[-uB,uB].forEach(v=>{ctx.beginPath();ctx.moveTo(X(v),T0);ctx.lineTo(X(v),h-B0);ctx.stroke();});ctx.setLineDash([]);
+    ctx.fillStyle="#8492aa";ctx.font="11px JetBrains Mono, monospace";ctx.textAlign="center";
+    [-D/2,-uB,0,uB,D/2].forEach((v,i)=>{ctx.fillText((v>0?"+":"")+(i===2?"0":(Math.abs(v)===D/2?(v<0?"−":"")+"Δ/2":(v<0?"−":"")+"u_B")),X(v),h-B0+15);});
+    ctx.fillStyle="#5b6880";ctx.font="12px Noto Sans TC, sans-serif";ctx.fillText("真值 − 讀數",(L+w-Rm)/2,h-5);
+    const inside=hist.length?hist.filter(v=>Math.abs(v)<=uB).length/hist.length:0;
+    ctx.textAlign="left";ctx.font="12px JetBrains Mono, monospace";ctx.fillStyle="#cbeefa";
+    if(hist.length){ctx.fillText(`抽樣標準差 ${sd.toPrecision(4)}`,L+6,T0+4);ctx.fillText(`Δ/(2√3) = ${uB.toPrecision(4)}`,L+6,T0+20);ctx.fillText(`±u_B 內 ${(inside*100).toFixed(1)} %（理論 57.7 %）`,L+6,T0+36);}
+    else{ctx.fillText("按「抽 2000 個可能的真值」",L+6,T0+4);}
+  }
+
+  /* ---------------- 模式 ② A、B 合成 ---------------- */
+  const PAB={
+    thermo:{unit:"℃",T:27.23,sig:0.01,D:0.1,n:4,dels:[1,0.1,0.01],msg:"範例 1-2 的溫度計，水溫很穩定：每次讀數都一樣。"},
+    scale:{unit:"kg",T:60.52,sig:0.15,D:0.1,n:6,dels:[1,0.1,0.01],msg:"站上體重計時身體晃動，讀數在幾格之間跳。"},
+    watch:{unit:"s",T:1.988,sig:0.03,D:0.01,n:4,dels:[0.1,0.01,0.001],msg:"手按碼錶有反應時間，每次差 0.0 幾秒，比碼錶的 0.01 s 大得多。"},
+    led:{unit:"mA",T:3.2,sig:0.26,D:0.1,n:4,dels:[1,0.1,0.01],msg:"LED 電流用精確度 0.1 mA 的數位電流表量，讀數在 2.9～3.6 mA 間跳動。"}
+  };
+  let pab="thermo",A=null,data=[];
+  function measureAB(){const d=decOf(A.D);return rnd(Math.floor((A.T+A.sig*gauss())/A.D+0.5)*A.D,d);}
+  function setPAB(k){pab=k;A={...PAB[k]};
+    document.querySelectorAll("#presetAB button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.p===k?"true":"false"));
+    $("delChips2").innerHTML=A.dels.map(d=>`<button type="button" data-d="${d}" aria-pressed="${d===A.D}">${d} ${A.unit}</button>`).join("");
+    document.querySelectorAll("#delChips2 button").forEach(b=>b.onclick=()=>{A.D=+b.dataset.d;document.querySelectorAll("#delChips2 button").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));regen();});
+    $("sSig").value=Math.round(A.sig/A.D*10);$("sN").value=A.n;
+    if(k==="thermo") data=[27.2,27.2,27.2,27.2]; else if(k==="led") data=[3.0,3.2,3.1,3.6]; else {data=[];for(let i=0;i<A.n;i++)data.push(measureAB());}
+    writeData();updAB();}
+  function regen(){data=[];for(let i=0;i<A.n;i++)data.push(measureAB());writeData();updAB();}
+  function writeData(){const d=decOf(A.D);$("dataIn").value=data.map(x=>x.toFixed(d)).join(", ");}
+  document.querySelectorAll("#presetAB button").forEach(b=>b.onclick=()=>setPAB(b.dataset.p));
+  $("sSig").oninput=e=>{A.sig=e.target.value/10*A.D;regen();};
+  $("sN").oninput=e=>{const n=+e.target.value;A.n=n;while(data.length<n)data.push(measureAB());data=data.slice(0,n);writeData();updAB();};
+  $("bRe").onclick=regen;
+  $("dataIn").addEventListener("input",()=>{const arr=$("dataIn").value.split(/[\s,，、]+/).filter(s=>s!=="").map(Number).filter(isFinite);
+    if(arr.length>=2){data=arr;A.n=Math.min(40,arr.length);$("sN").value=A.n;updAB();}});
+
+  function stats(a){const n=a.length,m=a.reduce((p,c)=>p+c,0)/n,ss=a.reduce((p,c)=>p+(c-m)*(c-m),0),s=n>1?Math.sqrt(ss/(n-1)):0;return {n,m,s,ss,uA:s/Math.sqrt(n)};}
+  let lastAB=null;
+  function updAB(){
+    const U=A.unit,st=stats(data),uB=A.D*K,u=Math.sqrt(st.uA*st.uA+uB*uB),q=sig2(u),X=fmt(st.m,q.d),uS=fmt(q.val,q.d);
+    lastAB={st,uB,u,U};
+    $("vSig").textContent=`${(A.sig).toPrecision(2)} ${U}（${(A.sig/A.D).toFixed(1)} Δ）`;
+    $("vDel2").textContent=`${A.D} ${U}`; $("vN").textContent=st.n;
+    const p6=v=>v===0?"0":v.toPrecision(4);
+    $("aM").innerHTML=`${+st.m.toPrecision(8)} <span class="u">${U}</span>`;
+    $("aS").innerHTML=`${p6(st.s)} <span class="u">${U}</span>`;
+    $("aUA").innerHTML=`${p6(st.uA)} <span class="u">${U}</span>`;
+    $("aUB").innerHTML=`${p6(uB)} <span class="u">${U}</span>`;
+    $("aU").innerHTML=`${p6(u)} <span class="u">${U}</span>`;
+    $("aU2").innerHTML=`${uS} <span class="u">${U}</span>`;
+    $("aRes").textContent=`(${X} ± ${uS}) ${U}`;
+    const ratio=uB>0?st.uA/uB:Infinity;
+    const m=$("msgAB");
+    let t=PAB[pab].msg+" ";
+    if(st.uA===0){t+="所有讀數都一樣，s = 0、u_A = 0，但不確定度不是 0：u = u_B。";m.className="msg warn";}
+    else if(ratio>3){t+=`u_A 是 u_B 的 ${ratio.toFixed(1)} 倍，A 類主導，u ≈ u_A；多量幾次可以讓 u 變小。`;m.className="msg";}
+    else if(ratio<1/3){t+=`u_B 是 u_A 的 ${(1/ratio).toFixed(1)} 倍，B 類主導，u ≈ u_B；再多量也降不到 u_B 以下，要換更精密的儀器。`;m.className="msg warn";}
+    else{t+=`u_A 和 u_B 差不多（比值 ${ratio.toFixed(2)}），兩個都要算進去。`;m.className="msg good";}
+    m.textContent=t;
+    $("triNote").textContent=`u_A : u_B = ${p6(st.uA)} : ${p6(uB)}`;
+    const sumTxt=data.length<=6?data.map(x=>x.toFixed(decOf(A.D))).join(" + "):`${data[0]} + ${data[1]} + … + ${data[data.length-1]}`;
+    $("stepsAB").innerHTML=`<div>① 平均值與樣本標準差</div><div class="f">x̄ = (${sumTxt}) ÷ ${st.n} = ${+st.m.toPrecision(8)} ${U}，s = ${p6(st.s)} ${U}</div>
+      <div>② A 類（公式 1.5）</div><div class="f">u_A = s ÷ √n = ${p6(st.s)} ÷ √${st.n} = ${p6(st.uA)} ${U}</div>
+      <div>③ B 類（公式 1.6）</div><div class="f">u_B = Δ ÷ (2√3) = ${A.D} ÷ ${(2*Math.sqrt(3)).toFixed(4)} = ${p6(uB)} ${U}</div>
+      <div>④ 合成（公式 1.7）</div><div class="f">u = √(u_A² + u_B²) = √(${p6(st.uA)}² + ${p6(uB)}²) = ${p6(u)} → <b>${uS}</b> ${U}</div>
+      <div>⑤ 寫出結果</div><div class="f">(${X} ± ${uS}) ${U}</div>`;
+    drawTri();drawN();
+  }
+  function drawTri(){
+    const {ctx,w,h}=fit($("cvTri"));ctx.clearRect(0,0,w,h);if(!lastAB)return;
+    const {st,uB,u,U}=lastAB,pad=46,maxL=Math.max(st.uA,uB,1e-12);
+    const sc=Math.min((w-2*pad-90)/maxL,(h-2*pad)/maxL);
+    const ox=pad+10,oy=h-pad,ax=ox+st.uA*sc,by=oy-uB*sc;
+    ctx.lineWidth=5;ctx.lineCap="round";
+    ctx.strokeStyle="#6fa8ff";ctx.beginPath();ctx.moveTo(ox,oy);ctx.lineTo(Math.max(ax,ox+0.01),oy);ctx.stroke();
+    ctx.strokeStyle="#ffcf6b";ctx.beginPath();ctx.moveTo(ax,oy);ctx.lineTo(ax,by);ctx.stroke();
+    ctx.strokeStyle="#7dffc4";ctx.beginPath();ctx.moveTo(ox,oy);ctx.lineTo(ax,by);ctx.stroke();
+    if(st.uA>0&&uB>0){ctx.lineWidth=1;ctx.strokeStyle="#8492aa";const s=Math.min(12,st.uA*sc*.3,uB*sc*.3);ctx.strokeRect(ax-s,oy-s,s,s);}
+    const p=v=>v===0?"0":v.toPrecision(3);
+    ctx.font="13px JetBrains Mono, monospace";ctx.textAlign="center";
+    ctx.fillStyle="#6fa8ff";ctx.fillText(`u_A = ${p(st.uA)}`,ox+Math.max(st.uA*sc,60)/2,oy+22);
+    ctx.textAlign="left";ctx.fillStyle="#ffcf6b";ctx.fillText(`u_B = ${p(uB)}`,ax+10,(oy+by)/2+4);
+    ctx.fillStyle="#7dffc4";ctx.textAlign="right";const mx=(ox+ax)/2,my=(oy+by)/2;ctx.fillText(`u = ${p(u)} ${U}`,mx-8,my-8);
+    // 比例條
+    ctx.textAlign="left";ctx.font="12px Noto Sans TC, sans-serif";ctx.fillStyle="#8492aa";
+    const fa=u>0?st.uA*st.uA/(u*u):0;ctx.fillText(`u² 的組成：A 類 ${(fa*100).toFixed(0)} %、B 類 ${((1-fa)*100).toFixed(0)} %`,12,18);
+    const bw=Math.min(220,w-24);ctx.fillStyle="#6fa8ff";ctx.fillRect(12,26,bw*fa,7);ctx.fillStyle="#ffcf6b";ctx.fillRect(12+bw*fa,26,bw*(1-fa),7);
+  }
+  function drawN(){
+    const {ctx,w,h}=fit($("cvN"));ctx.clearRect(0,0,w,h);if(!lastAB)return;
+    const {st,uB,U}=lastAB,L=54,Rm=14,T0=14,B0=34,N=40;
+    const s=st.s, f=n=>s/Math.sqrt(n), g=n=>Math.sqrt(f(n)*f(n)+uB*uB);
+    let ymax=Math.max(g(2),uB)*1.15;if(!(ymax>0))ymax=1;
+    const X=n=>L+(n/N)*(w-L-Rm),Y=v=>T0+(1-v/ymax)*(h-T0-B0);
+    const niceStep=(r,t)=>{const raw=r/t,p=Math.pow(10,Math.floor(Math.log10(raw))),q=raw/p;return (q<1.5?1:q<3?2:q<7?5:10)*p;};
+    ctx.font="11px JetBrains Mono, monospace";ctx.fillStyle="#5b6880";ctx.strokeStyle="#161d2e";ctx.lineWidth=1;
+    const ys=niceStep(ymax,4),yd=Math.max(0,-Math.floor(Math.log10(ys)+1e-9));ctx.textAlign="right";
+    for(let v=0;v<=ymax+1e-12;v+=ys){ctx.beginPath();ctx.moveTo(L,Y(v));ctx.lineTo(w-Rm,Y(v));ctx.stroke();ctx.fillText(v.toFixed(yd),L-6,Y(v)+4);}
+    ctx.textAlign="center";for(let n=0;n<=N;n+=10)ctx.fillText(n,X(n),h-B0+16);
+    ctx.fillStyle="#8492aa";ctx.font="12px Noto Sans TC, sans-serif";ctx.fillText("測量次數 n（假設 s 不變）",(L+w-Rm)/2,h-4);
+    ctx.save();ctx.translate(13,(T0+h-B0)/2);ctx.rotate(-Math.PI/2);ctx.fillText(`不確定度 (${U})`,0,0);ctx.restore();
+    ctx.strokeStyle="#3a4660";ctx.beginPath();ctx.moveTo(L,T0);ctx.lineTo(L,h-B0);ctx.lineTo(w-Rm,h-B0);ctx.stroke();
+    const curve=(fn,col,dash,lw)=>{ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.setLineDash(dash);ctx.beginPath();for(let n=2;n<=N;n+=0.25){const y=Y(fn(n));n===2?ctx.moveTo(X(n),y):ctx.lineTo(X(n),y);}ctx.stroke();ctx.setLineDash([]);ctx.lineWidth=1;};
+    curve(()=>uB,"#ffcf6b",[6,4],2);curve(f,"#6fa8ff",[],2);curve(g,"#7dffc4",[],2.5);
+    ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.beginPath();ctx.arc(X(st.n),Y(g(st.n)),6,0,7);ctx.stroke();ctx.lineWidth=1;
+  }
+
+  /* ---------------- 模式 ③ LED ---------------- */
+  const LED=[[3.0,3.2,3.1,3.6],[3.2,3.0,2.9,3.8]].map(a=>{const s=stats(a),q=sig2(s.uA);return {a,m:s.m,s:s.s,uA:s.uA,u2:fmt(q.val,q.d),X:fmt(s.m,q.d)};});
+  $("ans1").innerHTML=LED.map((r,i)=>`
+    <span>第 ${i+1} 位同學 平均值（mA）</span><span><input id="m${i}" inputmode="decimal" aria-label="第 ${i+1} 位同學平均值"><span class="mk" id="mm${i}"></span></span>
+    <span>第 ${i+1} 位同學 u<sub>A</sub>（2 位有效數字，mA）</span><span><input id="u${i}" inputmode="decimal" aria-label="第 ${i+1} 位同學 u_A"><span class="mk" id="mu${i}"></span></span>`).join("");
+  $("ans2").innerHTML=`<span>u<sub>B</sub>（2 位有效數字，mA）</span><span><input id="ub" inputmode="decimal" aria-label="u_B"><span class="mk" id="mub"></span></span>
+    <span>測量結果的最佳估計值 X（mA）</span><span><input id="xb" inputmode="decimal" aria-label="最佳估計值"><span class="mk" id="mxb"></span></span>`;
+  const mark=(id,ok)=>{const e=$(id);e.textContent=ok?"✓":"✗";e.className="mk "+(ok?"ok":"no");};
+  const near=(v,t,tol)=>isFinite(v)&&Math.abs(v-t)<=tol;
+  $("chk1").onclick=()=>LED.forEach((r,i)=>{mark("mm"+i,near(parseFloat($("m"+i).value),r.m,0.006));mark("mu"+i,$("u"+i).value.trim()===r.u2);});
+  $("sol1").onclick=()=>{const t=$("solText1");t.hidden=!t.hidden;$("sol1").textContent=t.hidden?"看解答":"收起解答";};
+  $("solText1").innerHTML=LED.map((r,i)=>`<div>第 ${i+1} 位同學</div>
+    <div class="f">x̄ = (${r.a.map(x=>x.toFixed(1)).join(" + ")}) ÷ 4 = ${r.m.toFixed(3)} mA</div>
+    <div class="f">u_A = s ÷ √4 = ${r.s.toFixed(5)} ÷ 2 = ${r.uA.toFixed(5)} → <b>${r.u2}</b> mA</div>
+    <div class="f">結果：(${r.X} ± ${r.u2}) mA</div>`).join("")+`<div style="color:var(--muted)">兩人平均值相同，但第 2 位同學的 u<sub>A</sub> 較大，測量品質較差。</div>`;
+  const uBled=0.1*K,qB=sig2(uBled);
+  $("chk2").onclick=()=>{mark("mub",$("ub").value.trim()===fmt(qB.val,qB.d));mark("mxb",$("xb").value.trim()==="3.100");};
+  $("sol2").onclick=()=>{const t=$("solText2");t.hidden=!t.hidden;$("sol2").textContent=t.hidden?"看解答":"收起解答";};
+  $("solText2").innerHTML=`<div class="f">u_B = 0.1 ÷ (2√3) = ${uBled.toPrecision(5)} → <b>${fmt(qB.val,qB.d)}</b> mA</div>
+    <div class="f">讀數 3.1 補零對齊到小數第 3 位：X = 3.100 mA</div><div class="f">結果：(3.100 ± ${fmt(qB.val,qB.d)}) mA</div>`;
+  $("goB").onclick=()=>{setMode("b");setPB("amm");};
+  function drawLed(){
+    const c=$("cvLed");const {ctx,w,h}=fit(c);ctx.clearRect(0,0,w,h);
+    const rows=[{lab:"第 1 位（指針）",X:LED[0].m,u:LED[0].uA,col:"#6fa8ff",pts:LED[0].a},{lab:"第 2 位（指針）",X:LED[1].m,u:LED[1].uA,col:"#ff7a7a",pts:LED[1].a},{lab:"數位電流表",X:3.1,u:uBled,col:"#ffcf6b",pts:[3.1]}];
+    const L=Math.min(118,w*.32),Rm=14,x0=2.8,x1=3.9,X=v=>L+(v-x0)/(x1-x0)*(w-L-Rm);
+    ctx.font="11px JetBrains Mono, monospace";ctx.fillStyle="#5b6880";ctx.strokeStyle="#161d2e";ctx.textAlign="center";
+    for(let v=2.8;v<=3.9001;v+=0.1){ctx.beginPath();ctx.moveTo(X(v),10);ctx.lineTo(X(v),h-26);ctx.stroke();if(Math.round(v*10)%2===0)ctx.fillText(v.toFixed(1),X(v),h-10);}
+    rows.forEach((r,i)=>{const y=34+i*((h-60)/2.4);
+      ctx.fillStyle="#8492aa";ctx.font="12px Noto Sans TC, sans-serif";ctx.textAlign="left";ctx.fillText(r.lab,6,y+4);
+      ctx.fillStyle=r.col;ctx.globalAlpha=.25;ctx.fillRect(X(r.X-r.u),y-8,X(r.X+r.u)-X(r.X-r.u),16);ctx.globalAlpha=1;
+      r.pts.forEach(p=>{ctx.beginPath();ctx.arc(X(p),y,3.5,0,7);ctx.fill();});
+      ctx.strokeStyle=r.col;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(X(r.X),y-11);ctx.lineTo(X(r.X),y+11);ctx.stroke();ctx.lineWidth=1;ctx.strokeStyle="#161d2e";});
+  }
+
+  function redraw(){if(mode==="b")updB(true);else if(mode==="ab")updAB();else drawLed();}
+  window.addEventListener("resize",redraw);
+  setPB("scale");setPAB("thermo");setMode("b");
+})();
+</script>
+</body>
+</html>
