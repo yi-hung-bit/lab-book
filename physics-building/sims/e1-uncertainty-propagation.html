@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>不確定度的傳遞：和、差、積、商</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070a12;--bg2:#0c111d;--panel:#111726;--panel2:#161d2e;--line:#222c42;--txt:#e8edf6;--muted:#8492aa;--dim:#5b6880;--acc:#43d6ff;--phos:#7dffc4;--amber:#ffcf6b;--red:#ff7a7a;--pt:#6fa8ff;--vio:#b18cff}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--txt);font-family:"Noto Sans TC",system-ui,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
+body{padding:clamp(12px,2.2vw,28px);background:radial-gradient(900px 500px at 80% -10%,rgba(67,214,255,.08),transparent 60%),var(--bg)}
+.wrap{max-width:1180px;margin:0 auto}
+.eyebrow{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.2em;color:var(--acc);margin-bottom:6px}
+h1{font-size:clamp(22px,3.2vw,34px);line-height:1.25}
+.lede{color:var(--muted);max-width:78ch;margin-top:6px;font-size:15px}
+.modebar{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.modebar button{padding:8px 14px;font-size:14px}
+.modebar button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#04121a;font-weight:700}
+.grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;margin-top:14px}
+@media(max-width:880px){.grid{grid-template-columns:minmax(0,1fr)}}
+.col{display:flex;flex-direction:column;gap:16px;min-width:0}
+.card{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:16px;overflow:hidden;min-width:0}
+.pad{padding:14px 16px}
+.head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;padding:12px 16px 4px}
+.head .t{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.14em;color:var(--dim)}
+.head .n{font-size:12.5px;color:var(--muted)}
+.box{margin:6px 14px 12px;border-radius:10px;overflow:hidden;border:1px solid #1b2336;background:#04060b}
+canvas{display:block;width:100%}
+#cvHist{height:240px}
+#cvTri{height:200px}
+#cvApple{height:250px}
+#cvN{height:210px}
+@media(max-width:560px){#cvHist{height:210px}#cvTri{height:180px}#cvApple{height:230px}}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);padding:0 16px 12px}
+.legend i{display:inline-block;width:14px;height:4px;border-radius:2px;vertical-align:middle;margin-right:5px}
+.ro-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border-radius:12px;overflow:hidden;margin-bottom:12px}
+.ro{background:var(--panel2);padding:9px 12px;min-width:0}
+.ro .k{font-size:11.5px;color:var(--muted)}
+.ro .v{font-family:"JetBrains Mono",monospace;font-weight:700;font-size:17px;margin-top:2px;line-height:1.25;overflow-wrap:anywhere}
+.ro .u{font-size:12px;color:var(--dim);font-weight:400}
+.ro.big{grid-column:1/-1;background:linear-gradient(120deg,rgba(125,255,196,.10),rgba(67,214,255,.04))}
+.ro.big .v{font-size:23px;color:var(--phos)}
+.ctl{margin-bottom:12px}
+.ctl .row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:5px;gap:8px}
+.ctl label,.ctl .lb{font-size:13.5px;font-weight:500}
+.ctl .val{font-family:"JetBrains Mono",monospace;font-size:13.5px;color:var(--acc);text-align:right}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;background:#26314a;border-radius:4px;outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid #0c1322;box-shadow:0 0 0 1px #fff;cursor:pointer}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid #0c1322;cursor:pointer}
+button{font-family:inherit;font-size:13px;font-weight:500;border:1px solid var(--line);background:var(--panel2);color:var(--txt);padding:7px 12px;border-radius:9px;cursor:pointer}
+button:hover{border-color:var(--acc)}
+button.primary{background:var(--phos);border-color:var(--phos);color:#05140d;font-weight:700}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin:2px 0 12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.chips button{padding:4px 10px;font-size:12.5px}
+.chips button[aria-pressed="true"]{border-color:var(--amber);color:var(--amber)}
+.ops{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.ops button{font-family:"JetBrains Mono",monospace;font-size:15px;padding:8px 4px}
+.ops button[aria-pressed="true"]{background:var(--amber);border-color:var(--amber);color:#1a1204;font-weight:700}
+.qty{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:12px;background:rgba(255,255,255,.015)}
+.qty .ttl{font-size:13px;font-weight:700;margin-bottom:6px}
+.qty .ttl.x{color:var(--pt)} .qty .ttl.y{color:var(--vio)}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-bottom:6px}
+.pair label{font-size:12px;color:var(--muted);display:block}
+.num{width:100%;font-family:"JetBrains Mono",monospace;font-size:14px;background:#0a0f1a;color:var(--txt);border:1px solid var(--line);border-radius:7px;padding:5px 8px}
+.num:focus{outline:2px solid var(--acc);border-color:transparent}
+.unit{font-size:12px;color:var(--dim)}
+.steps{font-size:13.5px;color:var(--txt);display:flex;flex-direction:column;gap:6px}
+.steps .f{font-family:"JetBrains Mono",monospace;font-size:13px;color:var(--amber);overflow-wrap:anywhere}
+.steps b{color:var(--acc);font-weight:700}
+.tips{font-size:13.5px;color:var(--muted);display:flex;flex-direction:column;gap:7px}
+.tips li{margin-left:18px}
+.tips strong{color:var(--txt)}
+.msg{margin:0 14px 12px;padding:8px 12px;border-radius:9px;font-size:13px;background:rgba(67,214,255,.08);border:1px solid rgba(67,214,255,.35);color:#cbeefa}
+.msg.warn{background:rgba(255,207,107,.08);border-color:rgba(255,207,107,.4);color:#ffe7b5}
+.msg.good{background:rgba(125,255,196,.08);border-color:rgba(125,255,196,.4);color:#d2ffe9}
+.src{font-size:12px;color:var(--dim);margin-top:14px}
+.formula{font-family:"JetBrains Mono",monospace;font-size:13.5px;color:var(--amber);background:#0a0f1a;border:1px solid var(--line);border-radius:9px;padding:8px 10px;margin-bottom:12px;overflow-wrap:anywhere}
+.q{font-size:14px;margin-bottom:10px;line-height:1.7}
+.q b{color:var(--acc)}
+.ans{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 8px;align-items:center;font-size:13px;margin-bottom:10px}
+.ans input{width:120px;max-width:100%;font-family:"JetBrains Mono",monospace;font-size:13px;background:#0a0f1a;color:var(--txt);border:1px solid var(--line);border-radius:6px;padding:4px 7px;text-align:right}
+.mk{display:inline-block;min-width:16px;margin-left:4px;font-weight:700}
+.mk.ok{color:var(--phos)} .mk.no{color:var(--red)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">選修物理一 Ch01・1-2 不確定度的組合</div>
+  <h1>不確定度的傳遞：和、差、積、商</h1>
+  <p class="lede">很多物理量不是直接量到的，而是由兩個量算出來：Z = X + Y、X − Y、XY、X／Y。X、Y 各有不確定度，Z 的不確定度要怎麼算？和、差用<strong>絕對不確定度</strong>平方相加再開根號；積、商用<strong>相對不確定度</strong> u<sub>r</sub> = u／|X| 平方相加再開根號。下方用大量隨機抽樣的直方圖驗證公式。</p>
+
+  <div class="modebar" role="group" aria-label="模式">
+    <button type="button" data-mode="calc" aria-pressed="true">① 和差積商與抽樣驗證</button>
+    <button type="button" data-mode="apple" aria-pressed="false">② 蘋果：分開秤還是一起秤？</button>
+    <button type="button" data-mode="quiz" aria-pressed="false">③ 換數字練習</button>
+  </div>
+
+  <!-- ========== 模式 ① ========== -->
+  <div class="grid" id="pCalc">
+    <div class="col">
+      <div class="card">
+        <div class="head"><span class="t">隨機抽樣：X、Y 各自依不確定度散布，看 Z 怎麼散布</span><span class="n" id="histNote"></span></div>
+        <div class="box"><canvas id="cvHist" aria-label="Z 的抽樣直方圖與公式預測"></canvas></div>
+        <div class="legend">
+          <span><i style="background:rgba(111,168,255,.85)"></i>抽樣得到的 Z（直方圖）</span>
+          <span><i style="background:var(--phos)"></i>公式預測：以 Z 為中心、標準差 u(Z)</span>
+          <span><i style="background:var(--amber)"></i>Z ± u(Z)</span>
+        </div>
+        <div class="msg" id="msgHist"></div>
+      </div>
+      <div class="card">
+        <div class="head"><span class="t" id="triTitle">兩股合成：直角三角形的斜邊</span><span class="n" id="triNote"></span></div>
+        <div class="box"><canvas id="cvTri" aria-label="X、Y 的不確定度貢獻與合成"></canvas></div>
+      </div>
+      <div class="card pad"><div class="steps" id="steps"></div></div>
+    </div>
+    <div class="col">
+      <div class="card pad">
+        <div class="ctl"><div class="row"><span class="lb">運算</span></div>
+          <div class="ops" id="ops">
+            <button type="button" data-op="add" aria-pressed="true">X + Y</button>
+            <button type="button" data-op="sub" aria-pressed="false">X − Y</button>
+            <button type="button" data-op="mul" aria-pressed="false">X × Y</button>
+            <button type="button" data-op="div" aria-pressed="false">X ÷ Y</button>
+          </div>
+        </div>
+        <div class="ctl"><div class="row"><span class="lb">課本情境</span></div>
+          <div class="chips" id="presets">
+            <button type="button" data-p="apple" aria-pressed="true">蘋果分開秤（圖 1-5）</button>
+            <button type="button" data-p="a4" aria-pressed="false">A4 紙面積（表 1-2）</button>
+            <button type="button" data-p="court" aria-pressed="false">範例 1-3 籃球場</button>
+            <button type="button" data-p="speed" aria-pressed="false">延伸：平均速度 Δx／Δt</button>
+            <button type="button" data-p="diff" aria-pressed="false">延伸：差很小的兩數相減</button>
+          </div>
+        </div>
+        <div class="qty">
+          <div class="ttl x" id="xName">X</div>
+          <div class="pair">
+            <div><label for="xV">最佳估計值 X</label><input id="xV" class="num" inputmode="decimal"></div>
+            <div><label for="xU">不確定度 u(X)</label><input id="xU" class="num" inputmode="decimal"></div>
+          </div>
+          <input id="xVs" type="range" min="0" max="1000" value="500" aria-label="拖曳 X">
+          <input id="xUs" type="range" min="0" max="1000" value="200" aria-label="拖曳 u(X)" style="margin-top:10px">
+        </div>
+        <div class="qty">
+          <div class="ttl y" id="yName">Y</div>
+          <div class="pair">
+            <div><label for="yV">最佳估計值 Y</label><input id="yV" class="num" inputmode="decimal"></div>
+            <div><label for="yU">不確定度 u(Y)</label><input id="yU" class="num" inputmode="decimal"></div>
+          </div>
+          <input id="yVs" type="range" min="0" max="1000" value="500" aria-label="拖曳 Y">
+          <input id="yUs" type="range" min="0" max="1000" value="200" aria-label="拖曳 u(Y)" style="margin-top:10px">
+        </div>
+        <div class="formula" id="formula"></div>
+        <div class="ro-grid">
+          <div class="ro"><div class="k">Z 的最佳估計值</div><div class="v" id="rZ">—</div></div>
+          <div class="ro"><div class="k">u(Z)（計算值）</div><div class="v" id="rU">—</div></div>
+          <div class="ro"><div class="k">相對不確定度 u<sub>r</sub>(Z)</div><div class="v" id="rUr">—</div></div>
+          <div class="ro"><div class="k">抽樣的標準差</div><div class="v" id="rS">—</div></div>
+          <div class="ro big"><div class="k">結果 Z ± u(Z)（u 取 2 位有效數字、Z 對齊同一位）</div><div class="v" id="rRes">—</div></div>
+        </div>
+        <div class="btns"><button type="button" class="primary" id="reSample">重新抽樣</button></div>
+      </div>
+      <div class="card pad">
+        <ul class="tips">
+          <li><strong>和差看絕對、積商看相對：</strong>加減時單位相同，直接比 u(X)、u(Y)；乘除時 cm 和 cm² 不能直接比，要先換成「百分之幾」的相對不確定度。</li>
+          <li><strong>相減不會抵消：</strong>X − Y 的 u 和 X + Y 一樣大。兩個很接近的數相減，差值很小，相對不確定度就變得很大（試試「差很小的兩數相減」）。</li>
+          <li><strong>大的主導：</strong>斜邊主要由較長的那一股決定。想減小 u(Z)，先改進貢獻較大的那個量的測量。</li>
+          <li><strong>公式是近似：</strong>相對不確定度很大時（例如超過 20 %），乘除的直方圖會變得不對稱，公式就不太準了。</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== 模式 ② ========== -->
+  <div class="grid" id="pApple" hidden>
+    <div class="col">
+      <div class="card">
+        <div class="head"><span class="t">分開秤再相加 vs. 一起秤一次</span><span class="n">圖 1-5</span></div>
+        <div class="box"><canvas id="cvApple" aria-label="兩種秤法的結果與不確定度範圍"></canvas></div>
+        <div class="msg" id="msgApple"></div>
+      </div>
+      <div class="card">
+        <div class="head"><span class="t">分開秤 n 次再相加：u 隨 √n 變大</span><span class="n">每次秤重的 u<sub>B</sub> 相同</span></div>
+        <div class="box"><canvas id="cvN" aria-label="分開秤的次數與不確定度"></canvas></div>
+        <div class="legend">
+          <span><i style="background:var(--pt)"></i>分開秤 n 次再相加 u = u<sub>B</sub>√n</span>
+          <span><i style="background:var(--phos)"></i>一起秤一次 u = u<sub>B</sub></span>
+        </div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card pad">
+        <div class="ctl"><div class="row"><span class="lb">電子秤的精確度 Δ</span><span class="val" id="vDel"></span></div>
+          <div class="chips" id="delChips">
+            <button type="button" data-d="1" aria-pressed="true">1 g</button>
+            <button type="button" data-d="0.1" aria-pressed="false">0.1 g</button>
+            <button type="button" data-d="0.01" aria-pressed="false">0.01 g</button>
+          </div>
+        </div>
+        <div class="ctl"><div class="row"><label for="sNA">分開秤的份數 n</label><span class="val" id="vNA"></span></div>
+          <input id="sNA" type="range" min="1" max="12" step="1" value="2">
+        </div>
+        <div class="ro-grid">
+          <div class="ro"><div class="k">每次秤重 u<sub>B</sub> = Δ／(2√3)</div><div class="v" id="aUB">—</div></div>
+          <div class="ro"><div class="k">分開秤 n 次相加的 u</div><div class="v" id="aUsep" style="color:var(--pt)">—</div></div>
+          <div class="ro big"><div class="k" id="aSepK">分開秤：263 g + 608 g</div><div class="v" id="aSep" style="color:var(--pt)">—</div></div>
+          <div class="ro big"><div class="k">一起秤一次</div><div class="v" id="aTog">—</div></div>
+        </div>
+      </div>
+      <div class="card pad"><div class="steps" id="stepsApple"></div></div>
+      <div class="card pad">
+        <ul class="tips">
+          <li><strong>每秤一次就多一份不確定度：</strong>電子秤只顯示到 1 g，每次讀數都有 u<sub>B</sub> = 1／(2√3) ≈ 0.29 g。分開秤兩次再相加，u = √(0.29² + 0.29²) ≈ 0.41 g。</li>
+          <li><strong>能一次量就一次量：</strong>一起秤只讀一次數，u 只有 0.29 g，測量品質較好。量紙張厚度時一次量一疊再除以張數，也是同樣的道理。</li>
+          <li><strong>兩個結果不一樣：</strong>871.00 g 和 872.00 g 都是合理的測量結果，差異來自每次讀數的四捨五入；不確定度告訴我們各自可信的範圍有多寬。</li>
+        </ul>
+        <p class="src">來源：選修物理一 Ch01 1-2 不確定度的組合 p.13–17 公式 1.8～1.12、圖 1-5、表 1-2、範例 1-3。</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== 模式 ③ ========== -->
+  <div class="grid" id="pQuiz" hidden>
+    <div class="col">
+      <div class="card pad">
+        <div class="head" style="padding:0 0 8px"><span class="t">換數字練習</span><span class="n" id="quizScore"></span></div>
+        <div class="q" id="quizQ"></div>
+        <div class="ans">
+          <label for="qU">u(Z)，取 2 位有效數字</label><span><input id="qU" inputmode="decimal"><span class="mk" id="mU"></span></span>
+          <label for="qZ">Z 的最佳估計值（對齊 u 的位數）</label><span><input id="qZ" inputmode="decimal"><span class="mk" id="mZ"></span></span>
+        </div>
+        <div class="btns">
+          <button type="button" class="primary" id="qChk">對答案</button>
+          <button type="button" id="qSol">看解答</button>
+          <button type="button" id="qNew">換一題</button>
+          <button type="button" id="qGo">放到 ① 抽樣驗證</button>
+        </div>
+        <div class="steps" id="qSolText" hidden></div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card pad">
+        <ul class="tips">
+          <li><strong>先判斷運算：</strong>加減 → 絕對不確定度；乘除 → 相對不確定度。</li>
+          <li><strong>乘除的步驟：</strong>u<sub>r</sub>(X) = u(X)／X、u<sub>r</sub>(Y) = u(Y)／Y → u<sub>r</sub>(Z) = √(u<sub>r</sub>(X)² + u<sub>r</sub>(Y)²) → u(Z) = u<sub>r</sub>(Z) × |Z|。</li>
+          <li><strong>寫結果：</strong>u 取 2 位有效數字，Z 四捨五入到和 u 同一位，例如 (624.2 ± 4.3) cm²。</li>
+          <li><strong>中間不要先四捨五入：</strong>算到最後才取位數，答案才不會差一個尾數。</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  const rnd=(x,d)=>{const p=Math.pow(10,d);return Math.round(Number((x*p).toPrecision(12)))/p;};
+  const fmt=(x,d)=>d>=0?rnd(x,d).toFixed(d):String(rnd(x,d));
+  function sig2(u){ if(!(u>0)) return {val:0,d:3}; let e=Math.floor(Math.log10(u)),d=1-e,v=rnd(u,d); if(v>=Math.pow(10,e+1)-1e-12){e+=1;d=1-e;v=rnd(u,d);} return {val:v,d}; }
+  const K=1/(2*Math.sqrt(3));
+  function gauss(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+  function fit(c){const r=window.devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;c.width=Math.round(w*r);c.height=Math.round(h*r);const ctx=c.getContext("2d");ctx.setTransform(r,0,0,r,0,0);return {ctx,w,h};}
+  const g=(v,n=4)=>{if(!isFinite(v))return "—";const a=Math.abs(v);if(a!==0&&(a>=1e6||a<1e-3))return v.toExponential(2);return Number(v.toPrecision(n)).toString();};
+  const pct=v=>isFinite(v)?(v*100).toPrecision(3)+" %":"—";
+  const OPS={add:{s:"+",f:(x,y)=>x+y},sub:{s:"−",f:(x,y)=>x-y},mul:{s:"×",f:(x,y)=>x*y},div:{s:"÷",f:(x,y)=>x/y}};
+  const isMD=op=>op==="mul"||op==="div";
+
+  /* 傳遞公式 */
+  function prop(op,X,uX,Y,uY){
+    const Z=OPS[op].f(X,Y);
+    if(!isMD(op)){const u=Math.hypot(uX,uY);return {Z,u,ur:Z!==0?u/Math.abs(Z):Infinity,a:uX,b:uY};}
+    const rx=uX/Math.abs(X), ry=uY/Math.abs(Y), ur=Math.hypot(rx,ry);
+    return {Z,u:ur*Math.abs(Z),ur,a:rx,b:ry};
+  }
+
+  /* ---------------- 模式切換 ---------------- */
+  let mode="calc";
+  function setMode(m){mode=m;document.querySelectorAll(".modebar button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mode===m?"true":"false"));
+    $("pCalc").hidden=m!=="calc";$("pApple").hidden=m!=="apple";$("pQuiz").hidden=m!=="quiz";redraw();}
+  document.querySelectorAll(".modebar button").forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
+
+  /* ---------------- 模式 ① ---------------- */
+  const PRE={
+    apple:{op:"add",xn:"蘋果 A 的質量",yn:"蘋果 B 的質量",xu:"g",yu:"g",zu:"g",X:263,uX:0.29,Y:608,uY:0.29,dX:2},
+    a4:{op:"mul",xn:"A4 紙的寬",yn:"A4 紙的長",xu:"cm",yu:"cm",zu:"cm²",X:21.03,uX:0.11,Y:29.68,uY:0.13,dX:2},
+    court:{op:"mul",xn:"籃球場的長",yn:"籃球場的寬",xu:"m",yu:"m",zu:"m²",X:27.96,uX:0.43,Y:15.05,uY:0.16,dX:2},
+    speed:{op:"div",xn:"位移 Δx",yn:"時間 Δt",xu:"m",yu:"s",zu:"m/s",X:100.00,uX:0.05,Y:12.45,uY:0.12,dX:2},
+    diff:{op:"sub",xn:"燒杯＋水的質量",yn:"空燒杯的質量",xu:"g",yu:"g",zu:"g",X:152.3,uX:0.29,Y:149.8,uY:0.29,dX:1}
+  };
+  let st={...PRE.apple}, pre="apple", samples=[], sStat={m:0,s:0};
+  const UNIT=()=>{if(st.custom){const xu=st.xu,yu=st.yu;if(st.op==="add"||st.op==="sub")return xu===yu?xu:"";if(st.op==="mul")return xu===yu?xu+"²":xu+"·"+yu;return xu===yu?"":xu+"/"+yu;}return st.zu;};
+  function rangeX(){return [st.X0*0.5,st.X0*1.5];} function rangeY(){return [st.Y0*0.5,st.Y0*1.5];}
+  function rangeU(v0,u0){return Math.max(u0*4,Math.abs(v0)*0.05);}
+  function setPre(k){pre=k;st={...PRE[k],X0:PRE[k].X,Y0:PRE[k].Y,uX0:PRE[k].uX,uY0:PRE[k].uY};
+    document.querySelectorAll("#presets button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.p===k?"true":"false"));
+    setOpBtns();syncInputs();resample();upd();}
+  function setOpBtns(){document.querySelectorAll("#ops button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.op===st.op?"true":"false"));}
+  document.querySelectorAll("#ops button").forEach(b=>b.onclick=()=>{st.op=b.dataset.op;st.custom=true;st.zu=null;setOpBtns();resample();upd();});
+  document.querySelectorAll("#presets button").forEach(b=>b.onclick=()=>setPre(b.dataset.p));
+  const dec=v=>{const s=String(v);return s.includes(".")?s.split(".")[1].length:0;};
+  function syncInputs(skip){
+    if(skip!=="xV")$("xV").value=st.X.toFixed(st.dX); if(skip!=="yV")$("yV").value=st.Y.toFixed(st.dX);
+    if(skip!=="xU")$("xU").value=String(Number(st.uX.toPrecision(3))); if(skip!=="yU")$("yU").value=String(Number(st.uY.toPrecision(3)));
+    const [x0,x1]=rangeX(),[y0,y1]=rangeY();
+    $("xVs").value=Math.round((st.X-x0)/(x1-x0)*1000); $("yVs").value=Math.round((st.Y-y0)/(y1-y0)*1000);
+    $("xUs").value=Math.round(st.uX/rangeU(st.X0,st.uX0)*1000); $("yUs").value=Math.round(st.uY/rangeU(st.Y0,st.uY0)*1000);
+  }
+  const snap=(v,d)=>rnd(v,d);
+  $("xVs").oninput=e=>{const [a,b]=rangeX();st.X=snap(a+(b-a)*e.target.value/1000,st.dX);syncInputs("xVs");resample();upd();};
+  $("yVs").oninput=e=>{const [a,b]=rangeY();st.Y=snap(a+(b-a)*e.target.value/1000,st.dX);syncInputs("yVs");resample();upd();};
+  $("xUs").oninput=e=>{st.uX=Number((rangeU(st.X0,st.uX0)*e.target.value/1000).toPrecision(2));syncInputs("xUs");resample();upd();};
+  $("yUs").oninput=e=>{st.uY=Number((rangeU(st.Y0,st.uY0)*e.target.value/1000).toPrecision(2));syncInputs("yUs");resample();upd();};
+  [["xV","X"],["yV","Y"],["xU","uX"],["yU","uY"]].forEach(([id,k])=>$(id).addEventListener("input",e=>{const v=parseFloat(e.target.value);if(!isFinite(v))return;
+    if((k==="uX"||k==="uY")&&v<0)return; st[k]=v; if(k==="X"){st.X0=v;st.dX=Math.max(st.dX,dec(e.target.value));} if(k==="Y"){st.Y0=v;st.dX=Math.max(st.dX,dec(e.target.value));}
+    if(k==="uX")st.uX0=Math.max(v,1e-9); if(k==="uY")st.uY0=Math.max(v,1e-9); syncInputs(id);resample();upd();}));
+  $("reSample").onclick=()=>{resample();upd();};
+
+  function resample(){
+    const N=20000, f=OPS[st.op].f; samples=new Float64Array(N); let s=0,s2=0;
+    for(let i=0;i<N;i++){const z=f(st.X+st.uX*gauss(),st.Y+st.uY*gauss());samples[i]=z;s+=z;s2+=z*z;}
+    const m=s/N; sStat={m,s:Math.sqrt(Math.max(0,(s2-N*m*m)/(N-1)))};
+  }
+
+  function upd(){
+    const U=UNIT(), p=prop(st.op,st.X,st.uX,st.Y,st.uY), q=sig2(p.u), sym=OPS[st.op].s;
+    $("xName").textContent=`X：${st.custom&&!st.xn?"第一個量":st.xn}（${st.xu}）`; $("yName").textContent=`Y：${st.custom&&!st.yn?"第二個量":st.yn}（${st.yu}）`;
+    const Zs=isFinite(p.Z)?fmt(p.Z,q.d):"—", uS=fmt(q.val,q.d);
+    $("rZ").innerHTML=`${g(p.Z,6)} <span class="u">${U}</span>`;
+    $("rU").innerHTML=`${g(p.u,4)} <span class="u">${U}</span>`;
+    $("rUr").textContent=pct(p.ur);
+    $("rS").innerHTML=`${g(sStat.s,3)} <span class="u">${U}</span>`;
+    $("rRes").textContent=isFinite(p.u)&&p.u>0?`(${Zs} ± ${uS}) ${U}`:"—";
+    if(!isMD(st.op)){
+      $("formula").innerHTML=`Z = X ${sym} Y　→　u(Z) = √( u(X)² + u(Y)² )`;
+      $("steps").innerHTML=`<div>① 算出 Z</div><div class="f">Z = ${g(st.X,6)} ${sym} ${g(st.Y,6)} = ${g(p.Z,7)} ${U}</div>
+        <div>② ${st.op==="add"?"和":"差"}：用絕對不確定度（公式 1.8${st.op==="sub"?"，相減也是平方相加":""}）</div>
+        <div class="f">u(Z) = √(${g(st.uX)}² + ${g(st.uY)}²) = ${g(p.u,5)} → <b>${uS}</b> ${U}</div>
+        <div>③ Z 對齊 u 的位數</div><div class="f">(${Zs} ± ${uS}) ${U}，相對不確定度 ${pct(p.ur)}</div>`;
+    }else{
+      $("formula").innerHTML=`Z = X ${sym} Y　→　u<sub>r</sub>(Z) = √( u<sub>r</sub>(X)² + u<sub>r</sub>(Y)² )，u(Z) = u<sub>r</sub>(Z)·|Z|`;
+      $("steps").innerHTML=`<div>① 算出 Z</div><div class="f">Z = ${g(st.X,6)} ${sym} ${g(st.Y,6)} = ${g(p.Z,7)} ${U}</div>
+        <div>② 各自的相對不確定度 u<sub>r</sub> = u／|X|</div><div class="f">u_r(X) = ${g(st.uX)} ÷ ${g(st.X,6)} = ${pct(p.a)}　u_r(Y) = ${g(st.uY)} ÷ ${g(st.Y,6)} = ${pct(p.b)}</div>
+        <div>③ ${st.op==="mul"?"積":"商"}：相對不確定度平方相加開根號</div><div class="f">u_r(Z) = √(${pct(p.a)}² + ${pct(p.b)}²) = ${pct(p.ur)}</div>
+        <div>④ 換回絕對不確定度、取位數</div><div class="f">u(Z) = ${pct(p.ur)} × ${g(Math.abs(p.Z),6)} = ${g(p.u,5)} → <b>${uS}</b> ${U}　⇒　(${Zs} ± ${uS}) ${U}</div>`;
+    }
+    const big=p.a>=p.b?"X":"Y", ratio=Math.max(p.a,p.b)/Math.max(1e-30,Math.min(p.a,p.b));
+    $("triTitle").textContent=isMD(st.op)?"相對不確定度合成：直角三角形的斜邊":"絕對不確定度合成：直角三角形的斜邊";
+    $("triNote").textContent=ratio>1.05?`${big} 的貢獻較大（約 ${ratio.toFixed(1)} 倍）`:"兩者貢獻差不多";
+    const dev=p.u>0?Math.abs(sStat.s-p.u)/p.u:0;
+    const m=$("msgHist");
+    if(p.ur>0.2&&isMD(st.op)){m.className="msg warn";m.textContent=`相對不確定度 ${pct(p.ur)} 很大，乘除後的分布不再對稱，抽樣標準差 ${g(sStat.s,3)} 和公式 ${g(p.u,3)} 差了 ${(dev*100).toFixed(0)} %：公式只在不確定度小的時候準確。`;}
+    else{m.className="msg good";m.textContent=`抽了 ${samples.length} 組 X、Y 算出 Z：抽樣標準差 ${g(sStat.s,3)} ${U}，公式算出 u(Z) = ${g(p.u,3)} ${U}，差 ${(dev*100).toFixed(1)} %，公式通過驗證。`;}
+    $("histNote").textContent=`N = ${samples.length}`;
+    redraw();
+  }
+
+  function drawHist(){
+    const c=$("cvHist"); if(!c.clientWidth) return; const {ctx,w,h}=fit(c); ctx.clearRect(0,0,w,h);
+    const p=prop(st.op,st.X,st.uX,st.Y,st.uY); const sd=Math.max(p.u,sStat.s,1e-12);
+    const lo=p.Z-4.5*sd, hi=p.Z+4.5*sd, nb=Math.max(30,Math.min(70,Math.round(w/9))), bins=new Array(nb).fill(0), bw=(hi-lo)/nb;
+    for(const z of samples){const k=Math.floor((z-lo)/bw); if(k>=0&&k<nb)bins[k]++;}
+    const L=14,R=14,T=14,B=30, X=v=>L+(v-lo)/(hi-lo)*(w-L-R), N=samples.length;
+    const pdf=v=>p.u>0?Math.exp(-0.5*((v-p.Z)/p.u)**2)/(p.u*Math.sqrt(2*Math.PI))*N*bw:0;
+    const ymax=Math.max(...bins,pdf(p.Z))*1.12||1, Y=v=>h-B-v/ymax*(h-B-T);
+    ctx.fillStyle="rgba(255,207,107,.10)"; ctx.fillRect(X(p.Z-p.u),T,X(p.Z+p.u)-X(p.Z-p.u),h-B-T);
+    ctx.fillStyle="rgba(111,168,255,.75)";
+    bins.forEach((n,k)=>{const x0=X(lo+k*bw),x1=X(lo+(k+1)*bw);ctx.fillRect(x0+.5,Y(n),Math.max(1,x1-x0-1),h-B-Y(n));});
+    ctx.strokeStyle="#7dffc4"; ctx.lineWidth=2; ctx.beginPath();
+    for(let i=0;i<=200;i++){const v=lo+(hi-lo)*i/200;const yy=Y(pdf(v));i?ctx.lineTo(X(v),yy):ctx.moveTo(X(v),yy);} ctx.stroke();
+    ctx.strokeStyle="#ffcf6b"; ctx.setLineDash([5,4]); ctx.lineWidth=1.5;
+    [p.Z-p.u,p.Z+p.u].forEach(v=>{ctx.beginPath();ctx.moveTo(X(v),T);ctx.lineTo(X(v),h-B);ctx.stroke();}); ctx.setLineDash([]);
+    ctx.strokeStyle="#2a3550"; ctx.beginPath(); ctx.moveTo(L,h-B+.5); ctx.lineTo(w-R,h-B+.5); ctx.stroke();
+    ctx.fillStyle="#8492aa"; ctx.font="11px JetBrains Mono,monospace"; ctx.textAlign="center";
+    const q=sig2(p.u), U=UNIT();
+    [-3,-2,-1,0,1,2,3].forEach(k=>{const v=p.Z+k*p.u, x=X(v); if(x<L+20||x>w-R-20)return; if(w<480&&Math.abs(k)%2===1&&k!==0)return;
+      ctx.fillText(fmt(v,q.d+(k===0?0:0)),x,h-B+15);});
+    ctx.fillStyle="#ffcf6b"; ctx.textAlign="left"; ctx.fillText(`±u(Z) = ±${fmt(q.val,q.d)} ${U}`,L+4,T+10);
+    let inside=0; for(const z of samples) if(Math.abs(z-p.Z)<=p.u) inside++;
+    ctx.textAlign="right"; ctx.fillStyle="#cbd5e5"; ctx.fillText(`落在 ±u 內：${(inside/N*100).toFixed(1)} %`,w-R-4,T+10);
+  }
+
+  function drawTri(){
+    const c=$("cvTri"); if(!c.clientWidth) return; const {ctx,w,h}=fit(c); ctx.clearRect(0,0,w,h);
+    const p=prop(st.op,st.X,st.uX,st.Y,st.uY), a=p.a, b=p.b, hyp=Math.hypot(a,b); if(!(hyp>0))return;
+    const md=isMD(st.op), lab=v=>md?pct(v):g(v,3)+" "+(st.custom?"":st.xu);
+    const room=Math.min(w-170,(h-50)*1.0), s=room/Math.max(a,b,1e-30)*0.9;
+    const ox=50, oy=h-28, ax=ox+a*s, by=oy-b*s;
+    ctx.lineWidth=5; ctx.lineCap="round";
+    ctx.strokeStyle="#6fa8ff"; ctx.beginPath(); ctx.moveTo(ox,oy); ctx.lineTo(ax,oy); ctx.stroke();
+    ctx.strokeStyle="#b18cff"; ctx.beginPath(); ctx.moveTo(ax,oy); ctx.lineTo(ax,by); ctx.stroke();
+    ctx.strokeStyle="#7dffc4"; ctx.beginPath(); ctx.moveTo(ox,oy); ctx.lineTo(ax,by); ctx.stroke();
+    ctx.lineWidth=1; ctx.strokeStyle="#5b6880"; ctx.strokeRect(ax-10,oy-10,10,10);
+    ctx.font="12px JetBrains Mono,monospace"; ctx.textAlign="center";
+    ctx.fillStyle="#6fa8ff"; ctx.fillText((md?"u_r(X) = ":"u(X) = ")+lab(a),(ox+ax)/2,oy+18);
+    ctx.textAlign="left"; ctx.fillStyle="#b18cff"; ctx.fillText((md?"u_r(Y) = ":"u(Y) = ")+lab(b),Math.min(ax+8,w-150),(oy+by)/2+4);
+    ctx.fillStyle="#7dffc4"; const mx=(ox+ax)/2, my=(oy+by)/2, hl=Math.hypot(ax-ox,oy-by)||1, nx=-(oy-by)/hl, ny=-(ax-ox)/hl; ctx.textAlign="right";
+    ctx.textAlign="left"; ctx.fillText((md?"斜邊 u_r(Z) = ":"斜邊 u(Z) = ")+lab(hyp),8,Math.max(16,by+4));
+  }
+
+  /* ---------------- 模式 ② 蘋果 ---------------- */
+  let Dl=1, nA=2;
+  document.querySelectorAll("#delChips button").forEach(b=>b.onclick=()=>{Dl=+b.dataset.d;document.querySelectorAll("#delChips button").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));updA();});
+  $("sNA").oninput=e=>{nA=+e.target.value;updA();};
+  function updA(){
+    const uB=Dl*K, qB=sig2(uB), uSep=uB*Math.sqrt(nA), qS=sig2(uSep);
+    const sepVal=871, tog=872;
+    $("vDel").textContent=Dl+" g"; $("vNA").textContent=nA+" 份";
+    $("aUB").innerHTML=`${uB.toPrecision(4)} → ${fmt(qB.val,qB.d)} <span class="u">g</span>`;
+    $("aUsep").innerHTML=`${uSep.toPrecision(4)} → ${fmt(qS.val,qS.d)} <span class="u">g</span>`;
+    $("aSepK").textContent=nA===2?"分開秤：(263 g) + (608 g)":`分開秤：把 871 g 的水果分成 ${nA} 份各秤一次再相加`;
+    $("aSep").textContent=`(${fmt(sepVal,qS.d)} ± ${fmt(qS.val,qS.d)}) g`;
+    $("aTog").textContent=`(${fmt(tog,qB.d)} ± ${fmt(qB.val,qB.d)}) g`;
+    $("stepsApple").innerHTML=`<div>① 每次讀數的 B 類不確定度</div><div class="f">u_B = Δ ÷ (2√3) = ${Dl} ÷ 3.4641 = ${uB.toPrecision(4)} → <b>${fmt(qB.val,qB.d)}</b> g</div>
+      <div>② 分開秤 ${nA} 次再相加（和的公式）</div><div class="f">u = √(${Array(Math.min(nA,4)).fill(fmt(qB.val,qB.d)+"²").join(" + ")}${nA>4?" + …":""}) = u_B√${nA} = ${uSep.toPrecision(4)} → <b>${fmt(qS.val,qS.d)}</b> g</div>
+      <div>③ 一起秤只讀一次</div><div class="f">u = u_B = <b>${fmt(qB.val,qB.d)}</b> g，是分開秤的 1／√${nA} = ${(1/Math.sqrt(nA)).toFixed(2)} 倍</div>`;
+    $("msgApple").textContent=nA===1?"只秤一份時兩種方法一樣。":`分開秤 ${nA} 次，u 是一起秤的 √${nA} ≈ ${Math.sqrt(nA).toFixed(2)} 倍，一起秤的測量品質較好。`;
+    redraw();
+  }
+  function drawApple(){
+    const c=$("cvApple"); if(!c.clientWidth) return; const {ctx,w,h}=fit(c); ctx.clearRect(0,0,w,h);
+    const uB=Dl*K, uSep=uB*Math.sqrt(nA), span=Math.max(3,uSep*4.5), lo=871.5-span, hi=871.5+span;
+    const L=16,R=16, X=v=>L+(v-lo)/(hi-lo)*(w-L-R);
+    const rows=[{y:70,v:871,u:uSep,c:"#6fa8ff",t:nA===2?"分開秤再相加":"分開秤 "+nA+" 份再相加"},{y:150,v:872,u:uB,c:"#7dffc4",t:"一起秤一次"}];
+    ctx.font="13px Noto Sans TC,sans-serif";
+    rows.forEach(r=>{
+      ctx.fillStyle=r.c+"33"; ctx.fillRect(X(r.v-r.u),r.y-14,X(r.v+r.u)-X(r.v-r.u),28);
+      ctx.strokeStyle=r.c; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(X(r.v-r.u),r.y); ctx.lineTo(X(r.v+r.u),r.y); ctx.stroke();
+      [r.v-r.u,r.v+r.u].forEach(v=>{ctx.beginPath();ctx.moveTo(X(v),r.y-9);ctx.lineTo(X(v),r.y+9);ctx.stroke();});
+      ctx.fillStyle=r.c; ctx.beginPath(); ctx.arc(X(r.v),r.y,6,0,Math.PI*2); ctx.fill();
+      ctx.textAlign="left"; ctx.fillText(r.t,L+2,r.y-24);
+      const q=sig2(r.u); ctx.font="12px JetBrains Mono,monospace"; ctx.textAlign="right";
+      ctx.fillText(`±${fmt(q.val,q.d)} g`,w-R-2,r.y-24); ctx.font="13px Noto Sans TC,sans-serif";
+    });
+    const ay=h-34; ctx.strokeStyle="#2a3550"; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(L,ay); ctx.lineTo(w-R,ay); ctx.stroke();
+    ctx.fillStyle="#8492aa"; ctx.font="11px JetBrains Mono,monospace"; ctx.textAlign="center";
+    const step=span>6?2:span>2.5?1:0.5;
+    for(let v=Math.ceil(lo/step)*step;v<=hi;v+=step){const x=X(v);ctx.beginPath();ctx.moveTo(x,ay);ctx.lineTo(x,ay+5);ctx.stroke();
+      if(w>480||Math.abs(v/step)%2===0)ctx.fillText(String(Number(v.toFixed(1))),x,ay+18);}
+    ctx.textAlign="right"; ctx.fillText("質量 (g)",w-R,ay-6);
+  }
+  function drawN(){
+    const c=$("cvN"); if(!c.clientWidth) return; const {ctx,w,h}=fit(c); ctx.clearRect(0,0,w,h);
+    const uB=Dl*K, nmax=12, ymax=uB*Math.sqrt(nmax)*1.1, L=46,R=12,T=12,B=28;
+    const X=n=>L+(n-0.5)/nmax*(w-L-R), Y=v=>h-B-v/ymax*(h-B-T), bw=(w-L-R)/nmax*0.6;
+    ctx.strokeStyle="#2a3550"; ctx.beginPath(); ctx.moveTo(L,T); ctx.lineTo(L,h-B); ctx.lineTo(w-R,h-B); ctx.stroke();
+    for(let n=1;n<=nmax;n++){const v=uB*Math.sqrt(n); ctx.fillStyle=n===nA?"#6fa8ff":"rgba(111,168,255,.35)"; ctx.fillRect(X(n)-bw/2,Y(v),bw,h-B-Y(v));
+      ctx.fillStyle="#8492aa"; ctx.font="11px JetBrains Mono,monospace"; ctx.textAlign="center"; ctx.fillText(n,X(n),h-B+15);}
+    ctx.strokeStyle="#7dffc4"; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(L,Y(uB)); ctx.lineTo(w-R,Y(uB)); ctx.stroke(); ctx.lineWidth=1;
+    ctx.fillStyle="#8492aa"; ctx.textAlign="right"; [0,0.5,1].forEach(f=>{const v=ymax*f/1.1*1;ctx.fillText(g(v,2),L-5,Y(v)+4);});
+    ctx.textAlign="left"; ctx.fillText("u (g)",L+4,T+8); ctx.textAlign="right"; ctx.fillText("份數 n",w-R,h-B-6);
+  }
+
+  /* ---------------- 模式 ③ 練習 ---------------- */
+  const BANK=[
+    ()=>{const a=rnd(100+Math.random()*400,1),b=rnd(50+Math.random()*300,1),ua=rnd(0.1+Math.random()*0.5,2),ub=rnd(0.1+Math.random()*0.5,2);
+      return {op:"add",X:a,uX:ua,Y:b,uY:ub,u:"g",xu:"g",yu:"g",t:`兩杯水的質量 (${a.toFixed(1)} ± ${ua}) g 與 (${b.toFixed(1)} ± ${ub}) g，倒在一起的總質量 Z = X + Y`};},
+    ()=>{const a=rnd(30+Math.random()*60,2),b=rnd(10+Math.random()*15,2),ua=rnd(0.05+Math.random()*0.2,2),ub=rnd(0.05+Math.random()*0.2,2);
+      return {op:"sub",X:a,uX:ua,Y:b,uY:ub,u:"cm",xu:"cm",yu:"cm",t:`彈簧伸長後長度 (${a.toFixed(2)} ± ${ua}) cm，原長 (${b.toFixed(2)} ± ${ub}) cm，伸長量 Z = X − Y`};},
+    ()=>{const a=rnd(8+Math.random()*20,2),b=rnd(5+Math.random()*20,2),ua=rnd(0.05+Math.random()*0.2,2),ub=rnd(0.05+Math.random()*0.2,2);
+      return {op:"mul",X:a,uX:ua,Y:b,uY:ub,u:"cm²",xu:"cm",yu:"cm",t:`長方形卡片長 (${a.toFixed(2)} ± ${ua}) cm、寬 (${b.toFixed(2)} ± ${ub}) cm，面積 Z = X × Y`};},
+    ()=>{const a=rnd(50+Math.random()*150,1),b=rnd(5+Math.random()*20,2),ua=rnd(0.1+Math.random()*0.4,2),ub=rnd(0.05+Math.random()*0.25,2);
+      return {op:"div",X:a,uX:ua,Y:b,uY:ub,u:"m/s",xu:"m",yu:"s",t:`跑了 (${a.toFixed(1)} ± ${ua}) m，花了 (${b.toFixed(2)} ± ${ub}) s，平均速率 Z = X ÷ Y`};},
+    ()=>{const a=rnd(20+Math.random()*80,2),b=rnd(5+Math.random()*30,2),ua=rnd(0.05+Math.random()*0.3,2),ub=rnd(0.05+Math.random()*0.3,2);
+      return {op:"div",X:a,uX:ua,Y:b,uY:ub,u:"g/cm³",xu:"g",yu:"cm³",t:`金屬塊質量 (${a.toFixed(2)} ± ${ua}) g、體積 (${b.toFixed(2)} ± ${ub}) cm³，密度 Z = X ÷ Y`};}
+  ];
+  let QZ=null, score=[0,0], qi=0;
+  function newQ(){QZ=BANK[qi%BANK.length](); qi++; $("quizQ").innerHTML=QZ.t.replace(/Z = [^，]*$/,m=>`<b>${m}</b>`)+"，求 u(Z) 與結果。";
+    ["qU","qZ"].forEach(id=>$(id).value=""); ["mU","mZ"].forEach(id=>{$(id).textContent="";$(id).className="mk";});
+    $("qSolText").hidden=true; $("qSol").textContent="看解答";
+    const p=prop(QZ.op,QZ.X,QZ.uX,QZ.Y,QZ.uY), q=sig2(p.u); QZ.ans={u:fmt(q.val,q.d),z:fmt(p.Z,q.d),p,q};
+    const s=isMD(QZ.op)?`<div class="f">u_r(X) = ${QZ.uX} ÷ ${QZ.X} = ${pct(p.a)}，u_r(Y) = ${QZ.uY} ÷ ${QZ.Y} = ${pct(p.b)}</div><div class="f">u_r(Z) = √(${pct(p.a)}² + ${pct(p.b)}²) = ${pct(p.ur)}</div><div class="f">Z = ${g(p.Z,7)}，u(Z) = ${pct(p.ur)} × ${g(Math.abs(p.Z),6)} = ${g(p.u,5)} → <b>${QZ.ans.u}</b></div>`
+      :`<div class="f">Z = ${QZ.X} ${OPS[QZ.op].s} ${QZ.Y} = ${g(p.Z,7)}</div><div class="f">u(Z) = √(${QZ.uX}² + ${QZ.uY}²) = ${g(p.u,5)} → <b>${QZ.ans.u}</b></div>`;
+    $("qSolText").innerHTML=s+`<div class="f">結果：(${QZ.ans.z} ± ${QZ.ans.u}) ${QZ.u}</div>`;
+    $("quizScore").textContent=score[1]?`答對 ${score[0]}／${score[1]}`:"";
+  }
+  const same=(inp,ans)=>{const v=parseFloat(inp);return isFinite(v)&&Math.abs(v-parseFloat(ans))<1e-9*Math.max(1,Math.abs(v));};
+  function mark(id,ok){$(id).textContent=ok?"✓":"✗";$(id).className="mk "+(ok?"ok":"no");}
+  $("qChk").onclick=()=>{const a=same($("qU").value,QZ.ans.u), b=same($("qZ").value,QZ.ans.z); mark("mU",a); mark("mZ",b); score[1]++; if(a&&b)score[0]++; $("quizScore").textContent=`答對 ${score[0]}／${score[1]}`;};
+  $("qSol").onclick=()=>{const t=$("qSolText");t.hidden=!t.hidden;$("qSol").textContent=t.hidden?"看解答":"收起解答";};
+  $("qNew").onclick=newQ;
+  $("qGo").onclick=()=>{st={op:QZ.op,xn:"X",yn:"Y",xu:QZ.xu,yu:QZ.yu,zu:QZ.u,X:QZ.X,uX:QZ.uX,Y:QZ.Y,uY:QZ.uY,dX:2,X0:QZ.X,Y0:QZ.Y,uX0:QZ.uX,uY0:QZ.uY};
+    document.querySelectorAll("#presets button").forEach(b=>b.setAttribute("aria-pressed","false")); setOpBtns(); syncInputs(); resample(); setMode("calc"); upd();};
+
+  function redraw(){ if(mode==="calc"){drawHist();drawTri();} else if(mode==="apple"){drawApple();drawN();} }
+  window.addEventListener("resize",redraw);
+  setPre("apple"); updA(); newQ();
+})();
+</script>
+</body>
+</html>
