@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>因次分析求公式與一維原子鏈聲速</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070a12;--bg2:#0c111d;--panel:#111726;--panel2:#161d2e;--line:#222c42;--txt:#e8edf6;--muted:#8492aa;--dim:#5b6880;--acc:#43d6ff;--phos:#7dffc4;--amber:#ffcf6b;--red:#ff7a7a;--pt:#6fa8ff;--vio:#b18cff}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--txt);font-family:"Noto Sans TC",system-ui,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
+body{padding:clamp(12px,2.2vw,28px);background:radial-gradient(900px 500px at 80% -10%,rgba(67,214,255,.08),transparent 60%),var(--bg)}
+.wrap{max-width:1180px;margin:0 auto}
+.eyebrow{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.2em;color:var(--acc);margin-bottom:6px}
+h1{font-size:clamp(22px,3.2vw,34px);line-height:1.25}
+.lede{color:var(--muted);max-width:80ch;margin-top:6px;font-size:15px}
+.lede strong{color:var(--txt)}
+.modebar{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.modebar button{padding:8px 14px;font-size:14px}
+.modebar button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#04121a;font-weight:700}
+.grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:16px;margin-top:14px}
+@media(max-width:880px){.grid{grid-template-columns:minmax(0,1fr)}}
+.col{display:flex;flex-direction:column;gap:16px;min-width:0}
+.card{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:16px;overflow:hidden;min-width:0}
+.pad{padding:14px 16px}
+.head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;padding:12px 16px 4px}
+.head .t{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.14em;color:var(--dim)}
+.head .n{font-size:12.5px;color:var(--muted)}
+.box{margin:6px 14px 12px;border-radius:10px;overflow:hidden;border:1px solid #1b2336;background:#04060b}
+canvas{display:block;width:100%}
+#cvDrop{height:330px}
+#cvTT{height:220px}
+#cvChain{height:190px}
+#cvXT{height:230px}
+@media(max-width:560px){#cvDrop{height:290px}#cvChain{height:170px}}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);padding:0 16px 12px}
+.legend i{display:inline-block;width:14px;height:4px;border-radius:2px;vertical-align:middle;margin-right:5px}
+.ro-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border-radius:12px;overflow:hidden;margin-bottom:12px}
+.ro{background:var(--panel2);padding:9px 12px;min-width:0}
+.ro .k{font-size:11.5px;color:var(--muted)}
+.ro .v{font-family:"JetBrains Mono",monospace;font-weight:700;font-size:17px;margin-top:2px;line-height:1.25;overflow-wrap:anywhere}
+.ro .u{font-size:12px;color:var(--dim);font-weight:400}
+.ro.big{grid-column:1/-1;background:linear-gradient(120deg,rgba(125,255,196,.10),rgba(67,214,255,.04))}
+.ro.big .v{font-size:23px;color:var(--phos)}
+.ctl{margin-bottom:12px}
+.ctl .row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:5px;gap:8px}
+.ctl label,.ctl .lb{font-size:13.5px;font-weight:500}
+.ctl .val{font-family:"JetBrains Mono",monospace;font-size:13.5px;color:var(--acc);text-align:right}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;background:#26314a;border-radius:4px;outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid #0c1322;box-shadow:0 0 0 1px #fff;cursor:pointer}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid #0c1322;cursor:pointer}
+button{font-family:inherit;font-size:13px;font-weight:500;border:1px solid var(--line);background:var(--panel2);color:var(--txt);padding:7px 12px;border-radius:9px;cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:disabled{opacity:.4;cursor:default}
+button.primary{background:var(--phos);border-color:var(--phos);color:#05140d;font-weight:700}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin:2px 0 12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.chips button{padding:4px 10px;font-size:12.5px}
+.chips button[aria-pressed="true"]{border-color:var(--amber);color:var(--amber)}
+.formula{font-family:"JetBrains Mono",monospace;font-size:13.5px;color:var(--amber);background:#0a0f1a;border:1px solid var(--line);border-radius:9px;padding:8px 10px;margin-bottom:12px;overflow-wrap:anywhere}
+.bigf{font-family:"JetBrains Mono",monospace;font-size:clamp(22px,4.6vw,34px);text-align:center;padding:18px 8px 8px;letter-spacing:.02em}
+.bigf sup{font-size:.5em;color:var(--amber)}
+.bigf .q{color:var(--acc)}
+.exps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:8px 14px 14px}
+.exp{border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center;background:rgba(255,255,255,.015)}
+.exp .nm{font-size:13px;color:var(--muted)}
+.exp .nm b{color:var(--txt);font-family:"JetBrains Mono",monospace}
+.exp .val{font-family:"JetBrains Mono",monospace;font-size:22px;font-weight:700;color:var(--amber);margin:2px 0}
+.exp .pm{display:flex;gap:6px;justify-content:center}
+.exp .pm button{width:40px;padding:4px 0;font-size:18px;font-family:"JetBrains Mono",monospace}
+table.dim{width:100%;border-collapse:collapse;font-family:"JetBrains Mono",monospace;font-size:13.5px}
+table.dim th,table.dim td{border-top:1px solid var(--line);padding:6px 6px;text-align:center}
+table.dim th{color:var(--muted);font-weight:500;font-family:"Noto Sans TC",sans-serif;font-size:12.5px}
+table.dim td.ok{color:var(--phos)} table.dim td.no{color:var(--red)}
+.tblwrap{overflow-x:auto}
+.steps{font-size:13.5px;color:var(--txt);display:flex;flex-direction:column;gap:6px}
+.steps .f{font-family:"JetBrains Mono",monospace;font-size:13px;color:var(--amber);overflow-wrap:anywhere}
+.steps b{color:var(--acc);font-weight:700}
+.tips{font-size:13.5px;color:var(--muted);display:flex;flex-direction:column;gap:7px}
+.tips li{margin-left:18px}
+.tips strong{color:var(--txt)}
+.msg{margin:0 14px 12px;padding:8px 12px;border-radius:9px;font-size:13px;background:rgba(67,214,255,.08);border:1px solid rgba(67,214,255,.35);color:#cbeefa}
+.msg.warn{background:rgba(255,207,107,.08);border-color:rgba(255,207,107,.4);color:#ffe7b5}
+.msg.good{background:rgba(125,255,196,.08);border-color:rgba(125,255,196,.4);color:#d2ffe9}
+.src{font-size:12px;color:var(--dim);margin-top:14px}
+.opts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:10px}
+@media(max-width:560px){.opts{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.opts button{font-family:"JetBrains Mono",monospace;font-size:13.5px;padding:8px 2px}
+.opts button.ok{border-color:var(--phos);color:var(--phos)}
+.opts button.no{border-color:var(--red);color:var(--red)}
+.optout{font-size:13.5px;min-height:3.2em}
+.optout .f{font-family:"JetBrains Mono",monospace;color:var(--amber);overflow-wrap:anywhere}
+table.log{width:100%;border-collapse:collapse;font-family:"JetBrains Mono",monospace;font-size:12.5px}
+table.log th,table.log td{border-top:1px solid var(--line);padding:4px 5px;text-align:right}
+table.log th{color:var(--muted);font-weight:500;font-family:"Noto Sans TC",sans-serif}
+table.log td:first-child,table.log th:first-child{text-align:left}
+.logbox{max-height:200px;overflow:auto;margin-bottom:8px}
+sub,sup{line-height:0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">選修物理一 Ch01・1-3 物理量的因次</div>
+  <h1>因次分析求公式與一維原子鏈聲速</h1>
+  <p class="lede">力學量都可以用<strong>長度 L、時間 T、質量 M</strong> 三個因次表示。猜一個公式的樣子 c·H<sup>a</sup>m<sup>b</sup>g<sup>e</sup>，要求等號兩邊因次相同，就能解出指數；但前面的<strong>無因次常數 c</strong>，因次分析算不出來，要靠實驗或模擬去量。</p>
+
+  <div class="modebar" role="group" aria-label="模式">
+    <button type="button" data-mode="solve" aria-pressed="true">① 調指數：讓因次對上</button>
+    <button type="button" data-mode="drop" aria-pressed="false">② 自由落體量出 c</button>
+    <button type="button" data-mode="chain" aria-pressed="false">③ 範例 1-4：原子鏈的聲速</button>
+  </div>
+
+  <!-- ========== ① 解指數 ========== -->
+  <div class="grid" id="pSolve">
+    <div class="col">
+      <div class="card">
+        <div class="head"><span class="t">猜公式的樣子，調整指數</span><span class="n" id="probNote"></span></div>
+        <div class="pad" style="padding-bottom:0"><div class="chips" role="group" aria-label="問題">
+          <button type="button" data-prob="fall" aria-pressed="true">物體落下時間 T</button>
+          <button type="button" data-prob="chain" aria-pressed="false">原子鏈的聲速 v</button>
+          <button type="button" data-prob="pend" aria-pressed="false">單擺週期 T</button>
+        </div></div>
+        <div class="bigf" id="bigf"></div>
+        <div class="exps" id="exps"></div>
+        <div class="msg" id="msgSolve"></div>
+      </div>
+      <div class="card">
+        <div class="head"><span class="t">因次對帳：右邊每個量的因次 × 指數，加起來</span></div>
+        <div class="pad tblwrap"><table class="dim" id="dimTbl"></table></div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card pad">
+        <div class="steps" id="solveSteps"></div>
+        <div class="btns" style="margin-top:12px"><button type="button" id="btnShowSol">顯示解聯立過程</button><button type="button" id="btnResetExp">指數歸零</button></div>
+        <div class="steps" id="solveSol" hidden></div>
+      </div>
+      <div class="card pad">
+        <div class="lb" style="font-size:13.5px;font-weight:700;margin-bottom:6px">表 1-3 常見物理量的因次</div>
+        <div class="tblwrap"><table class="dim">
+          <tr><th>物理量</th><th>SI 單位</th><th>因次</th></tr>
+          <tr><td style="font-family:'Noto Sans TC'">時間</td><td>s</td><td>T</td></tr>
+          <tr><td style="font-family:'Noto Sans TC'">長度</td><td>m</td><td>L</td></tr>
+          <tr><td style="font-family:'Noto Sans TC'">速度</td><td>m/s</td><td>LT⁻¹</td></tr>
+          <tr><td style="font-family:'Noto Sans TC'">加速度</td><td>m/s²</td><td>LT⁻²</td></tr>
+          <tr><td style="font-family:'Noto Sans TC'">質量</td><td>kg</td><td>M</td></tr>
+          <tr><td style="font-family:'Noto Sans TC'">力</td><td>kg·m/s²</td><td>MLT⁻²</td></tr>
+          <tr><td style="font-family:'Noto Sans TC'">能量</td><td>kg·m²/s²</td><td>ML²T⁻²</td></tr>
+          <tr><td style="font-family:'Noto Sans TC'">彈力常數 k</td><td>N/m</td><td>MT⁻²</td></tr>
+        </table></div>
+      </div>
+      <div class="card pad">
+        <ul class="tips">
+          <li>L、M、T 三個因次各寫一條方程式，三個未知指數剛好<strong>唯一</strong>解出來。</li>
+          <li>落下時間的答案裡 m 的指數是 0：<strong>落下時間與質量無關</strong>，因次分析就能看出來。</li>
+          <li>角度 θ = S／r 是長度比長度，<strong>沒有因次</strong>；c 也是純數，所以因次分析無法決定 c，例如 T = c√(H/g) 的 c = √2 要去②量。</li>
+          <li>想一想：如果落下時間還可能和空氣阻力有關，多一個物理量時，三條方程式還夠不夠？</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== ② 自由落體 ========== -->
+  <div class="grid" id="pDrop" hidden>
+    <div class="col">
+      <div class="card">
+        <div class="head"><span class="t">同時放開兩顆質量不同的球</span><span class="n" id="dropNote"></span></div>
+        <div class="box"><canvas id="cvDrop" aria-label="自由落體動畫"></canvas></div>
+        <div class="msg" id="msgDrop">按「放手」開始；落地後會自動記錄一筆。</div>
+      </div>
+      <div class="card">
+        <div class="head"><span class="t">T 對 √(H/g) 作圖：斜率就是 c</span><span class="n" id="ttNote"></span></div>
+        <div class="box"><canvas id="cvTT" aria-label="T 對根號 H/g 的圖"></canvas></div>
+        <div class="legend"><span><i style="background:var(--phos)"></i>記錄的數據</span><span><i style="background:var(--amber)"></i>過原點最適直線</span></div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card pad">
+        <div class="ro-grid">
+          <div class="ro"><div class="k">落下高度 H</div><div class="v" id="roH">—</div></div>
+          <div class="ro"><div class="k">√(H/g)</div><div class="v" id="roSq">—</div></div>
+          <div class="ro"><div class="k">計時 T</div><div class="v" id="roT">—</div></div>
+          <div class="ro"><div class="k">兩球落地時間差</div><div class="v" id="roDt">—</div></div>
+          <div class="ro big"><div class="k">c = T ÷ √(H/g)</div><div class="v" id="roC">—</div></div>
+        </div>
+        <div class="ctl"><div class="row"><label for="sH">落下高度 H</label><span class="val" id="vH"></span></div><input type="range" id="sH" min="0.2" max="5" step="0.1" value="1.8"></div>
+        <div class="ctl"><div class="row"><label for="sM">右球質量 m（左球固定 0.1 kg）</label><span class="val" id="vM"></span></div><input type="range" id="sM" min="0.1" max="10" step="0.1" value="5"></div>
+        <div class="ctl"><div class="row"><span class="lb">在哪裡做實驗</span><span class="val" id="vG"></span></div>
+          <div class="chips" role="group" aria-label="重力加速度"><button type="button" data-g="9.8" aria-pressed="true">地球 9.8</button><button type="button" data-g="1.62" aria-pressed="false">月球 1.62</button><button type="button" data-g="3.71" aria-pressed="false">火星 3.71</button><button type="button" data-g="24.8" aria-pressed="false">木星 24.8</button></div></div>
+        <div class="btns"><button type="button" class="primary" id="btnDrop">放手</button><button type="button" id="btnAuto">自動做 6 筆</button><button type="button" id="btnClearDrop">清除記錄</button></div>
+        <div class="logbox"><table class="log" id="dropLog"><tr><th>#</th><th>H (m)</th><th>g (m/s²)</th><th>m (kg)</th><th>T (s)</th><th>c</th></tr></table></div>
+      </div>
+      <div class="card pad">
+        <ul class="tips">
+          <li>①解出 T = c√(H/g)，但 c 是多少？由 H = ½gT² 得 T = √(2H/g)，所以 <strong>c = √2 ≈ 1.414</strong>（公式 1.12）。</li>
+          <li>換高度、換星球、換質量，c 都一樣；兩顆球<strong>同時落地</strong>，和 m 的指數是 0 一致。</li>
+          <li>因次分析告訴我們「T 和 √(H/g) 成正比」，實驗告訴我們比例常數。</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== ③ 原子鏈 ========== -->
+  <div class="grid" id="pChain" hidden>
+    <div class="col">
+      <div class="card">
+        <div class="head"><span class="t">一維原子鏈：質量 m 的小球、間距 d、彈力常數 k</span><span class="n" id="chainNote"></span></div>
+        <div class="box"><canvas id="cvChain" aria-label="一維彈簧小球鏈"></canvas></div>
+        <div class="legend"><span><i style="background:var(--amber)"></i>手等速推第一顆球</span><span><i style="background:var(--phos)"></i>已經動起來的球（速度 ≥ 推速一半）</span><span><i style="background:var(--red)"></i>波前</span></div>
+        <div class="msg" id="msgChain">按「推第一顆球」，看壓縮波往右傳。</div>
+      </div>
+      <div class="card">
+        <div class="head"><span class="t">各球開始運動的時刻：位置 x 對時間 t</span><span class="n" id="xtNote"></span></div>
+        <div class="box"><canvas id="cvXT" aria-label="波前位置對時間圖"></canvas></div>
+        <div class="legend"><span><i style="background:var(--phos)"></i>第 n 顆球 x = nd、開始動的時刻</span><span><i style="background:var(--amber)"></i>斜率 = 預測 d√(k/m)</span><span><i style="background:var(--pt)"></i>最適直線（量到的波速）</span></div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card pad">
+        <div class="lb" style="font-size:13.5px;font-weight:700;margin-bottom:4px">範例 1-4（105 指考）</div>
+        <p class="q" style="font-size:13.5px;margin-bottom:8px">金屬原子視為質量 m 的小球，以間距 d 排成一直線，相鄰小球以彈力常數 k 的彈簧連結。下列何者可能為金屬中的聲速？點選項看因次。</p>
+        <div class="opts" id="opts"></div>
+        <div class="optout" id="optOut"><span style="color:var(--muted)">先由 F = kx 得 [k] = [F]／[x] = MLT⁻²／L = <b style="color:var(--amber)">MT⁻²</b>，再逐一檢查。</span></div>
+      </div>
+      <div class="card pad">
+        <div class="ro-grid">
+          <div class="ro"><div class="k">預測 d√(k/m)</div><div class="v" id="roPred">—</div></div>
+          <div class="ro"><div class="k">模擬量到的波速</div><div class="v" id="roMeas">—</div></div>
+          <div class="ro"><div class="k">時間 t</div><div class="v" id="roTime">—</div></div>
+          <div class="ro"><div class="k">波前到第幾顆</div><div class="v" id="roFront">—</div></div>
+          <div class="ro big"><div class="k">量到 ÷ 預測（無因次常數）</div><div class="v" id="roRatio">—</div></div>
+        </div>
+        <div class="ctl"><div class="row"><label for="sCm">小球質量 m</label><span class="val" id="vCm"></span></div><input type="range" id="sCm" min="0.05" max="2" step="0.05" value="0.2"></div>
+        <div class="ctl"><div class="row"><label for="sCk">彈力常數 k</label><span class="val" id="vCk"></span></div><input type="range" id="sCk" min="10" max="500" step="10" value="100"></div>
+        <div class="ctl"><div class="row"><label for="sCd">間距 d</label><span class="val" id="vCd"></span></div><input type="range" id="sCd" min="0.04" max="0.30" step="0.01" value="0.10"></div>
+        <div class="btns"><button type="button" class="primary" id="btnPush">推第一顆球</button><button type="button" id="btnChainReset">重設</button></div>
+        <div class="logbox"><table class="log" id="chainLog"><tr><th>#</th><th>m</th><th>k</th><th>d</th><th>預測</th><th>量到</th><th>比值</th></tr></table></div>
+      </div>
+      <div class="card pad">
+        <ul class="tips">
+          <li>只有 (A) d√(k/m) 的因次是 LT⁻¹。用①的「原子鏈的聲速」也能直接解出 v = c·d√(k/m)。</li>
+          <li>模擬量到的比值約 <strong>0.99</strong>，不管 m、k、d 怎麼改都一樣：這就是因次分析算不出的無因次常數（理論上長波極限剛好是 1，波前會稍微散開所以略小）。</li>
+          <li>m 變 4 倍，波速變一半；k 變 4 倍，波速變 2 倍；d 加倍，波速加倍。試試看。</li>
+          <li>換成真實的鋁：m ≈ 4.5 × 10⁻²⁶ kg、d ≈ 2.9 × 10⁻¹⁰ m，若 k 約 14 N/m，d√(k/m) ≈ 5 km/s，和鋁棒中的聲速同一個量級。</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <p class="src">來源：選修物理一 第 1 章 測量與不確定度 1-3 物理量的因次 p.18–20（表 1-3、公式 1.12、範例 1-4）。</p>
+</div>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
+const fmt=(x,n=3)=>Number.isFinite(x)?x.toFixed(n):"—";
+const SUP={"-":"⁻","0":"⁰","1":"¹","2":"²","3":"³","4":"⁴","5":"⁵","6":"⁶","7":"⁷","8":"⁸","9":"⁹","/":"ᐟ"};
+const frac=x=>{ if(Math.abs(x)<1e-9) return "0"; const s=x<0?"−":""; const a=Math.abs(x); return Number.isInteger(a)?s+a:s+(Math.round(a*2))+"/2"; };
+function dimStr(L,M,T){ // returns like MLT⁻²
+  const p=(sym,e)=>{ if(Math.abs(e)<1e-9) return ""; if(Math.abs(e-1)<1e-9) return sym; const t=(e<0?"-":"")+(Number.isInteger(Math.abs(e))?String(Math.abs(e)):(Math.round(Math.abs(e)*2))+"/2"); return sym+t.split("").map(c=>SUP[c]||c).join(""); };
+  const s=p("M",M)+p("L",L)+p("T",T); return s||"1（無因次）";
+}
+
+/* ---------- canvas helper ---------- */
+function setupCanvas(cv){
+  const dpr=Math.min(window.devicePixelRatio||1,2), r=cv.getBoundingClientRect();
+  cv.width=Math.max(10,Math.round(r.width*dpr)); cv.height=Math.max(10,Math.round(r.height*dpr));
+  const x=cv.getContext("2d"); x.setTransform(dpr,0,0,dpr,0,0); return {x,w:r.width,h:r.height};
+}
+
+/* ---------- modes ---------- */
+let mode="solve";
+$$(".modebar button").forEach(b=>b.onclick=()=>{
+  mode=b.dataset.mode; $$(".modebar button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));
+  $("#pSolve").hidden=mode!=="solve"; $("#pDrop").hidden=mode!=="drop"; $("#pChain").hidden=mode!=="chain";
+  drawAll();
+});
+
+/* =================== ① 解指數 =================== */
+const PROBS={
+  fall:{lhs:"T",lhsName:"落下時間",target:[0,0,1],note:"從高 H 處靜止放下，落地需時 T",
+    vars:[{s:"H",n:"高度",d:[1,0,0]},{s:"m",n:"質量",d:[0,1,0]},{s:"g",n:"重力加速度",d:[1,0,-2]}],ans:[.5,0,-.5],
+    result:"T = c·√(H/g)，與 m 無關"},
+  chain:{lhs:"v",lhsName:"聲速",target:[1,0,-1],note:"質量 m、間距 d、彈力常數 k 的一維小球鏈",
+    vars:[{s:"d",n:"間距",d:[1,0,0]},{s:"k",n:"彈力常數",d:[0,1,-2]},{s:"m",n:"質量",d:[0,1,0]}],ans:[1,.5,-.5],
+    result:"v = c·d√(k/m)，就是範例 1-4 的 (A)"},
+  pend:{lhs:"T",lhsName:"單擺週期",target:[0,0,1],note:"擺長 ℓ、擺錘質量 m、重力加速度 g",
+    vars:[{s:"ℓ",n:"擺長",d:[1,0,0]},{s:"m",n:"擺錘質量",d:[0,1,0]},{s:"g",n:"重力加速度",d:[1,0,-2]}],ans:[.5,0,-.5],
+    result:"T = c·√(ℓ/g)，與 m 無關（實驗得 c = 2π）"}
+};
+let prob="fall", ex=[0,0,0], showSol=false;
+const DN=["L","M","T"];
+function renderSolve(){
+  const P=PROBS[prob];
+  $("#probNote").textContent=P.note;
+  const supE=e=>`<sup>${frac(e)}</sup>`;
+  $("#bigf").innerHTML=`${P.lhs} = <span class="q">c</span> · `+P.vars.map((v,i)=>`${v.s}${supE(ex[i])}`).join(" · ");
+  $("#exps").innerHTML=P.vars.map((v,i)=>`<div class="exp"><div class="nm"><b>${v.s}</b> 的指數</div><div class="val">${frac(ex[i])}</div><div class="pm"><button type="button" data-i="${i}" data-d="-0.5" aria-label="${v.s} 指數減 1/2">−</button><button type="button" data-i="${i}" data-d="0.5" aria-label="${v.s} 指數加 1/2">+</button></div></div>`).join("");
+  $$("#exps button").forEach(b=>b.onclick=()=>{const i=+b.dataset.i; ex[i]=Math.max(-2,Math.min(2,ex[i]+Number(b.dataset.d))); renderSolve();});
+  const tot=[0,1,2].map(k=>P.vars.reduce((a,v,i)=>a+v.d[k]*ex[i],0));
+  const okAll=tot.every((t,k)=>Math.abs(t-P.target[k])<1e-9);
+  let h=`<tr><th></th>${P.vars.map(v=>`<th>${v.s}：${dimStr(...v.d)}</th>`).join("")}<th>右邊合計</th><th>左邊 ${P.lhs}：${dimStr(...P.target)}</th></tr>`;
+  [0,1,2].forEach(k=>{ const ok=Math.abs(tot[k]-P.target[k])<1e-9;
+    h+=`<tr><th>${DN[k]} 的次方</th>${P.vars.map((v,i)=>`<td>${frac(v.d[k])} × ${frac(ex[i])}</td>`).join("")}<td class="${ok?"ok":"no"}">${frac(tot[k])}</td><td>${frac(P.target[k])} ${ok?"✓":"✗"}</td></tr>`; });
+  $("#dimTbl").innerHTML=h;
+  const m=$("#msgSolve");
+  if(okAll){m.className="msg good"; m.textContent=`三個因次都對上了！${P.result}。`;}
+  else{const bad=[0,1,2].filter(k=>Math.abs(tot[k]-P.target[k])>1e-9).map(k=>DN[k]); m.className="msg warn"; m.textContent=`右邊的 ${bad.join("、")} 次方還和左邊不同，繼續調整指數。`;}
+  const [a,b,e]=["a","b","e"], vs=P.vars;
+  const eqs=[0,1,2].map(k=>{const terms=vs.map((v,i)=>v.d[k]?`${v.d[k]===1?"":v.d[k]===-1?"−":frac(v.d[k])}${["a","b","e"][i]}`:"").filter(Boolean);
+    return `${DN[k]}：${terms.length?terms.join(" + ").replace(/\+ −/g,"− "):"0"} = ${frac(P.target[k])}`;});
+  $("#solveSteps").innerHTML=`<div>設 ${P.lhs} = c · ${vs.map((v,i)=>`${v.s}<sup>${["a","b","e"][i]}</sup>`).join(" · ")}，等號兩邊每個因次的次方要相等：</div>`+eqs.map(q=>`<div class="f">${q}</div>`).join("");
+  const sol=P.ans;
+  $("#solveSol").hidden=!showSol;
+  $("#solveSol").innerHTML=`<div style="margin-top:6px">解聯立：</div>`+
+    (prob==="chain"
+      ?`<div class="f">L：a = 1</div><div class="f">T：−2b = −1 → b = 1/2</div><div class="f">M：b + e = 0 → e = −1/2</div>`
+      :`<div class="f">M：b = 0（${vs[1].s} 不出現）</div><div class="f">T：−2e = 1 → e = −1/2</div><div class="f">L：a + e = 0 → a = 1/2</div>`)+
+    `<div>所以 <b>${P.result}</b>。c 是無因次常數，要由實驗決定。</div>`;
+  $("#btnShowSol").textContent=showSol?"隱藏解聯立過程":"顯示解聯立過程";
+}
+$$("[data-prob]").forEach(b=>b.onclick=()=>{prob=b.dataset.prob; ex=[0,0,0]; showSol=false; $$("[data-prob]").forEach(x=>x.setAttribute("aria-pressed",String(x===b))); renderSolve();});
+$("#btnShowSol").onclick=()=>{showSol=!showSol; renderSolve();};
+$("#btnResetExp").onclick=()=>{ex=[0,0,0]; renderSolve();};
+renderSolve();
+
+/* =================== ② 自由落體 =================== */
+let g=9.8, H=1.8, M2=5, drop=null, dropLog=[], autoN=0;
+function syncDrop(){
+  H=+$("#sH").value; M2=+$("#sM").value;
+  $("#vH").textContent=H.toFixed(1)+" m"; $("#vM").textContent=M2.toFixed(1)+" kg"; $("#vG").textContent="g = "+g+" m/s²";
+  $("#roH").innerHTML=H.toFixed(2)+' <span class="u">m</span>'; $("#roSq").innerHTML=Math.sqrt(H/g).toFixed(4)+' <span class="u">s</span>';
+  $("#dropNote").textContent=`g = ${g} m/s²`;
+}
+["#sH","#sM"].forEach(id=>$(id).oninput=()=>{if(!drop||drop.done){drop=null;} syncDrop(); drawDrop();});
+$$("[data-g]").forEach(b=>b.onclick=()=>{g=+b.dataset.g; $$("[data-g]").forEach(x=>x.setAttribute("aria-pressed",String(x===b))); drop=null; syncDrop(); drawDrop();});
+function startDrop(){ drop={t:0,done:false,T:Math.sqrt(2*H/g),H,g,m:M2}; last=performance.now(); loop(); $("#msgDrop").className="msg"; $("#msgDrop").textContent="下落中…"; }
+$("#btnDrop").onclick=()=>{autoN=0; startDrop();};
+$("#btnAuto").onclick=()=>{autoN=6; nextAuto();};
+function nextAuto(){
+  if(autoN<=0) return; autoN--;
+  const Hs=[0.4,0.9,1.6,2.5,3.6,4.9], gs=[9.8,1.62,3.71,24.8,9.8,1.62];
+  const i=5-autoN; $("#sH").value=Hs[i]; $("#sM").value=(1+i*1.7).toFixed(1); g=gs[i];
+  $$("[data-g]").forEach(x=>x.setAttribute("aria-pressed",String(+x.dataset.g===g)));
+  syncDrop(); startDrop();
+}
+$("#btnClearDrop").onclick=()=>{dropLog=[]; renderDropLog(); drawTT(); $("#roC").textContent="—"; $("#roT").textContent="—"; $("#roDt").textContent="—";};
+function finishDrop(){
+  const T=drop.T, c=T/Math.sqrt(drop.H/drop.g);
+  dropLog.push({H:drop.H,g:drop.g,m:drop.m,T,c});
+  $("#roT").innerHTML=T.toFixed(4)+' <span class="u">s</span>'; $("#roC").textContent=c.toFixed(4)+"  （√2 = 1.4142）"; $("#roDt").innerHTML='0.0000 <span class="u">s（同時落地）</span>';
+  $("#msgDrop").className="msg good"; $("#msgDrop").textContent=`T = ${T.toFixed(3)} s，T ÷ √(H/g) = ${c.toFixed(4)} ≈ √2。兩顆球（0.1 kg 與 ${drop.m.toFixed(1)} kg）同時落地。`;
+  renderDropLog(); drawTT();
+  if(autoN>0) setTimeout(nextAuto,350);
+}
+function renderDropLog(){
+  $("#dropLog").innerHTML=`<tr><th>#</th><th>H (m)</th><th>g (m/s²)</th><th>m (kg)</th><th>T (s)</th><th>c</th></tr>`+dropLog.map((r,i)=>`<tr><td>${i+1}</td><td>${r.H.toFixed(2)}</td><td>${r.g}</td><td>${r.m.toFixed(1)}</td><td>${r.T.toFixed(4)}</td><td>${r.c.toFixed(4)}</td></tr>`).join("");
+}
+function drawDrop(){
+  const {x,w,h}=setupCanvas($("#cvDrop"));
+  x.fillStyle="#04060b"; x.fillRect(0,0,w,h);
+  const top=26, bot=h-30, Hmax=5, sc=(bot-top)/Hmax, y0=bot-H*sc;
+  // ruler
+  x.strokeStyle="#26314a"; x.fillStyle="#5b6880"; x.font="11px JetBrains Mono"; x.textAlign="right";
+  for(let k=0;k<=5;k++){const yy=bot-k*sc; x.beginPath(); x.moveTo(44,yy); x.lineTo(w-12,yy); x.stroke(); x.fillText(k+" m",40,yy+4);}
+  // ground
+  x.fillStyle="#1d2638"; x.fillRect(0,bot,w,h-bot);
+  // release line
+  x.strokeStyle="rgba(255,207,107,.6)"; x.setLineDash([5,4]); x.beginPath(); x.moveTo(50,y0); x.lineTo(w-12,y0); x.stroke(); x.setLineDash([]);
+  x.fillStyle="#ffcf6b"; x.textAlign="left"; x.fillText("H = "+H.toFixed(2)+" m",50,y0-6);
+  const t=drop?Math.min(drop.t,drop.T):0, H0=drop?drop.H:H, gg=drop?drop.g:g;
+  const fallen=Math.min(H0,0.5*gg*t*t), yb=bot-(H0-fallen)*sc;
+  const cx1=w*0.42, cx2=w*0.68;
+  const r1=7, r2=7+Math.cbrt((drop?drop.m:M2)/0.1)*2.4;
+  // trail marks every 0.1 s
+  if(drop){x.fillStyle="rgba(125,255,196,.35)"; for(let tt=0.1;tt<t;tt+=0.1){const yy=bot-(H0-Math.min(H0,0.5*gg*tt*tt))*sc; x.fillRect(cx1-r1-14,yy-1,8,2); x.fillRect(cx2+r2+6,yy-1,8,2);}}
+  x.fillStyle="#6fa8ff"; x.beginPath(); x.arc(cx1,yb-r1,r1,0,7); x.fill();
+  x.fillStyle="#b18cff"; x.beginPath(); x.arc(cx2,yb-r2,r2,0,7); x.fill();
+  x.fillStyle="#8492aa"; x.textAlign="center"; x.font="12px Noto Sans TC";
+  x.fillText("0.1 kg",cx1,bot+18); x.fillText((drop?drop.m:M2).toFixed(1)+" kg",cx2,bot+18);
+  x.textAlign="right"; x.fillStyle="#e8edf6"; x.font="bold 15px JetBrains Mono";
+  x.fillText("t = "+t.toFixed(3)+" s",w-14,18);
+}
+function drawTT(){
+  const {x,w,h}=setupCanvas($("#cvTT"));
+  x.fillStyle="#04060b"; x.fillRect(0,0,w,h);
+  const L=46,R=w-14,T=14,B=h-34;
+  const xmax=Math.max(1.0,...dropLog.map(r=>Math.sqrt(r.H/r.g)*1.15)), ymax=xmax*1.5;
+  const px=v=>L+(R-L)*v/xmax, py=v=>B-(B-T)*v/ymax;
+  x.strokeStyle="#26314a"; x.fillStyle="#5b6880"; x.font="11px JetBrains Mono"; x.textAlign="center";
+  for(let i=0;i<=4;i++){const v=xmax*i/4; x.beginPath(); x.moveTo(px(v),T); x.lineTo(px(v),B); x.stroke(); x.fillText(v.toFixed(2),px(v),B+14);}
+  x.textAlign="right"; for(let i=0;i<=4;i++){const v=ymax*i/4; x.beginPath(); x.moveTo(L,py(v)); x.lineTo(R,py(v)); x.stroke(); x.fillText(v.toFixed(2),L-4,py(v)+4);}
+  x.fillStyle="#8492aa"; x.textAlign="center"; x.font="12px Noto Sans TC"; x.fillText("√(H/g)  (s)",(L+R)/2,h-4);
+  x.save(); x.translate(12,(T+B)/2); x.rotate(-Math.PI/2); x.fillText("T (s)",0,0); x.restore();
+  if(dropLog.length){
+    const sxy=dropLog.reduce((a,r)=>a+Math.sqrt(r.H/r.g)*r.T,0), sxx=dropLog.reduce((a,r)=>a+r.H/r.g,0), k=sxy/sxx;
+    x.strokeStyle="#ffcf6b"; x.lineWidth=2; x.beginPath(); x.moveTo(px(0),py(0)); x.lineTo(px(xmax),py(k*xmax)); x.stroke(); x.lineWidth=1;
+    x.fillStyle="#7dffc4"; dropLog.forEach(r=>{x.beginPath(); x.arc(px(Math.sqrt(r.H/r.g)),py(r.T),4.5,0,7); x.fill();});
+    $("#ttNote").textContent=`${dropLog.length} 筆・斜率 c = ${k.toFixed(4)}`;
+  }else $("#ttNote").textContent="還沒有數據";
+}
+
+/* =================== ③ 原子鏈 =================== */
+const N=32;
+let cm=.2, ck=100, cd=.1, ch=null;
+function syncChain(){
+  cm=+$("#sCm").value; ck=+$("#sCk").value; cd=+$("#sCd").value;
+  $("#vCm").textContent=cm.toFixed(2)+" kg"; $("#vCk").textContent=ck+" N/m"; $("#vCd").textContent=cd.toFixed(2)+" m";
+  const c=cd*Math.sqrt(ck/cm);
+  $("#roPred").innerHTML=c.toFixed(3)+' <span class="u">m/s</span>';
+  $("#chainNote").textContent=`N = ${N} 顆・鏈長 ${((N-1)*cd).toFixed(2)} m`;
+}
+function resetChain(){
+  syncChain();
+  const c=cd*Math.sqrt(ck/cm), w=Math.sqrt(ck/cm);
+  ch={u:new Float64Array(N),v:new Float64Array(N),a:new Float64Array(N),t:0,tn:new Array(N).fill(null),running:false,done:false,c,w,v0:0.08*c,dt:0.02/w,front:0};
+  ch.tn[0]=0;
+  ["#roMeas","#roRatio"].forEach(id=>$(id).textContent="—"); $("#roTime").textContent="0.000 s"; $("#roFront").textContent="—";
+  $("#msgChain").className="msg"; $("#msgChain").textContent="按「推第一顆球」，看壓縮波往右傳。";
+}
+["#sCm","#sCk","#sCd"].forEach(id=>$(id).oninput=()=>{resetChain(); drawChain(); drawXT();});
+$("#btnChainReset").onclick=()=>{resetChain(); drawChain(); drawXT();};
+$("#btnPush").onclick=()=>{resetChain(); ch.running=true; last=performance.now(); loop(); $("#msgChain").textContent="手以等速推第一顆球，壓縮一格一格往右傳……";};
+function accChain(){
+  const u=ch.u,a=ch.a,q=ck/cm;
+  for(let i=1;i<N-1;i++) a[i]=q*(u[i+1]-2*u[i]+u[i-1]);
+  a[N-1]=q*(u[N-2]-u[N-1]); a[0]=0;
+}
+function stepChain(simDt){
+  const n=Math.max(1,Math.ceil(simDt/ch.dt)), dt=simDt/n;
+  for(let s=0;s<n;s++){
+    for(let i=1;i<N;i++){ch.v[i]+=.5*dt*ch.a[i]; ch.u[i]+=dt*ch.v[i];}
+    ch.t+=dt; ch.u[0]=ch.v0*ch.t; ch.v[0]=ch.v0; accChain();
+    for(let i=1;i<N;i++){ch.v[i]+=.5*dt*ch.a[i]; if(ch.tn[i]===null&&ch.v[i]>=ch.v0/2){ch.tn[i]=ch.t; ch.front=i;}}
+  }
+}
+function fitChain(){
+  const pts=[]; for(let i=3;i<N;i++) if(ch.tn[i]!==null) pts.push([ch.tn[i],i*cd]);
+  if(pts.length<4) return null;
+  const n=pts.length, mx=pts.reduce((a,p)=>a+p[0],0)/n, my=pts.reduce((a,p)=>a+p[1],0)/n;
+  const sxy=pts.reduce((a,p)=>a+(p[0]-mx)*(p[1]-my),0), sxx=pts.reduce((a,p)=>a+(p[0]-mx)**2,0);
+  const s=sxy/sxx; return {s,b:my-s*mx};
+}
+let chainLog=[];
+function updChainRO(){
+  $("#roTime").textContent=ch.t.toFixed(3)+" s"; $("#roFront").textContent=ch.front?("第 "+ch.front+" 顆"):"—";
+  const f=fitChain();
+  if(f){$("#roMeas").innerHTML=f.s.toFixed(3)+' <span class="u">m/s</span>'; $("#roRatio").textContent=(f.s/ch.c).toFixed(3);}
+  if(ch.done&&f){
+    chainLog.push({m:cm,k:ck,d:cd,p:ch.c,s:f.s});
+    $("#chainLog").innerHTML=`<tr><th>#</th><th>m</th><th>k</th><th>d</th><th>預測</th><th>量到</th><th>比值</th></tr>`+chainLog.map((r,i)=>`<tr><td>${i+1}</td><td>${r.m.toFixed(2)}</td><td>${r.k}</td><td>${r.d.toFixed(2)}</td><td>${r.p.toFixed(3)}</td><td>${r.s.toFixed(3)}</td><td>${(r.s/r.p).toFixed(3)}</td></tr>`).join("");
+    $("#msgChain").className="msg good"; $("#msgChain").textContent=`波前到達最後一顆：量到 ${f.s.toFixed(3)} m/s，預測 d√(k/m) = ${ch.c.toFixed(3)} m/s，比值 ${(f.s/ch.c).toFixed(3)}。改變 m、k、d 再推一次，比值幾乎不變。`;
+  }
+}
+function drawChain(){
+  const {x,w,h}=setupCanvas($("#cvChain"));
+  x.fillStyle="#04060b"; x.fillRect(0,0,w,h);
+  const L=34,R=w-20, span=(R-L)/(N-1), sc=span/cd, y=h*0.48;
+  const u=ch?ch.u:new Float64Array(N);
+  const X=i=>L+i*span+u[i]*sc;
+  // springs
+  x.strokeStyle="#5b6880"; x.lineWidth=1.3;
+  for(let i=0;i<N-1;i++){const a=X(i),b=X(i+1), n=6, amp=Math.min(6,span*0.25); x.beginPath(); x.moveTo(a,y);
+    for(let k=1;k<=n;k++){const xx=a+(b-a)*(k-.5)/n; x.lineTo(xx,y+(k%2?-amp:amp));} x.lineTo(b,y); x.stroke();}
+  // compression shading
+  if(ch){for(let i=0;i<N-1;i++){const strain=(u[i]-u[i+1])/cd; if(strain>0){x.fillStyle=`rgba(255,122,122,${Math.min(.55,strain*4)})`; x.fillRect(X(i),y-22,X(i+1)-X(i),44);}}}
+  const rad=Math.max(3,Math.min(9,span*0.32)*(0.75+0.25*Math.cbrt(cm/0.2)));
+  for(let i=0;i<N;i++){
+    const moving=ch&&ch.tn[i]!==null;
+    x.fillStyle=i===0?"#ffcf6b":moving?"#7dffc4":"#6fa8ff";
+    x.beginPath(); x.arc(X(i),y,rad,0,7); x.fill();
+  }
+  // hand
+  x.fillStyle="#ffcf6b"; x.fillRect(X(0)-rad-14,y-14,8,28);
+  x.strokeStyle="#ffcf6b"; x.lineWidth=2; x.beginPath(); x.moveTo(X(0)-rad-24,y); x.lineTo(X(0)-rad-14,y); x.stroke(); x.lineWidth=1;
+  // front marker
+  if(ch&&ch.front){const fx=X(ch.front); x.strokeStyle="#ff7a7a"; x.setLineDash([4,3]); x.beginPath(); x.moveTo(fx,12); x.lineTo(fx,h-30); x.stroke(); x.setLineDash([]);}
+  // scale bar
+  x.strokeStyle="#8492aa"; x.beginPath(); x.moveTo(L,h-16); x.lineTo(L+span,h-16); x.moveTo(L,h-20); x.lineTo(L,h-12); x.moveTo(L+span,h-20); x.lineTo(L+span,h-12); x.stroke();
+  x.fillStyle="#8492aa"; x.font="11px JetBrains Mono"; x.textAlign="left"; x.fillText("d = "+cd.toFixed(2)+" m",L+span+6,h-12);
+  x.textAlign="right"; x.fillText("推速 "+(ch?ch.v0:0.08*cd*Math.sqrt(ck/cm)).toFixed(3)+" m/s（位移按實際比例）",R,16);
+}
+function drawXT(){
+  const {x,w,h}=setupCanvas($("#cvXT"));
+  x.fillStyle="#04060b"; x.fillRect(0,0,w,h);
+  const Lp=50,Rp=w-14,Tp=14,Bp=h-34;
+  const c=cd*Math.sqrt(ck/cm), xmax=(N-1)*cd, tmax=xmax/c*1.12;
+  const px=t=>Lp+(Rp-Lp)*t/tmax, py=v=>Bp-(Bp-Tp)*v/xmax;
+  x.strokeStyle="#26314a"; x.fillStyle="#5b6880"; x.font="11px JetBrains Mono"; x.textAlign="center";
+  for(let i=0;i<=4;i++){const t=tmax*i/4; x.beginPath(); x.moveTo(px(t),Tp); x.lineTo(px(t),Bp); x.stroke(); x.fillText(t.toFixed(2),px(t),Bp+14);}
+  x.textAlign="right"; for(let i=0;i<=4;i++){const v=xmax*i/4; x.beginPath(); x.moveTo(Lp,py(v)); x.lineTo(Rp,py(v)); x.stroke(); x.fillText(v.toFixed(2),Lp-4,py(v)+4);}
+  x.fillStyle="#8492aa"; x.textAlign="center"; x.font="12px Noto Sans TC"; x.fillText("t (s)",(Lp+Rp)/2,h-4);
+  x.save(); x.translate(12,(Tp+Bp)/2); x.rotate(-Math.PI/2); x.fillText("x = nd (m)",0,0); x.restore();
+  x.strokeStyle="#ffcf6b"; x.lineWidth=2; x.setLineDash([6,4]); x.beginPath(); x.moveTo(px(0),py(0)); x.lineTo(px(xmax/c),py(xmax)); x.stroke(); x.setLineDash([]); x.lineWidth=1;
+  if(ch){
+    x.fillStyle="#7dffc4"; for(let i=1;i<N;i++) if(ch.tn[i]!==null){x.beginPath(); x.arc(px(ch.tn[i]),py(i*cd),3.5,0,7); x.fill();}
+    const f=fitChain(); if(f){x.strokeStyle="#6fa8ff"; x.lineWidth=1.6; const t1=(xmax-f.b)/f.s, t0=Math.max(0,-f.b/f.s); x.beginPath(); x.moveTo(px(t0),py(f.b+f.s*t0)); x.lineTo(px(t1),py(xmax)); x.stroke(); x.lineWidth=1;}
+    if(ch.running||ch.done){x.strokeStyle="rgba(232,237,246,.35)"; x.beginPath(); x.moveTo(px(ch.t),Tp); x.lineTo(px(ch.t),Bp); x.stroke();}
+    $("#xtNote").textContent=`慢動作：模擬 ${(xmax/c).toFixed(2)} s 約播放 5 s`;
+  }
+}
+
+/* ---------- animation loop ---------- */
+let last=performance.now(), looping=false;
+function loop(){ if(looping) return; looping=true; requestAnimationFrame(tick); }
+function tick(now){
+  const dt=Math.min(.05,(now-last)/1000); last=now; let more=false;
+  if(drop&&!drop.done){
+    const slow=drop.T<0.6?0.35:1; drop.t+=dt*slow; if(drop.t>=drop.T){drop.t=drop.T; drop.done=true; finishDrop();} else more=true;
+    if(mode==="drop") drawDrop();
+  }
+  if(ch&&ch.running){
+    const total=(N-1)*cd/ch.c, simDt=dt*total/5;
+    stepChain(simDt);
+    if(ch.tn[N-1]!==null){ch.running=false; ch.done=true;} else more=true;
+    updChainRO(); if(mode==="chain"){drawChain(); drawXT();}
+  }
+  if(more) requestAnimationFrame(tick); else looping=false;
+}
+function drawAll(){ if(mode==="drop"){drawDrop(); drawTT();} if(mode==="chain"){drawChain(); drawXT();} }
+
+/* ---------- 範例 1-4 options ---------- */
+const OPTS=[
+  {k:"A",f:"d√(k/m)",calc:"L·√(MT⁻²／M) = L·√(T⁻²)",r:"LT⁻¹",ok:true},
+  {k:"B",f:"d√(mk)",calc:"L·√(M·MT⁻²)",r:"LMT⁻¹",ok:false},
+  {k:"C",f:"√(dm/k)",calc:"√(LM／MT⁻²) = √(LT²)",r:"L^1/2·T",ok:false},
+  {k:"D",f:"dk/m",calc:"L·MT⁻²／M",r:"LT⁻²",ok:false},
+  {k:"E",f:"mk/d",calc:"M·MT⁻²／L",r:"M²T⁻²L⁻¹",ok:false}
+];
+$("#opts").innerHTML=OPTS.map((o,i)=>`<button type="button" data-o="${i}">(${o.k}) ${o.f}</button>`).join("");
+$$("#opts button").forEach(b=>b.onclick=()=>{const o=OPTS[+b.dataset.o]; b.classList.add(o.ok?"ok":"no");
+  $("#optOut").innerHTML=`<div class="f">[${o.f}] = ${o.calc} = ${o.r}</div><div>${o.ok?"✓ 因次是 LT⁻¹，和速度相同，<b style='color:var(--phos)'>可能是聲速</b>。下面用模擬驗證，並量出前面的常數。":"✗ 因次不是 LT⁻¹（速度），不可能是聲速。"}</div>`;});
+
+window.addEventListener("resize",drawAll);
+syncDrop(); resetChain();
+</script>
+</body>
+</html>
