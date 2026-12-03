@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>佩蘭藤黃實驗</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 實驗室筆記——安靜、精確，讓顯微鏡視野說話
+   IDEA: 佩蘭 1909 年的顯微鏡目鏡與方格紙軌跡圖
+   PICTURE: 漆黑視野中的藤黃色微粒，真的在動、真的能量
+   COLOUR and TYPE: 白／深墨底，藤黃 #e3a008 主色，深青 support；Noto Serif TC 標題 + Noto Sans TC
+   LAYOUT: 標題 → 分頁 → 左側大視野、右側圖表與讀數 → 參數 → 原理 */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0c0f14);--ink:light-dark(#12161c,#e9ecf1);--mute:light-dark(#5b6470,#9aa4b1);
+--line:light-dark(#e3e6ea,#232a33);--card:light-dark(#f5f6f8,#141920);
+--gam:#e3a008;--gamd:light-dark(#9a6a00,#f2bd3b);--teal:light-dark(#0e6e73,#5cc8cf)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font:900 clamp(32px,5vw,48px)/1.05 "Noto Serif TC",serif;margin:0 0 8px;text-wrap:balance}
+h1 b{color:var(--gamd)}
+h2{font:700 22px/1.3 "Noto Serif TC",serif;margin:0 0 10px}
+.lead{color:var(--mute);margin:0;max-width:62ch}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.tabs button{font:500 16px "Noto Sans TC",sans-serif;padding:10px 18px;min-height:44px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--gam);border-color:var(--gam);color:#1a1200;font-weight:700}
+.pane{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;align-items:start}
+.pane[hidden]{display:none}
+.fig{position:relative;min-height:460px;border-radius:14px;overflow:hidden;background:#07090c}
+.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+.chart{min-height:280px;background:var(--card)}
+aside{display:grid;gap:14px}
+.ro{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;background:var(--card);border-radius:12px;padding:14px 16px;font-size:15px}
+.ro dt{color:var(--mute)}.ro dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ro .big{font:700 26px/1.2 "Noto Sans TC",sans-serif;color:var(--gamd)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button.b,select{font:500 15px "Noto Sans TC",sans-serif;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button.b.on{background:var(--teal);color:#fff;border-color:var(--teal)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--gam);outline-offset:2px}
+.hint{font-size:14px;color:var(--mute);margin:0}
+.params{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;background:var(--card);border-radius:14px;padding:18px}
+.params label{display:grid;gap:4px;font-size:15px}
+.params output{font-variant-numeric:tabular-nums;color:var(--gamd);font-weight:700}
+input[type=range]{width:100%;accent-color:var(--gam);min-height:32px}
+.chk{display:flex!important;align-items:center;gap:10px;grid-template-columns:none}
+.chk input{width:22px;height:22px;accent-color:var(--teal)}
+details{background:var(--card);border-radius:12px;padding:10px 16px}
+summary{cursor:pointer;min-height:32px;font-weight:500}
+pre{overflow-x:auto;font-size:14px;margin:8px 0}
+.stu .ans{display:none}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px}
+.notes p{margin:0 0 8px;max-width:68ch}
+.eq{font-family:"Times New Roman",serif;font-size:18px;background:var(--card);padding:8px 12px;border-radius:8px;display:inline-block;margin:4px 0}
+@media(max-width:820px){.pane{grid-template-columns:minmax(0,1fr)}.fig{min-height:380px}.chart{min-height:250px}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<h1>佩蘭<b>藤黃</b>實驗</h1>
+<p class="lead">藤黃微粒懸浮在水中，受重力與熱擾動影響。數一數不同高度的微粒數，或追蹤一顆微粒走多遠，就能算出亞佛加厥數。</p>
+<div class="tabs" role="tablist">
+<button id="tA" role="tab" aria-selected="true">一、沉降平衡</button>
+<button id="tB" role="tab" aria-selected="false">二、布朗運動</button>
+</div>
+</div></header>
+
+<main class="band" style="padding-top:0"><div class="wrap">
+<section id="pA" class="pane">
+<div class="fig" id="fA"><canvas id="cA"></canvas></div>
+<aside>
+<div class="row">
+<button class="b" id="runA">暫停</button>
+<button class="b" id="stirA">重新攪拌</button>
+<button class="b" id="cntA">開始計數</button>
+<select id="spA" aria-label="模擬速度"><option value="1000">×1000</option><option value="3000" selected>×3000</option><option value="10000">×10000</option></select>
+</div>
+<p class="hint" id="hintA">先觀察微粒沉降，等分布不再改變後再按「開始計數」。每一格畫面都算一張快照，快照越多，數據越平滑。</p>
+<dl class="ro">
+<dt>模擬經過時間</dt><dd id="aT">—</dd>
+<dt>累積快照數</dt><dd id="aF">0</dd>
+<dt class="ans">理論標高 kT/m′g</dt><dd class="ans" id="aH0">—</dd>
+<dt>擬合標高（ln n 對 h 斜率）</dt><dd id="aH1">—</dd>
+<dt class="ans">推估 N<sub>A</sub></dt><dd class="ans big" id="aN">—</dd>
+<dt class="ans">與公認值相差</dt><dd class="ans" id="aE">—</dd>
+</dl>
+<details><summary>原始數據（各層平均粒子數）</summary>
+<pre id="dA"></pre><button class="b" data-copy="dA">複製數據</button></details>
+</aside>
+</section>
+
+<section id="pB" class="pane" hidden>
+<div class="fig" id="fB"><canvas id="cB"></canvas></div>
+<aside>
+<div class="row">
+<button class="b" id="runB">暫停</button>
+<button class="b" id="trkB">換一顆追蹤</button>
+<button class="b" id="clrB">清除軌跡</button>
+<button class="b" id="rstB">重新統計</button>
+</div>
+<div class="row">
+<label class="hint" for="spB">速度</label><select id="spB"><option value="1">×1（真實時間）</option><option value="10" selected>×10</option><option value="30">×30</option></select>
+<label class="hint" for="dtB">取樣間隔</label><select id="dtB"><option value="10">10 s</option><option value="30" selected>30 s</option><option value="60">60 s</option></select>
+</div>
+<div class="fig chart" id="fB2"><canvas id="cB2"></canvas></div>
+<dl class="ro">
+<dt>模擬經過時間</dt><dd id="bT">—</dd>
+<dt>取樣次數 × 微粒數</dt><dd id="bS">—</dd>
+<dt class="ans">理論 D = kT/6πηa</dt><dd class="ans" id="bD0">—</dd>
+<dt>擬合 D（斜率 ÷ 2）</dt><dd id="bD1">—</dd>
+<dt class="ans">推估 N<sub>A</sub></dt><dd class="ans big" id="bN">—</dd>
+<dt class="ans">與公認值相差</dt><dd class="ans" id="bE">—</dd>
+</dl>
+<details><summary>原始數據（⟨x²⟩ 對時間）</summary>
+<pre id="dB"></pre><button class="b" data-copy="dB">複製數據</button></details>
+</aside>
+</section>
+
+<h2 style="margin-top:28px">實驗條件</h2>
+<div class="params">
+<label>微粒半徑 a <output id="oa"></output><input type="range" id="ia" min="0.10" max="0.60" step="0.01" value="0.21"></label>
+<label>水溫 T <output id="oT"></output><input type="range" id="iT" min="275" max="330" step="1" value="293"></label>
+<label>藤黃與水的密度差 Δρ <output id="od"></output><input type="range" id="id" min="0.05" max="0.40" step="0.01" value="0.19"></label>
+<label class="chk"><input type="checkbox" id="stu">學生模式：隱藏理論值與答案，只給數據</label>
+<p class="hint" id="pinfo"></p>
+</div>
+</div></main>
+
+<section class="band"><div class="wrap notes">
+<div><h2>一、沉降平衡</h2>
+<p>微粒受有效重力 m′g（已扣除浮力）往下沉，熱擾動又把它們往上攪。平衡時，數量密度隨高度呈波茲曼分布：</p>
+<span class="eq">n(h) = n₀ e<sup>−m′gh / kT</sup>，m′ = (4/3)πa³Δρ</span>
+<p>把 ln n 對 h 作圖，斜率是 −m′g/kT。求出 k 之後，N<sub>A</sub> = R/k。</p></div>
+<div><h2>二、布朗運動</h2>
+<p>每隔 Δt 記一次微粒位置。單一方向的位移平均為零，但均方位移和時間成正比（愛因斯坦，1905）：</p>
+<span class="eq">⟨x²⟩ = 2Dt，D = kT / 6πηa</span>
+<p>所以 N<sub>A</sub> = RT / (6πηa D)。水的黏滯係數 η 隨溫度改變，模擬中已自動計算。</p></div>
+<div><h2>模擬說明</h2>
+<p>以過阻尼朗之萬方程逐步計算每顆微粒的位置，沉降格高 100 μm，上下壁面反射；布朗視野寬 120 μm，邊界循環。所有數值都是模擬出來的，每次結果會有統計誤差，快照或取樣越多，誤差越小。</p></div>
+</div></section>
+
+<script>
+{
+const R=8.314462618,NAt=6.02214076e23,g=9.80665,H=100,BINS=10,WC=60,NAN=800,NB=300,L=120,KMAX=8,CAP=90;
+const $=id=>document.getElementById(id);
+const P={a:.21,T:293,dr:.19,spA:3000,spB:10,dtB:30};
+let dv;
+function derive(){const a=P.a*1e-6,eta=2.414e-5*Math.pow(10,247.8/(P.T-140)),kT=R/NAt*P.T,f=6*Math.PI*eta*a,mg=4/3*Math.PI*a**3*P.dr*1000*g;
+dv={eta,kT,f,mg,D:kT/f*1e12,vs:mg/f*1e6,Hs:kT/mg*1e6}}
+let spare=null;
+function gn(){if(spare!==null){const s=spare;spare=null;return s}let u=0;while(u===0)u=Math.random();const v=Math.random(),r=Math.sqrt(-2*Math.log(u));spare=r*Math.sin(2*Math.PI*v);return r*Math.cos(2*Math.PI*v)}
+function fit(c){const r=c.getBoundingClientRect(),d=window.devicePixelRatio||1,w=Math.max(1,Math.round(r.width*d)),h=Math.max(1,Math.round(r.height*d));
+if(c.width!==w||c.height!==h){c.width=w;c.height=h}const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);return{x,w:r.width,h:r.height}}
+const fmtT=s=>s<120?s.toFixed(0)+' s':s<7200?(s/60).toFixed(1)+' 分':(s/3600).toFixed(2)+' 小時';
+const sci=v=>{if(!isFinite(v))return'—';const e=Math.floor(Math.log10(Math.abs(v)));return(v/10**e).toFixed(2)+' × 10'+String(e).split('').map(c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'['0123456789'.indexOf(c)]||'⁻').join('')};
+const stu=()=>document.body.classList.contains('stu');
+
+/* ---------- A：沉降平衡 ---------- */
+const A={z:new Float64Array(NAN),x:new Float64Array(NAN),t:0,run:true,count:false,cnt:new Float64Array(BINS),fr:0};
+function stirA(){for(let i=0;i<NAN;i++){A.z[i]=Math.random()*H;A.x[i]=Math.random()*WC}A.t=0;resetA()}
+function resetA(){A.cnt.fill(0);A.fr=0}
+function stepA(dt){const S=P.spA*dt;let n=Math.ceil(S/(1.125/dv.D));if(n>60)n=60;if(n<1)n=1;
+const h=S/n,sg=Math.sqrt(2*dv.D*h),dz=dv.vs*h;
+for(let k=0;k<n;k++)for(let i=0;i<NAN;i++){let z=A.z[i]-dz+sg*gn();if(z<0)z=-z;if(z>H)z=2*H-z;A.z[i]=Math.min(H,Math.max(0,z));A.x[i]=((A.x[i]+sg*gn())%WC+WC)%WC}
+A.t+=S;if(A.count){for(let i=0;i<NAN;i++)A.cnt[Math.min(BINS-1,Math.floor(A.z[i]/H*BINS))]++;A.fr++}}
+function theoryA(){const e=Math.exp(-H/dv.Hs),out=[];for(let b=0;b<BINS;b++){const h0=b*H/BINS,h1=h0+H/BINS;out.push(NAN*(Math.exp(-h0/dv.Hs)-Math.exp(-h1/dv.Hs))/(1-e))}return out}
+function fitA(){if(A.fr<1)return null;const p=[];for(let b=0;b<BINS;b++){const n=A.cnt[b]/A.fr;if(n>0)p.push([(b+.5)*H/BINS,Math.log(n)])}
+if(p.length<3)return null;const m=p.length,sx=p.reduce((s,q)=>s+q[0],0)/m,sy=p.reduce((s,q)=>s+q[1],0)/m;
+let nu=0,de=0;for(const q of p){nu+=(q[0]-sx)*(q[1]-sy);de+=(q[0]-sx)**2}const sl=nu/de;
+if(sl>=0)return{ok:false};const Hs=-1/sl;return{ok:true,Hs,NA:R*P.T/(dv.mg*Hs*1e-6)}}
+function drawA(){const{x,w,h}=fit($('cA'));x.clearRect(0,0,w,h);x.fillStyle='#07090c';x.fillRect(0,0,w,h);
+const top=28,bot=40,ph=h-top-bot,yy=z=>top+ph*(1-z/H),cx=46,cw=Math.min(w*.44,260),px=cx+cw+28,pw=w-px-18;
+const gr=x.createLinearGradient(cx,0,cx+cw,0);gr.addColorStop(0,'#10161d');gr.addColorStop(1,'#0b1015');x.fillStyle=gr;x.fillRect(cx,top,cw,ph);
+x.strokeStyle='rgba(255,255,255,.25)';x.strokeRect(cx+.5,top+.5,cw-1,ph-1);
+x.font='12px "Noto Sans TC",sans-serif';x.fillStyle='#9aa4b1';x.textAlign='right';x.textBaseline='middle';
+for(let z=0;z<=H;z+=20){const y=yy(z);x.fillText(z,cx-8,y);x.strokeStyle='rgba(255,255,255,.08)';x.setLineDash([3,4]);x.beginPath();x.moveTo(cx,y);x.lineTo(px+pw,y);x.stroke();x.setLineDash([])}
+x.save();x.translate(14,top+ph/2);x.rotate(-Math.PI/2);x.textAlign='center';x.fillText('高度 h（μm）',0,0);x.restore();
+const r=Math.max(1.6,Math.min(3.2,P.a*9));x.fillStyle='#f2b51b';x.shadowColor='rgba(242,181,27,.7)';x.shadowBlur=6;
+for(let i=0;i<NAN;i++){x.beginPath();x.arc(cx+A.x[i]/WC*cw,yy(A.z[i]),r,0,7);x.fill()}x.shadowBlur=0;
+const snap=new Array(BINS).fill(0);for(let i=0;i<NAN;i++)snap[Math.min(BINS-1,Math.floor(A.z[i]/H*BINS))]++;
+const avg=A.fr?Array.from(A.cnt,c=>c/A.fr):null,th=theoryA(),vals=avg||snap;
+const mx=Math.max(...vals,...(stu()?[]:th),1)*1.12,bx=v=>px+pw*v/mx,bh=ph/BINS;
+for(let b=0;b<BINS;b++){const y0=yy((b+1)*H/BINS);x.fillStyle=avg?'rgba(227,160,8,.85)':'rgba(227,160,8,.35)';x.fillRect(px,y0+2,Math.max(0,bx(vals[b])-px),bh-4)}
+if(!stu()){x.strokeStyle='#5cc8cf';x.lineWidth=2;x.beginPath();for(let k=0;k<=60;k++){const z=k/60*H,dens=NAN*(H/BINS)*Math.exp(-z/dv.Hs)/dv.Hs/(1-Math.exp(-H/dv.Hs));const X=bx(dens),Y=yy(z);k?x.lineTo(X,Y):x.moveTo(X,Y)}x.stroke();x.lineWidth=1}
+x.strokeStyle='rgba(255,255,255,.35)';x.beginPath();x.moveTo(px,top);x.lineTo(px,top+ph);x.lineTo(px+pw,top+ph);x.stroke();
+x.fillStyle='#c9d1db';x.textAlign='left';x.textBaseline='top';x.fillText('沉降格（側視）',cx,top+ph+12);
+x.fillText(avg?'各層平均粒子數':'此刻各層粒子數',px,top+ph+12);
+if(!stu()&&pw>140){x.fillStyle='#5cc8cf';x.textAlign='right';x.fillText('— 理論波茲曼分布',px+pw,8)}
+x.fillStyle='#9aa4b1';x.textAlign='left';x.fillText(A.count?'● 計數中':'',cx,8)}
+function roA(){$('aT').textContent=fmtT(A.t);$('aF').textContent=A.fr;$('aH0').textContent=dv.Hs.toFixed(1)+' μm';
+const f=fitA();$('aH1').textContent=f&&f.ok?f.Hs.toFixed(1)+' μm':'—';$('aN').textContent=f&&f.ok?sci(f.NA):'—';
+$('aE').textContent=f&&f.ok?((f.NA/NAt-1)*100).toFixed(1)+' %':'—';
+let s='高度區間 (μm)\t平均粒子數\n';for(let b=BINS-1;b>=0;b--)s+=`${b*10}–${b*10+10}\t${A.fr?(A.cnt[b]/A.fr).toFixed(2):'—'}\n`;
+s+=`\n微粒半徑 a = ${P.a} μm，T = ${P.T} K，Δρ = ${P.dr} g/cm³，m′g = ${sci(dv.mg)} N`;$('dA').textContent=s}
+
+/* ---------- B：布朗運動 ---------- */
+const B={x:new Float64Array(NB),y:new Float64Array(NB),sx:[],sy:[],t:0,next:30,run:true,trk:0,ps:0,rec:0};
+function resetB(){for(let i=0;i<NB;i++){B.x[i]=Math.random()*L;B.y[i]=Math.random()*L;B.sx[i]=[B.x[i]];B.sy[i]=[B.y[i]]}B.t=0;B.next=P.dtB;B.ps=0;B.rec=0;pickB()}
+function pickB(){let best=0,bd=1e9;for(let i=0;i<NB;i++){const d=Math.hypot(((B.x[i]%L)+L)%L-L/2,((B.y[i]%L)+L)%L-L/2);if(d<bd&&i!==B.trk){bd=d;best=i}}B.trk=best;B.ps=B.sx[best].length-1}
+function stepB(dt){let S=P.spB*dt;while(S>1e-9){const h=Math.min(S,B.next-B.t);if(h>0){const sg=Math.sqrt(2*dv.D*h);for(let i=0;i<NB;i++){B.x[i]+=sg*gn();B.y[i]+=sg*gn()}B.t+=h;S-=h}
+if(B.t>=B.next-1e-9){for(let i=0;i<NB;i++){B.sx[i].push(B.x[i]);B.sy[i].push(B.y[i]);if(B.sx[i].length>CAP){B.sx[i].shift();B.sy[i].shift();if(i===B.trk)B.ps=Math.max(0,B.ps-1)}}B.rec++;B.next+=P.dtB}}}
+function msdB(){const out=[];for(let k=1;k<=KMAX;k++){let s=0,c=0;for(let p=0;p<NB;p++){const X=B.sx[p],Y=B.sy[p];for(let i=0;i+k<X.length;i++){const dx=X[i+k]-X[i],dy=Y[i+k]-Y[i];s+=dx*dx+dy*dy;c+=2}}if(c)out.push({t:k*P.dtB,m:s/c,c})}return out}
+function fitB(ms){if(ms.length<2)return null;let a=0,b=0;for(const q of ms){a+=q.t*q.m;b+=q.t*q.t}const sl=a/b,D=sl/2;return{sl,D,NA:R*P.T/(6*Math.PI*dv.eta*P.a*1e-6*D*1e-12)}}
+function drawB(){const{x,w,h}=fit($('cB'));x.clearRect(0,0,w,h);x.fillStyle='#07090c';x.fillRect(0,0,w,h);
+const rr=Math.min(w,h)/2-10,cx=w/2,cy=h/2,s=2*rr/L,ox=cx-rr,oy=cy-rr;
+x.save();x.beginPath();x.arc(cx,cy,rr,0,7);x.clip();
+const gr=x.createRadialGradient(cx,cy,rr*.1,cx,cy,rr);gr.addColorStop(0,'#18212b');gr.addColorStop(1,'#0a0e13');x.fillStyle=gr;x.fillRect(0,0,w,h);
+x.strokeStyle='rgba(255,255,255,.07)';for(let g2=0;g2<=L;g2+=10){x.beginPath();x.moveTo(ox+g2*s,oy);x.lineTo(ox+g2*s,oy+2*rr);x.moveTo(ox,oy+g2*s);x.lineTo(ox+2*rr,oy+g2*s);x.stroke()}
+const r=Math.max(2,Math.min(5,P.a*12));x.fillStyle='#f2b51b';x.shadowColor='rgba(242,181,27,.7)';x.shadowBlur=8;
+for(let i=0;i<NB;i++){x.beginPath();x.arc(ox+(((B.x[i]%L)+L)%L)*s,oy+(((B.y[i]%L)+L)%L)*s,r,0,7);x.fill()}x.shadowBlur=0;
+const t=B.trk,offx=(((B.x[t]%L)+L)%L)-B.x[t],offy=(((B.y[t]%L)+L)%L)-B.y[t],X=B.sx[t],Y=B.sy[t];
+x.strokeStyle='#5cc8cf';x.lineWidth=1.6;x.beginPath();for(let i=B.ps;i<X.length;i++){const qx=ox+(X[i]+offx)*s,qy=oy+(Y[i]+offy)*s;i===B.ps?x.moveTo(qx,qy):x.lineTo(qx,qy)}x.lineTo(ox+(B.x[t]+offx)*s,oy+(B.y[t]+offy)*s);x.stroke();
+x.fillStyle='#5cc8cf';for(let i=B.ps;i<X.length;i++){x.beginPath();x.arc(ox+(X[i]+offx)*s,oy+(Y[i]+offy)*s,2.6,0,7);x.fill()}
+x.strokeStyle='#fff';x.lineWidth=1.5;x.beginPath();x.arc(ox+(B.x[t]+offx)*s,oy+(B.y[t]+offy)*s,r+5,0,7);x.stroke();x.lineWidth=1;x.restore();
+x.strokeStyle='rgba(255,255,255,.3)';x.lineWidth=3;x.beginPath();x.arc(cx,cy,rr,0,7);x.stroke();x.lineWidth=1;
+x.fillStyle='#e9ecf1';x.fillRect(12,h-22,10*s,3);x.font='12px "Noto Sans TC",sans-serif';x.textBaseline='bottom';x.textAlign='left';x.fillText('10 μm（每格）',12,h-26);
+x.textAlign='right';x.fillStyle='#5cc8cf';x.fillText('軌跡：每 '+P.dtB+' s 記一點',w-12,h-10)}
+function drawB2(ms,fb){const{x,w,h}=fit($('cB2'));x.clearRect(0,0,w,h);const css=getComputedStyle(document.body),ink=css.color,mute=css.getPropertyValue('--mute');
+const l=52,rt=14,tp=16,bt=40,pw=w-l-rt,ph=h-tp-bt,tm=KMAX*P.dtB,th=2*dv.D*tm;
+const mm=Math.max(...ms.map(q=>q.m),stu()?0:th,1)*1.1,X=t=>l+pw*t/tm,Y=m=>tp+ph*(1-m/mm);
+x.strokeStyle=mute;x.globalAlpha=.5;x.beginPath();x.moveTo(l,tp);x.lineTo(l,tp+ph);x.lineTo(l+pw,tp+ph);x.stroke();x.globalAlpha=1;
+x.font='12px "Noto Sans TC",sans-serif';x.fillStyle=mute;x.textAlign='center';x.textBaseline='top';
+for(let k=0;k<=KMAX;k+=w<520?4:2)x.fillText(k*P.dtB,X(k*P.dtB),tp+ph+6);x.fillText('時間 t（s）',l+pw/2,tp+ph+22);
+x.textAlign='right';x.textBaseline='middle';for(let k=0;k<=4;k++){const v=mm*k/4;x.fillText(v<10?v.toFixed(1):v.toFixed(0),l-6,Y(v))}
+x.save();x.translate(12,tp+ph/2);x.rotate(-Math.PI/2);x.textAlign='center';x.fillText('⟨x²⟩（μm²）',0,0);x.restore();
+if(!stu()){x.strokeStyle='#5cc8cf';x.setLineDash([5,4]);x.beginPath();x.moveTo(X(0),Y(0));x.lineTo(X(tm),Y(th));x.stroke();x.setLineDash([])}
+if(fb){x.strokeStyle='#e3a008';x.lineWidth=2;x.beginPath();x.moveTo(X(0),Y(0));x.lineTo(X(tm),Y(Math.min(mm,fb.sl*tm)));x.stroke();x.lineWidth=1}
+x.fillStyle=ink;for(const q of ms){x.beginPath();x.arc(X(q.t),Y(q.m),4.5,0,7);x.fill()}
+x.textAlign='left';x.textBaseline='top';x.fillStyle='#e3a008';x.fillText('— 擬合（過原點）',l+8,tp);if(!stu()){x.fillStyle='#5cc8cf';x.fillText('- - 理論 2Dt',l+8,tp+16)}}
+function roB(){const ms=msdB(),fb=fitB(ms);drawB2(ms,fb);$('bT').textContent=fmtT(B.t);$('bS').textContent=B.rec+' × '+NB;
+$('bD0').textContent=dv.D.toFixed(3)+' μm²/s';$('bD1').textContent=fb?fb.D.toFixed(3)+' μm²/s':'—';
+$('bN').textContent=fb?sci(fb.NA):'—';$('bE').textContent=fb?((fb.NA/NAt-1)*100).toFixed(1)+' %':'—';
+let s='t (s)\t⟨x²⟩ (μm²)\t位移樣本數\n';for(const q of ms)s+=`${q.t}\t${q.m.toFixed(3)}\t${q.c}\n`;
+s+=`\n微粒半徑 a = ${P.a} μm，T = ${P.T} K，η = ${(dv.eta*1000).toFixed(3)} mPa·s`;$('dB').textContent=s}
+
+/* ---------- 介面 ---------- */
+let tab='A';
+function setTab(t){tab=t;$('pA').hidden=t!=='A';$('pB').hidden=t!=='B';$('tA').setAttribute('aria-selected',t==='A');$('tB').setAttribute('aria-selected',t==='B');
+try{history.replaceState(null,'',t==='A'?'#settle':'#brown')}catch(e){}}
+$('tA').onclick=()=>setTab('A');$('tB').onclick=()=>setTab('B');
+function params(){P.a=+$('ia').value;P.T=+$('iT').value;P.dr=+$('id').value;derive();
+$('oa').textContent=P.a.toFixed(2)+' μm';$('oT').textContent=P.T+' K（'+(P.T-273.15).toFixed(0)+' °C）';$('od').textContent=P.dr.toFixed(2)+' g/cm³';
+$('pinfo').textContent=`水的黏滯係數 η = ${(dv.eta*1000).toFixed(3)} mPa·s；沉降速度 ${(dv.vs*1000).toFixed(1)} nm/s（Δρ 只影響沉降平衡）`}
+['ia','iT','id'].forEach(id=>$(id).addEventListener('input',()=>{params();resetA();resetB()}));
+$('stu').addEventListener('change',e=>document.body.classList.toggle('stu',e.target.checked));
+$('runA').onclick=()=>{A.run=!A.run;$('runA').textContent=A.run?'暫停':'繼續'};
+$('stirA').onclick=()=>stirA();
+$('cntA').onclick=()=>{A.count=!A.count;if(A.count)resetA();$('cntA').textContent=A.count?'停止計數':'開始計數';$('cntA').classList.toggle('on',A.count)};
+$('spA').onchange=e=>P.spA=+e.target.value;
+$('runB').onclick=()=>{B.run=!B.run;$('runB').textContent=B.run?'暫停':'繼續'};
+$('trkB').onclick=()=>pickB();$('clrB').onclick=()=>{B.ps=B.sx[B.trk].length-1};$('rstB').onclick=()=>resetB();
+$('spB').onchange=e=>P.spB=+e.target.value;$('dtB').onchange=e=>{P.dtB=+e.target.value;resetB()};
+document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',()=>{const t=$(b.dataset.copy).textContent;
+try{navigator.clipboard.writeText(t).then(()=>{b.textContent='已複製';setTimeout(()=>b.textContent='複製數據',1500)},()=>{b.textContent='請手動選取上方文字'})}catch(e){b.textContent='請手動選取上方文字'}}));
+
+params();stirA();resetB();
+setTab(location.hash==='#brown'?'B':'A');
+window.addEventListener('hashchange',()=>setTab(location.hash==='#brown'?'B':'A'));
+let last=performance.now(),fr=0;
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;fr++;
+if(tab==='A'){if(A.run)stepA(dt);drawA();if(fr%6===0)roA()}else{if(B.run)stepB(dt);drawB();if(fr%6===0)roB()}
+requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>

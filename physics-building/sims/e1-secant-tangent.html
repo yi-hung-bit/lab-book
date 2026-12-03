@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>割線逼近切線：從平均速度到瞬時速度</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070a12;--bg2:#0c111d;--panel:#111726;--panel2:#161d2e;--line:#222c42;--txt:#e8edf6;--muted:#8492aa;--dim:#5b6880;--acc:#43d6ff;--phos:#7dffc4;--amber:#ffcf6b;--red:#ff7a7a;--sec:#5be37d;--tan:#ff5ca8;--cur:#ff9f43}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--txt);font-family:"Noto Sans TC",system-ui,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
+body{padding:clamp(12px,2.2vw,28px);background:radial-gradient(900px 500px at 80% -10%,rgba(67,214,255,.08),transparent 60%),var(--bg)}
+.wrap{max-width:1180px;margin:0 auto}
+.eyebrow{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.2em;color:var(--acc);margin-bottom:6px}
+h1{font-size:clamp(22px,3.2vw,34px);line-height:1.25}
+.lede{color:var(--muted);max-width:80ch;margin-top:6px;font-size:15px}
+.lede strong{color:var(--txt);font-weight:500}
+.grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:16px;margin-top:16px}
+@media(max-width:880px){.grid{grid-template-columns:minmax(0,1fr)}}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:16px}
+@media(max-width:980px){.three{grid-template-columns:minmax(0,1fr)}}
+.card{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:16px;overflow:hidden;min-width:0}
+.pad{padding:14px 16px}
+.head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;padding:12px 16px 4px}
+.head .t{font-family:"JetBrains Mono","Noto Sans TC",monospace;font-size:12px;letter-spacing:.12em;color:var(--dim)}
+.head .n{font-size:12.5px;color:var(--muted)}
+.box{margin:6px 14px 10px;border-radius:10px;overflow:hidden;border:1px solid #1b2336;background:#04060b}
+canvas{display:block;width:100%;touch-action:none}
+#cvTrack{height:118px}
+#cvGraph{height:440px;cursor:crosshair}
+@media(max-width:880px){#cvGraph{height:340px}}
+#cvPath{height:130px}
+@media(max-width:560px){#cvGraph{height:280px}#cvTrack{height:108px}}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+button,input[type=number]{font-family:inherit;font-size:13px;font-weight:500;border:1px solid var(--line);background:var(--panel2);color:var(--txt);padding:7px 10px;border-radius:9px}
+button{cursor:pointer}
+button:hover{border-color:var(--acc)}
+button.primary{background:var(--acc);border-color:var(--acc);color:#04121a;font-weight:700}
+.seg button[aria-pressed="true"]{border-color:var(--acc);color:var(--acc);background:rgba(67,214,255,.08)}
+.modebar button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#04121a;font-weight:700}
+.lab{font-size:12.5px;color:var(--dim);margin:12px 0 6px;letter-spacing:.08em}
+.ctl{margin-top:10px}
+.ctl .r{display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:5px;gap:8px}
+.ctl .r span{font-family:"JetBrains Mono",monospace;color:var(--acc);text-align:right}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:4px;outline:none;background:linear-gradient(90deg,#334155,#64748b)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid #0c1322;cursor:pointer}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid #0c1322;cursor:pointer}
+#sDt{background:linear-gradient(90deg,var(--tan),var(--sec))}
+.read{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.read div{background:#0a0f1a;border:1px solid var(--line);border-radius:10px;padding:7px 10px;min-width:0}
+.read small{display:block;font-size:11.5px;color:var(--dim)}
+.read b{font-family:"JetBrains Mono",monospace;font-size:15px;font-weight:700;word-break:break-all}
+.read .s b{color:var(--sec)} .read .k b{color:var(--tan)}
+table{width:100%;border-collapse:collapse;margin-top:8px;font-family:"JetBrains Mono",monospace;font-size:12.5px}
+th,td{padding:4px 6px;text-align:right;border-bottom:1px solid #1b2336}
+th{color:var(--dim);font-weight:500;font-family:"Noto Sans TC",sans-serif}
+td:first-child,th:first-child{text-align:left}
+tr.on td{color:var(--acc)}
+td.g{color:var(--sec)}
+.note{margin-top:12px;padding:11px 13px;background:#0a0f1a;border:1px solid var(--line);border-radius:11px;font-size:13.5px;color:var(--muted)}
+.note b{color:var(--amber);font-weight:500}
+.rows{display:flex;flex-direction:column;gap:6px;margin-top:10px;font-size:13.5px}
+.rows div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:6px 10px;border-radius:9px;background:#0a0f1a;border:1px solid var(--line)}
+.rows span{color:var(--muted)}
+.rows b{font-family:"JetBrains Mono",monospace;font-weight:700;text-align:right}
+.calc .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px;margin-top:8px}
+.calc input{width:86px}
+.calc .out{margin-top:10px;font-family:"JetBrains Mono","Noto Sans TC",monospace;font-size:13.5px;line-height:1.85;color:var(--muted);background:#0a0f1a;border:1px solid var(--line);border-radius:10px;padding:10px 12px;word-break:break-word}
+.calc .out b{color:var(--phos)}
+.calc .out .bad{color:var(--red);font-weight:700}
+.calc .out .ok{color:var(--phos);font-weight:700}
+footer{margin-top:18px;color:var(--dim);font-size:12.5px;line-height:1.75;max-width:90ch}
+footer b{color:var(--muted);font-weight:500}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">選修物理一 2-1 · 2-2　割線 → 切線</div>
+  <h1>割線逼近切線：從平均速度到瞬時速度</h1>
+  <p class="lede">車子在 x 軸上先前進再倒車（圖 2-3）。在 x–t 圖上取兩點 <strong>(t, x)</strong> 與 <strong>(t + Δt, x + Δx)</strong>，連線（割線）的斜率就是這段時間的<strong>平均速度</strong> Δx／Δt；讓 Δt 越來越小，割線斜率會逼近該點的<strong>切線斜率</strong>，就是瞬時速度 v = lim<sub>Δt→0</sub> Δx／Δt。換成 v–t 圖，同樣的做法得到平均加速度與瞬時加速度（圖 2-7）。</p>
+
+  <div class="grid">
+    <section class="card">
+      <div class="head"><span class="t">圖 2-3(1)・車子的位置（A–F 每隔 10 s）</span><span class="n" id="trkNote"></span></div>
+      <div class="box"><canvas id="cvTrack" aria-label="車子在 x 軸上的位置"></canvas></div>
+      <div class="head" style="padding-top:2px"><span class="t" id="gTitle">x–t 圖・割線斜率 = 平均速度、切線斜率 = 瞬時速度</span></div>
+      <div class="box" style="margin-bottom:14px"><canvas id="cvGraph" aria-label="割線與切線的圖"></canvas></div>
+    </section>
+
+    <section class="card">
+      <div class="pad">
+        <div class="seg modebar" id="modes">
+          <button data-m="x" aria-pressed="true">x–t 圖：速度</button>
+          <button data-m="v" aria-pressed="false">v–t 圖：加速度</button>
+        </div>
+        <div class="lab">快速選取</div>
+        <div class="seg" id="presets"></div>
+        <div class="ctl"><div class="r"><label for="sT">起點時刻 t</label><span id="oT"></span></div><input type="range" id="sT" min="0" max="49.9" step="0.1" value="0"></div>
+        <div class="ctl"><div class="r"><label for="sDt">時間間隔 Δt（往右越大）</label><span id="oDt"></span></div><input type="range" id="sDt" min="-2" max="1.699" step="0.001" value="1"></div>
+        <div class="seg" style="margin-top:10px">
+          <button class="primary" id="shrink">Δt → 0 動畫</button>
+          <button id="play">▶ 播放車子</button>
+        </div>
+        <div class="read">
+          <div><small id="lD">位移 Δx</small><b id="rD"></b></div>
+          <div><small>時間間隔 Δt</small><b id="rDt"></b></div>
+          <div class="s"><small id="lS">割線斜率＝平均速度</small><b id="rS"></b></div>
+          <div class="k"><small id="lK">切線斜率＝瞬時速度</small><b id="rK"></b></div>
+        </div>
+        <div class="lab" id="tabTitle">固定 t，Δt 越來越小</div>
+        <table id="tab" aria-label="不同 Δt 的割線斜率"></table>
+        <div class="rows" id="spd"></div>
+        <div class="note" id="see"></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="three">
+    <section class="card">
+      <div class="head"><span class="t">圖 2-2(2)・位移與路徑長</span><span class="n">A → 折返 → B</span></div>
+      <div class="box"><canvas id="cvPath" aria-label="位移與路徑長"></canvas></div>
+      <div class="pad" style="padding-top:0">
+        <div class="ctl"><div class="r"><label for="sR">往右走到哪裡才折返</label><span id="oR"></span></div><input type="range" id="sR" min="9" max="14" step="0.5" value="11"></div>
+        <div class="rows" id="pathOut"></div>
+      </div>
+    </section>
+    <section class="card calc">
+      <div class="head"><span class="t">知識延長線・區間測速</span></div>
+      <div class="pad" style="padding-top:4px">
+        <div class="row">偵測點 A、B 相距 <input type="number" id="zD" value="1000" min="1" step="1" aria-label="距離 m"> m</div>
+        <div class="row">通過時間 <input type="number" id="zT" value="70" min="1" step="1" aria-label="時間 s"> s</div>
+        <div class="row">速限 <input type="number" id="zV" value="50" min="1" step="1" aria-label="速限 km/h"> km/h</div>
+        <div class="out" id="zO"></div>
+        <div class="row" style="margin-top:6px"><button id="zTun">萬里隧道 1077 m</button><button id="zDef">回到 1 km、70 s</button></div>
+      </div>
+    </section>
+    <section class="card calc">
+      <div class="head"><span class="t">範例 2-1・啄木鳥的平均加速度</span></div>
+      <div class="pad" style="padding-top:4px">
+        <div class="row">敲擊速率 <input type="number" id="wV" value="21.6" min="0.1" step="0.1" aria-label="速率 km/h"> km/h，反向拉回</div>
+        <div class="row">所需時間 <input type="number" id="wT" value="0.06" min="0.001" step="0.01" aria-label="時間 s"> s</div>
+        <div class="out" id="wO"></div>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    <b>教學提示：</b>先用 A → B（Δt = 10 s）與 A → D（Δt = 30 s）算平均速度 2 m/s 與 −1 m/s，再固定 t、把 Δt 從 10 s 縮到 0.01 s，看表格裡的割線斜率幾位數字幾位數字地「定下來」，這個極限就是瞬時速度。問學生：B 點附近的切線為什麼幾乎是水平的？（車子正要倒車，瞬間速度約為零。）A → D 的平均速度是 −1 m/s，但車子先前進 20 m 再倒退 50 m，路徑長 70 m、平均速率 2.33 m/s：平均速率不一定等於平均速度的量值；但 Δt → 0 時路徑長 = |Δx|，所以瞬時速率 = |瞬時速度|。換到 v–t 圖，同一套「割線 → 切線」就變成平均加速度 → 瞬時加速度。<br>
+    <b>模擬說明：</b>車子的位置用通過 A(0 s, 30 m)、B(10 s, 50 m)、C(20 s, 35 m)、D(30 s, 0 m)、E(40 s, −37 m)、F(50 s, −55 m) 的平滑曲線（三次雲形線，起點速度 4 m/s、在 F 停下）代表課本圖 2-3(2)，C、E、F 的位置是由圖估讀。<br>
+    <b>課本對照：</b>選修物理一 Ch02 2-1 運動學簡介（p.28–29 圖 2-1、圖 2-2 位移與路徑長、公式 2.1；p.30–31 圖 2-3、公式 2.2 平均速度、2.3 瞬時速度；p.32 公式 2.4、2.5 速率與知識延長線 區間測速；p.33 圖 2-4、公式 2.6、2.7 加速度；p.34 範例 2-1）、2-2 物體運動圖（p.35 圖 2-5、圖 2-6；p.36 圖 2-7）。
+  </footer>
+</div>
+
+<script>
+(()=>{
+const $=s=>document.querySelector(s);
+const TMAX=50;
+// 三次雲形線：通過 A–F，x'(0)=4 m/s，x'(50)=0
+const K=[0,10,20,30,40];
+const C=[[0.0007224880383,-0.2072248804,4.0,30.0],[0.002832535885,-0.1855502392,0.07224880383,50.0],[0.002947368421,-0.1005741627,-2.788995215,35.0],[0.003377990431,-0.01215311005,-3.916267943,0.0],[0.004540669856,0.08918660287,-3.145933014,-37.0]];
+function seg(t){let i=Math.min(4,Math.max(0,Math.floor(t/10)));return[i,t-K[i]];}
+const X=t=>{const[i,u]=seg(t),c=C[i];return((c[0]*u+c[1])*u+c[2])*u+c[3];};
+const V=t=>{const[i,u]=seg(t),c=C[i];return(3*c[0]*u+2*c[1])*u+c[2];};
+const A=t=>{const[i,u]=seg(t),c=C[i];return 6*c[0]*u+2*c[1];};
+const PTS=[["A",0],["B",10],["C",20],["D",30],["E",40],["F",50]];
+function pathLen(t1,t2){if(t2<t1)[t1,t2]=[t2,t1];const n=Math.max(40,Math.ceil((t2-t1)*40));let L=0,p=X(t1);for(let i=1;i<=n;i++){const q=X(t1+(t2-t1)*i/n);L+=Math.abs(q-p);p=q;}return L;}
+const fmt=(n,d=2)=>{if(!isFinite(n))return"—";const r=+n.toFixed(d);return(Object.is(r,-0)?0:r).toFixed(d).replace("-","−");};
+const sig=(n)=>{const a=Math.abs(+(+n).toPrecision(6));return fmt(n,a>=100?1:a>=10?2:a>=1?3:4);};
+
+let mode="x",t=0,lgDt=1,raf=0,anim=null;
+const F=()=>mode==="x"?X:V, D=()=>mode==="x"?V:A;
+function dtEff(){const dt=Math.pow(10,lgDt);return Math.min(dt,TMAX-t);}
+
+function fit(cv){const d=Math.min(2,devicePixelRatio||1);const w=cv.clientWidth,h=cv.clientHeight;if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d);}const g=cv.getContext('2d');g.setTransform(d,0,0,d,0,0);return{g,w,h};}
+
+// ---------- 車子軌道 ----------
+function car(g,px,y,col,alpha){g.save();g.globalAlpha=alpha;g.fillStyle=col;g.beginPath();if(g.roundRect)g.roundRect(px-15,y-13,30,10,4);else g.rect(px-15,y-13,30,10);g.fill();
+  g.beginPath();if(g.roundRect)g.roundRect(px-8,y-20,15,8,3);else g.rect(px-8,y-20,15,8);g.fill();
+  g.fillStyle="#0b0f18";[-9,9].forEach(o=>{g.beginPath();g.arc(px+o,y-3,3.6,0,7);g.fill();});g.restore();}
+function track(){
+  const {g,w,h}=fit($("#cvTrack"));g.clearRect(0,0,w,h);
+  const PX=x=>20+(w-40)*(x+60)/120, y0=h-34;
+  g.strokeStyle="#5b6880";g.lineWidth=2;g.beginPath();g.moveTo(10,y0);g.lineTo(w-10,y0);g.stroke();
+  g.font="11px 'JetBrains Mono',monospace";g.fillStyle="#5b6880";g.textAlign="center";g.textBaseline="top";
+  const step=w<480?20:10;
+  for(let x=-60;x<=60;x+=step){g.beginPath();g.moveTo(PX(x),y0-4);g.lineTo(PX(x),y0+4);g.stroke();g.fillText(String(x).replace("-","−"),PX(x),y0+7);}
+  g.textAlign="right";g.fillText("x (m)",w-8,y0+20);
+  // A–F 標記
+  PTS.forEach(([n,tt],i)=>{const px=PX(X(tt)),ly=i%2?28:12;g.fillStyle="rgba(125,255,196,.18)";g.beginPath();g.arc(px,ly,9,0,7);g.fill();g.fillStyle="#7dffc4";g.textAlign="center";g.textBaseline="middle";g.font="bold 11px 'JetBrains Mono',monospace";g.fillText(n,px,ly);
+    g.strokeStyle="rgba(125,255,196,.25)";g.setLineDash([2,3]);g.beginPath();g.moveTo(px,ly+10);g.lineTo(px,y0);g.stroke();g.setLineDash([]);});
+  const dt=dtEff(),x1=X(t),x2=X(t+dt);
+  // 位移箭頭
+  if(Math.abs(PX(x2)-PX(x1))>4){const yy=y0-28;g.strokeStyle="#5be37d";g.fillStyle="#5be37d";g.lineWidth=2.4;g.beginPath();g.moveTo(PX(x1),yy);g.lineTo(PX(x2),yy);g.stroke();const s=Math.sign(x2-x1);g.beginPath();g.moveTo(PX(x2),yy);g.lineTo(PX(x2)-s*8,yy-5);g.lineTo(PX(x2)-s*8,yy+5);g.closePath();g.fill();
+    g.font="11px 'JetBrains Mono',monospace";g.textAlign="center";g.textBaseline="bottom";g.fillText("Δx",(PX(x1)+PX(x2))/2,yy-4);}
+  car(g,PX(x2),y0,"#5be37d",.45);
+  car(g,PX(x1),y0,"#ff9f43",1);
+  // 速度箭頭
+  const v=V(t);if(Math.abs(v)>0.05){const L=v*9,yy=y0-8;g.strokeStyle="#ff5ca8";g.fillStyle="#ff5ca8";g.lineWidth=2.6;g.beginPath();g.moveTo(PX(x1),yy-14);g.lineTo(PX(x1)+L,yy-14);g.stroke();const s=Math.sign(L);g.beginPath();g.moveTo(PX(x1)+L+s*7,yy-14);g.lineTo(PX(x1)+L,yy-19);g.lineTo(PX(x1)+L,yy-9);g.closePath();g.fill();}
+  $("#trkNote").textContent=`t = ${fmt(t,1)} s，x = ${fmt(x1,1)} m，v = ${fmt(v,2)} m/s`;
+}
+
+// ---------- 圖 ----------
+const PL=46,PR=14,PT=18,PB=26;
+let gMap=null;
+function graph(){
+  const cv=$("#cvGraph");const {g,w,h}=fit(cv);g.clearRect(0,0,w,h);
+  const f=F(),df=D();
+  const lo=mode==="x"?-60:-5,hi=mode==="x"?60:5,st=mode==="x"?20:1;
+  const GX=tt=>PL+(w-PL-PR)*tt/TMAX, GY=y=>PT+(h-PT-PB)*(hi-y)/(hi-lo);
+  gMap={GX,GY,w,h};
+  g.font="11px 'JetBrains Mono',monospace";g.lineWidth=1;
+  for(let y=lo;y<=hi+1e-9;y+=st){g.strokeStyle=Math.abs(y)<1e-9?"#5b6880":"rgba(120,140,180,.14)";g.beginPath();g.moveTo(PL,GY(y));g.lineTo(w-PR,GY(y));g.stroke();g.fillStyle="#5b6880";g.textAlign="right";g.textBaseline="middle";g.fillText(String(y).replace("-","−"),PL-6,GY(y));}
+  for(let s=0;s<=TMAX;s+=10){g.strokeStyle="rgba(120,140,180,.14)";g.beginPath();g.moveTo(GX(s),PT);g.lineTo(GX(s),h-PB);g.stroke();g.fillStyle="#5b6880";g.textAlign="center";g.textBaseline="top";g.fillText(s,GX(s),h-PB+6);}
+  g.fillStyle="#8492aa";g.textAlign="left";g.textBaseline="top";g.fillText(mode==="x"?"x (m)":"v (m/s)",6,2);g.textAlign="right";g.textBaseline="bottom";g.fillText("t (s)",w-PR,h-PB-2);
+  // 曲線
+  g.strokeStyle=mode==="x"?"#ff5ca8":"#ff9f43";g.lineWidth=2.6;g.beginPath();for(let i=0;i<=500;i++){const tt=i/10;i?g.lineTo(GX(tt),GY(f(tt))):g.moveTo(GX(tt),GY(f(tt)));}g.stroke();
+  if(mode==="x"){PTS.forEach(([n,tt])=>{g.fillStyle="#7dffc4";g.beginPath();g.arc(GX(tt),GY(X(tt)),3.5,0,7);g.fill();g.font="bold 11px 'JetBrains Mono',monospace";g.textAlign="left";g.textBaseline="bottom";g.fillText(n,GX(tt)+5,GY(X(tt))-3);});}
+  const dt=dtEff(),y1=f(t),y2=f(t+dt),k=df(t),s=(y2-y1)/dt;
+  g.save();g.beginPath();g.rect(PL,PT,w-PL-PR,h-PT-PB);g.clip();
+  // 割線（延長）
+  g.strokeStyle="#5be37d";g.setLineDash([7,5]);g.lineWidth=1.8;g.beginPath();g.moveTo(GX(-5),GY(y1+s*(-5-t)));g.lineTo(GX(55),GY(y1+s*(55-t)));g.stroke();g.setLineDash([]);
+  // 切線
+  g.strokeStyle="#ffffff";g.globalAlpha=.85;g.lineWidth=1.6;g.beginPath();g.moveTo(GX(-5),GY(y1+k*(-5-t)));g.lineTo(GX(55),GY(y1+k*(55-t)));g.stroke();g.globalAlpha=1;
+  // Δt、Δ 三角形
+  g.strokeStyle="rgba(255,207,107,.85)";g.lineWidth=1.2;g.beginPath();g.moveTo(GX(t),GY(y1));g.lineTo(GX(t+dt),GY(y1));g.lineTo(GX(t+dt),GY(y2));g.stroke();
+  g.restore();
+  g.font="11px 'JetBrains Mono',monospace";g.fillStyle="#ffcf6b";
+  if(GX(t+dt)-GX(t)>26){g.textAlign="center";g.textBaseline=y2>=y1?"top":"bottom";g.fillText("Δt",(GX(t)+GX(t+dt))/2,GY(y1)+(y2>=y1?3:-3));}
+  if(Math.abs(GY(y2)-GY(y1))>16){g.textAlign="left";g.textBaseline="middle";g.fillText(mode==="x"?"Δx":"Δv",GX(t+dt)+4,(GY(y1)+GY(y2))/2);}
+  // 兩點
+  g.fillStyle="#5be37d";g.beginPath();g.arc(GX(t+dt),GY(y2),5.5,0,7);g.fill();g.strokeStyle="#04060b";g.lineWidth=2;g.stroke();
+  g.fillStyle="#ff9f43";g.beginPath();g.arc(GX(t),GY(y1),6,0,7);g.fill();g.stroke();
+  // 圖例
+  const lx=w-PR-150,ly=PT+6;g.fillStyle="rgba(4,6,11,.75)";g.fillRect(lx-6,ly-4,152,40);
+  g.strokeStyle="#5be37d";g.setLineDash([7,5]);g.lineWidth=1.8;g.beginPath();g.moveTo(lx,ly+8);g.lineTo(lx+24,ly+8);g.stroke();g.setLineDash([]);
+  g.strokeStyle="#fff";g.beginPath();g.moveTo(lx,ly+26);g.lineTo(lx+24,ly+26);g.stroke();
+  g.fillStyle="#c8d2e4";g.font="12px 'Noto Sans TC',sans-serif";g.textAlign="left";g.textBaseline="middle";
+  g.fillText(mode==="x"?"割線：平均速度":"割線：平均加速度",lx+30,ly+8);g.fillText(mode==="x"?"切線：瞬時速度":"切線：瞬時加速度",lx+30,ly+26);
+}
+
+// ---------- 讀數 ----------
+const TAB=[10,5,2,1,0.5,0.1,0.01];
+function readout(){
+  const f=F(),df=D(),dt=dtEff(),y1=f(t),y2=f(t+dt),k=df(t),s=(y2-y1)/dt;
+  const ux=mode==="x"?"m":"m/s",us=mode==="x"?"m/s":"m/s²";
+  $("#oT").textContent=fmt(t,1)+" s";
+  $("#oDt").textContent=sig(dt)+" s"+(dt<Math.pow(10,lgDt)-1e-9?"（已到 50 s）":"");
+  $("#lD").textContent=mode==="x"?"位移 Δx = x(t+Δt) − x(t)":"速度變化 Δv = v(t+Δt) − v(t)";
+  $("#lS").textContent=mode==="x"?"割線斜率 = 平均速度 v_av":"割線斜率 = 平均加速度 a_av";
+  $("#lK").textContent=mode==="x"?"切線斜率 = 瞬時速度 v":"切線斜率 = 瞬時加速度 a";
+  $("#rD").textContent=sig(y2-y1)+" "+ux;$("#rDt").textContent=sig(dt)+" s";
+  $("#rS").textContent=sig(s)+" "+us;$("#rK").textContent=sig(k)+" "+us;
+  // 表
+  const tmax=TMAX-t;
+  let rows=`<tr><th>Δt (s)</th><th>${mode==="x"?"Δx (m)":"Δv (m/s)"}</th><th>割線斜率 (${us})</th><th>與切線差</th></tr>`;
+  TAB.forEach(d=>{if(d>tmax+1e-9)return;const q=f(t+d),sl=(q-y1)/d;rows+=`<tr class="${Math.abs(d-dt)<1e-6?"on":""}"><td>${d}</td><td>${sig(q-y1)}</td><td class="g">${sig(sl)}</td><td>${sig(sl-k)}</td></tr>`;});
+  rows+=`<tr><td>→ 0</td><td>→ 0</td><td style="color:var(--tan)">${sig(k)}</td><td>0</td></tr>`;
+  $("#tab").innerHTML=rows;
+  $("#tabTitle").textContent=`固定 t = ${fmt(t,1)} s，Δt 越來越小`;
+  // 速率
+  if(mode==="x"){
+    const L=pathLen(t,t+dt),dx=y2-y1;
+    $("#spd").innerHTML=`<div><span>這段的路徑長 L</span><b>${sig(L)} m</b></div><div><span>平均速率 L／Δt</span><b>${sig(L/dt)} m/s</b></div><div><span>平均速度的量值 |Δx|／Δt</span><b>${sig(Math.abs(dx)/dt)} m/s</b></div><div><span>瞬時速率 |v|</span><b style="color:var(--tan)">${sig(Math.abs(k))} m/s</b></div>`;
+    $("#spd").hidden=false;
+  }else $("#spd").hidden=true;
+  // 說明
+  let m;
+  const err=Math.abs(s-k), rel=err/Math.max(Math.abs(k),0.05);
+  if(dt>=2) m=`Δt = ${sig(dt)} s 還很大，割線斜率 ${sig(s)} ${us} 和切線斜率 ${sig(k)} ${us} 差了 ${sig(err)}，平均值不能代表 t = ${fmt(t,1)} s 這一瞬間。按「Δt → 0 動畫」看割線怎麼轉向切線。`;
+  else if(rel>0.01) m=`Δt 縮到 ${sig(dt)} s，綠色割線已經很接近白色切線，差距只剩 ${sig(err)} ${us}。`;
+  else m=`<b>Δt → 0：</b>兩點幾乎重合，割線斜率 ${sig(s)} 與切線斜率 ${sig(k)} ${us} 幾乎相同，這就是 ${mode==="x"?"瞬時速度 v = lim Δx／Δt":"瞬時加速度 a = lim Δv／Δt"}。`;
+  if(mode==="x"){
+    if(Math.abs(t-10)<0.6) m+=" 在 B 點附近切線幾乎水平：車子正要由前進變成倒車，瞬時速度約為零。";
+    if(dt>=2&&Math.abs(pathLen(t,t+dt)-Math.abs(y2-y1))>0.5) m+=` 這段時間內車子有折返，路徑長 ${sig(pathLen(t,t+dt))} m 大於 |Δx| = ${sig(Math.abs(y2-y1))} m，所以平均速率大於平均速度的量值。`;
+  }else{
+    m+=k<0?" 這時加速度為負：":" 這時加速度為正：";
+    m+=V(t)*k>0?"速度與加速度同號，速率變大。":"速度與加速度異號，速率變小。";
+  }
+  $("#see").innerHTML=m;
+  $("#gTitle").textContent=mode==="x"?"x–t 圖・割線斜率 = 平均速度、切線斜率 = 瞬時速度（圖 2-6）":"v–t 圖・割線斜率 = 平均加速度、切線斜率 = 瞬時加速度（圖 2-7）";
+}
+function draw(){track();graph();readout();}
+
+// ---------- 控制 ----------
+const sT=$("#sT"),sDt=$("#sDt");
+function setT(v){t=Math.max(0,Math.min(49.9,v));sT.value=t;}
+function setLg(v){lgDt=Math.max(-2,Math.min(1.699,v));sDt.value=lgDt;}
+sT.addEventListener("input",()=>{stopAll();t=+sT.value;draw();});
+sDt.addEventListener("input",()=>{stopAll();lgDt=+sDt.value;draw();});
+document.querySelectorAll("#modes button").forEach(b=>b.onclick=()=>{mode=b.dataset.m;document.querySelectorAll("#modes button").forEach(x=>x.setAttribute("aria-pressed",x===b));buildPresets();draw();});
+const PRE={
+  x:[["A → B（0–10 s）",0,10],["A → D（0–30 s）",0,30],["B → F（10–50 s）",10,40],["A 點 Δt = 1 s",0,1],["D 點 Δt = 5 s",30,5]],
+  v:[["A → B 平均加速度",0,10],["0–50 s 全程",0,49.9],["D 點 Δt = 5 s",30,5],["B 點 Δt = 1 s",10,1]]
+};
+function buildPresets(){const p=$("#presets");p.innerHTML="";PRE[mode].forEach(([n,tt,d])=>{const b=document.createElement("button");b.textContent=n;b.onclick=()=>{stopAll();setT(tt);setLg(Math.log10(d));draw();};p.appendChild(b);});}
+function stopAll(){cancelAnimationFrame(raf);anim=null;$("#play").textContent="▶ 播放車子";$("#shrink").textContent="Δt → 0 動畫";}
+$("#shrink").onclick=()=>{if(anim==="s"){stopAll();return;}stopAll();if(lgDt<-1.9)setLg(1.3);anim="s";$("#shrink").textContent="❚❚ 暫停";let last=performance.now();
+  const step=now=>{const d=Math.min(.05,(now-last)/1000);last=now;setLg(lgDt-d*0.9);draw();if(lgDt<=-2){stopAll();return;}if(anim==="s")raf=requestAnimationFrame(step);};raf=requestAnimationFrame(step);};
+$("#play").onclick=()=>{if(anim==="p"){stopAll();return;}stopAll();if(t>=49.8)setT(0);anim="p";$("#play").textContent="❚❚ 暫停";let last=performance.now();
+  const step=now=>{const d=Math.min(.05,(now-last)/1000);last=now;setT(t+d*6);draw();if(t>=49.9){stopAll();return;}if(anim==="p")raf=requestAnimationFrame(step);};raf=requestAnimationFrame(step);};
+// 在圖上拖曳：靠近綠點就調 Δt，否則移動 t
+(()=>{const cv=$("#cvGraph");let drag=null;
+  const tAt=e=>{const r=cv.getBoundingClientRect();return(e.clientX-r.left-PL)/(r.width-PL-PR)*TMAX;};
+  cv.addEventListener("pointerdown",e=>{stopAll();const tt=tAt(e),dt=dtEff();const r=cv.getBoundingClientRect();
+    const near=gMap&&Math.abs((e.clientX-r.left)-gMap.GX(t+dt))<16&&Math.abs((e.clientX-r.left)-gMap.GX(t))>8;
+    drag=near?"dt":"t";cv.setPointerCapture(e.pointerId);move(tt);});
+  const move=tt=>{if(drag==="dt"){const d=Math.max(0.01,tt-t);setLg(Math.log10(d));}else setT(tt);draw();};
+  cv.addEventListener("pointermove",e=>{if(drag)move(tAt(e));});
+  cv.addEventListener("pointerup",()=>drag=null);cv.addEventListener("pointercancel",()=>drag=null);
+})();
+addEventListener("resize",()=>{draw();drawPath();});
+
+// ---------- 圖 2-2 位移與路徑長 ----------
+const sR=$("#sR");
+function drawPath(){
+  const r=+sR.value,{g,w,h}=fit($("#cvPath"));g.clearRect(0,0,w,h);
+  const PX=x=>18+(w-36)*x/15, y0=h-30;
+  g.strokeStyle="#5b6880";g.lineWidth=2;g.beginPath();g.moveTo(10,y0);g.lineTo(w-10,y0);g.stroke();
+  g.font="11px 'JetBrains Mono',monospace";g.fillStyle="#5b6880";g.textAlign="center";g.textBaseline="top";
+  for(let x=0;x<=15;x++){g.beginPath();g.moveTo(PX(x),y0-3);g.lineTo(PX(x),y0+3);g.stroke();if(x%(w<360?3:1)===0)g.fillText(x,PX(x),y0+6);}
+  [[9,"A"],[4,"B"]].forEach(([x,n])=>{g.fillStyle="#e8edf6";g.beginPath();g.arc(PX(x),y0,4,0,7);g.fill();g.textBaseline="bottom";g.fillText(n,PX(x),y0-6);});
+  // 路徑（綠）
+  const yA=26,yB=44;g.strokeStyle="#5be37d";g.fillStyle="#5be37d";g.lineWidth=3;g.beginPath();g.moveTo(PX(9),yA);g.lineTo(PX(r),yA);if(r>9){g.arc(PX(r),(yA+yB)/2,(yB-yA)/2,-Math.PI/2,Math.PI/2);}g.lineTo(PX(4),r>9?yB:yA);g.stroke();
+  const ya=r>9?yB:yA;g.beginPath();g.moveTo(PX(4)-2,ya);g.lineTo(PX(4)+8,ya-5);g.lineTo(PX(4)+8,ya+5);g.closePath();g.fill();
+  // 位移（粉紅）
+  const yd=y0-20;g.strokeStyle="#ff5ca8";g.fillStyle="#ff5ca8";g.beginPath();g.moveTo(PX(9),yd);g.lineTo(PX(4)+8,yd);g.stroke();g.beginPath();g.moveTo(PX(4),yd);g.lineTo(PX(4)+9,yd-5);g.lineTo(PX(4)+9,yd+5);g.closePath();g.fill();
+  const L=(r-9)+(r-4);
+  $("#oR").textContent="x = "+r+(r===9?"（不折返）":"");
+  $("#pathOut").innerHTML=`<div><span>位移 Δx = x₂ − x₁ = 4 − 9</span><b style="color:var(--tan)">−5</b></div><div><span>路徑長 L = ${fmt(r-9,1)} + ${fmt(r-4,1)}</span><b style="color:var(--sec)">${fmt(L,1)}</b></div><div><span>${r===9?"不折返：L = |Δx|":"有折返：L > |Δx|"}</span><b>${r===11?"課本圖 2-2(2)":""}</b></div>`;
+}
+sR.addEventListener("input",drawPath);
+
+// ---------- 區間測速 ----------
+function zone(){
+  const D=parseFloat($("#zD").value),T=parseFloat($("#zT").value),Vl=parseFloat($("#zV").value);
+  if(!(D>0)||!(T>0)||!(Vl>0)){$("#zO").textContent="請輸入正數。";return;}
+  const v=D/T,kmh=v*3.6,tmin=D/(Vl/3.6);
+  $("#zO").innerHTML=`平均速率 = 路徑長 ÷ 時間 = ${D} m ÷ ${T} s = ${fmt(v,2)} m/s<br>= ${fmt(v,2)} × 3.6 = <b>${fmt(kmh,1)} km/h</b>　${kmh>Vl?`<span class="bad">已超速</span>`:`<span class="ok">未超速</span>`}<br>不超速至少要花 ${D} m ÷ (${Vl} ÷ 3.6) m/s = ${fmt(tmin,1)} s → <b>${Math.ceil(tmin-1e-9)} s</b><br><span style="font-size:12.5px">區間測速量的是平均速率；平均沒超速，不代表每一瞬間的瞬時速率都沒超過速限。</span>`;
+}
+["zD","zT","zV"].forEach(id=>$("#"+id).addEventListener("input",zone));
+$("#zTun").onclick=()=>{$("#zD").value=1077;$("#zT").value=78;$("#zV").value=50;zone();};
+$("#zDef").onclick=()=>{$("#zD").value=1000;$("#zT").value=70;$("#zV").value=50;zone();};
+
+// ---------- 範例 2-1 ----------
+function wood(){
+  const kmh=parseFloat($("#wV").value),T=parseFloat($("#wT").value);
+  if(!(kmh>0)||!(T>0)){$("#wO").textContent="請輸入正數。";return;}
+  const v=kmh/3.6,a=2*v/T;
+  $("#wO").innerHTML=`取拉回的方向為正：<br>v₁ = −${kmh} km/h = −${fmt(v,2)} m/s，v₂ = +${fmt(v,2)} m/s<br>Δv = v₂ − v₁ = ${fmt(2*v,2)} m/s（不是 0！）<br>a_av = Δv／Δt = ${fmt(2*v,2)} ÷ ${T} = <b>${fmt(a,a>=100?0:1)} m/s²</b><br>約是重力加速度的 ${fmt(a/9.8,1)} 倍。`;
+}
+["wV","wT"].forEach(id=>$("#"+id).addEventListener("input",wood));
+
+buildPresets();zone();wood();drawPath();
+setT(0);setLg(1);draw();
+})();
+</script>
+</body>
+</html>
