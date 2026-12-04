@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>v–t 圖面積與追趕問題</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070a12;--bg2:#0c111d;--panel:#111726;--panel2:#161d2e;--line:#222c42;--txt:#e8edf6;--muted:#8492aa;--dim:#5b6880;--acc:#43d6ff;--phos:#7dffc4;--amber:#ffcf6b;--red:#ff7a7a;--sec:#5be37d;--tan:#ff5ca8;--cur:#ff9f43}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--txt);font-family:"Noto Sans TC",system-ui,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
+body{padding:clamp(12px,2.2vw,28px);background:radial-gradient(900px 500px at 80% -10%,rgba(67,214,255,.08),transparent 60%),var(--bg)}
+.wrap{max-width:1180px;margin:0 auto}
+.eyebrow{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.2em;color:var(--acc);margin-bottom:6px}
+h1{font-size:clamp(22px,3.2vw,34px);line-height:1.25}
+.lede{color:var(--muted);max-width:80ch;margin-top:6px;font-size:15px}
+.lede strong{color:var(--txt);font-weight:500}
+.grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:16px;margin-top:16px}
+@media(max-width:880px){.grid{grid-template-columns:minmax(0,1fr)}}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:16px}
+@media(max-width:980px){.three{grid-template-columns:minmax(0,1fr)}}
+.card{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:16px;overflow:hidden;min-width:0}
+.pad{padding:14px 16px}
+.head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;padding:12px 16px 4px}
+.head .t{font-family:"JetBrains Mono","Noto Sans TC",monospace;font-size:12px;letter-spacing:.12em;color:var(--dim)}
+.head .n{font-size:12.5px;color:var(--muted)}
+.box{margin:6px 14px 10px;border-radius:10px;overflow:hidden;border:1px solid #1b2336;background:#04060b}
+canvas{display:block;width:100%;touch-action:none}
+#cvTrack{height:118px}
+#cvGraph{height:440px;cursor:crosshair}
+@media(max-width:880px){#cvGraph{height:340px}}
+#cvPath{height:130px}
+@media(max-width:560px){#cvGraph{height:280px}#cvTrack{height:108px}}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+button,input[type=number]{font-family:inherit;font-size:13px;font-weight:500;border:1px solid var(--line);background:var(--panel2);color:var(--txt);padding:7px 10px;border-radius:9px}
+button{cursor:pointer}
+button:hover{border-color:var(--acc)}
+button.primary{background:var(--acc);border-color:var(--acc);color:#04121a;font-weight:700}
+.seg button[aria-pressed="true"]{border-color:var(--acc);color:var(--acc);background:rgba(67,214,255,.08)}
+.modebar button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#04121a;font-weight:700}
+.lab{font-size:12.5px;color:var(--dim);margin:12px 0 6px;letter-spacing:.08em}
+.ctl{margin-top:10px}
+.ctl .r{display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:5px;gap:8px}
+.ctl .r span{font-family:"JetBrains Mono",monospace;color:var(--acc);text-align:right}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:4px;outline:none;background:linear-gradient(90deg,#334155,#64748b)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid #0c1322;cursor:pointer}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid #0c1322;cursor:pointer}
+#sDt{background:linear-gradient(90deg,var(--tan),var(--sec))}
+.read{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.read div{background:#0a0f1a;border:1px solid var(--line);border-radius:10px;padding:7px 10px;min-width:0}
+.read small{display:block;font-size:11.5px;color:var(--dim)}
+.read b{font-family:"JetBrains Mono",monospace;font-size:15px;font-weight:700;word-break:break-all}
+.read .s b{color:var(--sec)} .read .k b{color:var(--tan)}
+table{width:100%;border-collapse:collapse;margin-top:8px;font-family:"JetBrains Mono",monospace;font-size:12.5px}
+th,td{padding:4px 6px;text-align:right;border-bottom:1px solid #1b2336}
+th{color:var(--dim);font-weight:500;font-family:"Noto Sans TC",sans-serif}
+td:first-child,th:first-child{text-align:left}
+tr.on td{color:var(--acc)}
+td.g{color:var(--sec)}
+.note{margin-top:12px;padding:11px 13px;background:#0a0f1a;border:1px solid var(--line);border-radius:11px;font-size:13.5px;color:var(--muted)}
+.note b{color:var(--amber);font-weight:500}
+.rows{display:flex;flex-direction:column;gap:6px;margin-top:10px;font-size:13.5px}
+.rows div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:6px 10px;border-radius:9px;background:#0a0f1a;border:1px solid var(--line)}
+.rows span{color:var(--muted)}
+.rows b{font-family:"JetBrains Mono",monospace;font-weight:700;text-align:right}
+.calc .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px;margin-top:8px}
+.calc input{width:86px}
+.calc .out{margin-top:10px;font-family:"JetBrains Mono","Noto Sans TC",monospace;font-size:13.5px;line-height:1.85;color:var(--muted);background:#0a0f1a;border:1px solid var(--line);border-radius:10px;padding:10px 12px;word-break:break-word}
+.calc .out b{color:var(--phos)}
+.calc .out .bad{color:var(--red);font-weight:700}
+.calc .out .ok{color:var(--phos);font-weight:700}
+footer{margin-top:18px;color:var(--dim);font-size:12.5px;line-height:1.75;max-width:90ch}
+footer b{color:var(--muted);font-weight:500}
+[hidden]{display:none!important}
+
+#cvArea{height:360px;cursor:crosshair}
+.grid{align-items:start}
+#cvRun{height:120px}
+#cvCV{height:300px}
+#cvCX{height:260px}
+@media(max-width:560px){#cvArea{height:280px}#cvCV{height:250px}#cvCX{height:220px}#cvRun{height:110px}}
+.read .p b{color:#ff9f43} .read .q b{color:#43d6ff} .read .g b{color:var(--phos)}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;color:var(--muted);padding:0 16px 8px}
+.legend i{display:inline-block;width:14px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.chk{display:flex;align-items:center;gap:8px;font-size:13.5px;margin-top:10px;color:var(--muted)}
+.chk input{width:18px;height:18px;accent-color:var(--acc)}
+.big{font-family:"JetBrains Mono",monospace;font-size:20px;font-weight:700;color:var(--phos)}
+.steps{margin-top:10px;font-family:"JetBrains Mono","Noto Sans TC",monospace;font-size:13px;line-height:1.85;color:var(--muted);background:#0a0f1a;border:1px solid var(--line);border-radius:10px;padding:10px 12px;word-break:break-word}
+.steps b{color:var(--phos)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">選修物理一 2-2　v–t 圖面積 · 追趕問題</div>
+  <h1>v–t 圖面積與追趕問題</h1>
+  <p class="lede">在 v–t 圖上，把時間切成 N 個寬 Δt 的細長方形，每一條的面積 v·Δt 就是那一小段的位移；<strong>N 越大，長方形面積總和越逼近曲線下的面積，就是位移</strong>（圖 2-8）。曲線在時間軸<strong>下方</strong>時速度為負，面積取負值（圖 2-9）。同樣地，a–t 圖下的面積是<strong>速度變化 Δv</strong>（範例 2-4）。追趕問題就是比較兩條 v–t 線下的面積。</p>
+
+  <div class="grid">
+    <section class="card">
+      <div class="head"><span class="t" id="aTitle">v–t 圖・長方形面積和 → 曲線下面積</span><span class="n" id="aNote"></span></div>
+      <div class="box" style="margin-bottom:6px"><canvas id="cvArea" aria-label="把 v–t 圖下面積切成長方形"></canvas></div>
+      <div class="legend"><span><i style="background:rgba(91,227,125,.55)"></i>正面積（往正方向的位移）</span><span><i style="background:rgba(255,92,168,.55)"></i>負面積（往負方向的位移）</span><span><i style="background:#ffcf6b"></i>曲線</span></div>
+    </section>
+
+    <section class="card">
+      <div class="pad">
+        <div class="lab" style="margin-top:0">選一張圖</div>
+        <div class="seg modebar" id="aModes"></div>
+        <div class="ctl"><div class="r"><label for="sN">長方形數目 N</label><span id="oN"></span></div><input type="range" id="sN" min="1" max="200" step="1" value="6"></div>
+        <div class="ctl"><div class="r"><label for="sEnd">算到時刻 t</label><span id="oEnd"></span></div><input type="range" id="sEnd" min="0.1" max="1" step="0.001" value="1"></div>
+        <div class="seg" style="margin-top:10px">
+          <button class="primary" id="aGrow">N 由 1 增加到 200 動畫</button>
+          <button id="aMid" aria-pressed="false">取每段中點的高度</button>
+        </div>
+        <div class="read">
+          <div class="s"><small>長方形面積和</small><b id="rSum"></b></div>
+          <div class="k"><small id="lExact">曲線下面積（精確）</small><b id="rExact"></b></div>
+          <div><small>寬度 Δt = (t₂ − t₁)／N</small><b id="rDt"></b></div>
+          <div><small>誤差</small><b id="rErr"></b></div>
+          <div class="g"><small>正面積</small><b id="rPos"></b></div>
+          <div class="k"><small>負面積</small><b id="rNeg"></b></div>
+        </div>
+        <div class="steps" id="aSteps"></div>
+        <div class="note" id="aSee"></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="grid">
+    <section class="card">
+      <div class="head"><span class="t">追趕・跑道（每秒留一個記號）</span><span class="n" id="runNote"></span></div>
+      <div class="box"><canvas id="cvRun" aria-label="追趕者與被追者在跑道上的位置"></canvas></div>
+      <div class="head" style="padding-top:2px"><span class="t">v–t 圖・兩線下面積</span><span class="n">陰影＝兩者位移差</span></div>
+      <div class="box"><canvas id="cvCV" aria-label="追趕問題的 v–t 圖"></canvas></div>
+      <div class="head" style="padding-top:2px"><span class="t">x–t 圖・兩線交點＝追上</span></div>
+      <div class="box" style="margin-bottom:14px"><canvas id="cvCX" aria-label="追趕問題的 x–t 圖"></canvas></div>
+    </section>
+
+    <section class="card">
+      <div class="pad">
+        <div class="lab" style="margin-top:0">情境</div>
+        <div class="seg modebar" id="cModes"></div>
+        <div class="ctl"><div class="r"><label for="sD">起初相距 d</label><span id="oD"></span></div><input type="range" id="sD" min="0" max="100" step="1" value="30"></div>
+        <div class="ctl"><div class="r"><label for="sA">追趕者加速度 a</label><span id="oA"></span></div><input type="range" id="sA" min="0.5" max="10" step="0.1" value="1.5"></div>
+        <div class="ctl"><div class="r"><label for="sV">追趕者最高速度 V</label><span id="oV"></span></div><input type="range" id="sV" min="1" max="30" step="0.5" value="9"></div>
+        <div class="ctl"><div class="r"><label for="sU">被追者速度 u（等速）</label><span id="oU"></span></div><input type="range" id="sU" min="0" max="25" step="0.5" value="6"></div>
+        <label class="chk"><input type="checkbox" id="cInst"> 追趕者一開始就以最高速度 V 等速前進（不考慮加速）</label>
+        <div class="ctl"><div class="r"><label for="sT">時刻 t</label><span id="oT"></span></div><input type="range" id="sT" min="0" max="30" step="0.01" value="0"></div>
+        <div class="seg" style="margin-top:10px">
+          <button class="primary" id="cPlay">▶ 播放</button>
+          <button id="cJump">跳到追上的瞬間</button>
+          <button id="cReset">回到 t = 0</button>
+        </div>
+        <div class="read">
+          <div class="p"><small id="lCx">追趕者位置 x</small><b id="rCx"></b></div>
+          <div class="q"><small id="lPx">被追者位置 x</small><b id="rPx"></b></div>
+          <div class="p"><small>追趕者速度</small><b id="rCv"></b></div>
+          <div><small>兩者相距</small><b id="rGap"></b></div>
+        </div>
+        <div class="steps" id="cSteps"></div>
+        <div class="note" id="cSee"></div>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    <b>教學提示：</b>先選「等速」讓學生確認長方形面積 v·Δt 就是位移，再換「圖 2-8(b)」拉 N：N = 1、2、6 時面積和差很多，N 到 50 以上幾乎不再變，這個極限就是曲線下面積；按「取每段中點的高度」會收斂得更快。換「圖 2-9 鉛直上拋」，把 t 拉到 T 與 2T：上升時面積為正、下降時為負，0 ～ 2T 的位移是零，但路徑長是兩塊面積的絕對值相加。換「範例 2-4 a–t 圖」，同一套方法得到 Δv = 40 m/s，v = −15 + 40 = 25 m/s。追趕部分先用範例 2-2 問：4 s 時兩者速度相同，此時相距最遠還是最近？（被追者較快時距離拉大，追趕者變快後距離才縮小，所以速度相等時相距最遠，為 30 + 12 = 42 m。）再看追上時兩條 v–t 線之間的面積差剛好等於起初的距離 30 m。<br>
+    <b>模擬說明：</b>追趕者由靜止以加速度 a 加速到最高速度 V 後等速，被追者一開始就以 u 等速前進，兩者在同一直線上同方向運動；追上的時刻用解析解計算（先檢查加速階段 ½at² = d + ut，再檢查等速階段）。圖 2-8(b) 的曲線用 v(t) = 1 + 6 sin²(πt／10)（0 ～ 10 s）代表課本示意圖；鉛直上拋取 g = 9.8 m/s²、初速 19.6 m/s（T = 2 s）。「獵豹追羚羊」是自編的練習數據。<br>
+    <b>課本對照：</b>選修物理一 Ch02 2-2 物體運動圖（p.36 圖 2-8 v–t 圖下面積；p.37 圖 2-9 鉛直上拋的 v–t 圖、面積取正負；p.38 範例 2-2 虎鯨追海豹；p.39 圖 2-10 a–t 圖下面積 = 速度變化；p.41 範例 2-4 a–t 圖求 8 s 末速度）。
+  </footer>
+</div>
+
+<script>
+(()=>{
+const $=s=>document.querySelector(s);
+const fmt=(x,d=2)=>{if(!isFinite(x))return "—";const s=(Math.abs(x)<1e-9?0:x).toFixed(d);return s==="-0"||/^-0\.0*$/.test(s)?s.slice(1):s;};
+function fit(cv){const d=Math.min(2,devicePixelRatio||1);const w=cv.clientWidth,h=cv.clientHeight;if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d);}const g=cv.getContext('2d');g.setTransform(d,0,0,d,0,0);return{g,w,h};}
+const MONO='"JetBrains Mono",monospace';
+const niceStep=r=>{const raw=r/6,p=Math.pow(10,Math.floor(Math.log10(raw))),m=raw/p;return (m<1.5?1:m<3?2:m<7?5:10)*p;};
+
+/* 共用：畫座標軸 */
+function axes(g,w,h,X,Y,xr,yr,xl,yl){
+  g.font="11px "+MONO;g.lineWidth=1;
+  const sx=niceStep(xr[1]-xr[0]),sy=niceStep(yr[1]-yr[0]);
+  g.strokeStyle="#1b2336";g.fillStyle="#5b6880";
+  g.textAlign="center";g.textBaseline="top";
+  for(let x=Math.ceil(xr[0]/sx)*sx;x<=xr[1]+1e-9;x+=sx){g.beginPath();g.moveTo(X(x),Y(yr[0]));g.lineTo(X(x),Y(yr[1]));g.stroke();g.fillText(+x.toFixed(6),X(x),Y(yr[0])+4);}
+  g.textAlign="right";g.textBaseline="middle";
+  for(let y=Math.ceil(yr[0]/sy)*sy;y<=yr[1]+1e-9;y+=sy){g.beginPath();g.moveTo(X(xr[0]),Y(y));g.lineTo(X(xr[1]),Y(y));g.stroke();g.fillText(+y.toFixed(6),X(xr[0])-4,Y(y));}
+  g.strokeStyle="#8492aa";g.lineWidth=1.4;
+  g.beginPath();g.moveTo(X(xr[0]),Y(0));g.lineTo(X(xr[1]),Y(0));g.stroke();
+  g.beginPath();g.moveTo(X(xr[0]),Y(yr[0]));g.lineTo(X(xr[0]),Y(yr[1]));g.stroke();
+  g.fillStyle="#e8edf6";g.font="12px "+MONO;g.textAlign="right";g.textBaseline="bottom";g.fillText(xl,X(xr[1]),Y(yr[0])-4);
+  g.textAlign="left";g.textBaseline="top";g.fillText(yl,X(xr[0])+6,Y(yr[1])+2);
+}
+
+/* ================= 一、面積 ================= */
+const g98=9.8;
+const AM=[
+  {k:"uni",name:"等速",t0:0,t1:10,f:t=>6,F:t=>6*t,yl:"v (m/s)",q:"位移",u:"m",yr:[0,8],
+   see:"等速時 v–t 圖是水平線，位移 = v × Δt 就是長方形面積，N 取多少都一樣準（圖 2-8(a)）。"},
+  {k:"bell",name:"圖 2-8(b)",t0:0,t1:10,f:t=>1+6*Math.sin(Math.PI*t/10)**2,F:t=>t+6*(t/2-10/(4*Math.PI)*Math.sin(2*Math.PI*t/10)),yl:"v (m/s)",q:"位移",u:"m",yr:[0,8],
+   see:"速度一直在變，每段長方形的高取那段開頭的速度，會多算或少算一點；N 越大、Δt 越小，誤差越小，極限就是曲線下的面積 = 位移。"},
+  {k:"toss",name:"圖 2-9 鉛直上拋",t0:0,t1:4,f:t=>19.6-g98*t,F:t=>19.6*t-g98*t*t/2,yl:"v (m/s)",q:"位移",u:"m",yr:[-22,22],
+   see:"上升時 v > 0，面積為正；過了最高點 t = T 後 v < 0，面積為負。0 ～ 2T 的正負面積相消，位移為零：球落回原處；路徑長則是兩塊面積的絕對值相加。"},
+  {k:"orca",name:"範例 2-2 虎鯨",t0:0,t1:19,f:t=>t<6?1.5*t:9,F:t=>t<6?0.75*t*t:27+9*(t-6),yl:"v (m/s)",q:"位移",u:"m",yr:[0,11],
+   see:"虎鯨前 6 s 的面積是三角形 ½ × 6 × 9 = 27 m，之後每秒多 9 m；19 s 內位移 27 + 9 × 13 = 144 m，剛好等於海豹的 30 + 6 × 19 = 144 m（下方追趕模擬）。"},
+  {k:"acc",name:"範例 2-4 a–t 圖",t0:0,t1:8,f:t=>t<6?4*t/3:8,F:t=>t<6?2*t*t/3:24+8*(t-6),yl:"a (m/s²)",q:"速度變化 Δv",u:"m/s",yr:[0,10],v0:-15,
+   see:"a–t 圖下的面積是速度變化：0 ～ 6 s 三角形 ½ × 6 × 8 = 24，6 ～ 8 s 長方形 2 × 8 = 16，Δv = 40 m/s（梯形 (2 + 8) × 8 ÷ 2）。8 s 末速度 v = v₀ + Δv = −15 + 40 = 25 m/s。"}
+];
+let am=AM[1], N=6, endFrac=1, mid=false, growT=null;
+const mBox=$("#aModes");
+AM.forEach(m=>{const b=document.createElement("button");b.textContent=m.name;b.dataset.k=m.k;b.setAttribute("aria-pressed",m===am);b.onclick=()=>{am=m;stopGrow();
+  [...mBox.children].forEach(x=>x.setAttribute("aria-pressed",x.dataset.k===m.k));
+  if(m.k==="toss"){endFrac=1;$("#sEnd").value=1;} drawA();};mBox.appendChild(b);});
+const tEnd=()=>am.t0+(am.t1-am.t0)*endFrac;
+/* 精確正、負面積（數值積分 |f| 分開） */
+function posNeg(a,b){let P=0,Q=0;const n=2000,h=(b-a)/n;for(let i=0;i<n;i++){const t=a+(i+.5)*h,v=am.f(t)*h;if(v>0)P+=v;else Q+=v;}return[P,Q];}
+function drawA(){
+  const {g,w,h}=fit($("#cvArea"));g.clearRect(0,0,w,h);
+  const L=46,R=14,T=14,B=26;
+  const xr=[am.t0,am.t1],yr=am.yr;
+  const X=t=>L+(w-L-R)*(t-xr[0])/(xr[1]-xr[0]), Y=v=>T+(h-T-B)*(yr[1]-v)/(yr[1]-yr[0]);
+  axes(g,w,h,X,Y,xr,yr,"t (s)",am.yl);
+  const t2=tEnd(), dt=(t2-am.t0)/N;
+  let sum=0;
+  for(let i=0;i<N;i++){
+    const ta=am.t0+i*dt, v=am.f(mid?ta+dt/2:ta);sum+=v*dt;
+    g.fillStyle=v>=0?"rgba(91,227,125,.42)":"rgba(255,92,168,.42)";
+    g.strokeStyle=v>=0?"rgba(91,227,125,.9)":"rgba(255,92,168,.9)";g.lineWidth=N>80?0:1;
+    const x0=X(ta),x1=X(ta+dt),y0=Y(0),y1=Y(v);
+    g.fillRect(x0,Math.min(y0,y1),x1-x0,Math.abs(y1-y0));
+    if(N<=80)g.strokeRect(x0,Math.min(y0,y1),x1-x0,Math.abs(y1-y0));
+  }
+  // 曲線
+  g.strokeStyle="#ffcf6b";g.lineWidth=2.6;g.beginPath();
+  for(let i=0;i<=400;i++){const t=xr[0]+(xr[1]-xr[0])*i/400,x=X(t),y=Y(am.f(t));i?g.lineTo(x,y):g.moveTo(x,y);}g.stroke();
+  // 終點線
+  g.strokeStyle="#43d6ff";g.setLineDash([5,4]);g.lineWidth=1.3;g.beginPath();g.moveTo(X(t2),Y(yr[0]));g.lineTo(X(t2),Y(yr[1]));g.stroke();g.setLineDash([]);
+  g.fillStyle="#43d6ff";g.font="12px "+MONO;g.textAlign="center";g.textBaseline="top";g.fillText("t₂ = "+fmt(t2,2)+" s",Math.min(w-50,Math.max(70,X(t2))),T+2);
+  if(am.k==="toss"){g.fillStyle="#e8edf6";g.textAlign="center";g.textBaseline="bottom";g.fillText("T",X(2),Y(0)-3);g.fillText("2T",X(4)-10,Y(0)-3);}
+  const ex=am.F(t2)-am.F(am.t0), [P,Q]=posNeg(am.t0,t2);
+  $("#oN").textContent=N;$("#oEnd").textContent=fmt(t2,2)+" s";
+  $("#rSum").textContent=fmt(sum,3)+" "+am.u;
+  $("#lExact").textContent=am.q+"（精確）";
+  $("#rExact").textContent=fmt(ex,3)+" "+am.u;
+  $("#rDt").textContent=fmt(dt,dt<0.1?4:3)+" s";
+  $("#rErr").textContent=Math.abs(ex)>1e-6?fmt(sum-ex,3)+"（"+fmt(100*(sum-ex)/Math.abs(ex),2)+"%）":fmt(sum-ex,3);
+  $("#rPos").textContent="+"+fmt(P,2)+" "+am.u;$("#rNeg").textContent=fmt(Q,2)+" "+am.u;
+  $("#aTitle").textContent=(am.k==="acc"?"a–t 圖・面積 = 速度變化 Δv":"v–t 圖・面積 = 位移 Δx");
+  $("#aNote").textContent=mid?"高度取每段中點":"高度取每段起點";
+  let st=`Δt = (${fmt(t2,2)} − ${fmt(am.t0,0)}) ÷ ${N} = ${fmt(dt,4)} s<br>面積和 = Σ ${am.k==="acc"?"a":"v"}ᵢ·Δt = <b>${fmt(sum,3)} ${am.u}</b>　→　N → ∞ 時 = <b>${fmt(ex,3)} ${am.u}</b>`;
+  if(am.k==="acc") st+=`<br>v = v₀ + Δv = (−15) + ${fmt(ex,2)} = <b>${fmt(-15+ex,2)} m/s</b>`;
+  if(am.k==="toss") st+=`<br>路徑長 = |正面積| + |負面積| = ${fmt(P,2)} + ${fmt(-Q,2)} = <b>${fmt(P-Q,2)} m</b>，位移 = <b>${fmt(P+Q,2)} m</b>`;
+  $("#aSteps").innerHTML=st;
+  $("#aSee").innerHTML="<b>看到什麼：</b>"+am.see;
+}
+const sN=$("#sN"),sEnd=$("#sEnd");
+sN.oninput=()=>{stopGrow();N=+sN.value;drawA();};
+sEnd.oninput=()=>{endFrac=+sEnd.value;drawA();};
+$("#aMid").onclick=e=>{mid=!mid;e.target.setAttribute("aria-pressed",mid);e.target.style.borderColor=mid?"var(--acc)":"";e.target.style.color=mid?"var(--acc)":"";drawA();};
+function stopGrow(){if(growT){clearInterval(growT);growT=null;}}
+$("#aGrow").onclick=()=>{stopGrow();N=1;growT=setInterval(()=>{N=N<20?N+1:Math.min(200,Math.round(N*1.12));sN.value=N;drawA();if(N>=200)stopGrow();},140);};
+
+/* ================= 二、追趕 ================= */
+const CM=[
+  {k:"orca",name:"範例 2-2 虎鯨追海豹",d:30,a:1.5,V:9,u:6,inst:false,c:"虎鯨",p:"海豹"},
+  {k:"cheetah",name:"練習：獵豹追羚羊",d:30,a:8,V:16,u:12,inst:true,c:"獵豹",p:"羚羊"},
+  {k:"car",name:"練習：機車追公車",d:20,a:2,V:15,u:10,inst:false,c:"機車",p:"公車"}
+];
+let cm=CM[0], P={d:30,a:1.5,V:9,u:6,inst:false}, tNow=0, playing=false, lastTs=0;
+const cBox=$("#cModes");
+CM.forEach(m=>{const b=document.createElement("button");b.textContent=m.name;b.dataset.k=m.k;b.setAttribute("aria-pressed",m===cm);b.onclick=()=>{cm=m;
+  [...cBox.children].forEach(x=>x.setAttribute("aria-pressed",x.dataset.k===m.k));
+  P={d:m.d,a:m.a,V:m.V,u:m.u,inst:m.inst};syncC();tNow=0;stop();drawC();};cBox.appendChild(b);});
+function syncC(){$("#sD").value=P.d;$("#sA").value=P.a;$("#sV").value=P.V;$("#sU").value=P.u;$("#cInst").checked=P.inst;$("#sA").disabled=P.inst;}
+const t1=()=>P.inst?0:P.V/P.a;  // 加速到最高速度所需時間
+const vC=t=>P.inst?P.V:Math.min(P.V,P.a*t);
+const xC=t=>{const T=t1();return t<=T?0.5*P.a*t*t:0.5*P.V*T+P.V*(t-T);};
+const xP=t=>P.d+P.u*t;
+function catchT(){
+  if(P.d<=0)return 0;
+  const T=t1();
+  if(!P.inst){const tt=(P.u+Math.sqrt(P.u*P.u+2*P.a*P.d))/P.a; if(tt<=T+1e-12)return tt;}
+  if(P.V<=P.u)return Infinity;
+  return (P.d+0.5*P.V*T)/(P.V-P.u);
+}
+function tMax(){const c=catchT();if(isFinite(c))return Math.max(4,Math.ceil(c*1.25));return Math.max(20,Math.ceil(t1()*1.5));}
+function drawC(){
+  const tc=catchT(),TM=tMax();
+  $("#sT").max=TM; if(tNow>TM)tNow=TM; $("#sT").value=tNow;
+  $("#oD").textContent=P.d+" m";$("#oA").textContent=P.inst?"—":fmt(P.a,1)+" m/s²";$("#oV").textContent=fmt(P.V,1)+" m/s";$("#oU").textContent=fmt(P.u,1)+" m/s";$("#oT").textContent=fmt(tNow,2)+" s";
+  const caught=isFinite(tc)&&tNow>=tc-1e-9;
+  /* --- 跑道 --- */
+  {const {g,w,h}=fit($("#cvRun"));g.clearRect(0,0,w,h);
+    const xMax=Math.max(xP(TM),xC(TM),P.d+10)*1.04, PX=x=>16+(w-32)*x/xMax;
+    g.strokeStyle="#222c42";g.lineWidth=1;g.font="10.5px "+MONO;g.fillStyle="#5b6880";g.textAlign="center";g.textBaseline="top";
+    const st=niceStep(xMax);for(let x=0;x<=xMax;x+=st){g.beginPath();g.moveTo(PX(x),h-22);g.lineTo(PX(x),h-16);g.stroke();g.fillText(x,PX(x),h-14);}
+    g.beginPath();g.moveTo(PX(0),h-22);g.lineTo(PX(xMax),h-22);g.stroke();
+    const yc=h-56,yp=h-82;
+    // 每秒記號
+    for(let s=1;s<=Math.floor(tNow+1e-9);s++){g.fillStyle="rgba(255,159,67,.7)";g.fillRect(PX(xC(s))-1,yc+12,2,7);g.fillStyle="rgba(67,214,255,.7)";g.fillRect(PX(xP(s))-1,yp+12,2,7);}
+    const dot=(x,y,c,lab)=>{g.fillStyle=c;g.beginPath();g.arc(PX(x),y,8,0,7);g.fill();g.fillStyle="#e8edf6";g.font="12px 'Noto Sans TC'";g.textAlign="center";g.textBaseline="bottom";g.fillText(lab,Math.min(w-24,Math.max(24,PX(x))),y-10);};
+    dot(xP(tNow),yp,"#43d6ff",cm.p);dot(xC(tNow),yc,"#ff9f43",cm.c);
+    if(caught){g.fillStyle="#7dffc4";g.font="bold 13px 'Noto Sans TC'";g.textAlign="right";g.textBaseline="top";g.fillText("追上了！",w-10,4);}
+    $("#runNote").textContent="t = "+fmt(tNow,2)+" s";}
+  /* --- v–t --- */
+  {const {g,w,h}=fit($("#cvCV"));g.clearRect(0,0,w,h);
+    const L=40,R=12,T=12,B=24,vmax=Math.max(P.V,P.u,1)*1.25;
+    const X=t=>L+(w-L-R)*t/TM,Y=v=>T+(h-T-B)*(vmax-v)/vmax;
+    // 陰影：0..tNow 之間兩線差
+    const n=240,tt=Math.min(tNow,TM);
+    for(let i=0;i<n;i++){const a=tt*i/n,b=tt*(i+1)/n,m=(a+b)/2,dc=vC(m)-P.u;
+      g.fillStyle=dc>=0?"rgba(255,159,67,.30)":"rgba(67,214,255,.28)";
+      const ya=Y(vC(m)),yb=Y(P.u);g.fillRect(X(a),Math.min(ya,yb),X(b)-X(a)+.6,Math.abs(ya-yb));}
+    axes(g,w,h,X,Y,[0,TM],[0,vmax],"t (s)","v (m/s)");
+    g.lineWidth=2.6;g.strokeStyle="#43d6ff";g.beginPath();g.moveTo(X(0),Y(P.u));g.lineTo(X(TM),Y(P.u));g.stroke();
+    g.strokeStyle="#ff9f43";g.beginPath();for(let i=0;i<=300;i++){const t=TM*i/300;i?g.lineTo(X(t),Y(vC(t))):g.moveTo(X(t),Y(vC(t)));}g.stroke();
+    g.strokeStyle="#e8edf6";g.setLineDash([4,4]);g.lineWidth=1;g.beginPath();g.moveTo(X(tt),Y(0));g.lineTo(X(tt),Y(vmax));g.stroke();g.setLineDash([]);
+    if(isFinite(tc)&&tc<=TM){g.strokeStyle="#7dffc4";g.setLineDash([6,4]);g.beginPath();g.moveTo(X(tc),Y(0));g.lineTo(X(tc),Y(vmax));g.stroke();g.setLineDash([]);
+      g.fillStyle="#7dffc4";g.font="11.5px "+MONO;g.textAlign="center";g.textBaseline="top";g.fillText("追上 "+fmt(tc,2)+" s",Math.min(w-50,X(tc)),T);}
+    // 速度相等時刻
+    if(!P.inst&&P.u>0&&P.u<P.V){const te=P.u/P.a;g.fillStyle="#ffcf6b";g.beginPath();g.arc(X(te),Y(P.u),4,0,7);g.fill();g.font="11px "+MONO;g.textAlign="left";g.textBaseline="bottom";g.fillText("速度相等 "+fmt(te,2)+" s",X(te)+6,Y(P.u)-4);}
+    g.font="12px 'Noto Sans TC'";g.textAlign="right";g.textBaseline="bottom";g.fillStyle="#ff9f43";g.fillText(cm.c,w-R-2,Y(vC(TM))-4);g.fillStyle="#43d6ff";g.textBaseline="top";g.fillText(cm.p,w-R-2,Y(P.u)+4);}
+  /* --- x–t --- */
+  {const {g,w,h}=fit($("#cvCX"));g.clearRect(0,0,w,h);
+    const L=46,R=12,T=12,B=24,xm=Math.max(xP(TM),xC(TM))*1.08;
+    const X=t=>L+(w-L-R)*t/TM,Y=x=>T+(h-T-B)*(xm-x)/xm;
+    axes(g,w,h,X,Y,[0,TM],[0,xm],"t (s)","x (m)");
+    g.lineWidth=2.6;g.strokeStyle="#43d6ff";g.beginPath();g.moveTo(X(0),Y(xP(0)));g.lineTo(X(TM),Y(xP(TM)));g.stroke();
+    g.strokeStyle="#ff9f43";g.beginPath();for(let i=0;i<=300;i++){const t=TM*i/300;i?g.lineTo(X(t),Y(xC(t))):g.moveTo(X(t),Y(xC(t)));}g.stroke();
+    // 目前時刻相距
+    g.strokeStyle="#e8edf6";g.lineWidth=1.6;g.beginPath();g.moveTo(X(tNow),Y(xC(tNow)));g.lineTo(X(tNow),Y(xP(tNow)));g.stroke();
+    [[xC(tNow),"#ff9f43"],[xP(tNow),"#43d6ff"]].forEach(([x,c])=>{g.fillStyle=c;g.beginPath();g.arc(X(tNow),Y(x),4.5,0,7);g.fill();});
+    if(isFinite(tc)&&tc<=TM){g.fillStyle="#7dffc4";g.beginPath();g.arc(X(tc),Y(xC(tc)),6,0,7);g.fill();g.font="11.5px "+MONO;g.textAlign="right";g.textBaseline="bottom";g.fillText("("+fmt(tc,2)+" s, "+fmt(xC(tc),1)+" m)",X(tc)-8,Y(xC(tc))-4);}}
+  /* --- 讀數與說明 --- */
+  $("#lCx").textContent=cm.c+"位置 x";$("#lPx").textContent=cm.p+"位置 x";
+  $("#rCx").textContent=fmt(xC(tNow),2)+" m";$("#rPx").textContent=fmt(xP(tNow),2)+" m";
+  $("#rCv").textContent=fmt(vC(tNow),2)+" m/s";$("#rGap").textContent=fmt(Math.max(0,xP(tNow)-xC(tNow)),2)+" m";
+  const T=t1();let s="";
+  if(P.inst) s+=`${cm.c}一開始就以 V = ${fmt(P.V,1)} m/s 等速前進。<br>`;
+  else s+=`a = ΔV／Δt：${cm.c}加速到 ${fmt(P.V,1)} m/s 需 t₁ = ${fmt(P.V,1)} ÷ ${fmt(P.a,1)} = ${fmt(T,2)} s，這段面積 ½ × ${fmt(T,2)} × ${fmt(P.V,1)} = ${fmt(0.5*P.V*T,2)} m<br>`;
+  if(!isFinite(tc)) s+=`<b>追不上：</b>${cm.c}最高速度 ${fmt(P.V,1)} m/s 不大於 ${cm.p}的 ${fmt(P.u,1)} m/s，兩條 v–t 線之間的面積差永遠補不滿 ${P.d} m。`;
+  else if(!P.inst&&tc<=T+1e-12) s+=`還在加速時就追上：½at² = d + ut → ${fmt(0.5*P.a,2)}t² = ${P.d} + ${fmt(P.u,1)}t → <b>t = ${fmt(tc,2)} s</b>`;
+  else{
+    s+=`${cm.c}位移 = ${cm.p}位移 + d：${fmt(0.5*P.V*T,2)} + ${fmt(P.V,1)}(t − ${fmt(T,2)}) = ${P.d} + ${fmt(P.u,1)}t → <b>t = ${fmt(tc,2)} s</b>`;
+    if(cm.k==="orca"&&P.d===30&&P.a===1.5&&P.V===9&&P.u===6&&!P.inst) s+=`<br>課本解法：6 s 時虎鯨走 27 m、海豹走 36 m，相距 (36 + 30) − 27 = 39 m，再追 39 ÷ (9 − 6) = 13 s，共 6 + 13 = <b>19 s</b>`;
+  }
+  if(isFinite(tc)) s+=`<br>追上時：${cm.c}位移 ${fmt(xC(tc),2)} m − ${cm.p}位移 ${fmt(P.u*tc,2)} m = <b>${fmt(xC(tc)-P.u*tc,2)} m = d</b>`;
+  $("#cSteps").innerHTML=s;
+  let see="";
+  if(!P.inst&&P.u>0&&P.u<P.V){const te=P.u/P.a,gm=P.d+P.u*te-0.5*P.a*te*te;
+    see=`<b>看到什麼：</b>0 ～ ${fmt(te,2)} s ${cm.p}比較快（藍色陰影），兩者越離越遠；${fmt(te,2)} s 時速度相等，<b>相距最遠 ${fmt(gm,2)} m</b>；之後${cm.c}比較快（橘色陰影），距離縮小。追上的瞬間，橘色面積 − 藍色面積 = 起初相距 ${P.d} m。`;}
+  else see=`<b>看到什麼：</b>兩條 v–t 線之間的面積就是兩者位移的差；橘色面積（${cm.c}較快）累積到等於起初相距 d 時就追上。`;
+  $("#cSee").innerHTML=see;
+}
+[["sD","d"],["sA","a"],["sV","V"],["sU","u"]].forEach(([id,k])=>$("#"+id).addEventListener("input",e=>{P[k]=+e.target.value;drawC();}));
+$("#cInst").onchange=e=>{P.inst=e.target.checked;$("#sA").disabled=P.inst;drawC();};
+$("#sT").oninput=e=>{stop();tNow=+e.target.value;drawC();};
+function stop(){playing=false;$("#cPlay").textContent="▶ 播放";}
+function loop(ts){if(!playing)return;const dt=Math.min(.05,(ts-lastTs)/1000);lastTs=ts;const TM=tMax();
+  tNow+=dt*Math.max(1,TM/12); if(tNow>=TM){tNow=TM;stop();} drawC(); if(playing)requestAnimationFrame(loop);}
+$("#cPlay").onclick=()=>{if(playing){stop();return;} if(tNow>=tMax()-1e-6)tNow=0; playing=true;$("#cPlay").textContent="❚❚ 暫停";lastTs=performance.now();requestAnimationFrame(loop);};
+$("#cJump").onclick=()=>{stop();const c=catchT();if(isFinite(c))tNow=c;drawC();};
+$("#cReset").onclick=()=>{stop();tNow=0;drawC();};
+
+syncC();drawA();drawC();
+let rz;addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{drawA();drawC();},80);});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{drawA();drawC();});
+})();
+</script>
+</body>
+</html>
