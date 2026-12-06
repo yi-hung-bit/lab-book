@@ -463,7 +463,12 @@ const MB=[
 ].flatMap(([part,color,chs])=>chs.map(([name,rooms])=>({part,color,name,rooms})))
  .map((f,i)=>({...f,id:String(i+1),lvl:(i+1)+"F"}));
 /* 數學大樓各層講義（PDF 在 math/）：樓層 id → {t, pdf, pages} */
-const MB_DOCS={"1":{t:"第一章 解析函數（講義）",pdf:"m1-01-analytic.pdf",pages:8},"11":{t:"第六章 變分法（講義）",pdf:"m2-06-variational.pdf",pages:9}};
+/* 各間教室：該節「內容提要」加上對應的「例題分析」頁（從整章講義切出，PDF 在 math/）：樓層 id → 依教室順序的 {pdf, pages, ex}（ex：含哪些例題小節） */
+const MB_ROOMS={
+  "1":[{pdf:"m1-01-r1.pdf",pages:3,ex:"例題（一）複數運算與幾何意義"},{pdf:"m1-01-r2.pdf",pages:3,ex:"例題（二）複變函數與 C–R 條件"},{pdf:"m1-01-r3.pdf",pages:3,ex:"例題（三）多值函數的性狀"},{pdf:"m1-01-r4.pdf",pages:3,ex:"例題（四）解析函數的性質與應用"}],
+  "11":[{pdf:"m2-06-r1.pdf",pages:6,ex:"例題（一）變分的概念與性質、（二）求解變分問題"},{pdf:"m2-06-r2.pdf",pages:5,ex:"例題（三）用變分法求解數理方程的邊值問題"}]
+};
+const MB_DOCS={"1":{t:"第一章 解析函數（講義）",pdf:"m1-01-analytic.pdf",pages:7},"11":{t:"第六章 變分法（講義）",pdf:"m2-06-variational.pdf",pages:9}};
 const mFloor=id=>MB.find(f=>f.id===id);
 
 const $=s=>document.querySelector(s);
@@ -536,10 +541,12 @@ function route(){
     p.innerHTML=`<div class="panel-head"><div class="badge">${f.lvl}</div><div><div class="bld">數學大樓・${esc(f.part)}</div><h2>${esc(f.name)}</h2><p>數學物理方法・${f.rooms.length} 間教室</p></div></div>
       ${elevator("m",f.id)}
       ${MB_DOCS[f.id]?(d=>`<div class="dbyears"><div class="dbrow"><span class="yy">講義</span><div class="dbfiles"><span class="dbfile" data-pdf="${esc(d.pdf)}"><em>${esc(d.t)} <small>${d.pages} 頁</small></em><button type="button" class="mpv">閱覽</button>${DB2_VIEW_ONLY?"":`<button type="button" class="pd mpd">下載</button>`}</span></div></div></div>`)(MB_DOCS[f.id]):""}
-      <div class="corridor">${f.rooms.map((r,i)=>`<div class="room"><span class="plate"><span class="no">${f.id}${String(i+1).padStart(2,"0")}</span><b>${esc(r)}</b></span><span class="door"><span class="soon">籌備中</span></span></div>`).join("")}</div>
+      <div class="corridor">${f.rooms.map((r,i)=>`<div class="room"><span class="plate"><span class="no">${f.id}${String(i+1).padStart(2,"0")}</span><b>${esc(r)}</b></span><span class="door">${MB_ROOMS[f.id]&&MB_ROOMS[f.id][i]?`<span class="cnt">講義＋例題・${MB_ROOMS[f.id][i].pages} 頁</span>`:`<span class="soon">籌備中</span>`}</span></div>`.replace(/^<div class="room">/,MB_ROOMS[f.id]&&MB_ROOMS[f.id][i]?`<button type="button" class="room mroom" data-r="${i}" title="${esc(MB_ROOMS[f.id][i].ex)}">`:`<div class="room">`).replace(/<\/div>$/,MB_ROOMS[f.id]&&MB_ROOMS[f.id][i]?`</button>`:`</div>`)).join("")}</div>
       <p class="note">數學大樓依《數學物理方法學習指導》（姚端正）分層：1–5F 複變函數論、6–11F 數學物理方程、12–14F 特殊函數。各間教室的內容之後陸續放上。</p>`;
     {const d=MB_DOCS[f.id]; if(d){const it={v:{vol:"數學大樓"},ch:{t:f.lvl+" "+f.name},f:{label:"講義",by:"數學物理方法"},url:"math/"+d.pdf,name:`數學物理方法 ${d.t}.pdf`};
-      p.querySelectorAll(".mpv").forEach(b=>b.onclick=()=>openPdf(it)); p.querySelectorAll(".mpd").forEach(b=>b.onclick=()=>downloadPdf(it,b));
+      p.querySelectorAll(".mpv").forEach(b=>b.onclick=()=>openPdf(it));
+      p.querySelectorAll(".mroom").forEach(b=>b.onclick=()=>{const r=MB_ROOMS[f.id][b.dataset.r], nm=f.rooms[b.dataset.r];
+        openPdf({v:{vol:"數學大樓"},ch:{t:f.lvl+" "+f.name},f:{label:nm,by:r.ex},url:"math/"+r.pdf,name:`數學物理方法 ${f.name}：${nm}.pdf`});}); p.querySelectorAll(".mpd").forEach(b=>b.onclick=()=>downloadPdf(it,b));
       p.querySelectorAll(".dbfile").forEach(el=>fetch("math/"+el.dataset.pdf,{method:"HEAD"}).then(r=>{if(!r.ok)throw 0;}).catch(()=>{el.querySelectorAll("button").forEach(x=>x.disabled=true);el.querySelector("small").textContent+="・僅限研究院";}));}}
   }else if(c.b==="k"){
     const f=kFloor(c.id), done=KB.filter(x=>x.pdf).length;
