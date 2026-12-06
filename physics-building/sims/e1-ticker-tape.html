@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>打點計時器紙帶分析</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070a12;--bg2:#0c111d;--panel:#111726;--panel2:#161d2e;--line:#222c42;--txt:#e8edf6;--muted:#8492aa;--dim:#5b6880;--acc:#43d6ff;--phos:#7dffc4;--amber:#ffcf6b;--red:#ff7a7a;--sec:#5be37d;--tan:#ff5ca8;--cur:#ff9f43}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--txt);font-family:"Noto Sans TC",system-ui,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
+body{padding:clamp(12px,2.2vw,28px);background:radial-gradient(900px 500px at 80% -10%,rgba(67,214,255,.08),transparent 60%),var(--bg)}
+.wrap{max-width:1180px;margin:0 auto}
+.eyebrow{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.2em;color:var(--acc);margin-bottom:6px}
+h1{font-size:clamp(22px,3.2vw,34px);line-height:1.25}
+.lede{color:var(--muted);max-width:82ch;margin-top:6px;font-size:15px}
+.lede strong{color:var(--txt);font-weight:500}
+.grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:16px;margin-top:16px;align-items:start}
+@media(max-width:880px){.grid{grid-template-columns:minmax(0,1fr)}}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:16px;align-items:start}
+@media(max-width:980px){.three{grid-template-columns:minmax(0,1fr)}}
+.card{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:16px;overflow:hidden;min-width:0}
+.pad{padding:14px 16px}
+.head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;padding:12px 16px 4px}
+.head .t{font-family:"JetBrains Mono","Noto Sans TC",monospace;font-size:12px;letter-spacing:.12em;color:var(--dim)}
+.head .n{font-size:12.5px;color:var(--muted)}
+.box{margin:6px 14px 10px;border-radius:10px;overflow:hidden;border:1px solid #1b2336;background:#04060b}
+canvas{display:block;width:100%;touch-action:manipulation}
+#cvApp{height:250px}
+#cvTape{height:200px}
+.gcv{height:240px}
+@media(max-width:560px){#cvApp{height:210px}.gcv{height:210px}}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+button,input[type=number]{font-family:inherit;font-size:13px;font-weight:500;border:1px solid var(--line);background:var(--panel2);color:var(--txt);padding:7px 10px;border-radius:9px}
+button{cursor:pointer}
+button:hover{border-color:var(--acc)}
+button.primary{background:var(--acc);border-color:var(--acc);color:#04121a;font-weight:700}
+.seg button[aria-pressed="true"]{border-color:var(--acc);color:var(--acc);background:rgba(67,214,255,.08)}
+.modebar button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#04121a;font-weight:700}
+.lab{font-size:12.5px;color:var(--dim);margin:12px 0 6px;letter-spacing:.08em}
+.ctl{margin-top:10px}
+.ctl .r{display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:5px;gap:8px}
+.ctl .r span{font-family:"JetBrains Mono",monospace;color:var(--acc);text-align:right}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:4px;outline:none;background:linear-gradient(90deg,#334155,#64748b)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid #0c1322;cursor:pointer}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid #0c1322;cursor:pointer}
+.read{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.read div{background:#0a0f1a;border:1px solid var(--line);border-radius:10px;padding:7px 10px;min-width:0}
+.read small{display:block;font-size:11.5px;color:var(--dim)}
+.read b{font-family:"JetBrains Mono",monospace;font-size:15px;font-weight:700;word-break:break-all}
+.read .g b{color:var(--phos)} .read .a b{color:var(--amber)} .read .c b{color:var(--acc)} .read .k b{color:var(--tan)}
+.tblwrap{overflow-x:auto;margin:0 14px 12px;border:1px solid #1b2336;border-radius:10px;max-height:420px;overflow-y:auto}
+table{width:100%;border-collapse:collapse;font-family:"JetBrains Mono",monospace;font-size:12.5px}
+th,td{padding:5px 7px;text-align:right;border-bottom:1px solid #1b2336;white-space:nowrap}
+th{color:var(--dim);font-weight:500;font-family:"Noto Sans TC",sans-serif;position:sticky;top:0;background:#0b101b}
+td:first-child,th:first-child{text-align:left}
+td.v{color:var(--sec)} td.a{color:var(--tan)}
+.note{margin-top:12px;padding:11px 13px;background:#0a0f1a;border:1px solid var(--line);border-radius:11px;font-size:13.5px;color:var(--muted)}
+.note b{color:var(--amber);font-weight:500}
+.steps{margin-top:10px;font-family:"JetBrains Mono","Noto Sans TC",monospace;font-size:13px;line-height:1.85;color:var(--muted);background:#0a0f1a;border:1px solid var(--line);border-radius:10px;padding:10px 12px;word-break:break-word}
+.steps b{color:var(--phos)}
+.steps .bad{color:var(--red);font-weight:700}
+.steps .ok{color:var(--phos);font-weight:700}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;color:var(--muted);padding:0 16px 10px}
+.legend i{display:inline-block;width:14px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.qrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px;margin-top:8px}
+.qrow label{flex:1 1 150px}
+.qrow input{width:92px}
+details{margin-top:8px;background:#0a0f1a;border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:13.5px;color:var(--muted)}
+details summary{cursor:pointer;color:var(--txt);font-weight:500}
+details p{margin-top:6px}
+details b{color:var(--amber);font-weight:500}
+.trials{margin-top:8px;font-family:"JetBrains Mono",monospace;font-size:12.5px;color:var(--muted);max-height:150px;overflow-y:auto}
+footer{margin-top:18px;color:var(--dim);font-size:12.5px;line-height:1.75;max-width:90ch}
+footer b{color:var(--muted);font-weight:500}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">選修物理一 Ch02 實驗 1　打點計時器 · 紙帶分析</div>
+  <h1>打點計時器紙帶分析</h1>
+  <p class="lede">打點計時器每秒在紙帶上打 <strong>f</strong> 個點，相鄰兩點的時間間隔都是 <strong>T = 1／f</strong>。滑車沿斜面滑下（或重物自由落下）時拖著紙帶，速度越來越快，點也就<strong>越來越疏</strong>。每隔 k 個點畫一條線，量出各點位置畫 x–t 圖；每段位移 ÷ 時間得到平均速度，就是該段<strong>中點時刻</strong>的速度，畫成 v–t 圖，<strong>直線的斜率就是加速度</strong>。</p>
+
+  <div class="grid">
+    <section class="card">
+      <div class="head"><span class="t" id="appTitle">實驗裝置</span><span class="n" id="appNote"></span></div>
+      <div class="box"><canvas id="cvApp" aria-label="打點計時器實驗裝置動畫"></canvas></div>
+      <div class="head" style="padding-top:2px"><span class="t">紙帶（量尺單位 cm）</span><span class="n" id="tapeNote"></span></div>
+      <div class="box"><canvas id="cvTape" aria-label="紙帶上的點痕與每 k 點畫的線"></canvas></div>
+      <div class="legend"><span><i style="background:#e8edf6"></i>點痕</span><span><i style="background:#ff4f8b"></i>每 k 點畫的線（第 0、k、2k…點）</span><span><i style="background:#5b6880"></i>略過的密集點</span></div>
+    </section>
+
+    <section class="card">
+      <div class="pad">
+        <div class="lab" style="margin-top:0">實驗</div>
+        <div class="seg modebar" id="modes">
+          <button data-m="incline" aria-pressed="true">斜面上的滑車</button>
+          <button data-m="fall" aria-pressed="false">自由落體</button>
+        </div>
+        <div class="ctl" id="cTheta"><div class="r"><label for="sTheta">斜面傾角 θ</label><span id="oTheta"></span></div><input type="range" id="sTheta" min="1" max="30" step="0.1" value="5"></div>
+        <div class="ctl" id="cMu"><div class="r"><label for="sMu">軌道摩擦係數 μ</label><span id="oMu"></span></div><input type="range" id="sMu" min="0" max="0.05" step="0.001" value="0"></div>
+        <div class="ctl" id="cDrag" hidden><div class="r"><label for="sDrag">紙帶摩擦＋空氣阻力（占重量）</label><span id="oDrag"></span></div><input type="range" id="sDrag" min="0" max="15" step="0.5" value="3"></div>
+        <div class="lab">打點頻率 f（每秒打幾點）</div>
+        <div class="seg" id="freqs"></div>
+        <div class="ctl"><div class="r"><label for="sK">每隔 k 點畫一條線</label><span id="oK"></span></div><input type="range" id="sK" min="1" max="10" step="1" value="5"></div>
+        <div class="ctl"><div class="r"><label for="sSkip">略過開頭太密的點</label><span id="oSkip"></span></div><input type="range" id="sSkip" min="0" max="15" step="1" value="4"></div>
+        <div class="ctl"><div class="r"><label for="sErr">讀尺誤差（標準差）</label><span id="oErr"></span></div><input type="range" id="sErr" min="0" max="1.5" step="0.1" value="0.3"></div>
+        <div class="lab">播放速度</div>
+        <div class="seg" id="speeds">
+          <button data-s="1" aria-pressed="false">1×</button>
+          <button data-s="0.25" aria-pressed="true">¼×</button>
+          <button data-s="0.1" aria-pressed="false">1/10×</button>
+        </div>
+        <div class="seg" style="margin-top:12px">
+          <button class="primary" id="bGo">▶ 放開滑車</button>
+          <button id="bReset">重設</button>
+          <button id="bRemeasure">重新量一次（新的讀尺誤差）</button>
+        </div>
+        <div class="read">
+          <div class="c"><small>相鄰兩點時間 T = 1／f</small><b id="rT"></b></div>
+          <div class="c"><small>每段時間 Δt = kT</small><b id="rDt"></b></div>
+          <div class="a"><small>理論加速度</small><b id="rAth"></b></div>
+          <div class="g"><small>v–t 圖斜率（量到的 a）</small><b id="rAfit"></b></div>
+          <div class="k"><small>第 0 點的瞬時速度（v–t 截距）</small><b id="rV0"></b></div>
+          <div><small>紙帶上的點數／可用段數</small><b id="rN"></b></div>
+        </div>
+        <div class="note" id="note"></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="three">
+    <section class="card">
+      <div class="head"><span class="t">x–t 圖</span><span class="n">各線的位置</span></div>
+      <div class="box"><canvas id="cvX" class="gcv" aria-label="x-t 圖"></canvas></div>
+    </section>
+    <section class="card">
+      <div class="head"><span class="t">v–t 圖</span><span class="n">平均速度畫在中點時刻</span></div>
+      <div class="box"><canvas id="cvV" class="gcv" aria-label="v-t 圖"></canvas></div>
+    </section>
+    <section class="card">
+      <div class="head"><span class="t">a–t 圖</span><span class="n">相鄰兩段的平均加速度</span></div>
+      <div class="box"><canvas id="cvA" class="gcv" aria-label="a-t 圖"></canvas></div>
+    </section>
+  </div>
+
+  <div class="grid">
+    <section class="card">
+      <div class="head"><span class="t">數據表</span><span class="n" id="tblNote"></span></div>
+      <div class="tblwrap"><table id="tbl"></table></div>
+    </section>
+    <section class="card">
+      <div class="pad">
+        <div class="lab" style="margin-top:0">怎麼算</div>
+        <div class="steps" id="steps"></div>
+        <div class="lab">為什麼平均速度要畫在「中點時刻」？</div>
+        <div class="note" style="margin-top:0">等加速運動中，一段時間內的平均速度 = (v<sub>初</sub> + v<sub>末</sub>)／2，正好等於<b>這段時間中點</b>的瞬時速度。所以把每段的 Δx／Δt 畫在該段的中點時刻，點會落在同一條直線上；若畫在段的開頭或結尾，直線會整個平移半段時間，截距就錯了。</div>
+      </div>
+    </section>
+  </div>
+
+  <div class="three">
+    <section class="card">
+      <div class="pad">
+        <div class="lab" style="margin-top:0">實驗方法 1：量出相鄰點痕的時間</div>
+        <p style="font-size:13.5px;color:var(--muted)">拉動紙帶 T<sub>拉</sub> 秒（用碼錶計時），數出紙帶上的點痕 N 個，相鄰點痕的時間間隔 = T<sub>拉</sub>／(N − 1)。按碼錶有反應時間誤差，拉久一點會比較準嗎？</p>
+        <div class="ctl"><div class="r"><label for="sPull">拉動時間 T<sub>拉</sub></label><span id="oPull"></span></div><input type="range" id="sPull" min="0.5" max="6" step="0.5" value="1"></div>
+        <div class="seg" style="margin-top:10px"><button class="primary" id="bPull">拉一次紙帶</button><button id="bPull10">連拉 10 次</button><button id="bPullClr">清除</button></div>
+        <div class="steps" id="pullOut"></div>
+        <div class="trials" id="pullList"></div>
+      </div>
+    </section>
+    <section class="card">
+      <div class="pad">
+        <div class="lab" style="margin-top:0">章末探究實作題：伽利略的斜面</div>
+        <p style="font-size:13.5px;color:var(--muted)">滑車在光滑斜面下滑作等加速運動，電鈴計時器打點頻率 40 次／s，連續 6 個點的間距（cm）如下：</p>
+        <div class="box" style="margin:8px 0"><canvas id="cvEx" style="height:96px" aria-label="章末題紙帶"></canvas></div>
+        <div class="qrow"><label for="q1">⑴ 圖中 x（cm）</label><input type="number" id="q1" step="0.1"></div>
+        <div class="qrow"><label for="q2">⑵ 相鄰兩點時間間隔（s）</label><input type="number" id="q2" step="0.001"></div>
+        <div class="qrow"><label for="q3">⑶ 加速度量值（m/s²）</label><input type="number" id="q3" step="0.1"></div>
+        <div class="qrow"><label for="q5">⑸ 第 6 點瞬時速率（cm/s）</label><input type="number" id="q5" step="1"></div>
+        <div class="seg" style="margin-top:10px"><button class="primary" id="bCheck">對答案</button><button id="bSol">看解法</button><button id="bSim">用模擬重現</button></div>
+        <div class="steps" id="exOut" hidden></div>
+      </div>
+    </section>
+    <section class="card">
+      <div class="pad">
+        <div class="lab" style="margin-top:0">實驗探究（課本 p.49）</div>
+        <details><summary>1. 一定要每 5 點量一次嗎？每 1 點量有什麼優缺點？</summary><p>不一定。把 k 拉到 1 試試：<b>優點</b>是數據點多、時間解析度高；<b>缺點</b>是每段位移很短，讀尺的誤差相對變大，v 與 a 的點跳得很厲害（a–t 圖最明顯）。k 大一點，段長變長、相對誤差變小，但點數變少。</p></details>
+        <details><summary>2. 怎麼估計滑車在第 0 點的瞬時速度？</summary><p>把 v–t 圖的最適直線延伸到 t = 0，<b>截距</b>就是第 0 點的瞬時速度（右上讀數「v–t 截距」）。因為前面還略過了幾個點，滑車在第 0 點時已經在動，所以截距不是零。</p></details>
+        <details><summary>3. 自由落體至少要幾個點的數據才能算出加速度？</summary><p>至少 <b>3 個點</b>（第 0、3、6 點）：兩段位移 → 兩個平均速度 → 一個加速度。也可以直接用 Δx = aT² 的差：a = (x₂ − 2x₁ + x₀)／(kT)²。</p></details>
+        <details><summary>4. 測到的 g 比 9.8 m/s² 大還是小？為什麼？</summary><p>通常<b>比較小</b>。紙帶穿過打點計時器有摩擦、打點時針頭壓住紙帶、空氣阻力，紙帶沒有拉直或不是鉛直也會影響。切到「自由落體」把阻力調成 0 與 10% 比較看看。</p></details>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    <b>教學提示：</b>先用「實驗方法 1」讓學生拉 1 秒與 5 秒各 10 次，比較算出的 T 散得多開：碼錶反應誤差是固定的，拉越久相對誤差越小。再放開滑車，用 ¼× 慢動作看點痕一點一點打上去、越來越疏；停下後看三張圖：x–t 是拋物線、v–t 是直線、a–t 大致是水平線。把 k 從 5 改成 1、把讀尺誤差調大，觀察 a–t 圖的點亂跳，而 v–t 圖的最適直線斜率仍然穩定，這就是用圖的斜率求加速度比逐段相減可靠的原因。切到自由落體（課本每 3 點取一段），比較有阻力與無阻力時量到的 g。最後做章末伽利略斜面：相鄰間距每次多 0.2 cm，Δx = aT² 得 a = 3.2 m/s²，比 g 小得多、運動較慢，計時容易，這正是伽利略用斜面「沖淡重力」的用意；按「用模擬重現」可以在模擬裡打出同樣的紙帶。<br>
+    <b>模擬說明：</b>斜面取 g = 9.8 m/s²，a = g(sin θ − μ cos θ)；自由落體 a = g(1 − 阻力比例)。滑車由靜止放開，計時器的第一個點和放開的瞬間差一個隨機的相位，紙帶長約 100 cm，滑車滑完 95 cm 就停止。紙帶上第 0 點是略過開頭的密集點後的那一點；量各線位置時加上常態分布的讀尺誤差並記到 0.01 cm。v–t 圖用最小平方法畫最適直線，斜率就是量到的加速度。<br>
+    <b>課本對照：</b>選修物理一 Ch02 實驗 1 自由落體與物體在斜面上的運動（p.48 實驗方法 1 打點計時器相鄰點痕的時間測量 T／(N − 1)、實驗方法 2 物體在斜面上的運動分析每 5 點畫一直線；p.49 實驗方法 3 自由落體每 3 點畫一直線、實驗探究 1–4）；p.62 習題 探究實作題 1 伽利略斜面紙帶（40 次／s，1.2、1.4、1.6、x、2.0 cm）。
+  </footer>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+const G=9.8, FREQS=[10,20,40,50,60,100];
+const S={mode:"incline",theta:5,mu:0,drag:3,f:60,k:5,skip:4,err:0.3,speed:0.25,
+  running:false,tau:0,phase:0,seed:1,dots:[],tEnd:0,a:0,done:false};
+const fmt=(v,d)=>Number.isFinite(v)?v.toFixed(d):"—";
+/* 可重現的亂數（讀尺誤差用） */
+function rng(seed){let s=seed>>>0||1;return()=>{s^=s<<13;s>>>=0;s^=s>>17;s^=s<<5;s>>>=0;return s/4294967296;};}
+function gauss(r){let u=0,v=0;while(!u)u=r();v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+function fit(cv){const d=Math.min(2,devicePixelRatio||1);const w=cv.clientWidth,h=cv.clientHeight;if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d);}const g=cv.getContext('2d');g.setTransform(d,0,0,d,0,0);return{g,w,h};}
+
+/* ---------- 物理 ---------- */
+function accel(){
+  if(S.mode==="incline"){const t=S.theta*Math.PI/180;return G*(Math.sin(t)-S.mu*Math.cos(t));}
+  return G*(1-S.drag/100);
+}
+const LMAX=95; // cm
+function setup(){
+  S.a=accel(); S.tau=0; S.done=false; S.running=false;
+  S.phase=Math.random()/S.f;               // 第一個點相對放開瞬間的延遲
+  S.tEnd=S.a>0?Math.sqrt(2*LMAX/100/S.a):0;
+  S.dots=[]; for(let t=S.phase;t<=S.tEnd+1e-9;t+=1/S.f) S.dots.push(t);
+  S.seed=Math.floor(Math.random()*1e9)+1;
+}
+const xAt=t=>50*S.a*t*t; // cm（½at²，a 以 m/s² → ×100）
+function printed(){return S.dots.filter(t=>t<=S.tau+1e-12);}
+
+/* 量測：從第 skip 點起，每 k 點一條線 */
+function analyse(){
+  const P=printed(), r=rng(S.seed), out={marks:[],seg:[],acc:[]};
+  if(P.length<=S.skip) return out;
+  const x0=xAt(P[S.skip]);
+  for(let i=S.skip,j=0;i<P.length;i+=S.k,j++){
+    const tr=xAt(P[i])-x0, e=j===0?0:gauss(r)*S.err/10;   // 誤差 mm → cm
+    out.marks.push({j,idx:i-S.skip,t:j*S.k/S.f,x:Math.round((tr+e)*100)/100,xt:tr});
+  }
+  const dt=S.k/S.f;
+  for(let j=1;j<out.marks.length;j++){const m0=out.marks[j-1],m1=out.marks[j];
+    out.seg.push({tm:(m0.t+m1.t)/2,dx:m1.x-m0.x,v:(m1.x-m0.x)/dt});}
+  for(let j=1;j<out.seg.length;j++) out.acc.push({tm:(out.seg[j-1].tm+out.seg[j].tm)/2,a:(out.seg[j].v-out.seg[j-1].v)/dt});
+  if(out.seg.length>=2){const n=out.seg.length;let sx=0,sy=0,sxx=0,sxy=0;out.seg.forEach(p=>{sx+=p.tm;sy+=p.v;sxx+=p.tm*p.tm;sxy+=p.tm*p.v;});
+    const m=(n*sxy-sx*sy)/(n*sxx-sx*sx); out.fit={m,b:(sy-m*sx)/n};}
+  return out;
+}
+
+/* ---------- 繪圖：實驗裝置 ---------- */
+function drawApp(){
+  const {g,w,h}=fit($("#cvApp")); g.clearRect(0,0,w,h);
+  const xc=Math.min(xAt(Math.min(S.tau,S.tEnd)),LMAX), P=printed();
+  g.font="12px 'Noto Sans TC',sans-serif";
+  if(S.mode==="incline"){
+    const th=Math.max(S.theta,1)*Math.PI/180, vis=Math.min(th*2.2+.08,.75); // 畫面上的傾角（誇大一點）
+    const L=Math.min(w-70,(h-60)/Math.sin(vis)*.95, 760), x0=40, y0=36, ux=Math.cos(vis), uy=Math.sin(vis), sc=L/105;
+    // 軌道
+    g.strokeStyle="#64748b"; g.lineWidth=6; g.lineCap="round"; g.beginPath(); g.moveTo(x0-6*ux,y0-6*uy); g.lineTo(x0+L*ux,y0+L*uy); g.stroke();
+    g.strokeStyle="#1f2a3d"; g.lineWidth=1; g.beginPath(); g.moveTo(x0+L*ux,y0+L*uy); g.lineTo(x0+L*ux,h-6); g.lineTo(18,h-6); g.lineTo(18,y0+8); g.stroke();
+    g.fillStyle="#5b6880"; g.fillText(`θ = ${S.theta.toFixed(1)}°（畫面角度放大）`,x0+L*ux-170,h-14);
+    // 計時器
+    g.save(); g.translate(x0,y0); g.rotate(vis); g.fillStyle="#cfd6e3"; g.fillRect(-26,-22,30,18); g.fillStyle="#ff4f8b"; g.fillRect(-3,-8,4,6); g.restore();
+    // 紙帶（從計時器到滑車）
+    const d=(5+xc)*sc, tx=x0+d*ux, ty=y0+d*uy;
+    g.strokeStyle="#e9edf3"; g.lineWidth=4; g.beginPath(); g.moveTo(x0-24*ux,y0-24*uy-4); g.lineTo(tx,ty-4); g.stroke();
+    // 紙帶上的點：點 i 距計時器 x(τ) − x(t_i)
+    g.fillStyle="#111"; P.forEach(t=>{const s=(xc-xAt(t))*sc; if(s<0)return; const px=x0+s*ux, py=y0+s*uy-4; g.beginPath(); g.arc(px,py,1.3,0,7); g.fill();});
+    // 滑車
+    g.save(); g.translate(tx,ty); g.rotate(vis); g.fillStyle="#43d6ff"; g.fillRect(0,-20,34,15); g.fillStyle="#0b101b"; g.beginPath(); g.arc(7,-4,4,0,7); g.arc(27,-4,4,0,7); g.fill(); g.restore();
+    // 刻度
+    g.fillStyle="#5b6880"; for(let c=0;c<=100;c+=20){const s=(5+c)*sc; g.fillText(c+"",x0+s*ux+6,y0+s*uy+14);}
+  }else{
+    const top=26, L=h-50, sc=L/105, cx=w*0.5;
+    g.fillStyle="#334155"; g.fillRect(cx+30,10,6,h-16); g.fillRect(cx-4,14,40,5);
+    g.fillStyle="#cfd6e3"; g.fillRect(cx-22,top-8,22,24); g.fillStyle="#ff4f8b"; g.fillRect(cx-2,top+2,5,4);
+    const yW=top+(5+xc)*sc;
+    g.strokeStyle="#e9edf3"; g.lineWidth=5; g.beginPath(); g.moveTo(cx+2,top-14); g.lineTo(cx+2,yW); g.stroke();
+    g.fillStyle="#111"; P.forEach(t=>{const s=(xc-xAt(t))*sc; if(s<0)return; g.beginPath(); g.arc(cx+2,top+4+s,1.4,0,7); g.fill();});
+    g.fillStyle="#ffcf6b"; g.beginPath(); g.arc(cx+2,yW+9,9,0,7); g.fill();
+    g.fillStyle="#5b6880"; for(let c=0;c<=100;c+=20) g.fillText(c+" cm",cx-80,top+(5+c)*sc+4);
+    g.fillText(`a = g(1 − ${S.drag}%)`,cx+46,h-14);
+  }
+  const t=Math.min(S.tau,S.tEnd);
+  $("#appNote").textContent=`t = ${t.toFixed(3)} s　已打 ${P.length} 點　移動 ${fmt(xc,1)} cm`;
+}
+
+/* ---------- 繪圖：紙帶（多列，左端接滑車） ---------- */
+function drawTape(an){
+  const cv=$("#cvTape"), P=printed();
+  const w=cv.clientWidth, rowLen=w<480?35:w<800?50:100, rows=Math.ceil(100/rowLen), rh=62;
+  cv.style.height=(rows*rh+10)+"px";
+  const {g,h}=fit(cv); g.clearRect(0,0,w,h);
+  const padL=12, padR=12, sc=(w-padL-padR)/rowLen, s0=P.length?xAt(P[0]):0;
+  const pos=s=>{const r=Math.min(rows-1,Math.floor(s/rowLen));return{x:padL+(s-r*rowLen)*sc,y:8+r*rh};};
+  for(let r=0;r<rows;r++){const y=8+r*rh; g.fillStyle="#d9eee3"; g.fillRect(padL,y+14,(Math.min(rowLen,100-r*rowLen))*sc,22);
+    g.fillStyle="#5b6880"; g.font="10px 'JetBrains Mono',monospace";
+    for(let c=0;c<=rowLen&&r*rowLen+c<=100;c+=5){const x=padL+c*sc; g.fillRect(x,y+36,1,c%10?3:6); if(c%10===0&&(sc*10>26)) g.fillText((r*rowLen+c)+"",x-6,y+50);}}
+  g.font="11px 'Noto Sans TC',sans-serif"; g.fillStyle="#8492aa"; g.fillText("← 接滑車（重物）的一端",padL,8+rows*rh-2);
+  // 點：紙帶座標 s_i = x(t_i) − x(t_0)（以第一個點為 0）
+  P.forEach((t,i)=>{const s=xAt(t)-s0; if(s>100)return; const p=pos(s); g.fillStyle=i<S.skip?"#5b6880":"#0b0f18"; g.beginPath(); g.arc(p.x,p.y+25,2.2,0,7); g.fill();});
+  // 每 k 點的線
+  const k0=S.skip<P.length?xAt(P[S.skip])-s0:null;
+  g.font="10px 'Noto Sans TC',sans-serif";
+  an.marks.forEach((m,j)=>{const s=k0+m.xt; if(s>100)return; const p=pos(s); g.fillStyle="#ff4f8b"; g.fillRect(p.x-1,p.y+10,2,30);
+    const lbl="第"+m.idx+"點", gap=an.marks[1]?an.marks[1].xt*sc:99, every=Math.max(1,Math.ceil(36/Math.max(1,gap)));
+    if(j%every===0||j===an.marks.length-1) g.fillText(lbl,p.x-12,p.y+8);});
+  $("#tapeNote").textContent=`第 0 點之後每 ${S.k} 點畫一線，共 ${an.marks.length} 條線`;
+}
+
+/* ---------- 通用圖表 ---------- */
+function plot(cv,o){
+  const {g,w,h}=fit(cv); g.clearRect(0,0,w,h);
+  const L=48,R=12,T=14,B=34, pw=w-L-R, ph=h-T-B;
+  let {xmax,ymin,ymax}=o; if(!(ymax>ymin)){ymax=1;ymin=0;}
+  const X=v=>L+v/xmax*pw, Y=v=>T+(ymax-v)/(ymax-ymin)*ph;
+  const tick=(lo,hi)=>{const span=hi-lo, raw=span/5, p=Math.pow(10,Math.floor(Math.log10(raw))), m=raw/p; return (m<1.5?1:m<3?2:m<7?5:10)*p;};
+  g.strokeStyle="#1b2336"; g.fillStyle="#5b6880"; g.font="10.5px 'JetBrains Mono',monospace"; g.lineWidth=1;
+  const ty=tick(ymin,ymax); for(let v=Math.ceil(ymin/ty)*ty;v<=ymax+1e-9;v+=ty){g.beginPath();g.moveTo(L,Y(v));g.lineTo(w-R,Y(v));g.stroke();g.fillText(+v.toFixed(6)+"",4,Y(v)+4);}
+  const tx=tick(0,xmax); for(let v=0;v<=xmax+1e-9;v+=tx){g.beginPath();g.moveTo(X(v),T);g.lineTo(X(v),h-B);g.stroke();g.fillText(+v.toFixed(4)+"",X(v)-8,h-B+14);}
+  g.strokeStyle="#5b6880"; g.beginPath(); g.moveTo(L,T); g.lineTo(L,h-B); g.lineTo(w-R,h-B); g.stroke();
+  if(ymin<0&&ymax>0){g.beginPath();g.moveTo(L,Y(0));g.lineTo(w-R,Y(0));g.stroke();}
+  g.fillStyle="#8492aa"; g.font="11px 'Noto Sans TC',sans-serif"; g.fillText(o.xl,w-R-50,h-6); g.fillText(o.yl,L+4,T+10);
+  if(o.curve){g.setLineDash([5,4]);g.strokeStyle=o.curveColor||"#5b6880";g.lineWidth=1.5;g.beginPath();for(let i=0;i<=80;i++){const t=xmax*i/80,y=o.curve(t);i?g.lineTo(X(t),Y(y)):g.moveTo(X(t),Y(y));}g.stroke();g.setLineDash([]);}
+  if(o.line){g.strokeStyle=o.lineColor;g.lineWidth=2;g.beginPath();g.moveTo(X(0),Y(o.line(0)));g.lineTo(X(xmax),Y(o.line(xmax)));g.stroke();}
+  (o.pts||[]).forEach(p=>{g.fillStyle=o.color;g.beginPath();g.arc(X(p[0]),Y(p[1]),3.6,0,7);g.fill();});
+}
+function drawGraphs(an){
+  const dt=S.k/S.f, tTot=Math.max(0,(S.dots.length-1-S.skip)/S.f), xmax=Math.max(tTot,dt*2,0.05)*1.04;
+  const xEnd=Math.max(...an.marks.map(m=>m.x),10);
+  const xFull=0.5*S.a*100*tTot*tTot+(S.dots[S.skip]!==undefined?S.a*100*S.dots[S.skip]*tTot:0);
+  const v0=S.dots[S.skip]!==undefined?S.a*100*S.dots[S.skip]:0;
+  plot($("#cvX"),{xmax,ymin:0,ymax:Math.max(xEnd,xFull,10)*1.08,xl:"t (s)",yl:"x (cm)",pts:an.marks.map(m=>[m.t,m.x]),color:"#43d6ff",
+    curve:t=>v0*t+50*S.a*t*t});
+  const vs=an.seg.map(s=>s.v), vmax=Math.max(v0+S.a*100*tTot,...vs,10)*1.1;
+  plot($("#cvV"),{xmax,ymin:Math.min(0,...vs),ymax:vmax,xl:"t (s)",yl:"v (cm/s)",pts:an.seg.map(s=>[s.tm,s.v]),color:"#5be37d",
+    curve:t=>v0+S.a*100*t,line:an.fit?(t=>an.fit.b+an.fit.m*t):null,lineColor:"#7dffc4"});
+  const as=an.acc.map(p=>p.a/100), aT=S.a, amax=Math.max(aT*1.6,...as,0.5), amin=Math.min(0,...as);
+  plot($("#cvA"),{xmax,ymin:amin,ymax:amax*1.05,xl:"t (s)",yl:"a (m/s²)",pts:an.acc.map(p=>[p.tm,p.a/100]),color:"#ff5ca8",
+    curve:()=>aT,curveColor:"#ffcf6b"});
+}
+
+/* ---------- 表格與文字 ---------- */
+function drawTable(an){
+  const dt=S.k/S.f, u=S.mode==="incline"?"x":"y";
+  let html=`<tr><th>點</th><th>t (s)</th><th>${u} (cm)</th><th>Δ${u} (cm)</th><th>中點 t (s)</th><th>v (cm/s)</th><th>a (m/s²)</th></tr>`;
+  an.marks.forEach((m,j)=>{const s=an.seg[j-1], a=an.acc[j-2];
+    html+=`<tr><td>第 ${m.idx} 點</td><td>${m.t.toFixed(3)}</td><td>${m.x.toFixed(2)}</td><td>${s?s.dx.toFixed(2):""}</td><td>${s?s.tm.toFixed(3):""}</td><td class="v">${s?s.v.toFixed(1):""}</td><td class="a">${a?(a.a/100).toFixed(2):""}</td></tr>`;});
+  $("#tbl").innerHTML=html;
+  $("#tblNote").textContent=`每段 Δt = ${S.k} × ${fmt(1/S.f,4)} = ${fmt(dt,4)} s`;
+}
+function drawText(an){
+  const dt=S.k/S.f;
+  $("#rT").textContent=`${fmt(1/S.f,4)} s`; $("#rDt").textContent=`${fmt(dt,4)} s`;
+  $("#rAth").textContent=S.a>0?`${S.a.toFixed(3)} m/s²`:"不會滑動";
+  $("#rAfit").textContent=an.fit?`${(an.fit.m/100).toFixed(3)} m/s²`:"—";
+  $("#rV0").textContent=an.fit?`${an.fit.b.toFixed(1)} cm/s`:"—";
+  $("#rN").textContent=`${printed().length} 點／${an.seg.length} 段`;
+  let n="";
+  if(S.a<=0) n=`<b>滑車不會動：</b>tan θ = ${Math.tan(S.theta*Math.PI/180).toFixed(3)} 不大於 μ = ${S.mu}，重力沿斜面的分力不足以克服摩擦。把傾角調大或 μ 調小。`;
+  else if(!S.done&&!S.running&&S.tau===0) n=`按「▶ 放開滑車」開始打點。預計 ${S.tEnd.toFixed(2)} s 滑完 ${LMAX} cm，紙帶上約 ${S.dots.length} 個點。`;
+  else if(an.fit){const e=(an.fit.m/100-S.a)/S.a*100;
+    n=`v–t 圖最適直線斜率 <b>${(an.fit.m/100).toFixed(3)} m/s²</b>，和理論值相差 ${e>=0?"+":""}${e.toFixed(1)}%。`+
+      (S.mode==="fall"?` 量到的 g 比 9.8 m/s² 小 ${(100*(1-an.fit.m/100/G)).toFixed(1)}%：阻力讓重物落得比較慢。`:` a = g(sin θ − μ cos θ)，θ 越大加速度越大。`)+
+      (S.k<=2&&S.err>0?" k 很小時每段位移短，讀尺誤差讓 a–t 圖的點亂跳，但 v–t 的直線斜率仍然穩定。":"");}
+  else n="點還太少，至少要 3 條線（2 段）才能畫出 v–t 直線。";
+  $("#note").innerHTML=n;
+  // 計算步驟（取前兩段為例）
+  let st="";
+  if(an.seg.length>=2){const m=an.marks, s=an.seg, u=S.mode==="incline"?"x":"y";
+    st=`T = 1／f = 1／${S.f} = ${fmt(1/S.f,4)} s，Δt = ${S.k}T = ${fmt(dt,4)} s<br>`+
+      `第 0→${m[1].idx} 點：Δ${u} = ${m[1].x.toFixed(2)} − ${m[0].x.toFixed(2)} = ${s[0].dx.toFixed(2)} cm → v = ${s[0].dx.toFixed(2)}／${fmt(dt,4)} = <b>${s[0].v.toFixed(1)} cm/s</b>（畫在 t = ${s[0].tm.toFixed(3)} s）<br>`+
+      `第 ${m[1].idx}→${m[2].idx} 點：Δ${u} = ${s[1].dx.toFixed(2)} cm → v = <b>${s[1].v.toFixed(1)} cm/s</b>（畫在 t = ${s[1].tm.toFixed(3)} s）<br>`+
+      `a = Δv／Δt = (${s[1].v.toFixed(1)} − ${s[0].v.toFixed(1)})／${fmt(dt,4)} = <b>${((s[1].v-s[0].v)/dt/100).toFixed(2)} m/s²</b><br>`+
+      `相鄰兩段位移差 Δ${u}₂ − Δ${u}₁ = ${(s[1].dx-s[0].dx).toFixed(2)} cm ≈ a(kT)²`+
+      (an.fit?`<br>全部 ${s.length} 段用最小平方法：v = <b>${an.fit.b.toFixed(1)} + ${an.fit.m.toFixed(1)} t</b>（cm/s）→ a = <b>${(an.fit.m/100).toFixed(3)} m/s²</b>`:"");}
+  else st="放開滑車後，這裡會用前兩段示範怎麼由紙帶算出速度與加速度。";
+  $("#steps").innerHTML=st;
+}
+function render(){const an=analyse(); drawApp(); drawTape(an); drawGraphs(an); drawTable(an); drawText(an);}
+
+/* ---------- 動畫 ---------- */
+let last=0;
+function loop(now){
+  if(!S.running) return;
+  const dt=Math.min(.05,(now-last)/1000); last=now;
+  S.tau+=dt*S.speed;
+  if(S.tau>=S.tEnd){S.tau=S.tEnd;S.running=false;S.done=true;$("#bGo").textContent="▶ 再放一次";}
+  render(); if(S.running) requestAnimationFrame(loop);
+}
+$("#bGo").onclick=()=>{
+  if(S.a<=0){render();return;}
+  if(S.running){S.running=false;$("#bGo").textContent="▶ 繼續";render();return;}
+  if(S.done){setup();}
+  S.running=true; $("#bGo").textContent="❚❚ 暫停"; last=performance.now(); requestAnimationFrame(loop);
+};
+$("#bReset").onclick=()=>{setup();$("#bGo").textContent="▶ 放開滑車";render();};
+$("#bRemeasure").onclick=()=>{S.seed=Math.floor(Math.random()*1e9)+1;render();};
+
+/* ---------- 控制 ---------- */
+function syncLabels(){
+  $("#oTheta").textContent=S.theta.toFixed(1)+"°"; $("#oMu").textContent=S.mu.toFixed(3);
+  $("#oDrag").textContent=S.drag.toFixed(1)+"%"; $("#oK").textContent=S.k+" 點";
+  $("#oSkip").textContent=S.skip+" 點"; $("#oErr").textContent=S.err.toFixed(1)+" mm";
+  $("#cTheta").hidden=$("#cMu").hidden=S.mode!=="incline"; $("#cDrag").hidden=S.mode!=="fall";
+  $("#appTitle").textContent=S.mode==="incline"?"實驗方法 2・物體在斜面上的運動":"實驗方法 3・自由落體";
+  $("#bGo").textContent=S.running?"❚❚ 暫停":S.done?"▶ 再放一次":(S.mode==="incline"?"▶ 放開滑車":"▶ 放開重物");
+  document.querySelectorAll("#freqs button").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.f===S.f)));
+  document.querySelectorAll("#modes button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.m===S.mode)));
+  document.querySelectorAll("#speeds button").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.s===S.speed)));
+}
+$("#freqs").innerHTML=FREQS.map(f=>`<button data-f="${f}">${f} Hz</button>`).join("");
+document.querySelectorAll("#freqs button").forEach(b=>b.onclick=()=>{S.f=+b.dataset.f;restart();});
+document.querySelectorAll("#modes button").forEach(b=>b.onclick=()=>{S.mode=b.dataset.m;S.k=S.mode==="incline"?5:3;$("#sK").value=S.k;restart();});
+document.querySelectorAll("#speeds button").forEach(b=>b.onclick=()=>{S.speed=+b.dataset.s;syncLabels();});
+function restart(){const was=S.running||S.done; setup(); if(was){S.tau=S.tEnd;S.done=true;} syncLabels(); render();}
+// 參數改變：已經跑完的話，直接顯示新的完整紙帶
+$("#sTheta").oninput=e=>{S.theta=+e.target.value;restart();};
+$("#sMu").oninput=e=>{S.mu=+e.target.value;restart();};
+$("#sDrag").oninput=e=>{S.drag=+e.target.value;restart();};
+$("#sK").oninput=e=>{S.k=+e.target.value;syncLabels();render();};
+$("#sSkip").oninput=e=>{S.skip=+e.target.value;syncLabels();render();};
+$("#sErr").oninput=e=>{S.err=+e.target.value;syncLabels();render();};
+
+/* ---------- 實驗方法 1：拉紙帶量 T ---------- */
+const pulls=[];
+function pullOnce(){
+  const Tp=+$("#sPull").value, react=()=>gauss(Math.random)*0.06;      // 按碼錶的反應誤差約 0.06 s
+  const startDelay=Math.random()/S.f, N=Math.floor((Tp-startDelay)*S.f)+1;   // 真正拉動 Tp 秒中打下的點
+  const Tm=Math.max(0.05,Math.round((Tp+react()-react())*100)/100);       // 碼錶讀數（到 0.01 s）
+  pulls.push({Tp,Tm,N,T:Tm/(N-1)});
+}
+function drawPulls(){
+  $("#oPull").textContent=(+$("#sPull").value).toFixed(1)+" s";
+  if(!pulls.length){$("#pullOut").innerHTML=`真正的時間間隔 1／f = ${fmt(1/S.f,4)} s（f = ${S.f} Hz）。按「拉一次紙帶」開始。`;$("#pullList").innerHTML="";return;}
+  const p=pulls[pulls.length-1], same=pulls.filter(q=>q.Tp===p.Tp), m=same.reduce((a,q)=>a+q.T,0)/same.length,
+    sd=same.length>1?Math.sqrt(same.reduce((a,q)=>a+(q.T-m)**2,0)/(same.length-1)):0;
+  $("#pullOut").innerHTML=`碼錶 ${p.Tm.toFixed(2)} s，數到 N = ${p.N} 點 → T = ${p.Tm.toFixed(2)}／(${p.N} − 1) = <b>${p.T.toFixed(5)} s</b><br>`+
+    `拉 ${p.Tp.toFixed(1)} s 的 ${same.length} 次：平均 <b>${m.toFixed(5)} s</b>${same.length>1?`，標準差 ${sd.toFixed(5)} s（${(sd/m*100).toFixed(1)}%）`:""}<br>真正的值 1／f = ${fmt(1/S.f,5)} s`;
+  $("#pullList").innerHTML=pulls.slice().reverse().map((q,i)=>`#${pulls.length-i}　拉 ${q.Tp.toFixed(1)} s　碼錶 ${q.Tm.toFixed(2)} s　N = ${q.N}　T = ${q.T.toFixed(5)} s`).join("<br>");
+}
+$("#bPull").onclick=()=>{pullOnce();drawPulls();};
+$("#bPull10").onclick=()=>{for(let i=0;i<10;i++)pullOnce();drawPulls();};
+$("#bPullClr").onclick=()=>{pulls.length=0;drawPulls();};
+$("#sPull").oninput=drawPulls;
+
+/* ---------- 章末題 ---------- */
+const EX=[1.2,1.4,1.6,null,2.0];
+function drawEx(show){
+  const {g,w,h}=fit($("#cvEx")); g.clearRect(0,0,w,h);
+  const xs=[1.2,1.4,1.6,1.8,2.0], tot=8, L=16, sc=(w-2*L)/tot, y=40;
+  g.fillStyle="#bfe3f5"; g.fillRect(6,y-14,w-12,28);
+  // 點 1 在最右，往左依序 2…6（同課本圖）
+  let s=0; const px=[w-L]; xs.forEach(d=>{s+=d;px.push(w-L-s*sc);});
+  g.font="12px 'JetBrains Mono',monospace"; g.textAlign="center";
+  px.forEach((x,i)=>{g.fillStyle="#0b0f18";g.beginPath();g.arc(x,y,4,0,7);g.fill();g.fillStyle="#8492aa";g.fillText(String(i+1),x,14);});
+  xs.forEach((d,i)=>{const xm=(px[i]+px[i+1])/2; g.fillStyle=i===3&&!show?"#ffcf6b":"#e8edf6"; g.fillText(i===3&&!show?"x":d.toFixed(1),xm,y+34);
+    g.strokeStyle="#5b6880";g.beginPath();g.moveTo(px[i]-3,y+20);g.lineTo(px[i+1]+3,y+20);g.stroke();});
+  g.textAlign="left"; g.fillStyle="#5b6880"; g.font="11px 'Noto Sans TC',sans-serif"; g.fillText("單位：cm",8,h-4);
+}
+const ANS={q1:[1.8,0.05],q2:[0.025,0.0006],q3:[3.2,0.1],q5:[84,1.5]};
+$("#bCheck").onclick=()=>{
+  const out=$("#exOut"); out.hidden=false;
+  out.innerHTML=Object.entries(ANS).map(([id,[v,tol]])=>{const x=parseFloat($("#"+id).value), lab=$(`label[for=${id}]`).textContent;
+    return `${lab}：${Number.isFinite(x)?(Math.abs(x-v)<=tol?`<span class="ok">✓ 正確</span>`:`<span class="bad">✗ 再想想</span>`):"（未作答）"}`;}).join("<br>");
+};
+$("#bSol").onclick=()=>{
+  drawEx(true); const out=$("#exOut"); out.hidden=false;
+  out.innerHTML=`⑴ 等加速運動相鄰等時間的位移差固定：1.2 → 1.4 → 1.6，每次多 0.2 cm，所以 x = <b>1.8 cm</b>（1.8 + 0.2 = 2.0 也符合）。<br>`+
+  `⑵ T = 1／40 = <b>0.025 s</b><br>`+
+  `⑶ Δx = aT² → a = 0.2 cm／(0.025 s)² = 320 cm/s² = <b>3.2 m/s²</b><br>`+
+  `⑷ 3.2 m/s² 遠小於 g = 9.8 m/s²：斜面「沖淡」了重力，物體運動較慢、所需時間較長，用當時的計時工具也能量得準，而運動規律（位移差固定、等加速）和自由落體相同。<br>`+
+  `⑸ 第 5 點的瞬時速率 = 4→6 點的平均速度 = (1.8 + 2.0)／(2 × 0.025) = 76 cm/s；v₆ = v₅ + aT = 76 + 320 × 0.025 = <b>84 cm/s</b>。`;
+};
+$("#bSim").onclick=()=>{
+  S.mode="incline"; S.mu=0; S.theta=+(Math.asin(3.2/G)*180/Math.PI).toFixed(1); S.f=40; S.k=1; S.skip=0; S.err=0;
+  $("#sTheta").value=S.theta; $("#sMu").value=0; $("#sK").value=1; $("#sSkip").value=0; $("#sErr").value=0;
+  setup(); S.tau=S.tEnd; S.done=true; syncLabels(); render();
+  $("#note").innerHTML+=` 已設定 θ = ${S.theta}°（sin θ ≈ 3.2／9.8）、f = 40 Hz、k = 1：紙帶上相鄰間距每次多 aT² = 3.2 × 100 × 0.025² ≈ 0.2 cm。`;
+  document.querySelector(".grid").scrollIntoView({behavior:"smooth"});
+};
+
+/* ---------- 啟動 ---------- */
+setup(); syncLabels(); drawPulls(); drawEx(false); render();
+let rz; window.addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{render();drawEx(false);},120);});
+if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>{render();drawEx(false);});
+</script>
+</body>
+</html>
