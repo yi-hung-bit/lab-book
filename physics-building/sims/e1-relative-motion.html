@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>相對運動</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070a12;--bg2:#0c111d;--panel:#111726;--panel2:#161d2e;--line:#222c42;--txt:#e8edf6;--muted:#8492aa;--dim:#5b6880;--acc:#43d6ff;--phos:#7dffc4;--amber:#ffcf6b;--red:#ff7a7a;--sec:#5be37d;--pink:#ff5ca8;--org:#ff9f43}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--txt);font-family:"Noto Sans TC",system-ui,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
+body{padding:clamp(12px,2.2vw,28px);background:radial-gradient(900px 500px at 80% -10%,rgba(67,214,255,.08),transparent 60%),var(--bg)}
+.wrap{max-width:1180px;margin:0 auto}
+.eyebrow{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.2em;color:var(--acc);margin-bottom:6px}
+h1{font-size:clamp(22px,3.2vw,34px);line-height:1.25}
+h2{font-size:18px;margin:26px 0 0;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+h2 small{font-size:13px;color:var(--muted);font-weight:400}
+.lede{color:var(--muted);max-width:82ch;margin-top:6px;font-size:15px}
+.lede strong{color:var(--txt);font-weight:500}
+.grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;margin-top:12px;align-items:start}
+@media(max-width:880px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:16px;overflow:hidden;min-width:0}
+.pad{padding:14px 16px}
+.head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;padding:12px 16px 4px}
+.head .t{font-family:"JetBrains Mono","Noto Sans TC",monospace;font-size:12px;letter-spacing:.12em;color:var(--dim)}
+.head .n{font-size:12.5px;color:var(--muted)}
+.box{margin:6px 14px 10px;border-radius:10px;overflow:hidden;border:1px solid #1b2336;background:#04060b}
+canvas{display:block;width:100%;touch-action:none}
+#cvRoad{height:250px}#cvXT{height:190px}#cvVT{height:150px}
+#cvPeople{height:250px}#cvBal{height:360px}#cvMeet{height:360px}#cvMeetY{height:180px}
+@media(max-width:560px){#cvRoad{height:230px}#cvBal,#cvMeet{height:320px}}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+button,input[type=number],select{font-family:inherit;font-size:13px;font-weight:500;border:1px solid var(--line);background:var(--panel2);color:var(--txt);padding:7px 10px;border-radius:9px}
+button{cursor:pointer}
+button:hover{border-color:var(--acc)}
+button.primary{background:var(--acc);border-color:var(--acc);color:#04121a;font-weight:700}
+.seg button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#04121a;font-weight:700}
+.lab{font-size:12.5px;color:var(--dim);margin:12px 0 6px;letter-spacing:.08em}
+.ctl{margin-top:10px}
+.ctl .r{display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:5px;gap:8px}
+.ctl .r span{font-family:"JetBrains Mono",monospace;color:var(--acc);text-align:right}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:4px;outline:none;background:linear-gradient(90deg,#334155,#64748b)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid #0c1322;cursor:pointer}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid #0c1322;cursor:pointer}
+.read{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.read div{background:#0a0f1a;border:1px solid var(--line);border-radius:10px;padding:7px 10px;min-width:0}
+.read small{display:block;font-size:11.5px;color:var(--dim)}
+.read b{font-family:"JetBrains Mono",monospace;font-size:15px;font-weight:700;word-break:break-all}
+.read .g b{color:var(--phos)} .read .a b{color:var(--amber)} .read .p b{color:var(--pink)} .read .c b{color:var(--acc)} .read .o b{color:var(--org)}
+.note{margin-top:12px;padding:11px 13px;background:#0a0f1a;border:1px solid var(--line);border-radius:11px;font-size:13.5px;color:var(--muted)}
+.note b{color:var(--amber);font-weight:500}
+.steps{margin-top:10px;font-family:"JetBrains Mono","Noto Sans TC",monospace;font-size:13px;line-height:1.85;color:var(--muted);background:#0a0f1a;border:1px solid var(--line);border-radius:10px;padding:10px 12px;word-break:break-word}
+.steps b{color:var(--phos)} .steps .bad{color:var(--red);font-weight:700}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;color:var(--muted);padding:0 16px 8px}
+.legend i{display:inline-block;width:14px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.vin{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.vin label{font-size:12.5px;color:var(--muted);display:flex;flex-direction:column;gap:3px;min-width:0}
+.vin input{width:100%;min-width:0;font-family:"JetBrains Mono",monospace}
+table.mx{width:100%;border-collapse:collapse;margin-top:8px;font-family:"JetBrains Mono","Noto Sans TC",monospace;font-size:13px;table-layout:fixed}
+table.mx th,table.mx td{border:1px solid var(--line);padding:6px 4px;text-align:center;overflow:hidden;text-overflow:ellipsis}
+table.mx th{color:var(--dim);font-weight:500;font-size:12px;background:#0a0f1a}
+table.mx td.hl{background:rgba(125,255,196,.12);color:var(--phos);font-weight:700}
+table.mx td.hl2{background:rgba(255,92,168,.12);color:var(--pink);font-weight:700}
+table.mx td.z{color:var(--dim)}
+.verdict{margin-top:10px;font-size:14.5px;font-weight:700;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:#0a0f1a}
+.verdict.ok{color:var(--phos);border-color:rgba(125,255,196,.4)} .verdict.bad{color:var(--red);border-color:rgba(255,122,122,.45)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+footer{margin-top:22px;color:var(--dim);font-size:12.5px;line-height:1.75;max-width:92ch}
+footer b{color:var(--muted);font-weight:500}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">選修物理一 2-4　相對運動</div>
+  <h1>相對運動：換一個參考座標系看</h1>
+  <p class="lede">同一隻貓，站在地面的觀察者 O 和以等速度 u 前進的車上觀察者 O′ 看到的位置、速度並不相同（圖 2-15）。t = 0 時兩人在同一點，之後 <strong>x′ = x − ut</strong>、<strong>v′ = v − u</strong>；但兩人看到的<strong>速度變化相同</strong>，Δv′ = Δv，所以<strong>加速度也相同</strong>。一般寫成「1 相對於 2」：v₁₂ = v₁ − v₂、a₁₂ = a₁ − a₂（公式 2.18～2.21）。</p>
+
+  <h2>① 地面看 vs 車上看 <small>圖 2-15、圖 2-16：拖曳時間或播放，切換由誰的座標系看</small></h2>
+  <div class="grid">
+    <section class="card">
+      <div class="head"><span class="t" id="roadTitle">地面觀察者 O 的座標系</span><span class="n" id="roadNote"></span></div>
+      <div class="box"><canvas id="cvRoad" aria-label="地面觀察者、車上觀察者與貓的位置"></canvas></div>
+      <div class="legend"><span><i style="background:#43d6ff"></i>ut（O 到 O′）</span><span><i style="background:#ff5ca8"></i>x′（O′ 量到的貓）</span><span><i style="background:#ff9f43"></i>x（O 量到的貓）</span><span><i style="background:rgba(255,159,67,.45)"></i>每 0.5 s 的貓位置</span></div>
+      <div class="head" style="padding-top:0"><span class="t">x–t 圖・x、x′ 與 ut</span><span class="n">x′ = x − ut</span></div>
+      <div class="box"><canvas id="cvXT" aria-label="x 與 x′ 對時間的圖"></canvas></div>
+      <div class="head" style="padding-top:0"><span class="t">v–t 圖・v 與 v′ 永遠差 u（平行線）</span><span class="n">Δv′ = Δv</span></div>
+      <div class="box" style="margin-bottom:14px"><canvas id="cvVT" aria-label="v 與 v′ 對時間的圖"></canvas></div>
+    </section>
+    <section class="card">
+      <div class="pad">
+        <div class="lab" style="margin-top:0">由誰的座標系看</div>
+        <div class="seg" id="viewSeg"><button type="button" data-v="g" aria-pressed="true">地面 O 看</button><button type="button" data-v="c" aria-pressed="false">車上 O′ 看</button></div>
+        <div class="lab">情境</div>
+        <div class="seg" id="pre1">
+          <button type="button" data-p="0">貓比車快</button>
+          <button type="button" data-p="1">車和貓一樣快</button>
+          <button type="button" data-p="2">車比貓快</button>
+          <button type="button" data-p="3">貓與車反向</button>
+          <button type="button" data-p="4">貓在加速</button>
+        </div>
+        <div class="ctl"><div class="r">車（O′）的速度 u<span id="uV"></span></div><input type="range" id="u" min="-6" max="8" step="0.5" value="3"></div>
+        <div class="ctl"><div class="r">貓的初速度 v₀（地面量）<span id="v0V"></span></div><input type="range" id="v0" min="-6" max="8" step="0.5" value="5"></div>
+        <div class="ctl"><div class="r">貓的加速度 a（地面量）<span id="aV"></span></div><input type="range" id="a" min="-1.5" max="1.5" step="0.25" value="0"></div>
+        <div class="ctl"><div class="r">時間 t<span id="tV"></span></div><input type="range" id="t" min="0" max="8" step="0.01" value="0"></div>
+        <div class="row"><button type="button" class="primary" id="play1">▶ 播放</button><button type="button" id="reset1">回到 t = 0</button></div>
+        <div class="read">
+          <div class="o"><small>地面量貓的位置 x</small><b id="rx"></b></div>
+          <div class="p"><small>車上量貓的位置 x′ = x − ut</small><b id="rxp"></b></div>
+          <div class="o"><small>地面量貓的速度 v</small><b id="rv"></b></div>
+          <div class="p"><small>車上量貓的速度 v′ = v − u</small><b id="rvp"></b></div>
+          <div class="o"><small>地面量貓的加速度 a</small><b id="ra"></b></div>
+          <div class="p"><small>車上量貓的加速度 a′</small><b id="rap"></b></div>
+        </div>
+        <div class="note" id="note1"></div>
+      </div>
+    </section>
+  </div>
+
+  <h2>② 範例 2-8：三人環島的相對速度 <small>v₁₂ = v₁ − v₂，v₁₂ + v₂₁ = 0</small></h2>
+  <div class="grid">
+    <section class="card">
+      <div class="head"><span class="t" id="pplTitle">由地面看</span><span class="n">箭頭是「站在觀察者身上」看到的速度</span></div>
+      <div class="box"><canvas id="cvPeople" aria-label="三個人在觀察者座標系中的速度"></canvas></div>
+      <div class="pad" style="padding-top:0">
+        <div class="lab" style="margin-top:0">相對速度表：列「誰」、行「相對於誰」（單位 <span class="unitTxt">m/s</span>，向右為正）</div>
+        <table class="mx" id="mx"></table>
+      </div>
+    </section>
+    <section class="card">
+      <div class="pad">
+        <div class="lab" style="margin-top:0">題目</div>
+        <div class="seg" id="pre2">
+          <button type="button" data-p="0">範例 2-8</button>
+          <button type="button" data-p="1">引言：汽車追機車（同向）</button>
+          <button type="button" data-p="2">引言：汽車與機車相向</button>
+        </div>
+        <div class="lab">三人的速度（對地面，向右為正，單位 <span class="unitTxt">m/s</span>）</div>
+        <div class="vin" id="vin"></div>
+        <div class="lab">觀察者（站在誰身上看）</div>
+        <div class="seg" id="obsSeg"></div>
+        <div class="lab">問題</div>
+        <div class="seg" id="qSeg"></div>
+        <div class="steps" id="steps2"></div>
+        <div class="note">站在觀察者身上，自己一定靜止；地面（路面虛線）反而以 −v觀 往後退。把每個人的速度都減掉觀察者的速度，就是「換到觀察者的座標系」。表格對角線兩側的數字<b>大小相同、正負相反</b>：張看鄭與鄭看張，只差一個負號。</div>
+      </div>
+    </section>
+  </div>
+
+  <h2>③ 範例 2-9：等速上升的氣球放下石子 <small>在氣球上看，石子由靜止以 g 落下</small></h2>
+  <div class="grid">
+    <section class="card">
+      <div class="head"><span class="t">左：地面看　右：氣球上看（每 0.25 s 留一個石子位置）</span><span class="n" id="balNote"></span></div>
+      <div class="box" style="margin-bottom:14px"><canvas id="cvBal" aria-label="地面與氣球兩個座標系中的石子"></canvas></div>
+    </section>
+    <section class="card">
+      <div class="pad">
+        <div class="ctl" style="margin-top:0"><div class="r">氣球上升速率 u<span id="buV"></span></div><input type="range" id="bu" min="0" max="15" step="1" value="8"></div>
+        <div class="ctl"><div class="r">重力加速度 g<span id="bgV"></span></div><input type="range" id="bg" min="1.6" max="10" step="0.1" value="10"></div>
+        <div class="ctl"><div class="r">放下石子後的時間 t<span id="btV"></span></div><input type="range" id="bt" min="0" max="3" step="0.01" value="0"></div>
+        <div class="row"><button type="button" class="primary" id="play3">▶ 播放</button><button type="button" id="jump3">跳到 t = 2 s</button><button type="button" id="ex3">範例數值（8 m/s、g = 10）</button></div>
+        <div class="read">
+          <div class="c"><small>地面看石子速度（向上為正）</small><b id="b1"></b></div>
+          <div class="c"><small>地面看氣球速度</small><b id="b2"></b></div>
+          <div class="p"><small>氣球上看石子速度 v石氣 = v石 − v氣</small><b id="b3"></b></div>
+          <div class="p"><small>氣球上看石子加速度 a石氣</small><b id="b4"></b></div>
+          <div class="g" style="grid-column:1/-1"><small>石子與氣球底部的距離 Δh = ½gt²</small><b id="b5"></b></div>
+        </div>
+        <div class="steps" id="steps3"></div>
+        <div class="note">地面看，石子剛放下時和氣球一樣以 u <b>向上</b>運動，先上升再落下（鉛直上拋）；氣球上看，石子初速為 0，就像從靜止的氣球自由落下。<b>兩個座標系的加速度都是 g</b>，但在氣球上看，計算簡單多了。</div>
+      </div>
+    </section>
+  </div>
+
+  <h2>④ 章末題：一顆下拋、一顆上拋，何時相遇？ <small>在甲上看，乙做等速運動</small></h2>
+  <div class="grid">
+    <section class="card">
+      <div class="head"><span class="t">左：地面看　右：甲上看（乙相對甲等速接近）</span><span class="n" id="meetNote"></span></div>
+      <div class="box"><canvas id="cvMeet" aria-label="地面與甲兩個座標系中的兩顆球"></canvas></div>
+      <div class="head" style="padding-top:0"><span class="t">y–t 圖・兩條拋物線的高度差是直線</span></div>
+      <div class="box" style="margin-bottom:14px"><canvas id="cvMeetY" aria-label="兩球高度與高度差對時間的圖"></canvas></div>
+      <div class="legend"><span><i style="background:#ff9f43"></i>甲 y甲</span><span><i style="background:#43d6ff"></i>乙 y乙</span><span><i style="background:#7dffc4"></i>高度差 y甲 − y乙</span></div>
+    </section>
+    <section class="card">
+      <div class="pad">
+        <div class="ctl" style="margin-top:0"><div class="r">甲的高度 H<span id="mHV"></span></div><input type="range" id="mH" min="5" max="40" step="1" value="20"></div>
+        <div class="ctl"><div class="r">甲向下拋的初速率<span id="mAV"></span></div><input type="range" id="mA" min="0" max="15" step="1" value="5"></div>
+        <div class="ctl"><div class="r">乙由地面向上拋的初速率<span id="mBV"></span></div><input type="range" id="mB" min="0" max="25" step="1" value="15"></div>
+        <div class="ctl"><div class="r">時間 t（g = 10 m/s²）<span id="mtV"></span></div><input type="range" id="mt" min="0" max="3" step="0.01" value="0"></div>
+        <div class="row"><button type="button" class="primary" id="play4">▶ 播放</button><button type="button" id="jump4">跳到相遇</button><button type="button" id="ex4">章末數值（20 m、5、15 m/s）</button></div>
+        <div class="read">
+          <div class="o"><small>地面看甲的速度（向上為正）</small><b id="m1"></b></div>
+          <div class="c"><small>地面看乙的速度</small><b id="m2"></b></div>
+          <div class="g"><small>甲上看乙的速度 v乙甲</small><b id="m3"></b></div>
+          <div class="g"><small>甲上看乙的加速度 a乙甲</small><b id="m4"></b></div>
+        </div>
+        <div class="steps" id="steps4"></div>
+        <div class="verdict" id="verd4"></div>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    <b>來源</b>：選修物理一 第 2 章 直線運動 2-4 相對運動 p.50–53（公式 2.18～2.21、圖 2-15、圖 2-16、範例 2-8、範例 2-9）；章末習題 17–19。<br>
+    <b>教學提示</b>：先讓學生在①用「車和貓一樣快」看到貓在車上看起來靜止、地面往後退，再用「貓在加速」確認兩條 v–t 線平行（a′ = a）。②的表格可以請學生先填再打開比對。③、④都是「兩物體加速度相同 → 相對加速度為零 → 相對運動是等速或靜止」的同一個想法。
+  </footer>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+const C={acc:"#43d6ff",phos:"#7dffc4",amber:"#ffcf6b",red:"#ff7a7a",pink:"#ff5ca8",org:"#ff9f43",sec:"#5be37d",txt:"#e8edf6",muted:"#8492aa",dim:"#5b6880",line:"#222c42"};
+const MONO='"JetBrains Mono",monospace', SANS='"Noto Sans TC",system-ui,sans-serif';
+const fx=(x,n=1)=>{const v=Math.abs(x)<5e-10?0:x; return v.toFixed(n);};
+const sg=(x,n=1)=>{const v=Math.abs(x)<5e-10?0:x; return (v>0?"+":"")+v.toFixed(n);};
+function setup(cv){const r=cv.getBoundingClientRect(),d=Math.min(window.devicePixelRatio||1,2),w=Math.max(1,Math.round(r.width)),h=Math.max(1,Math.round(r.height));
+  if(cv.width!==w*d||cv.height!==h*d){cv.width=w*d;cv.height=h*d;} const c=cv.getContext("2d"); c.setTransform(d,0,0,d,0,0); c.clearRect(0,0,w,h); return {c,w,h};}
+function arrow(c,x1,y1,x2,y2,col,lw=2.5){const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy); if(L<2) return; const ux=dx/L,uy=dy/L,hs=Math.min(10,L*.6);
+  c.strokeStyle=col;c.fillStyle=col;c.lineWidth=lw;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2-ux*hs*.8,y2-uy*hs*.8);c.stroke();
+  c.beginPath();c.moveTo(x2,y2);c.lineTo(x2-ux*hs-uy*hs*.5,y2-uy*hs+ux*hs*.5);c.lineTo(x2-ux*hs+uy*hs*.5,y2-uy*hs-ux*hs*.5);c.closePath();c.fill();}
+function txt(c,s,x,y,col,size=12,align="center",font=MONO){c.fillStyle=col;c.font=`${size}px ${font}`;c.textAlign=align;c.textBaseline="middle";c.fillText(s,x,y);}
+function niceStep(span,n){const raw=span/n,p=Math.pow(10,Math.floor(Math.log10(raw))),m=raw/p;return (m<1.5?1:m<3.5?2:m<7.5?5:10)*p;}
+/* 通用折線圖 */
+function plot(cv,{tmax,ymin,ymax,lines,cursor,ylab,marks=[]}){
+  const {c,w,h}=setup(cv), L=44,R=10,T=10,B=24, pw=w-L-R, ph=h-T-B;
+  if(ymax-ymin<1e-6){ymax+=1;ymin-=1;}
+  const X=t=>L+t/tmax*pw, Y=y=>T+(ymax-y)/(ymax-ymin)*ph;
+  c.strokeStyle="#141b2b";c.lineWidth=1;c.font=`10.5px ${MONO}`;
+  const sy=niceStep(ymax-ymin,4);
+  for(let y=Math.ceil(ymin/sy)*sy;y<=ymax+1e-9;y+=sy){c.beginPath();c.moveTo(L,Y(y));c.lineTo(w-R,Y(y));c.stroke();txt(c,fx(y,sy<1?1:0),L-5,Y(y),C.dim,10.5,"right");}
+  const st=niceStep(tmax,6);
+  for(let t=0;t<=tmax+1e-9;t+=st){c.beginPath();c.moveTo(X(t),T);c.lineTo(X(t),T+ph);c.stroke();txt(c,fx(t,st<1?1:0),X(t),h-12,C.dim,10.5);}
+  txt(c,"t (s)",w-R-2,T+ph-10,C.dim,10.5,"right");txt(c,ylab,L+4,T+8,C.dim,10.5,"left");
+  if(ymin<0&&ymax>0){c.strokeStyle="#33405a";c.beginPath();c.moveTo(L,Y(0));c.lineTo(w-R,Y(0));c.stroke();}
+  lines.forEach(ln=>{c.strokeStyle=ln.col;c.lineWidth=ln.lw||2.2;c.setLineDash(ln.dash||[]);c.beginPath();
+    const n=160;for(let i=0;i<=n;i++){const t=tmax*i/n,y=ln.f(t);i?c.lineTo(X(t),Y(y)):c.moveTo(X(t),Y(y));}c.stroke();c.setLineDash([]);});
+  if(cursor!=null){c.strokeStyle="rgba(255,255,255,.35)";c.lineWidth=1;c.beginPath();c.moveTo(X(cursor),T);c.lineTo(X(cursor),T+ph);c.stroke();
+    lines.forEach(ln=>{if(ln.nodot)return;c.fillStyle=ln.col;c.beginPath();c.arc(X(cursor),Y(ln.f(cursor)),4,0,7);c.fill();});}
+  marks.forEach(m=>{c.fillStyle=m.col;c.beginPath();c.arc(X(m.t),Y(m.y),5,0,7);c.fill();txt(c,m.s,X(m.t)+8,Y(m.y)-10,m.col,11,"left");});
+}
+function slider(id,fmt){const el=$("#"+id),out=$("#"+id+"V");const f=()=>{out.textContent=fmt(+el.value);};f();return {el,get v(){return +el.value;},set v(x){el.value=x;f();},upd:f};}
+function setPressed(box,btn){box.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b===btn)));}
+
+/* ================= ① 地面看 vs 車上看 ================= */
+const s1={view:"g",play:false,T:8};
+const U=slider("u",v=>fx(v,1)+" m/s"), V0=slider("v0",v=>fx(v,1)+" m/s"), A1=slider("a",v=>fx(v,2)+" m/s²"), T1=slider("t",v=>fx(v,2)+" s");
+const catX=t=>V0.v*t+.5*A1.v*t*t, catV=t=>V0.v+A1.v*t;
+function frameX(xg,t){return s1.view==="g"?xg:xg-U.v*t;}
+function range1(){let lo=1e9,hi=-1e9;for(let i=0;i<=80;i++){const t=s1.T*i/80;[0,U.v*t,catX(t)].forEach(x=>{const p=frameX(x,t);lo=Math.min(lo,p);hi=Math.max(hi,p);});}
+  const span=Math.max(24,hi-lo),pad=span*.1;return [lo-pad-(span-(hi-lo))/2,hi+pad+(span-(hi-lo))/2];}
+function drawPerson(c,x,y,col,s=1){c.strokeStyle=col;c.fillStyle=col;c.lineWidth=2.4*s;c.beginPath();c.arc(x,y-34*s,6*s,0,7);c.fill();
+  c.beginPath();c.moveTo(x,y-28*s);c.lineTo(x,y-12*s);c.moveTo(x,y-12*s);c.lineTo(x-6*s,y);c.moveTo(x,y-12*s);c.lineTo(x+6*s,y);c.moveTo(x-8*s,y-32*s);c.lineTo(x,y-24*s);c.lineTo(x+8*s,y-32*s);c.stroke();}
+function drawCart(c,x,y){c.fillStyle="#6b4a2e";c.fillRect(x-30,y-22,60,16);c.fillStyle="#2a3346";c.fillRect(x-34,y-8,68,5);
+  c.fillStyle="#9aa3a8";[-22,-12,12,22].forEach(d=>{c.beginPath();c.arc(x+d,y-2,3.5,0,7);c.fill();});drawPerson(c,x,y-22,C.acc,.8);}
+function drawCat(c,x,y,dir,alpha=1){c.save();c.globalAlpha=alpha;c.fillStyle="#1d1f26";c.strokeStyle=C.org;c.lineWidth=1.6;
+  c.beginPath();c.ellipse(x,y-9,13,7,0,0,7);c.fill();c.stroke();const hx=x+dir*14;c.beginPath();c.arc(hx,y-15,6,0,7);c.fill();c.stroke();
+  c.beginPath();c.moveTo(hx-4,y-19);c.lineTo(hx-2,y-25);c.lineTo(hx+1,y-20);c.moveTo(hx+1,y-20);c.lineTo(hx+4,y-25);c.lineTo(hx+5,y-18);c.fill();
+  c.beginPath();c.moveTo(x-dir*12,y-11);c.quadraticCurveTo(x-dir*22,y-14,x-dir*20,y-26);c.stroke();
+  c.fillStyle="#fff";[-7,-2,4,9].forEach(d=>{c.fillRect(x+d*dir-1.5,y-3,3,3);});c.restore();}
+function bracket(c,x1,x2,y,col,label){if(Math.abs(x2-x1)<1){txt(c,label,x1,y-8,col,11);return;}c.strokeStyle=col;c.lineWidth=2;c.beginPath();c.moveTo(x1,y-5);c.lineTo(x1,y+5);c.moveTo(x2,y-5);c.lineTo(x2,y+5);c.stroke();
+  arrow(c,x1,y,x2,y,col,2);const mx=(x1+x2)/2;c.font=`11.5px ${MONO}`;const tw=c.measureText(label).width+8;c.fillStyle="#04060b";c.fillRect(mx-tw/2,y-17,tw,14);txt(c,label,mx,y-10,col,11.5);}
+function draw1(){
+  const t=T1.v,{c,w,h}=setup($("#cvRoad")),[lo,hi]=range1(),X=x=>12+(x-lo)/(hi-lo)*(w-24);
+  const yRoad=h*.47, u=U.v, sx=(w-24)/(hi-lo);
+  /* 路面 */
+  c.fillStyle="#141a26";c.fillRect(0,yRoad,w,26);c.fillStyle="#1d2536";c.fillRect(0,yRoad,w,3);
+  const shift=s1.view==="g"?0:-u*t, st=niceStep(hi-lo,w<520?4:8);
+  for(let xg=Math.floor((lo-shift)/st)*st-st;xg<=hi-shift+st;xg+=st){const px=X(xg+shift);c.fillStyle="#3a4660";c.fillRect(px-1,yRoad+3,2,10);txt(c,fx(xg,0)+" m",px,yRoad+19,C.dim,10);}
+  /* 地面上的樹：跟著地面移動 */
+  for(let xg=Math.floor((lo-shift)/12)*12-12;xg<=hi-shift+12;xg+=12){const px=X(xg+6+shift);c.fillStyle="#2c4a32";c.beginPath();c.arc(px,yRoad-34,10,0,7);c.fill();c.fillStyle="#4a3a2a";c.fillRect(px-2,yRoad-26,4,26);}
+  /* 貓的頻閃 */
+  for(let ti=0;ti<=t+1e-9;ti+=.5){const p=X(frameX(catX(ti),ti));drawCat(c,p,yRoad+48,catV(ti)>=0?1:-1,.22);}
+  const pO=X(frameX(0,t)), pC=X(frameX(u*t,t)), pK=X(frameX(catX(t),t));
+  drawPerson(c,pO,yRoad,C.org,1); txt(c,"O",pO,yRoad-50,C.org,13);
+  drawCart(c,pC,yRoad); txt(c,"O′",pC,yRoad-70,C.acc,13);
+  drawCat(c,pK,yRoad+48,catV(t)>=0?1:-1,1);
+  /* 速度箭頭（目前座標系）：以 0.8 s 的位移長度表示 */
+  const k=sx*.8, vO=s1.view==="g"?0:-u, vC=s1.view==="g"?u:0, vK=s1.view==="g"?catV(t):catV(t)-u;
+  const va=(px,y,v,col,lab)=>{if(Math.abs(v)<1e-9){txt(c,lab+" = 0",px,y,col,11);return;}arrow(c,px,y,px+v*k,y,col,2.4);txt(c,lab+" = "+fx(v,1),px+v*k+(v>0?6:-6),y-10,col,11,v>0?"left":"right");};
+  va(pO,yRoad-62,vO,C.org,s1.view==="g"?"v":"−u");
+  va(pC,yRoad-86,vC,C.acc,"u");
+  va(pK,yRoad+20,vK,C.pink,s1.view==="g"?"v":"v′");
+  /* 位置括號 */
+  const yb=h-34;
+  bracket(c,pO,pC,yb,C.acc,"ut = "+fx(u*t,1)); bracket(c,pC,pK,yb-0,C.pink,"x′ = "+fx(catX(t)-u*t,1));
+  bracket(c,pO,pK,h-10,C.org,"x = "+fx(catX(t),1));
+  $("#roadTitle").textContent=s1.view==="g"?"地面觀察者 O 的座標系（地面不動）":"車上觀察者 O′ 的座標系（車不動、地面往後退）";
+  $("#roadNote").textContent="t = "+fx(t,2)+" s";
+  /* x–t、v–t */
+  const T=s1.T; let mn=0,mxv=0;for(let i=0;i<=80;i++){const tt=T*i/80;[catX(tt),catX(tt)-u*tt,u*tt].forEach(y=>{mn=Math.min(mn,y);mxv=Math.max(mxv,y);});}
+  plot($("#cvXT"),{tmax:T,ymin:mn,ymax:mxv+(mxv-mn)*.06,cursor:t,ylab:"位置 (m)",lines:[{f:tt=>u*tt,col:C.acc,dash:[5,4],lw:1.6},{f:catX,col:C.org},{f:tt=>catX(tt)-u*tt,col:C.pink}]});
+  let a=Math.min(0,u,catV(0),catV(T),catV(0)-u,catV(T)-u),b=Math.max(0,u,catV(0),catV(T),catV(0)-u,catV(T)-u);
+  plot($("#cvVT"),{tmax:T,ymin:a-(b-a)*.08-.5,ymax:b+(b-a)*.08+.5,cursor:t,ylab:"速度 (m/s)",lines:[{f:()=>u,col:C.acc,dash:[5,4],lw:1.6},{f:catV,col:C.org},{f:tt=>catV(tt)-u,col:C.pink}]});
+  /* 讀數 */
+  $("#rx").textContent=fx(catX(t),2)+" m"; $("#rxp").textContent=fx(catX(t)-u*t,2)+" m";
+  $("#rv").textContent=fx(catV(t),2)+" m/s"; $("#rvp").textContent=fx(catV(t)-u,2)+" m/s";
+  $("#ra").textContent=fx(A1.v,2)+" m/s²"; $("#rap").textContent=fx(A1.v,2)+" m/s²";
+  let n;
+  const vp=catV(t)-u;
+  if(Math.abs(A1.v)>1e-9) n=`貓在加速：地面量 Δv = a·t = ${fx(A1.v*t,2)} m/s，車上量 Δv′ 也是 ${fx(A1.v*t,2)} m/s。v–t 圖兩條線<b>平行</b>，斜率（加速度）相同：<b>a′ = a</b>。等速移動的觀察者看到的加速度和地面一樣。`;
+  else if(Math.abs(vp)<1e-9) n=`v = u：車上的人看貓<b>靜止不動</b>（v′ = 0），x′ 一直是 0；但他看地面和樹以 ${fx(-u,1)} m/s 往後退。`;
+  else if(vp>0) n=`v′ = v − u = ${fx(catV(t),1)} − (${fx(u,1)}) = ${fx(vp,1)} m/s > 0：車上看，貓往<b>前</b>跑。`+(u<0||catV(t)<0?" 反向運動時相對速率是兩速率相加。":"");
+  else n=`v′ = v − u = ${fx(catV(t),1)} − (${fx(u,1)}) = ${fx(vp,1)} m/s < 0：車上看，貓往<b>後</b>退，雖然在地面看牠是${catV(t)>0?"往前跑":"往後跑"}的。`;
+  $("#note1").innerHTML=n+(s1.view==="c"?"<br>切到「車上 O′ 看」時，車停在原處，地面上的刻度和樹往後移動。":"");
+}
+const PRE1=[[3,5,0],[4,4,0],[6,3,0],[3,-4,0],[2,0,1]];
+$("#pre1").querySelectorAll("button").forEach(b=>b.onclick=()=>{const [u,v,a]=PRE1[b.dataset.p];U.v=u;V0.v=v;A1.v=a;T1.v=0;s1.play=true;$("#play1").textContent="❚❚ 暫停";setPressed($("#pre1"),b);draw1();});
+$("#viewSeg").querySelectorAll("button").forEach(b=>b.onclick=()=>{s1.view=b.dataset.v;setPressed($("#viewSeg"),b);draw1();});
+[U,V0,A1].forEach(s=>s.el.addEventListener("input",()=>{s.upd();$("#pre1").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed","false"));draw1();}));
+T1.el.addEventListener("input",()=>{T1.upd();s1.play=false;$("#play1").textContent="▶ 播放";draw1();});
+$("#play1").onclick=()=>{if(!s1.play&&T1.v>=s1.T-1e-6)T1.v=0;s1.play=!s1.play;$("#play1").textContent=s1.play?"❚❚ 暫停":"▶ 播放";};
+$("#reset1").onclick=()=>{T1.v=0;draw1();};
+
+/* ================= ② 範例 2-8 ================= */
+const PRE2=[{unit:"m/s",ppl:[["徐（徒步）",2],["張（單車）",10],["鄭（機車）",-30]],qs:[[1,0,"(1) 張對徐"],[2,1,"(2) 鄭對張"]]},
+  {unit:"km/h",ppl:[["路人",0],["機車",30],["汽車",50]],qs:[[1,2,"汽車上看機車"],[2,1,"機車上看汽車"]]},
+  {unit:"km/h",ppl:[["路人",0],["機車",-30],["汽車",50]],qs:[[1,2,"汽車上看機車"],[2,1,"機車上看汽車"]]}];
+const PCOL=[C.sec,C.acc,C.org];
+const s2={pre:0,ppl:[],obs:-1,q:0,unit:"m/s",off:0,last:0};
+function load2(i){const P=PRE2[i];s2.pre=i;s2.unit=P.unit;s2.ppl=P.ppl.map(([n,v])=>({n,v}));s2.q=0;s2.obs=P.qs[0][1];build2();}
+function build2(){
+  document.querySelectorAll(".unitTxt").forEach(e=>e.textContent=s2.unit);
+  $("#vin").innerHTML=s2.ppl.map((p,i)=>`<label>${p.n}<input type="number" step="1" data-i="${i}" value="${p.v}"></label>`).join("");
+  $("#vin").querySelectorAll("input").forEach(el=>el.oninput=()=>{const v=parseFloat(el.value);if(isFinite(v)){s2.ppl[el.dataset.i].v=v;draw2();}});
+  $("#obsSeg").innerHTML=`<button type="button" data-o="-1">地面</button>`+s2.ppl.map((p,i)=>`<button type="button" data-o="${i}">${p.n.replace(/（.*）/,"")}</button>`).join("");
+  $("#obsSeg").querySelectorAll("button").forEach(b=>b.onclick=()=>{s2.obs=+b.dataset.o;s2.q=-1;draw2();});
+  $("#qSeg").innerHTML=PRE2[s2.pre].qs.map((q,i)=>`<button type="button" data-q="${i}">${q[2]}</button>`).join("");
+  $("#qSeg").querySelectorAll("button").forEach(b=>b.onclick=()=>{s2.q=+b.dataset.q;s2.obs=PRE2[s2.pre].qs[s2.q][1];draw2();});
+  $("#pre2").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.p===s2.pre)));
+  draw2();
+}
+const nm=i=>i<0?"地面":s2.ppl[i].n.replace(/（.*）/,"");
+function draw2(){
+  const vo=s2.obs<0?0:s2.ppl[s2.obs].v, q=s2.q>=0?PRE2[s2.pre].qs[s2.q]:null;
+  $("#obsSeg").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.o===s2.obs)));
+  $("#qSeg").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.q===s2.q)));
+  $("#pplTitle").textContent="由"+nm(s2.obs)+"看（"+nm(s2.obs)+"自己靜止）";
+  /* 表格 */
+  const ns=s2.ppl.map((p,i)=>nm(i));
+  let html=`<tr><th>誰 ＼ 相對於</th><th>地面</th>${ns.map(n=>`<th>${n}</th>`).join("")}</tr>`;
+  s2.ppl.forEach((p,i)=>{html+=`<tr><th>${ns[i]}</th>`;[-1,0,1,2].forEach(j=>{const v=p.v-(j<0?0:s2.ppl[j].v);
+    const cls=i===j?"z":(q&&i===q[0]&&j===q[1])?"hl":(q&&i===q[1]&&j===q[0])?"hl2":"";html+=`<td class="${cls}">${i===j?"0":sg(v,0)}</td>`;});html+="</tr>";});
+  $("#mx").innerHTML=html;
+  /* 步驟 */
+  if(q){const [a,b]=q,va=s2.ppl[a].v,vb=s2.ppl[b].v,r=va-vb;
+    $("#steps2").innerHTML=`v<sub>${ns[a]}${ns[b]}</sub> = v<sub>${ns[a]}</sub> − v<sub>${ns[b]}</sub> = (${sg(va,0)}) − (${sg(vb,0)}) = <b>${sg(r,0)} ${s2.unit}</b><br>`+
+      `${r>0?`${ns[b]}看${ns[a]}往<b>右</b>（正向）`:r<0?`${ns[b]}看${ns[a]}往<b>左</b>（負向）`:`${ns[b]}看${ns[a]}<b>靜止</b>`}，速率 ${fx(Math.abs(r),0)} ${s2.unit}。<br>反過來：v<sub>${ns[b]}${ns[a]}</sub> = ${sg(-r,0)} ${s2.unit}，兩者相加 = 0。`;}
+  else $("#steps2").innerHTML=`觀察者：<b>${nm(s2.obs)}</b>（v = ${sg(vo,0)} ${s2.unit}）。每個人的速度都減掉 ${sg(vo,0)}：`+s2.ppl.map((p,i)=>`${ns[i]} ${sg(p.v,0)} − (${sg(vo,0)}) = <b>${sg(p.v-vo,0)}</b>`).join("；")+"。";
+}
+function frame2(now){
+  const dt=Math.min(.05,(now-(s2.last||now))/1000);s2.last=now;
+  const {c,w,h}=setup($("#cvPeople")),vo=s2.obs<0?0:s2.ppl[s2.obs].v;
+  const mx=Math.max(1,...s2.ppl.map(p=>Math.abs(p.v-vo)),Math.abs(vo)), sc=(w*.36)/mx;
+  /* 路面虛線：以 −vo 移動 */
+  s2.off=(s2.off+(-vo)/mx*w*.18*dt)%40; if(s2.off<0)s2.off+=40;
+  const lane=i=>44+i*((h-60)/3);
+  c.fillStyle="#0d1320";c.fillRect(0,h-22,w,22);c.fillStyle="#3a4660";for(let x=s2.off-40;x<w;x+=40)c.fillRect(x,h-12,20,3);
+  txt(c,s2.obs<0?"地面（靜止）":`地面：${sg(-vo,0)} ${s2.unit}`,w-8,h-30,C.dim,11,"right",SANS);
+  const cx=w*.5;
+  c.strokeStyle="#1b2336";c.setLineDash([3,4]);c.beginPath();c.moveTo(cx,10);c.lineTo(cx,h-26);c.stroke();c.setLineDash([]);
+  s2.ppl.forEach((p,i)=>{const y=lane(i),v=p.v-vo,isO=i===s2.obs,q=s2.q>=0?PRE2[s2.pre].qs[s2.q]:null,hot=q&&q[0]===i;
+    c.fillStyle=PCOL[i];c.beginPath();c.arc(cx,y,11,0,7);c.fill();
+    txt(c,nm(i),cx,y-22,PCOL[i],13,"center",SANS);
+    if(isO) txt(c,"觀察者・靜止",cx+20,y,C.muted,12,"left",SANS);
+    else if(Math.abs(v)<1e-9) txt(c,"相對靜止",cx+20,y,C.muted,12,"left",SANS);
+    else{arrow(c,cx+(v>0?14:-14),y,cx+(v>0?14:-14)+v*sc,y,hot?C.phos:PCOL[i],hot?3.4:2.4);
+      txt(c,sg(v,0)+" "+s2.unit,cx+(v>0?14:-14)+v*sc/2,y+15,hot?C.phos:PCOL[i],12,"center");}
+  });
+  requestAnimationFrame(frame2);
+}
+$("#pre2").querySelectorAll("button").forEach(b=>b.onclick=()=>load2(+b.dataset.p));
+
+/* ================= ③ 範例 2-9 氣球 ================= */
+const BU=slider("bu",v=>fx(v,0)+" m/s"), BG=slider("bg",v=>fx(v,1)+" m/s²"), BT=slider("bt",v=>fx(v,2)+" s");
+const s3={play:false,T:3,h0:30};
+function drawBalloon(c,x,y){c.fillStyle="#ff5ca8";c.beginPath();c.ellipse(x,y-34,14,17,0,0,7);c.fill();c.strokeStyle="#c9ccd1";c.lineWidth=1;
+  c.beginPath();c.moveTo(x-6,y-19);c.lineTo(x-5,y-6);c.moveTo(x+6,y-19);c.lineTo(x+5,y-6);c.stroke();c.fillStyle="#8a6a3a";c.fillRect(x-7,y-7,14,7);}
+function panelV(c,x0,pw,h,ymin,ymax,title,drawFn){
+  const T=26,B=14,Y=y=>T+(ymax-y)/(ymax-ymin)*(h-T-B);
+  c.fillStyle="#060a12";c.fillRect(x0,0,pw,h);txt(c,title,x0+pw/2,13,C.muted,12,"center",SANS);
+  const st=niceStep(ymax-ymin,5);c.strokeStyle="#141b2b";c.lineWidth=1;
+  for(let y=Math.ceil(ymin/st)*st;y<=ymax;y+=st){c.beginPath();c.moveTo(x0+30,Y(y));c.lineTo(x0+pw-4,Y(y));c.stroke();txt(c,fx(y,0),x0+26,Y(y),C.dim,10,"right");}
+  drawFn(Y);
+}
+function draw3(){
+  const t=BT.v,u=BU.v,g=BG.v,h0=s3.h0,T=s3.T;
+  const yb=tt=>h0+u*tt, ys=tt=>h0+u*tt-.5*g*tt*tt;
+  const {c,w,h}=setup($("#cvBal")), half=w/2-3;
+  let lo=0,hi=h0;for(let i=0;i<=60;i++){const tt=T*i/60;lo=Math.min(lo,ys(tt));hi=Math.max(hi,yb(tt));}
+  hi+=8;
+  panelV(c,0,half,h,lo,hi,"地面看（y：離地高度 m）",Y=>{
+    c.fillStyle="#1a2a1a";c.fillRect(0,Y(0),half,h-Y(0));
+    const x=half*.6;for(let ti=0;ti<=t+1e-9;ti+=.25){c.fillStyle="rgba(67,214,255,.3)";c.beginPath();c.arc(x+12,Y(ys(ti)),4,0,7);c.fill();}
+    drawBalloon(c,x,Y(yb(t)));c.fillStyle=C.acc;c.beginPath();c.arc(x+12,Y(ys(t)),6,0,7);c.fill();
+    const vs=u-g*t;if(Math.abs(vs)>.05)arrow(c,x+30,Y(ys(t)),x+30,Y(ys(t))-vs*2.2,C.acc,2.2);
+    if(u>0)arrow(c,x-24,Y(yb(t))-20,x-24,Y(yb(t))-20-u*2.2,C.pink,2.2);
+  });
+  /* 氣球座標：y′ = y − yb，石子 y′ = −½gt² */
+  let lo2=-.5*g*T*T-4,hi2=8;
+  panelV(c,half+6,half,h,lo2,hi2,"氣球上看（y′：相對氣球底部 m）",Y=>{
+    const x=half+6+half*.55;
+    c.strokeStyle="rgba(255,92,168,.35)";c.setLineDash([4,4]);c.beginPath();c.moveTo(half+36,Y(0));c.lineTo(w-4,Y(0));c.stroke();c.setLineDash([]);
+    for(let ti=0;ti<=t+1e-9;ti+=.25){c.fillStyle="rgba(255,92,168,.3)";c.beginPath();c.arc(x+12,Y(-.5*g*ti*ti),4,0,7);c.fill();}
+    drawBalloon(c,x,Y(0));c.fillStyle=C.acc;c.beginPath();c.arc(x+12,Y(-.5*g*t*t),6,0,7);c.fill();
+    const dh=.5*g*t*t;if(dh>.3){c.strokeStyle=C.phos;c.lineWidth=2;c.beginPath();c.moveTo(x+34,Y(0));c.lineTo(x+34,Y(-dh));c.stroke();txt(c,"Δh = "+fx(dh,1)+" m",x+40,Y(-dh/2),C.phos,11.5,"left");}
+    if(g*t>.05)arrow(c,x-14,Y(-dh),x-14,Y(-dh)+g*t*2.2,C.acc,2.2);
+  });
+  $("#balNote").textContent="t = "+fx(t,2)+" s";
+  $("#b1").textContent=sg(u-g*t,2)+" m/s"; $("#b2").textContent=sg(u,2)+" m/s";
+  $("#b3").textContent=sg(-g*t,2)+" m/s"; $("#b4").textContent=sg(-g,2)+" m/s²"; $("#b5").textContent=fx(.5*g*t*t,2)+" m";
+  $("#steps3").innerHTML=`取向上為正，在氣球上看石子：<br>v<sub>石氣</sub> = v<sub>石</sub> − v<sub>氣</sub> = ${fx(u,0)} − ${fx(u,0)} = <b>0</b>（剛放下時相對靜止）<br>a<sub>石氣</sub> = a<sub>石</sub> − a<sub>氣</sub> = (−g) − 0 = <b>−g</b><br>⇒ 相當於自由落體：t = ${fx(t,2)} s 時 Δh = ½ × ${fx(g,1)} × ${fx(t,2)}² = <b>${fx(.5*g*t*t,2)} m</b>`+(Math.abs(u-8)<1e-9&&Math.abs(g-10)<1e-9&&Math.abs(t-2)<1e-6?"　✔ 範例 2-9 答案 20 m":"")+`<br><span style="color:var(--dim)">Δh 與 u 無關：改變氣球速度，右圖完全不變。</span>`;
+}
+[BU,BG].forEach(s=>s.el.addEventListener("input",()=>{s.upd();draw3();}));
+BT.el.addEventListener("input",()=>{BT.upd();s3.play=false;$("#play3").textContent="▶ 播放";draw3();});
+$("#play3").onclick=()=>{if(!s3.play&&BT.v>=s3.T-1e-6)BT.v=0;s3.play=!s3.play;$("#play3").textContent=s3.play?"❚❚ 暫停":"▶ 播放";};
+$("#jump3").onclick=()=>{BT.v=2;s3.play=false;$("#play3").textContent="▶ 播放";draw3();};
+$("#ex3").onclick=()=>{BU.v=8;BG.v=10;BT.v=0;s3.play=true;$("#play3").textContent="❚❚ 暫停";draw3();};
+
+/* ================= ④ 上拋與下拋相遇 ================= */
+const MH=slider("mH",v=>fx(v,0)+" m"), MA=slider("mA",v=>fx(v,0)+" m/s"), MB=slider("mB",v=>fx(v,0)+" m/s"), MT=slider("mt",v=>fx(v,2)+" s");
+const s4={play:false,g:10};
+function m4(){const H=MH.v,vA=-MA.v,vB=MB.v,g=s4.g;
+  const tA=(vA+Math.sqrt(vA*vA+2*g*H))/g, tB=2*vB/g;   // 甲、乙落地時間
+  const yA=t=>t>=tA?0:H+vA*t-.5*g*t*t, yB=t=>t>=tB?0:vB*t-.5*g*t*t;
+  const vAt=t=>t>=tA?0:vA-g*t, vBt=t=>t>=tB?0:vB-g*t;
+  const rel=vB-vA, tm=rel>0?H/rel:Infinity, hm=tm<Infinity?vB*tm-.5*g*tm*tm:NaN;
+  const ok=tm<=Math.min(tA,tB)+1e-9&&hm>=-1e-9;
+  return {H,vA,vB,g,tA,tB,yA,yB,vAt,vBt,rel,tm,hm,ok,T:Math.max(.5,Math.min(Math.max(tA,tB)+.2,ok?Math.max(tm*1.6,tm+.6):Math.max(tA,tB)+.2))};}
+function draw4(){
+  const M=m4();MT.el.max=fx(M.T,2);if(MT.v>M.T)MT.v=M.T;const t=MT.v;
+  const {c,w,h}=setup($("#cvMeet")),half=w/2-3;
+  let hi=M.H;for(let i=0;i<=80;i++){const tt=M.T*i/80;hi=Math.max(hi,M.yA(tt),M.yB(tt));}hi+=4;
+  const meetNow=M.ok&&Math.abs(t-M.tm)<.02;
+  panelV(c,0,half,h,-2,hi,"地面看（y：離地高度 m）",Y=>{
+    c.fillStyle="#1a2a1a";c.fillRect(0,Y(0),half,h-Y(0));
+    const xa=half*.42,xb=half*.72;
+    c.fillStyle="#2a3346";c.fillRect(xa-22,Y(M.H)-2,26,4);
+    for(let ti=0;ti<=t+1e-9;ti+=.1){c.fillStyle="rgba(255,159,67,.28)";c.beginPath();c.arc(xa,Y(M.yA(ti)),3.5,0,7);c.fill();c.fillStyle="rgba(67,214,255,.28)";c.beginPath();c.arc(xb,Y(M.yB(ti)),3.5,0,7);c.fill();}
+    c.fillStyle=C.org;c.beginPath();c.arc(xa,Y(M.yA(t)),7,0,7);c.fill();txt(c,"甲",xa-14,Y(M.yA(t)),C.org,12,"right",SANS);
+    c.fillStyle=C.acc;c.beginPath();c.arc(xb,Y(M.yB(t)),7,0,7);c.fill();txt(c,"乙",xb+14,Y(M.yB(t)),C.acc,12,"left",SANS);
+    if(meetNow){c.strokeStyle=C.phos;c.lineWidth=2;c.beginPath();c.moveTo(xa,Y(M.hm));c.lineTo(xb,Y(M.hm));c.stroke();txt(c,"相遇！",(xa+xb)/2,Y(M.hm)-12,C.phos,12,"center",SANS);}
+  });
+  /* 甲座標系：乙的相對位置 yB − yA，由 −H 開始以 rel 等速上升（兩者都在空中時） */
+  const ry=tt=>M.yB(tt)-M.yA(tt);
+  let lo2=-M.H-2,hi2=4;for(let i=0;i<=80;i++){const tt=M.T*i/80;lo2=Math.min(lo2,ry(tt)-2);hi2=Math.max(hi2,ry(tt)+2);}
+  panelV(c,half+6,half,h,lo2,hi2,"甲上看（y′ = y乙 − y甲，m）",Y=>{
+    const x=half+6+half*.55;
+    c.strokeStyle="rgba(255,159,67,.4)";c.setLineDash([4,4]);c.beginPath();c.moveTo(half+36,Y(0));c.lineTo(w-4,Y(0));c.stroke();c.setLineDash([]);
+    for(let ti=0;ti<=t+1e-9;ti+=.1){c.fillStyle="rgba(67,214,255,.28)";c.beginPath();c.arc(x,Y(ry(ti)),3.5,0,7);c.fill();}
+    c.fillStyle=C.org;c.beginPath();c.arc(x,Y(0),7,0,7);c.fill();txt(c,"甲（靜止）",x-14,Y(0),C.org,12,"right",SANS);
+    c.fillStyle=C.acc;c.beginPath();c.arc(x,Y(ry(t)),7,0,7);c.fill();txt(c,"乙",x+14,Y(ry(t)),C.acc,12,"left",SANS);
+    const vr=M.vBt(t)-M.vAt(t);if(Math.abs(vr)>.05)arrow(c,x+34,Y(ry(t)),x+34,Y(ry(t))-Math.sign(vr)*Math.min(60,Math.abs(vr)*2.4),C.phos,2.4);
+  });
+  $("#meetNote").textContent="t = "+fx(t,2)+" s";
+  plot($("#cvMeetY"),{tmax:M.T,ymin:Math.min(-2,...[0,.25,.5,.75,1].map(k=>M.yA(M.T*k)-M.yB(M.T*k))),ymax:hi,cursor:t,ylab:"高度 (m)",
+    lines:[{f:M.yA,col:C.org},{f:M.yB,col:C.acc},{f:tt=>M.yA(tt)-M.yB(tt),col:C.phos,dash:[6,4],lw:1.8}],marks:M.ok?[{t:M.tm,y:M.hm,col:C.phos,s:"相遇"}]:[]});
+  $("#m1").textContent=sg(M.vAt(t),2)+" m/s"; $("#m2").textContent=sg(M.vBt(t),2)+" m/s";
+  const inAir=t<Math.min(M.tA,M.tB);
+  $("#m3").textContent=sg(M.vBt(t)-M.vAt(t),2)+" m/s"; $("#m4").textContent=inAir?"0 m/s²":"（已有球著地）";
+  $("#steps4").innerHTML=`取向上為正：v<sub>甲</sub> = ${sg(M.vA,0)}、v<sub>乙</sub> = ${sg(M.vB,0)}，a<sub>甲</sub> = a<sub>乙</sub> = −g<br>a<sub>乙甲</sub> = (−g) − (−g) = <b>0</b> → 在甲上看，乙做<b>等速</b>運動<br>v<sub>乙甲</sub> = ${sg(M.vB,0)} − (${sg(M.vA,0)}) = <b>${sg(M.rel,0)} m/s</b>，相距 ${fx(M.H,0)} m`+
+    (M.rel>0?`<br>t = ${fx(M.H,0)} ÷ ${fx(M.rel,0)} = <b>${fx(M.tm,2)} s</b>，高度 y = ${fx(M.vB,0)}×${fx(M.tm,2)} − 5×${fx(M.tm,2)}² = <b>${fx(M.hm,2)} m</b>`:"<br>相對速度為 0，兩球的距離不變，永遠不會相遇。");
+  const v=$("#verd4");
+  if(!(M.rel>0)){v.className="verdict bad";v.textContent="不會相遇：乙相對甲沒有往上接近。";}
+  else if(M.ok){v.className="verdict ok";v.textContent=`✔ ${fx(M.tm,2)} s 時在離地 ${fx(M.hm,2)} m 處相遇`+(M.H===20&&M.vA===-5&&M.vB===15?"（章末答案：1 s、離地 10 m）":"");}
+  else{v.className="verdict bad";v.textContent=`✘ 依等速相對運動算出 ${fx(M.tm,2)} s，但${M.tB<M.tA?"乙":"甲"}在 ${fx(Math.min(M.tA,M.tB),2)} s 就落地了，兩球在空中不會相遇。`;}
+}
+[MH,MA,MB].forEach(s=>s.el.addEventListener("input",()=>{s.upd();draw4();}));
+MT.el.addEventListener("input",()=>{MT.upd();s4.play=false;$("#play4").textContent="▶ 播放";draw4();});
+$("#play4").onclick=()=>{if(!s4.play&&MT.v>=+MT.el.max-1e-6)MT.v=0;s4.play=!s4.play;$("#play4").textContent=s4.play?"❚❚ 暫停":"▶ 播放";};
+$("#jump4").onclick=()=>{const M=m4();if(M.ok){MT.v=M.tm;}s4.play=false;$("#play4").textContent="▶ 播放";draw4();};
+$("#ex4").onclick=()=>{MH.v=20;MA.v=5;MB.v=15;MT.v=0;s4.play=true;$("#play4").textContent="❚❚ 暫停";draw4();};
+
+/* ================= 動畫迴圈 ================= */
+let last=performance.now();
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(s1.play){let t=T1.v+dt;if(t>=s1.T){t=s1.T;s1.play=false;$("#play1").textContent="▶ 播放";}T1.v=t;draw1();}
+  if(s3.play){let t=BT.v+dt*.7;if(t>=s3.T){t=s3.T;s3.play=false;$("#play3").textContent="▶ 播放";}BT.v=t;draw3();}
+  if(s4.play){const M=m4();let t=MT.v+dt*.5;
+    if(M.ok&&MT.v<M.tm&&t>=M.tm){t=M.tm;s4.play=false;$("#play4").textContent="▶ 播放";}
+    if(t>=M.T){t=M.T;s4.play=false;$("#play4").textContent="▶ 播放";}MT.v=t;draw4();}
+  requestAnimationFrame(loop);}
+function all(){draw1();draw3();draw4();}
+load2(0);all();requestAnimationFrame(loop);requestAnimationFrame(frame2);
+new ResizeObserver(()=>all()).observe(document.body);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(all);
+</script>
+</body>
+</html>
