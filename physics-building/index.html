@@ -472,9 +472,10 @@ const MB_ROOMS={
   "2":[{pdf:"m1-02-r1.pdf",pages:7,ex:"例題（一）沿非閉合曲線的積分、（三）積分值的估計"},{pdf:"m1-02-r2.pdf",pages:4,ex:"例題（四）用 Cauchy 定理計算定積分"},{pdf:"m1-02-r3.pdf",pages:5,ex:"例題（二）沿閉合圍道的積分"}],
   "3":[{pdf:"m1-03-r1.pdf",pages:4,ex:"例題（一）確定冪級數的收斂半徑"},{pdf:"m1-03-r2.pdf",pages:3,ex:"例題（一）確定冪級數的收斂半徑"},{pdf:"m1-03-r3.pdf",pages:5,ex:"例題（二）將函數展開為 Taylor 級數、（三）Taylor 展開的應用"},{pdf:"m1-03-r4.pdf",pages:6,ex:"例題（四）將函數展開為 Laurent 級數"},{pdf:"m1-03-r5.pdf",pages:2,ex:"例題（五）判定奇點的類型"}],
   "4":[{pdf:"m1-04-r1.pdf",pages:5,ex:"例題（一）解析延拓"},{pdf:"m1-04-r2.pdf",pages:7,ex:"例題（二）Γ 函數"}],
+  "5":[{pdf:"m1-05-r1.pdf",pages:5,ex:"例題（一）計算留數、（二）計算複變函數的圍道積分"},{pdf:"m1-05-r2.pdf",pages:11,ex:"例題（三）計算實定積分、（四）多值函數的實積分"}],
   "11":[{pdf:"m2-06-r1.pdf",pages:6,ex:"例題（一）變分的概念與性質、（二）求解變分問題"},{pdf:"m2-06-r2.pdf",pages:5,ex:"例題（三）用變分法求解數理方程的邊值問題"}]
 };
-const MB_DOCS={"1":{t:"第一章 解析函數（講義）",pdf:"m1-01-analytic.pdf",pages:7},"2":{t:"第二章 解析函數積分（講義）",pdf:"m1-02-integral.pdf",pages:11},"3":{t:"第三章 無窮級數（講義）",pdf:"m1-03-series.pdf",pages:12},"4":{t:"第四章 解析延拓與 Γ 函數（講義）",pdf:"m1-04-gamma.pdf",pages:11},"11":{t:"第六章 變分法（講義）",pdf:"m2-06-variational.pdf",pages:9}};
+const MB_DOCS={"1":{t:"第一章 解析函數（講義）",pdf:"m1-01-analytic.pdf",pages:7},"2":{t:"第二章 解析函數積分（講義）",pdf:"m1-02-integral.pdf",pages:11},"3":{t:"第三章 無窮級數（講義）",pdf:"m1-03-series.pdf",pages:12},"4":{t:"第四章 解析延拓與 Γ 函數（講義）",pdf:"m1-04-gamma.pdf",pages:11},"5":{t:"第五章 留數理論（講義）",pdf:"m1-05-residue.pdf",pages:15},"11":{t:"第六章 變分法（講義）",pdf:"m2-06-variational.pdf",pages:9}};
 const mFloor=id=>MB.find(f=>f.id===id);
 
 const $=s=>document.querySelector(s);
@@ -1263,6 +1264,43 @@ function init3D(){
     return {g,props,cx,cz,r,h,w,ph:i*2.1};});
   tick.push((dt,t)=>drones.forEach(d=>{const a=d.ph+t/1000*d.w; d.g.position.set(d.cx+Math.cos(a)*d.r,d.h+Math.sin(t/700+d.ph)*.3,d.cz+Math.sin(a)*d.r);
     d.g.rotation.y=-a-(d.w>0?0:Math.PI); d.props.forEach(p=>p.rotation.y+=dt*40); droneLit.emissiveIntensity=(Math.floor(t/600)%2)?1.4:.2;}));
+
+  /* 熱氣球飛船：在園區上空繞大圈巡航，燃燒器火焰會跳動、尾燈會閃 */
+  const shipEnv=new THREE.MeshStandardMaterial({color:lin("#f4f1e8"),roughness:.55});
+  const shipAcc=new THREE.MeshStandardMaterial({color:lin("#c2652a"),roughness:.5});
+  const shipNav=new THREE.MeshStandardMaterial({color:lin("#1f3347"),roughness:.6});
+  const flameM=new THREE.MeshStandardMaterial({color:0xffc070,emissive:new THREE.Color(0xff8a2a).convertSRGBToLinear(),emissiveIntensity:1.4,transparent:true,opacity:.9});
+  const shipTail=new THREE.MeshStandardMaterial({color:0xff6b6b,emissive:new THREE.Color(0xff3b3b).convertSRGBToLinear(),emissiveIntensity:1});
+  const ship=new THREE.Group(); ship.scale.setScalar(1.5); scene.add(ship);
+  const SL=4.42, SR0=1.3;                                   // 氣囊半長、半徑
+  const env=mesh(new THREE.SphereGeometry(SR0,36,22),shipEnv,0,0,0,true,false); env.scale.set(SL/SR0,1,1); ship.add(env);
+  ship.add(mesh(new THREE.SphereGeometry(.32,16,12),shipAcc,SL-.12,0,0,false,false));   // 鼻錐
+  [-2.6,2.2].forEach(x=>{const r=SR0*Math.sqrt(1-(x/SL)**2)+.01, ring=mesh(new THREE.TorusGeometry(r,.07,8,48),x<0?shipNav:shipAcc,x,0,0,false,false); ring.rotation.y=Math.PI/2; ship.add(ring);});
+  /* 尾翼：上下左右四片 */
+  [[0,1],[0,-1],[1,0],[-1,0]].forEach(([sz,sy])=>{const f=mesh(B(1.4,sy?.95:.06,sz?.95:.06),shipAcc,-SL+.9,sy*.78,sz*.78,false,false); ship.add(f);
+    ship.add(mesh(B(.5,sy?.5:.07,sz?.5:.07),shipNav,-SL+.45,sy*1.05,sz*1.05,false,false));});
+  ship.add(mesh(new THREE.SphereGeometry(.07,8,6),shipTail,-SL-.02,0,0,false,false));
+  /* 側面看板（兩側） */
+  const shipSign=signTexture("物 理 研 究 院","P H Y S I C S   A I R S H I P","--plate"); signs.push(shipSign);
+  [1,-1].forEach(s=>{const pl=mesh(new THREE.PlaneGeometry(3.4,.85),new THREE.MeshBasicMaterial({map:shipSign,transparent:true,side:THREE.FrontSide}),.2,.05,s*(SR0+.03),false,false); if(s<0)pl.rotation.y=Math.PI; ship.add(pl);});
+  /* 吊艙＋燃燒器＋螺旋槳 */
+  const gy=-SR0-.42;
+  ship.add(mesh(B(1.7,.42,.62),shipEnv,.3,gy,0,true,false));
+  ship.add(mesh(B(1.4,.16,.64),M.glass,.35,gy+.06,0,false,false));
+  ship.add(mesh(B(1.72,.05,.64),shipAcc,.3,gy-.2,0,false,false));
+  [[-.4,.25],[-.4,-.25],[1,.25],[1,-.25]].forEach(([x,z])=>ship.add(mesh(B(.03,.4,.03),M.trim,x,gy+.36,z,false,false)));
+  ship.add(mesh(new THREE.CylinderGeometry(.16,.2,.16,12),M.trim,-.75,gy+.42,0,false,false));
+  const flame=mesh(new THREE.ConeGeometry(.12,.38,10),flameM,-.75,gy+.66,0,false,false); ship.add(flame);
+  const shipGlow=new THREE.PointLight(0xffa040,.6,5); shipGlow.position.set(-.75,gy+.7,0); ship.add(shipGlow);
+  const shipProps=[1,-1].map(s=>{ship.add(mesh(B(.6,.04,.04),M.trim,-.85,gy,s*.5,false,false));
+    const hub=new THREE.Group(); hub.position.set(-1.15,gy,s*.62); ship.add(hub);
+    hub.add(mesh(B(.04,.62,.07),mat("#c9ccd1"),0,0,0,false,false)); hub.add(mesh(B(.04,.07,.62),mat("#c9ccd1"),0,0,0,false,false)); return hub;});
+  let shipA=2.2;
+  const placeShip=t=>{const a=shipA, dx=-30*Math.sin(a), dz=20*Math.cos(a);
+    ship.position.set(30*Math.cos(a),15+Math.sin(t/1600)*.35,-2+20*Math.sin(a)); ship.rotation.y=-Math.atan2(dz,dx); ship.rotation.x=Math.sin(t/2100)*.03;};
+  placeShip(0);
+  tick.push((dt,t)=>{shipA+=dt*.045; placeShip(t); shipProps.forEach(p=>p.rotation.x+=dt*22);
+    const fl=.75+Math.random()*.5; flame.scale.set(1,fl,1); shipGlow.intensity=(night?1.6:.5)*fl; shipTail.emissiveIntensity=(Math.floor(t/800)%2)?1.6:.2;});
 
   /* 風力發電機 */
   function turbine(x,z,h,ph){
