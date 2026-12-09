@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>平面向量</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070a12;--bg2:#0c111d;--panel:#111726;--panel2:#161d2e;--line:#222c42;--txt:#e8edf6;--muted:#8492aa;--dim:#5b6880;--acc:#43d6ff;--phos:#7dffc4;--amber:#ffcf6b;--red:#ff7a7a;--sec:#5be37d;--pink:#ff5ca8;--org:#ff9f43}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--txt);font-family:"Noto Sans TC",system-ui,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
+body{padding:clamp(12px,2.2vw,28px);background:radial-gradient(900px 500px at 80% -10%,rgba(67,214,255,.08),transparent 60%),var(--bg)}
+.wrap{max-width:1180px;margin:0 auto}
+.eyebrow{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.2em;color:var(--acc);margin-bottom:6px}
+h1{font-size:clamp(22px,3.2vw,34px);line-height:1.25}
+h2{font-size:18px;margin:26px 0 0;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+h2 small{font-size:13px;color:var(--muted);font-weight:400}
+.lede{color:var(--muted);max-width:82ch;margin-top:6px;font-size:15px}
+.lede strong{color:var(--txt);font-weight:500}
+.grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;margin-top:12px;align-items:start}
+@media(max-width:880px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:16px;overflow:hidden;min-width:0}
+.pad{padding:14px 16px}
+.head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;padding:12px 16px 4px}
+.head .t{font-family:"JetBrains Mono","Noto Sans TC",monospace;font-size:12px;letter-spacing:.12em;color:var(--dim)}
+.head .n{font-size:12.5px;color:var(--muted)}
+.box{margin:6px 14px 14px;border-radius:10px;overflow:hidden;border:1px solid #1b2336;background:#04060b}
+canvas{display:block;width:100%;touch-action:none}
+#cvLab{height:440px}#cvAnt{height:340px}#cvRope{height:300px}#cvEx{height:320px}
+@media(max-width:560px){#cvLab{height:360px}#cvAnt{height:300px}#cvRope{height:260px}#cvEx{height:280px}}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+button,input[type=number],select{font-family:inherit;font-size:13px;font-weight:500;border:1px solid var(--line);background:var(--panel2);color:var(--txt);padding:7px 10px;border-radius:9px}
+button{cursor:pointer}
+button:hover{border-color:var(--acc)}
+button.primary{background:var(--acc);border-color:var(--acc);color:#04121a;font-weight:700}
+.seg button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#04121a;font-weight:700}
+.lab{font-size:12.5px;color:var(--dim);margin:12px 0 6px;letter-spacing:.08em}
+.ctl{margin-top:10px}
+.ctl .r{display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:5px;gap:8px}
+.ctl .r span{font-family:"JetBrains Mono",monospace;color:var(--acc);text-align:right}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:4px;outline:none;background:linear-gradient(90deg,#334155,#64748b)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid #0c1322;cursor:pointer}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid #0c1322;cursor:pointer}
+.chk{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:13.5px;color:var(--muted);margin-top:10px}
+.chk label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.chk input{accent-color:var(--acc);width:16px;height:16px}
+.read{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.read div{background:#0a0f1a;border:1px solid var(--line);border-radius:10px;padding:7px 10px;min-width:0}
+.read small{display:block;font-size:11.5px;color:var(--dim)}
+.read b{font-family:"JetBrains Mono",monospace;font-size:14.5px;font-weight:700;word-break:break-word}
+.read .rA b{color:var(--red)} .read .rB b{color:var(--acc)} .read .rC b{color:var(--phos)} .read .rN b{color:var(--amber)}
+.read .wide{grid-column:1/-1}
+.note{margin-top:12px;padding:11px 13px;background:#0a0f1a;border:1px solid var(--line);border-radius:11px;font-size:13.5px;color:var(--muted)}
+.note b{color:var(--amber);font-weight:500}
+.steps{margin-top:10px;font-family:"JetBrains Mono","Noto Sans TC",monospace;font-size:13px;line-height:1.85;color:var(--muted);background:#0a0f1a;border:1px solid var(--line);border-radius:10px;padding:10px 12px;word-break:break-word}
+.steps b{color:var(--phos)} .steps .bad{color:var(--red);font-weight:700} .steps .am{color:var(--amber)}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;color:var(--muted);padding:0 16px 8px}
+.legend i{display:inline-block;width:14px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.vin{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.vin label{font-size:12.5px;color:var(--muted);display:flex;flex-direction:column;gap:3px;min-width:0}
+.vin input{width:100%;min-width:0;font-family:"JetBrains Mono",monospace}
+.verdict{margin-top:10px;font-size:14.5px;font-weight:700;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:#0a0f1a}
+.verdict.ok{color:var(--phos);border-color:rgba(125,255,196,.4)} .verdict.bad{color:var(--red);border-color:rgba(255,122,122,.45)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.q{font-size:15px;margin-top:4px}
+.q b{font-family:"JetBrains Mono",monospace;color:var(--amber)}
+footer{margin-top:22px;color:var(--dim);font-size:12.5px;line-height:1.75;max-width:92ch}
+footer b{color:var(--muted);font-weight:500}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">選修物理一 3-1　平面向量</div>
+  <h1>平面向量：加減、純量積與分解</h1>
+  <p class="lede">位移、速度、加速度、力都有<strong>大小</strong>也有<strong>方向</strong>，是向量；向量平移後不變（圖 3-1）。這裡用拖曳箭頭的方式練習課本的四件事：向量加法（三角形法、平行四邊形法，公式 3.1）、向量減法 <strong>A − B = A + (−B)</strong>（圖 3-2）、純量積 <strong>nA</strong>（圖 3-3），以及用直角坐標把向量分解成 <strong>(Aₓ, A_y) = (A cos θ, A sin θ)</strong>、分量相加（公式 3.2～3.6、圖 3-4）。</p>
+
+  <h2>① 向量實驗台 <small>拖曳 A、B 的箭頭尖端（圓點），切換運算</small></h2>
+  <div class="grid">
+    <section class="card">
+      <div class="head"><span class="t" id="labTitle">A + B・三角形法</span><span class="n">每格 1 單位</span></div>
+      <div class="box"><canvas id="cvLab" aria-label="向量 A、B 與運算結果的坐標平面，可拖曳箭頭尖端"></canvas></div>
+      <div class="legend"><span><i style="background:#ff7a7a"></i>A</span><span><i style="background:#43d6ff"></i>B</span><span><i style="background:#7dffc4"></i>結果 C</span><span><i style="background:#ffcf6b"></i>nA</span><span><i style="background:#43d6ff;opacity:.45"></i>−B</span></div>
+    </section>
+    <section class="card">
+      <div class="pad">
+        <div class="lab" style="margin-top:0">運算</div>
+        <div class="seg" id="opSeg">
+          <button type="button" data-op="tri" aria-pressed="true">A + B 三角形法</button>
+          <button type="button" data-op="par" aria-pressed="false">A + B 平行四邊形法</button>
+          <button type="button" data-op="sub" aria-pressed="false">A − B</button>
+          <button type="button" data-op="mul" aria-pressed="false">nA 純量積</button>
+        </div>
+        <div class="ctl" id="nCtl" hidden><div class="r">純量 n<span id="nV"></span></div><input type="range" id="n" min="-3" max="3" step="0.5" value="2"></div>
+        <div class="chk">
+          <label><input type="checkbox" id="snap" checked>對齊 0.5 格</label>
+          <label><input type="checkbox" id="comp" checked>顯示分量</label>
+          <label><input type="checkbox" id="tri3" >分量直角三角形</label>
+        </div>
+        <div class="lab">直接輸入（分量）</div>
+        <div class="vin">
+          <label>Aₓ<input type="number" id="iAx" step="0.5"></label>
+          <label>A_y<input type="number" id="iAy" step="0.5"></label>
+          <label>&nbsp;<button type="button" id="b3141">範例 3-1</button></label>
+          <label>Bₓ<input type="number" id="iBx" step="0.5"></label>
+          <label>B_y<input type="number" id="iBy" step="0.5"></label>
+          <label>&nbsp;<button type="button" id="bEx">章末 A、B</button></label>
+        </div>
+        <div class="read">
+          <div class="rA"><small>A = (Aₓ, A_y)</small><b id="rA"></b></div>
+          <div class="rA"><small>|A|、方向 θ（由 +x 逆時針）</small><b id="rAm"></b></div>
+          <div class="rB"><small>B = (Bₓ, B_y)</small><b id="rB"></b></div>
+          <div class="rB"><small>|B|、方向 θ</small><b id="rBm"></b></div>
+          <div class="rC" id="cBox1"><small id="cLab">C = A + B</small><b id="rC"></b></div>
+          <div class="rC" id="cBox2"><small>|C|、方向 θ</small><b id="rCm"></b></div>
+        </div>
+        <div class="steps" id="steps1"></div>
+        <div class="note" id="note1"></div>
+      </div>
+    </section>
+  </div>
+
+  <h2>② 範例 3-1：螞蟻的總位移 <small>先向東走 d₁，再向東偏北 φ 走 d₂；作圖法與坐標法對照</small></h2>
+  <div class="grid">
+    <section class="card">
+      <div class="head"><span class="t">起點在原點・東為 +x、北為 +y</span><span class="n" id="antNote"></span></div>
+      <div class="box"><canvas id="cvAnt" aria-label="螞蟻兩段位移與總位移"></canvas></div>
+      <div class="legend"><span><i style="background:#ff7a7a"></i>Δr₁</span><span><i style="background:#43d6ff"></i>Δr₂</span><span><i style="background:#7dffc4"></i>總位移 Δr = Δr₁ + Δr₂</span></div>
+    </section>
+    <section class="card">
+      <div class="pad">
+        <div class="ctl" style="margin-top:0"><div class="r">第一段：向東 d₁<span id="d1V"></span></div><input type="range" id="d1" min="1" max="8" step="0.5" value="5"></div>
+        <div class="ctl"><div class="r">第二段長 d₂<span id="d2V"></span></div><input type="range" id="d2" min="1" max="8" step="0.5" value="5"></div>
+        <div class="ctl"><div class="r">第二段方向：東偏北 φ<span id="phV"></span></div><input type="range" id="ph" min="0" max="180" step="5" value="60"></div>
+        <div class="row"><button type="button" class="primary" id="antPlay">▶ 螞蟻出發</button><button type="button" id="antReset">回到課本數字</button></div>
+        <div class="lab">解法</div>
+        <div class="seg" id="antSeg"><button type="button" data-m="draw" aria-pressed="true">⑴ 向量作圖法</button><button type="button" data-m="coord" aria-pressed="false">⑵ 坐標解析法</button></div>
+        <div class="steps" id="antSteps"></div>
+        <div class="read">
+          <div class="rC"><small>總位移大小 |Δr|</small><b id="antR"></b></div>
+          <div class="rC"><small>方向</small><b id="antD"></b></div>
+          <div class="rN"><small>螞蟻走的路徑長</small><b id="antL"></b></div>
+          <div class="rN"><small>路徑長 ÷ 位移大小</small><b id="antQ"></b></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <h2>③ 3 : 4 : 5 的繩子圍出直角 <small>一條繩子打 12 個等距的結，圍成三角形</small></h2>
+  <div class="grid">
+    <section class="card">
+      <div class="head"><span class="t">三邊 a、b、c（單位：結距）</span><span class="n" id="ropeNote"></span></div>
+      <div class="box"><canvas id="cvRope" aria-label="繩結圍成的三角形與三個角"></canvas></div>
+    </section>
+    <section class="card">
+      <div class="pad">
+        <div class="ctl" style="margin-top:0"><div class="r">邊 a（底邊）<span id="raV"></span></div><input type="range" id="ra" min="1" max="6" step="1" value="4"></div>
+        <div class="ctl"><div class="r">邊 b<span id="rbV"></span></div><input type="range" id="rb" min="1" max="6" step="1" value="3"></div>
+        <div class="read">
+          <div class="rN"><small>第三邊 c = 12 − a − b</small><b id="rc"></b></div>
+          <div class="rN"><small>a、b 的夾角</small><b id="rgC"></b></div>
+          <div class="rA"><small>a、c 的夾角</small><b id="rgB"></b></div>
+          <div class="rB"><small>b、c 的夾角</small><b id="rgA"></b></div>
+        </div>
+        <div class="note" id="ropeTxt"></div>
+      </div>
+    </section>
+  </div>
+
+  <h2>④ 換數字練習 <small>章末習題 1–3：A = 6î + 5ĵ、B = 2î + ĵ，或隨機出題</small></h2>
+  <div class="grid">
+    <section class="card">
+      <div class="head"><span class="t" id="exTitle">pA + qB</span><span class="n">用分量相加（公式 3.6）</span></div>
+      <div class="box"><canvas id="cvEx" aria-label="練習題的向量圖"></canvas></div>
+    </section>
+    <section class="card">
+      <div class="pad">
+        <div class="seg" id="exSeg">
+          <button type="button" data-e="0" aria-pressed="true">章末 A + B</button>
+          <button type="button" data-e="1" aria-pressed="false">章末 2A − 6B</button>
+          <button type="button" data-e="2" aria-pressed="false">章末 A − B</button>
+          <button type="button" data-e="r" aria-pressed="false">隨機一題</button>
+        </div>
+        <p class="q" id="exQ"></p>
+        <div class="vin" style="margin-top:10px">
+          <label>Cₓ<input type="number" id="aCx" step="any"></label>
+          <label>C_y<input type="number" id="aCy" step="any"></label>
+          <label>|C|<input type="number" id="aCm" step="any"></label>
+        </div>
+        <div class="row"><button type="button" class="primary" id="exCheck">檢查</button><button type="button" id="exShow">看解答</button><button type="button" id="exPic">畫出來</button></div>
+        <div class="verdict" id="exV" hidden></div>
+        <div class="steps" id="exSol" hidden></div>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    <b>教學提示</b>：① 先讓學生把 B 拖到和 A 同方向、反方向，觀察 |A + B| 何時最大（|A| + |B|）、最小（||A| − |B||）；再切到 A − B，讓學生說出「A − B 是由 B 的尖端指向 A 的尖端」。② 切到 nA，把 n 拖到負值，看箭頭反向、長度變 |n| 倍。③ 打開分量直角三角形，連結 cos θ = Aₓ／A、sin θ = A_y／A、tan θ = A_y／Aₓ（KEY 第 2 點）；注意 Aₓ 為負時 θ 在第二、三象限，不能只看 tan θ。④ 範例 3-1 兩段等長時，總位移平分兩段的夾角，可由等腰三角形直接得 5√3 m、東偏北 30°；改變 d₂ 時只能用坐標法或餘弦定理。<br>
+    <b>資料來源</b>：龍騰版 選修物理一 Ch03 3-1 平面向量 p.66–70（公式 3.1～3.6、圖 3-1～3-4、KEY、知識延長線 3 : 4 : 5 的繩子、範例 3-1）；章末習題 1–3 p.86。</footer>
+</div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const C={A:"#ff7a7a",B:"#43d6ff",C:"#7dffc4",N:"#ffcf6b",grid:"#141b2b",axis:"#3a4660",txt:"#8492aa",dim:"#5b6880"};
+const DEG=Math.PI/180;
+function fmt(x,d=2){if(Math.abs(x)<1e-9)x=0;let s=x.toFixed(d);s=s.replace(/\.?0+$/,"");if(s==="-0")s="0";return s.replace("-","−");}
+function ang(x,y){if(Math.hypot(x,y)<1e-9)return null;let a=Math.atan2(y,x)/DEG;if(a<0)a+=360;return a;}
+function angTxt(x,y){const a=ang(x,y);return a===null?"—（零向量）":fmt(a,1)+"°";}
+/* 常見根號值顯示 */
+function nice(v){const s=v*v;for(const k of [2,3,5,6,7,10,13]){const c=Math.sqrt(s/k);const r=Math.round(c*2)/2;if(r>0&&Math.abs(c-r)<1e-6&&Math.abs(Math.sqrt(s)-Math.round(Math.sqrt(s)))>1e-6){return (r===1?"":fmt(r))+"√"+k;}}return null;}
+function magTxt(v){const n=nice(v);return n?`${n} ≈ ${fmt(v,2)}`:fmt(v,2);}
+function setupCanvas(cv,draw){
+  const ctx=cv.getContext("2d");const st={ctx,w:0,h:0};
+  const fit=()=>{const r=cv.getBoundingClientRect(),d=Math.min(window.devicePixelRatio||1,2);cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);ctx.setTransform(d,0,0,d,0,0);st.w=r.width;st.h=r.height;draw();};
+  new ResizeObserver(fit).observe(cv);st.fit=fit;return st;
+}
+function arrow(ctx,x0,y0,x1,y1,col,lw=3,dash=null,alpha=1){
+  const dx=x1-x0,dy=y1-y0,L=Math.hypot(dx,dy);if(L<1)return;
+  ctx.save();ctx.globalAlpha=alpha;ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=lw;ctx.lineCap="round";
+  const hl=Math.min(14,L*.45),ux=dx/L,uy=dy/L;
+  if(dash)ctx.setLineDash(dash);
+  ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1-ux*hl*.8,y1-uy*hl*.8);ctx.stroke();ctx.setLineDash([]);
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x1-ux*hl-uy*hl*.45,y1-uy*hl+ux*hl*.45);ctx.lineTo(x1-ux*hl+uy*hl*.45,y1-uy*hl-ux*hl*.45);ctx.closePath();ctx.fill();
+  ctx.restore();
+}
+function label(ctx,t,x,y,col,size=14){ctx.save();ctx.font=`700 ${size}px "JetBrains Mono","Noto Sans TC",monospace`;ctx.fillStyle=col;ctx.textAlign="center";ctx.textBaseline="middle";ctx.lineWidth=4;ctx.strokeStyle="#04060b";ctx.strokeText(t,x,y);ctx.fillText(t,x,y);ctx.restore();}
+function line(ctx,x0,y0,x1,y1,col,lw=1,dash=null){ctx.save();ctx.strokeStyle=col;ctx.lineWidth=lw;if(dash)ctx.setLineDash(dash);ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke();ctx.restore();}
+/* 坐標平面：u = 每單位像素、(ox,oy) 原點 */
+function plane(st,u,ox,oy,labels=true){
+  const {ctx,w,h}=st;ctx.clearRect(0,0,w,h);
+  ctx.lineWidth=1;ctx.strokeStyle=C.grid;
+  const x0=Math.floor(-ox/u),x1=Math.ceil((w-ox)/u),y0=Math.floor(-(h-oy)/u),y1=Math.ceil(oy/u);
+  ctx.beginPath();for(let i=x0;i<=x1;i++){const X=ox+i*u;ctx.moveTo(X,0);ctx.lineTo(X,h);}for(let j=y0;j<=y1;j++){const Y=oy-j*u;ctx.moveTo(0,Y);ctx.lineTo(w,Y);}ctx.stroke();
+  line(ctx,0,oy,w,oy,C.axis,1.5);line(ctx,ox,0,ox,h,C.axis,1.5);
+  if(labels){ctx.font='11px "JetBrains Mono",monospace';ctx.fillStyle=C.dim;ctx.textAlign="center";ctx.textBaseline="top";
+    const stp=u<22?2:1;for(let i=x0;i<=x1;i++){if(i&&i%stp===0)ctx.fillText(String(i).replace("-","−"),ox+i*u,oy+3);}
+    ctx.textAlign="right";ctx.textBaseline="middle";for(let j=y0;j<=y1;j++){if(j&&j%stp===0)ctx.fillText(String(j).replace("-","−"),ox-4,oy-j*u);}
+    ctx.textAlign="left";ctx.fillText("x",w-12,oy-10);ctx.fillText("y",ox+6,9);}
+}
+
+/* ================= ① 向量實驗台 ================= */
+const S={A:{x:4,y:3},B:{x:2,y:-3},op:"tri",n:2,drag:null};
+const lab=setupCanvas($("cvLab"),drawLab);
+function labView(){const {w,h}=lab;const u=Math.max(14,Math.min(w,h)/18);return {u,ox:w/2,oy:h/2};}
+function tipPos(which){
+  if(which==="A")return {x:S.A.x,y:S.A.y};
+  if(S.op==="tri")return {x:S.A.x+S.B.x,y:S.A.y+S.B.y};
+  return {x:S.B.x,y:S.B.y};
+}
+function result(){
+  if(S.op==="sub")return {x:S.A.x-S.B.x,y:S.A.y-S.B.y};
+  if(S.op==="mul")return {x:S.n*S.A.x,y:S.n*S.A.y};
+  return {x:S.A.x+S.B.x,y:S.A.y+S.B.y};
+}
+function drawLab(){
+  const {ctx,w,h}=lab;if(!w)return;const {u,ox,oy}=labView();plane(lab,u,ox,oy);
+  const P=(x,y)=>[ox+x*u,oy-y*u];
+  const A=S.A,B=S.B,R=result();
+  const comp=$("comp").checked,tri=$("tri3").checked;
+  const [Ax,Ay]=P(A.x,A.y);const [O0,O1]=P(0,0);
+  // 分量
+  const drawComp=(v,col,bx=0,by=0)=>{const [a,b]=P(bx,by),[c,d]=P(bx+v.x,by),[e,f]=P(bx+v.x,by+v.y);
+    arrow(ctx,a,b,c,d,col,2,[5,4],.75);arrow(ctx,c,d,e,f,col,2,[5,4],.75);};
+  if(S.op==="mul"){
+    const [Nx,Ny]=P(R.x,R.y);
+    if(comp)drawComp(R,C.N);
+    arrow(ctx,O0,O1,Nx,Ny,C.N,7,null,.55);
+    arrow(ctx,O0,O1,Ax,Ay,C.A,3);
+    label(ctx,"A",(O0+Ax)/2-12,(O1+Ay)/2-12,C.A);
+    label(ctx,fmt(S.n,1)+"A",Nx+(Nx>=O0?18:-18),Ny-12,C.N);
+  }else{
+    let bx=0,by=0;if(S.op==="tri"){bx=A.x;by=A.y;}
+    const [Bs0,Bs1]=P(bx,by),[Be0,Be1]=P(bx+B.x,by+B.y);
+    if(S.op==="par"){const [q0,q1]=P(A.x+B.x,A.y+B.y),[b0,b1]=P(B.x,B.y);line(ctx,Ax,Ay,q0,q1,C.B,1.2,[5,5]);line(ctx,b0,b1,q0,q1,C.A,1.2,[5,5]);}
+    if(S.op==="sub"){
+      const [m0,m1]=P(-B.x,-B.y),[q0,q1]=P(A.x-B.x,A.y-B.y);
+      arrow(ctx,O0,O1,m0,m1,C.B,2.5,[7,5],.5);label(ctx,"−B",m0+(m0>O0?14:-14),m1+12,C.B,13);
+      line(ctx,Ax,Ay,q0,q1,C.B,1.1,[4,5]);line(ctx,m0,m1,q0,q1,C.A,1.1,[4,5]);
+      arrow(ctx,O0,O1,q0,q1,C.C,2.2,[3,4],.55);
+    }
+    if(comp){drawComp(A,C.A);drawComp(B,C.B,bx,by);}
+    const [R0,R1]=S.op==="sub"?P(A.x,A.y):P(R.x,R.y);
+    const [Rs0,Rs1]=S.op==="sub"?P(B.x,B.y):[O0,O1];
+    arrow(ctx,Rs0,Rs1,R0,R1,C.C,4);
+    arrow(ctx,O0,O1,Ax,Ay,C.A,3.2);
+    arrow(ctx,Bs0,Bs1,Be0,Be1,C.B,3.2);
+    label(ctx,"A",(O0+Ax)/2+(A.y>=0?-12:12),(O1+Ay)/2-12,C.A);
+    label(ctx,"B",(Bs0+Be0)/2+12,(Bs1+Be1)/2-10,C.B);
+    label(ctx,S.op==="sub"?"A−B":"C",(Rs0+R0)/2+14,(Rs1+R1)/2+14,C.C);
+  }
+  if(tri&&Math.hypot(A.x,A.y)>0.01){
+    const [c0,c1]=P(A.x,0);const s=10*Math.sign(A.x||1),t=10*Math.sign(A.y||1);
+    line(ctx,c0-s,c1,c0-s,c1-t,"#e8edf6",1);line(ctx,c0-s,c1-t,c0,c1-t,"#e8edf6",1);
+    const a=ang(A.x,A.y);ctx.save();ctx.strokeStyle="#e8edf6";ctx.lineWidth=1.4;ctx.beginPath();ctx.arc(O0,O1,26,0,-a*DEG,true);ctx.stroke();ctx.restore();
+    label(ctx,"θ="+fmt(a,1)+"°",O0+44*Math.cos(a/2*DEG),O1-44*Math.sin(a/2*DEG),"#e8edf6",12);
+    label(ctx,"Aₓ="+fmt(A.x),(O0+c0)/2,O1+(A.y>=0?14:-14),C.A,12);
+    label(ctx,"A_y="+fmt(A.y),c0+(A.x>=0?34:-34),(c1+Ay)/2,C.A,12);
+  }
+  // 拖曳點
+  const hs=["A"];if(S.op!=="mul")hs.push("B");
+  hs.forEach(k=>{const p=tipPos(k),[x,y]=P(p.x,p.y);ctx.save();ctx.fillStyle=k==="A"?C.A:C.B;ctx.globalAlpha=S.drag===k?1:.85;ctx.beginPath();ctx.arc(x,y,S.drag===k?9:7,0,7);ctx.fill();ctx.strokeStyle="#04060b";ctx.lineWidth=2;ctx.stroke();ctx.restore();});
+}
+function pt(e,cv){const r=cv.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top];}
+$("cvLab").addEventListener("pointerdown",e=>{
+  const [mx,my]=pt(e,$("cvLab")),{u,ox,oy}=labView();let best=null,bd=28;
+  const hs=["A"];if(S.op!=="mul")hs.push("B");
+  hs.forEach(k=>{const p=tipPos(k),d=Math.hypot(ox+p.x*u-mx,oy-p.y*u-my);if(d<bd){bd=d;best=k;}});
+  if(best){S.drag=best;$("cvLab").setPointerCapture(e.pointerId);e.preventDefault();drawLab();}
+});
+$("cvLab").addEventListener("pointermove",e=>{
+  if(!S.drag)return;const [mx,my]=pt(e,$("cvLab")),{u,ox,oy,}=labView();
+  let x=(mx-ox)/u,y=(oy-my)/u;const lim=Math.max(4,Math.min(lab.w,lab.h)/u/2-.5);
+  x=Math.max(-lim*1.6,Math.min(lim*1.6,x));y=Math.max(-lim,Math.min(lim,y));
+  if($("snap").checked){x=Math.round(x*2)/2;y=Math.round(y*2)/2;}else{x=Math.round(x*100)/100;y=Math.round(y*100)/100;}
+  if(S.drag==="A"){S.A={x,y};}
+  else if(S.op==="tri"){S.B={x:x-S.A.x,y:y-S.A.y};}
+  else S.B={x,y};
+  updLab();
+});
+["pointerup","pointercancel"].forEach(t=>$("cvLab").addEventListener(t,()=>{S.drag=null;drawLab();}));
+function vtxt(v){return `(${fmt(v.x)}, ${fmt(v.y)})`;}
+function mtxt(v){const m=Math.hypot(v.x,v.y);return `${magTxt(m)}、${angTxt(v.x,v.y)}`;}
+function updLab(){
+  const A=S.A,B=S.B,R=result(),op=S.op;
+  ["iAx","iAy","iBx","iBy"].forEach(id=>{if(document.activeElement!==$(id)){const v=id[1]==="A"?A:B;$(id).value=+(id[2]==="x"?v.x:v.y).toFixed(2);}});
+  $("rA").textContent=vtxt(A);$("rAm").textContent=mtxt(A);
+  $("rB").textContent=vtxt(B);$("rBm").textContent=mtxt(B);
+  $("rC").textContent=vtxt(R);$("rCm").textContent=mtxt(R);
+  const isMul=op==="mul";
+  $("cLab").textContent=op==="sub"?"C = A − B":isMul?`C = nA = ${fmt(S.n,1)}A`:"C = A + B";
+  document.querySelectorAll("#opSeg button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.op===op)));
+  $("nCtl").hidden=!isMul;$("nV").textContent=fmt(S.n,1);
+  $("labTitle").textContent={tri:"A + B・三角形法",par:"A + B・平行四邊形法",sub:"A − B = A + (−B)",mul:"nA・純量積"}[op];
+  const mA=Math.hypot(A.x,A.y),mB=Math.hypot(B.x,B.y),mR=Math.hypot(R.x,R.y);
+  let st="",nt="";
+  if(op==="tri"||op==="par"){
+    st=`分量相加（公式 3.6）：<br>Cₓ = Aₓ + Bₓ = ${fmt(A.x)} + ${fmt(B.x)} = <b>${fmt(R.x)}</b><br>C_y = A_y + B_y = ${fmt(A.y)} + ${fmt(B.y)} = <b>${fmt(R.y)}</b><br>|C| = √(Cₓ² + C_y²) = √(${fmt(R.x*R.x)} + ${fmt(R.y*R.y)}) = <b>${magTxt(mR)}</b>`;
+    nt=op==="tri"?"<b>三角形法</b>：把 B 的尾端接在 A 的尖端（向量可以平移），由 A 的尾端畫到 B 的尖端就是 A + B。":"<b>平行四邊形法</b>：A、B 尾端接在一起，以兩者為鄰邊畫平行四邊形，從共同尾端出發的對角線就是 A + B；和三角形法結果相同。";
+    const lo=Math.abs(mA-mB),hi=mA+mB;
+    nt+=`<br>|A| + |B| = ${fmt(hi)}、||A| − |B|| = ${fmt(lo)}，|C| = ${fmt(mR)} 一定介於兩者之間；${Math.abs(mR-hi)<1e-6&&mA*mB>0?"<b>A、B 同方向，|C| 最大。</b>":Math.abs(mR-lo)<1e-6&&mA*mB>0?"<b>A、B 反方向，|C| 最小。</b>":"把 B 轉到和 A 同向或反向試試。"}`;
+  }else if(op==="sub"){
+    st=`A − B = A + (−B)，−B = (${fmt(-B.x)}, ${fmt(-B.y)})<br>Cₓ = Aₓ − Bₓ = ${fmt(A.x)} − ${fmt(B.x).replace(/^−/,"(−")+(B.x<0?")":"")} = <b>${fmt(R.x)}</b><br>C_y = A_y − B_y = ${fmt(A.y)} − ${fmt(B.y).replace(/^−/,"(−")+(B.y<0?")":"")} = <b>${fmt(R.y)}</b><br>|A − B| = <b>${magTxt(mR)}</b>`;
+    nt="<b>兩種看法結果一樣</b>：淡色虛線是把 B 反向成 −B，再和 A 用平行四邊形相加；實線綠箭頭是把 A、B 尾端接在一起，<b>由 B 的尖端指向 A 的尖端</b>（圖 3-2(2)）。注意 A − B 和 B − A 大小相同、方向相反。";
+  }else{
+    st=`nA = (n·Aₓ, n·A_y) = (${fmt(S.n,1)} × ${fmt(A.x)}, ${fmt(S.n,1)} × ${fmt(A.y)}) = <b>${vtxt(R)}</b><br>|nA| = |n|·|A| = ${fmt(Math.abs(S.n),1)} × ${fmt(mA)} = <b>${fmt(mR)}</b>`;
+    nt=S.n>0?`<b>n > 0</b>：nA 和 A 同方向，長度變 ${fmt(S.n,1)} 倍。`:S.n<0?`<b>n < 0</b>：nA 和 A 反方向，長度變 |n| = ${fmt(-S.n,1)} 倍（圖 3-3 的 −1.5A）。`:"<b>n = 0</b>：0A 是零向量，沒有方向。";
+    nt+="<br>A + A = 2A：同一個向量加兩次，就是純量積 n = 2。";
+  }
+  if(mA>0){const a=ang(A.x,A.y);st+=`<br><span class="am">A 的分解：Aₓ = A cos θ = ${fmt(mA)} × cos ${fmt(a,1)}° = ${fmt(A.x)}，A_y = A sin θ = ${fmt(A.y)}</span>`;}
+  $("steps1").innerHTML=st;$("note1").innerHTML=nt;
+  drawLab();
+}
+document.querySelectorAll("#opSeg button").forEach(b=>b.onclick=()=>{S.op=b.dataset.op;updLab();});
+$("n").oninput=()=>{S.n=+$("n").value;updLab();};
+["snap","comp","tri3"].forEach(id=>$(id).onchange=updLab);
+["iAx","iAy","iBx","iBy"].forEach(id=>$(id).oninput=()=>{const v=parseFloat($(id).value);if(!isFinite(v))return;const c=Math.max(-12,Math.min(12,v));const o=id[1]==="A"?S.A:S.B;if(id[2]==="x")o.x=c;else o.y=c;updLab();});
+$("b3141").onclick=()=>{S.A={x:5,y:0};S.B={x:2.5,y:5*Math.sin(60*DEG)};S.op="tri";$("snap").checked=false;updLab();};
+$("bEx").onclick=()=>{S.A={x:6,y:5};S.B={x:2,y:1};S.op="tri";$("snap").checked=true;updLab();};
+
+/* ================= ② 範例 3-1 螞蟻 ================= */
+const ANT={m:"draw",t:1,play:false,last:0};
+const antC=setupCanvas($("cvAnt"),drawAnt);
+function antVals(){const d1=+$("d1").value,d2=+$("d2").value,ph=+$("ph").value;const r2={x:d2*Math.cos(ph*DEG),y:d2*Math.sin(ph*DEG)};const r={x:d1+r2.x,y:r2.y};return {d1,d2,ph,r2,r};}
+function dirTxt(x,y){const a=ang(x,y);if(a===null)return "—";if(a<1e-6)return "正東";if(Math.abs(a-90)<1e-6)return "正北";if(Math.abs(a-180)<1e-6)return "正西";return a<90?`東偏北 ${fmt(a,1)}°`:`西偏北 ${fmt(180-a,1)}°`;}
+function drawAnt(){
+  const {ctx,w,h}=antC;if(!w)return;const V=antVals();
+  const xs=[0,V.d1,V.r.x],ys=[0,0,V.r.y];const minx=Math.min(...xs),maxx=Math.max(...xs),maxy=Math.max(...ys,1);
+  const u=Math.min((w-70)/(maxx-minx||1),(h-70)/(maxy||1),60);const ox=35+(-minx)*u+((w-70)-(maxx-minx)*u)/2,oy=h-32-((h-64)-maxy*u)/2;
+  plane(antC,u,ox,oy,false);
+  ctx.font='12px "Noto Sans TC",sans-serif';ctx.fillStyle=C.txt;ctx.textAlign="right";ctx.fillText("東",w-6,oy-8);ctx.textAlign="left";ctx.fillText("北",ox+6,14);
+  const P=(x,y)=>[ox+x*u,oy-y*u];
+  const [a0,a1]=P(0,0),[b0,b1]=P(V.d1,0),[c0,c1]=P(V.r.x,V.r.y);
+  // 角度弧
+  ctx.save();ctx.strokeStyle="#e8edf6";ctx.lineWidth=1.2;
+  ctx.beginPath();ctx.arc(b0,b1,22,0,-V.ph*DEG,true);ctx.stroke();
+  const ra=ang(V.r.x,V.r.y)||0;ctx.beginPath();ctx.arc(a0,a1,34,0,-ra*DEG,true);ctx.stroke();ctx.restore();
+  label(ctx,fmt(V.ph)+"°",b0+38*Math.cos(V.ph/2*DEG),b1-38*Math.sin(V.ph/2*DEG),"#e8edf6",12);
+  label(ctx,fmt(ra,1)+"°",a0+52*Math.cos(ra/2*DEG),a1-52*Math.sin(ra/2*DEG),C.C,12);
+  if(ANT.m==="coord"){const [p0,p1]=P(V.r.x,0);line(ctx,c0,c1,p0,p1,C.C,1,[4,4]);label(ctx,"Δx="+fmt(V.r.x),(a0+p0)/2,a1+14,C.C,12);label(ctx,"Δy="+fmt(V.r.y),p0+(V.r.x>=V.d1?36:-36),(c1+p1)/2,C.C,12);}
+  arrow(ctx,a0,a1,b0,b1,C.A,3.2);arrow(ctx,b0,b1,c0,c1,C.B,3.2);
+  arrow(ctx,a0,a1,c0,c1,C.C,3.6,null,ANT.t>=1?1:.35);
+  label(ctx,"Δr₁",(a0+b0)/2,a1+16,C.A,13);label(ctx,"Δr₂",(b0+c0)/2+16,(b1+c1)/2,C.B,13);label(ctx,"Δr",(a0+c0)/2-14,(a1+c1)/2-12,C.C,13);
+  // 螞蟻
+  const L1=V.d1,L=V.d1+V.d2,s=ANT.t*L;let p;
+  if(s<=L1)p=P(s,0);else{const k=(s-L1)/V.d2;p=P(V.d1+k*V.r2.x,k*V.r2.y);}
+  ctx.save();ctx.fillStyle="#e8edf6";ctx.beginPath();ctx.arc(p[0],p[1],5,0,7);ctx.fill();ctx.beginPath();ctx.arc(p[0]-6,p[1]+1,3.5,0,7);ctx.fill();ctx.restore();
+  label(ctx,"起點",a0,a1+30>h?a1-14:a1+28,C.txt,11);
+}
+function updAnt(){
+  const V=antVals();$("d1V").textContent=fmt(V.d1)+" m";$("d2V").textContent=fmt(V.d2)+" m";$("phV").textContent=fmt(V.ph)+"°";
+  document.querySelectorAll("#antSeg button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.m===ANT.m)));
+  const R=Math.hypot(V.r.x,V.r.y);$("antR").textContent=magTxt(R)+" m";$("antD").textContent=dirTxt(V.r.x,V.r.y);
+  $("antL").textContent=fmt(V.d1+V.d2)+" m";$("antQ").textContent=R>1e-9?fmt((V.d1+V.d2)/R,3):"—";
+  const book=V.d1===5&&V.d2===5&&V.ph===60;$("antNote").textContent=book?"課本數字：5 m、5 m、東偏北 60°":"已改數字";
+  let s;
+  if(ANT.m==="draw"){
+    s=`Δr = Δr₁ + Δr₂（三角形法）<br>Δr₁ 與 Δr₂ 的夾角（外角）= ${fmt(V.ph)}°，三角形內角 = 180° − ${fmt(V.ph)}° = ${fmt(180-V.ph)}°<br>`;
+    if(Math.abs(V.d1-V.d2)<1e-9){const half=V.ph/2;s+=`兩段等長 → 等腰三角形，兩底角各 ${fmt(half,1)}°<br>|Δr| = 2 × ${fmt(V.d1)} × cos ${fmt(half,1)}° = <b>${magTxt(R)} m</b><br>方向：<b>${dirTxt(V.r.x,V.r.y)}</b>`;
+      if(book)s+=`<br>課本：|Δr| = 5 × (√3／2) × 2 = <b>5√3 m</b>，東偏北 30°`;}
+    else s+=`兩段不等長，作圖量長度，或用餘弦定理：<br>|Δr|² = d₁² + d₂² + 2d₁d₂ cos φ = ${fmt(V.d1*V.d1)} + ${fmt(V.d2*V.d2)} + 2 × ${fmt(V.d1)} × ${fmt(V.d2)} × cos ${fmt(V.ph)}°<br>|Δr| = <b>${magTxt(R)} m</b>，方向 <b>${dirTxt(V.r.x,V.r.y)}</b>`;
+  }else{
+    s=`Δr₁ = (${fmt(V.d1)}, 0)<br>Δr₂ = (${fmt(V.d2)} cos ${fmt(V.ph)}°, ${fmt(V.d2)} sin ${fmt(V.ph)}°) = (${fmt(V.r2.x,3)}, ${fmt(V.r2.y,3)})<br>⇒ Δr = (${fmt(V.r.x,3)}, ${fmt(V.r.y,3)})<br>|Δr| = √(${fmt(V.r.x,3)}² + ${fmt(V.r.y,3)}²) = <b>${magTxt(R)} m</b><br>tan θ = Δy／Δx = ${V.r.x?fmt(V.r.y/V.r.x,4):"∞"} ⇒ <b>${dirTxt(V.r.x,V.r.y)}</b>`;
+    if(book)s+=`<br>課本：Δr = (15／2, 5√3／2)，tan θ = 1／√3 ⇒ θ = 30°`;
+  }
+  $("antSteps").innerHTML=s;drawAnt();
+}
+["d1","d2","ph"].forEach(id=>$(id).oninput=()=>{ANT.t=1;updAnt();});
+document.querySelectorAll("#antSeg button").forEach(b=>b.onclick=()=>{ANT.m=b.dataset.m;updAnt();});
+$("antReset").onclick=()=>{$("d1").value=5;$("d2").value=5;$("ph").value=60;ANT.t=1;updAnt();};
+$("antPlay").onclick=()=>{ANT.t=0;ANT.play=true;ANT.last=performance.now();requestAnimationFrame(antTick);};
+function antTick(now){if(!ANT.play)return;const dt=(now-ANT.last)/1000;ANT.last=now;ANT.t=Math.min(1,ANT.t+dt/3);drawAnt();if(ANT.t<1)requestAnimationFrame(antTick);else ANT.play=false;}
+
+/* ================= ③ 3:4:5 繩子 ================= */
+const rope=setupCanvas($("cvRope"),drawRope);
+function ropeVals(){const a=+$("ra").value,b=+$("rb").value,c=12-a-b;const ok=a+b>c&&a+c>b&&b+c>a&&c>0;
+  let gC=NaN,gB=NaN,gA=NaN;if(ok){gC=Math.acos((a*a+b*b-c*c)/(2*a*b))/DEG;gB=Math.acos((a*a+c*c-b*b)/(2*a*c))/DEG;gA=180-gC-gB;}return {a,b,c,ok,gC,gB,gA};}
+function drawRope(){
+  const {ctx,w,h}=rope;if(!w)return;ctx.clearRect(0,0,w,h);const V=ropeVals();
+  if(!V.ok){label(ctx,"圍不成三角形",w/2,h/2,C.red,16);label(ctx,"（兩邊之和要大於第三邊）",w/2,h/2+24,C.txt,12);return;}
+  // 頂點：P0=(0,0) a 沿 x 軸到 P1=(a,0)；b 從 P0 出發，與 a 夾 gC
+  const P0={x:0,y:0},P1={x:V.a,y:0},P2={x:V.b*Math.cos(V.gC*DEG),y:V.b*Math.sin(V.gC*DEG)};
+  const xs=[0,V.a,P2.x],minx=Math.min(...xs),maxx=Math.max(...xs),maxy=P2.y;
+  const u=Math.min((w-80)/(maxx-minx),(h-70)/maxy);const ox=40-minx*u+((w-80)-(maxx-minx)*u)/2,oy=h-30-((h-60)-maxy*u)/2;
+  const S=p=>[ox+p.x*u,oy-p.y*u];
+  const pts=[P0,P1,P2];const col=["#c9a36b","#c9a36b","#c9a36b"];
+  ctx.save();ctx.strokeStyle="#c9a36b";ctx.lineWidth=4;ctx.lineJoin="round";ctx.beginPath();pts.forEach((p,i)=>{const s=S(p);i?ctx.lineTo(...s):ctx.moveTo(...s);});ctx.closePath();ctx.stroke();ctx.restore();
+  // 繩結：沿 P0→P1→P2→P0 每 1 單位一個
+  const edges=[[P0,P1,V.a],[P1,P2,V.c],[P2,P0,V.b]];
+  edges.forEach(([p,q,n])=>{for(let k=0;k<n;k++){const s=S({x:p.x+(q.x-p.x)*k/n,y:p.y+(q.y-p.y)*k/n});ctx.fillStyle="#7a5a2e";ctx.beginPath();ctx.arc(s[0],s[1],5,0,7);ctx.fill();}});
+  // 角
+  const right=x=>Math.abs(x-90)<0.01;
+  const angAt=(p,q,r,g,cl)=>{const s=S(p);const a1=Math.atan2(-(q.y-p.y),q.x-p.x),a2=Math.atan2(-(r.y-p.y),r.x-p.x);
+    ctx.save();ctx.strokeStyle=cl;ctx.lineWidth=1.6;
+    if(right(g)){const u1=[Math.cos(a1),Math.sin(a1)],u2=[Math.cos(a2),Math.sin(a2)],k=14;ctx.beginPath();ctx.moveTo(s[0]+u1[0]*k,s[1]+u1[1]*k);ctx.lineTo(s[0]+(u1[0]+u2[0])*k,s[1]+(u1[1]+u2[1])*k);ctx.lineTo(s[0]+u2[0]*k,s[1]+u2[1]*k);ctx.stroke();}
+    else{let d=a2-a1;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;ctx.beginPath();ctx.arc(s[0],s[1],20,a1,a1+d,d<0);ctx.stroke();}
+    ctx.restore();const m=Math.atan2(Math.sin(a1)+Math.sin(a2),Math.cos(a1)+Math.cos(a2));label(ctx,fmt(g,2)+"°",s[0]+44*Math.cos(m),s[1]+44*Math.sin(m),cl,12);};
+  angAt(P0,P1,P2,V.gC,C.N);angAt(P1,P0,P2,V.gB,C.A);angAt(P2,P0,P1,V.gA,C.B);
+  const mid=(p,q)=>S({x:(p.x+q.x)/2,y:(p.y+q.y)/2});
+  let m=mid(P0,P1);label(ctx,"a="+V.a,m[0],m[1]+16,"#e8edf6",13);m=mid(P0,P2);label(ctx,"b="+V.b,m[0]-22,m[1],"#e8edf6",13);m=mid(P1,P2);label(ctx,"c="+V.c,m[0]+24,m[1],"#e8edf6",13);
+}
+function updRope(){
+  const V=ropeVals();$("raV").textContent=V.a;$("rbV").textContent=V.b;$("rc").textContent=V.c;
+  $("rgC").textContent=V.ok?fmt(V.gC,2)+"°":"—";$("rgB").textContent=V.ok?fmt(V.gB,2)+"°":"—";$("rgA").textContent=V.ok?fmt(V.gA,2)+"°":"—";
+  const s=[V.a,V.b,V.c].sort((x,y)=>x-y);const r345=s[0]===3&&s[1]===4&&s[2]===5;
+  $("ropeNote").textContent=V.ok?`周長 ${V.a+V.b+V.c} 結距`:"";
+  $("ropeTxt").innerHTML=!V.ok?"這組長度圍不起來：三角形任兩邊之和必須大於第三邊。":r345?"<b>3 : 4 : 5 正好是直角三角形</b>（3² + 4² = 5²）：古埃及人把 12 個等距繩結拉成三邊 3、4、5，就能在地上圍出直角。另外兩角是 <b>36.87°</b> 與 <b>53.13°</b>，物理題常取 37° 與 53°（sin 37° ≈ 0.6、cos 37° ≈ 0.8），把向量分量算成整數。":`這組三邊不是 3 : 4 : 5，沒有直角（${fmt(s[0]*s[0]+s[1]*s[1])} ${s[0]*s[0]+s[1]*s[1]>s[2]*s[2]?">":"<"} ${s[2]*s[2]}）。試著把三邊調成 3、4、5。`;
+  drawRope();
+}
+["ra","rb"].forEach(id=>$(id).oninput=updRope);
+
+/* ================= ④ 練習 ================= */
+const EX={A:{x:6,y:5},B:{x:2,y:1},p:1,q:1,show:false,k:"0"};
+const exC=setupCanvas($("cvEx"),drawEx);
+function exAns(){return {x:EX.p*EX.A.x+EX.q*EX.B.x,y:EX.p*EX.A.y+EX.q*EX.B.y};}
+function coefTxt(c,v,first){if(c===0)return "";const s=c<0?" − ":(first?"":" + ");const a=Math.abs(c);return (first&&c<0?"−":s)+(a===1?"":a)+v;}
+function exprTxt(){return (coefTxt(EX.p,"A",true)+coefTxt(EX.q,"B",false)).trim();}
+function vecTxt(v){const s=(c,u)=>c===0?"":(c<0?" − ":" + ")+(Math.abs(c)===1?"":Math.abs(c))+u;let t=(s(v.x,"î")+s(v.y,"ĵ")).trim();if(t.startsWith("+ "))t=t.slice(2);if(t.startsWith("− "))t="−"+t.slice(2);return t||"0";}
+function setEx(k){
+  EX.k=k;EX.show=false;
+  if(k==="r"){const r=()=>Math.floor(Math.random()*11)-5;do{EX.A={x:r(),y:r()};EX.B={x:r(),y:r()};}while(!EX.A.x&&!EX.A.y||!EX.B.x&&!EX.B.y);
+    const cs=[[1,1],[1,-1],[2,1],[1,2],[2,-1],[3,-2],[-1,2],[2,3]];[EX.p,EX.q]=cs[Math.floor(Math.random()*cs.length)];}
+  else{EX.A={x:6,y:5};EX.B={x:2,y:1};[EX.p,EX.q]=k==="0"?[1,1]:k==="1"?[2,-6]:[1,-1];}
+  document.querySelectorAll("#exSeg button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.e===k)));
+  $("exQ").innerHTML=`A = <b>${vecTxt(EX.A)}</b>、B = <b>${vecTxt(EX.B)}</b>，求 C = <b>${exprTxt()}</b> 的分量與大小。`;
+  $("exTitle").textContent="C = "+exprTxt();
+  ["aCx","aCy","aCm"].forEach(id=>$(id).value="");$("exV").hidden=true;$("exSol").hidden=true;drawEx();
+}
+function drawEx(){
+  const {ctx,w,h}=exC;if(!w)return;
+  const R=exAns(),pA={x:EX.p*EX.A.x,y:EX.p*EX.A.y};
+  const pts=[[0,0],[EX.A.x,EX.A.y],[EX.B.x,EX.B.y]];if(EX.show)pts.push([pA.x,pA.y],[R.x,R.y]);
+  const ext=Math.max(4,...pts.map(p=>Math.max(Math.abs(p[0]),Math.abs(p[1]))));
+  const u=Math.max(6,Math.min(w,h)/(2*ext+2));plane(exC,u,w/2,h/2,u>=12);
+  const P=(x,y)=>[w/2+x*u,h/2-y*u];const [o0,o1]=P(0,0);
+  if(EX.show){const [a0,a1]=P(pA.x,pA.y),[r0,r1]=P(R.x,R.y);
+    arrow(ctx,o0,o1,a0,a1,C.N,2.5,[6,4],.8);arrow(ctx,a0,a1,r0,r1,C.B,2.5,[6,4],.8);arrow(ctx,o0,o1,r0,r1,C.C,4);
+    label(ctx,(EX.p===1?"":EX.p===-1?"−":EX.p)+"A",(o0+a0)/2-14,(o1+a1)/2-10,C.N,12);
+    label(ctx,(EX.q===1?"":EX.q===-1?"−":EX.q)+"B",(a0+r0)/2+14,(a1+r1)/2,C.B,12);label(ctx,"C",(o0+r0)/2+14,(o1+r1)/2+12,C.C,13);}
+  const [A0,A1]=P(EX.A.x,EX.A.y),[B0,B1]=P(EX.B.x,EX.B.y);
+  arrow(ctx,o0,o1,A0,A1,C.A,2.8);arrow(ctx,o0,o1,B0,B1,C.B,2.8);label(ctx,"A",A0+12,A1-10,C.A);label(ctx,"B",B0+12,B1-10,C.B);
+  if(!EX.show)label(ctx,"按「畫出來」看 C",w/2,22,C.txt,12);
+}
+function solTxt(){const R=exAns(),m=Math.hypot(R.x,R.y),p=EX.p,q=EX.q;
+  const t=(c,v)=>`${c<0?"("+c+")":c} × ${v<0?"("+v+")":v}`.replace(/-/g,"−");
+  return `${fmt(p)}A = (${fmt(p*EX.A.x)}, ${fmt(p*EX.A.y)})、${fmt(q)}B = (${fmt(q*EX.B.x)}, ${fmt(q*EX.B.y)})<br>Cₓ = ${t(p,EX.A.x)} + ${t(q,EX.B.x)} = <b>${fmt(R.x)}</b><br>C_y = ${t(p,EX.A.y)} + ${t(q,EX.B.y)} = <b>${fmt(R.y)}</b><br>C = <b>${vecTxt(R)}</b>，|C| = √(${fmt(R.x)}² + ${fmt(R.y)}²) = <b>${magTxt(m)}</b>${m>0?`，方向由 +x 逆時針 ${angTxt(R.x,R.y)}`:""}`;}
+$("exCheck").onclick=()=>{const R=exAns(),m=Math.hypot(R.x,R.y);const gx=parseFloat($("aCx").value),gy=parseFloat($("aCy").value),gm=parseFloat($("aCm").value);
+  const okx=Math.abs(gx-R.x)<.01,oky=Math.abs(gy-R.y)<.01,okm=Math.abs(gm-m)<Math.max(.02,m*.005);
+  const v=$("exV");v.hidden=false;
+  if(okx&&oky&&okm){v.className="verdict ok";v.textContent="全對！分量相加再用畢氏定理求大小。";EX.show=true;drawEx();}
+  else{v.className="verdict bad";v.textContent=`再想想：${okx?"Cₓ ✓":"Cₓ ✗"}　${oky?"C_y ✓":"C_y ✗"}　${okm?"|C| ✓":"|C| ✗"}${!okm&&okx&&oky?"（|C| 可以輸入小數）":""}`;}
+};
+$("exShow").onclick=()=>{$("exSol").hidden=false;$("exSol").innerHTML=solTxt();EX.show=true;drawEx();};
+$("exPic").onclick=()=>{EX.show=!EX.show;drawEx();};
+document.querySelectorAll("#exSeg button").forEach(b=>b.onclick=()=>setEx(b.dataset.e));
+
+updLab();updAnt();updRope();setEx("0");
+</script>
+</body>
+</html>
