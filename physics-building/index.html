@@ -226,7 +226,11 @@ html.wp body{background:linear-gradient(var(--sky-top),var(--sky))}
 html.wp body>*{visibility:hidden}
 html.wp #scene{visibility:visible;position:fixed!important;left:50%;top:50%;transform:translate(-50%,-50%);width:var(--wpw,50vw)!important;height:var(--wph,50vh)!important;max-height:none!important;margin:0!important;z-index:50;pointer-events:none;box-shadow:none!important}
 html.wp #scene *{visibility:visible}
-html.wp #scene .hint,html.wp #scene .home,html.wp #scene .flabel{display:none!important}
+html.wp #scene .hint,html.wp #scene .home,html.wp #scene .flabel,html.wp #scene .wxbar{display:none!important}
+.wxbar{position:absolute;left:14px;top:12px;z-index:6;display:flex;flex-wrap:wrap;gap:6px}
+.wxbar label{display:flex;align-items:center;gap:4px;background:color-mix(in srgb,var(--paper) 88%,transparent);border:1px solid var(--line);border-radius:999px;padding:2px 4px 2px 10px;font-size:12px;font-weight:700;color:var(--muted);box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.wxbar select{border:0;background:transparent;color:var(--ink);font:inherit;font-weight:700;padding:2px 4px;cursor:pointer}
+.wxbar select:focus-visible{outline:2px solid var(--glass-lit);border-radius:6px}
 </style>
 
 <div class="wrap">
@@ -1321,10 +1325,11 @@ function init3D(){
     ...[-32,-26,-4,6,26,33].flatMap((x,i)=>[[x+(i%2)*1.5,RZ0+3.6],[x-(i%2),RZ1-3.8]]),
     ...[-14,-6,2,10,18].flatMap((z,i)=>[[-RX+3.8,z+(i%2)],[RX-3.8,z-(i%2)*1.2],[-33,z+3],[33.5,z-2.5]])];
   const inR=(x,z,x0,x1,z0,z1)=>x>x0&&x<x1&&z>z0&&z<z1;
+  const LEAFS=[M.leaf,M.leaf.clone(),M.leaf.clone()];   // 三種樹冠，四季配色用
   TREES.filter(([x,z])=>!(Math.abs(z-FZ)<1.6&&Math.abs(x)>SR-1)&&!inR(x,z,MX-5,MX+5,MZ-4,MZ+4)&&!inR(x,z,SF.x0-1.5,SF.x1+2.5,SF.z0-1.5,SF.z1+2)&&!inR(x,z,EV.cx-EV.w/2-1.5,EV.cx+EV.w/2+1.5,EV.cz-EV.d/2-1.5,EV.cz+EV.d/2+1.5)).forEach(([x,z],i)=>{const s=.8+((i*37)%10)/25;
     scene.add(mesh(new THREE.CylinderGeometry(.1*s,.14*s,1*s,7),M.trunk,x,.5*s,z));
-    scene.add(mesh(new THREE.IcosahedronGeometry(.9*s,0),M.leaf,x,1.5*s,z));
-    scene.add(mesh(new THREE.IcosahedronGeometry(.65*s,0),M.leaf,x+.3*s,2.1*s,z-.1));});
+    scene.add(mesh(new THREE.IcosahedronGeometry(.9*s,0),LEAFS[i%3],x,1.5*s,z));
+    scene.add(mesh(new THREE.IcosahedronGeometry(.65*s,0),LEAFS[i%3],x+.3*s,2.1*s,z-.1));});
 
   /* labels */
   const labels={};
@@ -1339,7 +1344,7 @@ function init3D(){
     b.onclick=()=>go(k==="bridge"||k==="gym"||k==="lib"||k==="db"||k==="lab"?k:k+"1"); labelBox.appendChild(b); return {b,p:new THREE.Vector3(x,y,k==="bridge"?.4:k==="k"?KZ:k==="m"?mLabel[2]:k==="gym"?GZ:k==="lib"?LZ:k==="db"?DZ:k==="lab"?EZ:0)};
   });
 
-  let night=false;
+  let night=false, wxApply=null;
   function applyTheme(){
     night=css("--night")==="1";
     M.wall.color=col("--wall"); M.wallT.color=col("--wall-t"); M.slab.color=col("--slab"); M.trim.color=col("--trim");
@@ -1355,6 +1360,7 @@ function init3D(){
     roadM.color=col("--road"); curbM.color=col("--curb"); ringM.color=col("--curb"); solarM.color=col("--solar"); waterM.color=col("--water");
     lampLit.emissiveIntensity=night?1.8:.05;
     signs.forEach(t=>t.redraw());
+    if(wxApply) wxApply();
   }
   applyTheme();
   if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>signs.forEach(t=>t.redraw()));
@@ -1374,6 +1380,97 @@ function init3D(){
     cam.updateProjectionMatrix();
   }
   fit(); new ResizeObserver(fit).observe(box);
+  /* ===== 日夜・四季・晴雨：左上角可切換；預設依時鐘、依日期、天氣自動變化 ===== */
+  {
+    const WX_KEY="pi-wx", root=document.documentElement;
+    let saved={}; try{saved=JSON.parse(localStorage.getItem(WX_KEY)||"{}")||{};}catch(e){}
+    const opt={time:saved.time||"auto", season:WPQ.get("season")||saved.season||"auto", weather:WPQ.get("weather")||saved.weather||"auto"};
+    const save=()=>{try{localStorage.setItem(WX_KEY,JSON.stringify(opt));}catch(e){}};
+    const SNAME={spring:"春",summer:"夏",autumn:"秋",winter:"冬"}, WNAME={clear:"晴",cloudy:"多雲",rain:"雨",snow:"雪"};
+    const dateSeason=()=>{const m=new Date().getMonth()+1; return m>=3&&m<=5?"spring":m<=8&&m>=6?"summer":m>=9&&m<=11?"autumn":"winter";};
+    const season=()=>opt.season==="auto"?dateSeason():opt.season;
+    /* 自動天氣：每 2～5 分鐘依季節機率換一次 */
+    const WODDS={spring:[["clear",.35],["cloudy",.35],["rain",.3]],summer:[["clear",.5],["cloudy",.2],["rain",.3]],autumn:[["clear",.6],["cloudy",.3],["rain",.1]],winter:[["clear",.35],["cloudy",.4],["rain",.17],["snow",.08]]};
+    const roll=()=>{let r=Math.random(); for(const [w,p] of WODDS[season()]){if((r-=p)<0)return w;} return "clear";};
+    let autoW=roll(), autoNext=performance.now()+rnd(120,300)*1000;
+    const weather=()=>opt.weather==="auto"?autoW:opt.weather;
+    /* 季節配色：草地、三種樹冠（第二種在春天是櫻花、冬天是落葉後的枯枝色） */
+    const SEASON={spring:{lawn:"#a3c785",leaf:["#78b85a","#f2b8c8","#8cc76a"]},summer:{lawn:"#8fbd6c",leaf:["#3f8a3e","#4f9a45","#2f7a3a"]},
+      autumn:{lawn:"#bdb77d",leaf:["#d9822b","#c2452d","#e3b23c"]},winter:{lawn:"#b4bfa6",leaf:["#4d6e4a","#8a7a62","#5e7d58"]}};
+    const SKY={cloudy:[["#9fb2c0","#d0d8dd"],["#070b10","#161d24"]],rain:[["#7d8a95","#aab3b9"],["#05080b","#11171c"]],snow:[["#b8c2c9","#e3e7ea"],["#0d1218","#1f262d"]]};
+    const LIGHT={clear:[1,1],cloudy:[.6,.95],rain:[.38,.85],snow:[.6,1.05]};   // [太陽, 天光] 倍率
+    const lc=h=>new THREE.Color(h).convertSRGBToLinear();
+    const curLawn=new THREE.Color(), curLeaf=LEAFS.map(()=>new THREE.Color()), tgtLawn=new THREE.Color(), tgtLeaf=LEAFS.map(()=>new THREE.Color());
+    const SNOWC=[lc("#f2f5f7"),lc("#56606b")];
+    let snowAmt=0, wet=0, flash=0, first=true;
+    /* 雲 */
+    const cloudM=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,flatShading:true,transparent:true,opacity:.92});
+    const clouds=Array.from({length:16},(_,i)=>{const g=new THREE.Group(), n=4+i%3;
+      for(let k=0;k<n;k++){const r=rnd(1.2,2.2); g.add(mesh(new THREE.IcosahedronGeometry(r,1),cloudM,(k-n/2)*1.7+rnd(-.4,.4),rnd(-.3,.5),rnd(-.8,.8),false,false));}
+      g.position.set(rnd(-55,55),rnd(21,27),rnd(-34,30)); g.scale.set(1,.6,1); g.userData.v=rnd(.4,.9); scene.add(g); return g;});
+    const CLOUDN={clear:4,cloudy:12,rain:16,snow:14};
+    /* 雨：線段；雪：點 */
+    const RN=2200, rPos=new Float32Array(RN*6), rGeo=new THREE.BufferGeometry();
+    const AX=44, AZ0=-30, AZ1=31, TOP=30;
+    for(let i=0;i<RN;i++){const x=rnd(-AX,AX), y=rnd(0,TOP), z=rnd(AZ0,AZ1); rPos.set([x,y,z,x-.05,y+.7,z],i*6);}
+    rGeo.setAttribute("position",new THREE.BufferAttribute(rPos,3));
+    const rainM=new THREE.LineBasicMaterial({color:0xa9bccb,transparent:true,opacity:.55});
+    const rain=new THREE.LineSegments(rGeo,rainM); rain.frustumCulled=false; rain.visible=false; scene.add(rain);
+    const SN=1800, sPos=new Float32Array(SN*3), sGeo=new THREE.BufferGeometry(), sPh=new Float32Array(SN);
+    for(let i=0;i<SN;i++){sPos.set([rnd(-AX,AX),rnd(0,TOP),rnd(AZ0,AZ1)],i*3); sPh[i]=rnd(0,6.28);}
+    sGeo.setAttribute("position",new THREE.BufferAttribute(sPos,3));
+    const snow=new THREE.Points(sGeo,new THREE.PointsMaterial({color:0xffffff,size:.24,transparent:true,opacity:.95}));
+    snow.frustumCulled=false; snow.visible=false; scene.add(snow);
+    /* 介面 */
+    const bar=document.createElement("div"); bar.className="wxbar";
+    const sel=(k,label,items)=>`<label><span>${label}</span><select data-k="${k}">${items.map(([v,t])=>`<option value="${v}"${opt[k]===v?" selected":""}>${t}</option>`).join("")}</select></label>`;
+    bar.innerHTML=(WPM?"":sel("time","時間",[["auto","自動"],["day","白天"],["night","夜晚"],["system","跟系統"]]))+
+      sel("season","季節",[["auto","自動"],["spring","春"],["summer","夏"],["autumn","秋"],["winter","冬"]])+
+      sel("weather","天氣",[["auto","自動"],["clear","晴"],["cloudy","多雲"],["rain","雨"],["snow","雪"]]);
+    box.appendChild(bar);
+    const label=()=>{const h=new Date().getHours();
+      const t=bar.querySelector('[data-k="time"]'); if(t) t.options[0].text=`自動・${(h>=18||h<6)?"夜":"日"}`;
+      bar.querySelector('[data-k="season"]').options[0].text=`自動・${SNAME[dateSeason()]}`;
+      bar.querySelector('[data-k="weather"]').options[0].text=`自動・${WNAME[autoW]}`;};
+    const setTime=()=>{if(WPM) return; const h=new Date().getHours();
+      if(opt.time==="system") delete root.dataset.theme; else root.dataset.theme=opt.time==="night"||opt.time==="auto"&&(h>=18||h<6)?"dark":"light";};
+    bar.querySelectorAll("select").forEach(s=>s.onchange=()=>{opt[s.dataset.k]=s.value; save(); if(s.dataset.k==="season"&&opt.weather==="auto") autoW=roll(); setTime(); wxApply(); label();});
+    setInterval(()=>{setTime(); label();},60*1000);
+    /* 把目前的日夜／季節／天氣套到場景 */
+    wxApply=()=>{
+      const s=SEASON[season()], w=weather(), n=night?1:0, dim=night?.3:1;
+      cloudM.color=lc(w==="rain"?"#8a949c":w==="snow"?"#d8dde2":w==="cloudy"?"#e6eaee":"#ffffff").multiplyScalar(night?.35:1); cloudM.opacity=w==="clear"?.85:.95;
+      clouds.forEach((c,i)=>c.visible=i<CLOUDN[w]);
+      rain.visible=w==="rain"; snow.visible=w==="snow";
+      rainM.color=lc(night?"#5e6d79":"#a9bccb");
+      const [ks,kh]=LIGHT[w]; sun.intensity=(night?.22:.95)*ks; hemi.intensity=(night?.28:.75)*kh;
+      sun.castShadow=w==="clear"||w==="cloudy";
+      const sk=SKY[w]; box.style.background=sk?`linear-gradient(to bottom,${sk[n][0]} 0%,${sk[n][1]} 62%,var(--ground) 100%)`:"";
+      if(w==="rain"||w==="snow"){const fc=lc(sk[n][1]); scene.fog=new THREE.Fog(fc,dist*(w==="rain"?.8:.9),dist*(w==="rain"?2.2:2.6));} else scene.fog=null;
+      tgtLawn.copy(lc(s.lawn)).multiplyScalar(dim); s.leaf.forEach((h,i)=>tgtLeaf[i].copy(lc(h)).multiplyScalar(dim));
+      if(first||reduce){first=false; snowAmt=w==="snow"?1:0; wet=w==="rain"?1:0; paint(1);}
+    };
+    function paint(k){
+      const sc=SNOWC[night?1:0], wk=1-.18*wet;
+      curLawn.lerp(tgtLawn,k); M.lawn.color.copy(curLawn).multiplyScalar(wk).lerp(sc,snowAmt*.9);
+      LEAFS.forEach((m,i)=>{curLeaf[i].lerp(tgtLeaf[i],k); m.color.copy(curLeaf[i]).multiplyScalar(wk).lerp(sc,snowAmt*.55);});
+      if(wet>0) M.pave.color=col("--ground").multiplyScalar(1-.2*wet);
+    }
+    tick.push((dt,t)=>{
+      if(opt.weather==="auto"&&t>autoNext){autoW=roll(); autoNext=t+rnd(120,300)*1000; wxApply(); label();}
+      const w=weather();
+      clouds.forEach(c=>{if(!c.visible)return; c.position.x+=c.userData.v*dt*(w==="rain"?1.6:1); if(c.position.x>58)c.position.x=-58;});
+      if(rain.visible){for(let i=0;i<RN;i++){const o=i*6; let y=rPos[o+1]-30*dt; if(y<0){y=TOP+rnd(0,4);} rPos[o+1]=y; rPos[o+4]=y+.7;} rGeo.attributes.position.needsUpdate=true;}
+      if(snow.visible){for(let i=0;i<SN;i++){const o=i*3; let y=sPos[o+1]-1.7*dt; sPos[o]+=Math.sin(t/900+sPh[i])*.012; if(y<0){y=TOP;} sPos[o+1]=y;} sGeo.attributes.position.needsUpdate=true;}
+      snowAmt=Math.max(0,Math.min(1,snowAmt+(w==="snow"?dt/20:-dt/60)));
+      wet=Math.max(0,Math.min(1,wet+(w==="rain"?dt/15:-dt/45)));
+      /* 雷雨：偶爾閃電 */
+      if(w==="rain"&&Math.random()<dt/14) flash=1;
+      if(flash>.01){flash*=Math.pow(.02,dt); hemi.intensity=(night?.28:.75)*LIGHT.rain[1]+flash*1.6;}
+      paint(Math.min(1,dt*.8));
+    });
+    setTime(); label(); wxApply();
+  }
 
   let drag=null, moved=0, hover=null;
   const ray=new THREE.Raycaster(), ptr=new THREE.Vector2();
