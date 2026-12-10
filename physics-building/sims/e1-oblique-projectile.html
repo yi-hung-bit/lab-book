@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>斜向拋射</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070a12;--bg2:#0c111d;--panel:#111726;--panel2:#161d2e;--line:#222c42;--txt:#e8edf6;--muted:#8492aa;--dim:#5b6880;--acc:#43d6ff;--phos:#7dffc4;--amber:#ffcf6b;--red:#ff7a7a;--sec:#5be37d;--pink:#ff5ca8;--org:#ff9f43}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--txt);font-family:"Noto Sans TC",system-ui,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
+body{padding:clamp(12px,2.2vw,28px);background:radial-gradient(900px 500px at 80% -10%,rgba(67,214,255,.08),transparent 60%),var(--bg)}
+.wrap{max-width:1180px;margin:0 auto}
+.eyebrow{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.2em;color:var(--acc);margin-bottom:6px}
+h1{font-size:clamp(22px,3.2vw,34px);line-height:1.25}
+h2{font-size:18px;margin:26px 0 0;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+h2 small{font-size:13px;color:var(--muted);font-weight:400}
+.lede{color:var(--muted);max-width:82ch;margin-top:6px;font-size:15px}
+.lede strong{color:var(--txt);font-weight:500}
+.grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;margin-top:12px;align-items:start}
+@media(max-width:880px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:16px;overflow:hidden;min-width:0}
+.pad{padding:14px 16px}
+.head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;padding:12px 16px 4px}
+.head .t{font-family:"JetBrains Mono","Noto Sans TC",monospace;font-size:12px;letter-spacing:.12em;color:var(--dim)}
+.head .n{font-size:12.5px;color:var(--muted)}
+.box{margin:6px 14px 10px;border-radius:10px;overflow:hidden;border:1px solid #1b2336;background:#04060b}
+canvas{display:block;width:100%;touch-action:none}
+#cv1{height:400px}#cvXY{height:180px}#cv2{height:340px}#cvR{height:170px}#cv3{height:300px}#cv4{height:330px}#cv5{height:300px}#cv6{height:300px}
+@media(max-width:560px){#cv1{height:320px}#cv2{height:280px}#cv3{height:260px}#cv4{height:280px}#cv5{height:260px}#cv6{height:260px}}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+button,input[type=number],select{font-family:inherit;font-size:13px;font-weight:500;border:1px solid var(--line);background:var(--panel2);color:var(--txt);padding:7px 10px;border-radius:9px}
+button{cursor:pointer}
+button:hover{border-color:var(--acc)}
+button.primary{background:var(--acc);border-color:var(--acc);color:#04121a;font-weight:700}
+.seg button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#04121a;font-weight:700}
+.lab{font-size:12.5px;color:var(--dim);margin:12px 0 6px;letter-spacing:.08em}
+.ctl{margin-top:10px}
+.ctl .r{display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:5px;gap:8px}
+.ctl .r span{font-family:"JetBrains Mono",monospace;color:var(--acc);text-align:right}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:4px;outline:none;background:linear-gradient(90deg,#334155,#64748b)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid #0c1322;cursor:pointer}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid #0c1322;cursor:pointer}
+.read{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.read div{background:#0a0f1a;border:1px solid var(--line);border-radius:10px;padding:7px 10px;min-width:0}
+.read small{display:block;font-size:11.5px;color:var(--dim)}
+.read b{font-family:"JetBrains Mono",monospace;font-size:15px;font-weight:700;word-break:break-all}
+.read .g b{color:var(--phos)} .read .a b{color:var(--amber)} .read .p b{color:var(--pink)} .read .c b{color:var(--acc)} .read .o b{color:var(--org)}
+.note{margin-top:12px;padding:11px 13px;background:#0a0f1a;border:1px solid var(--line);border-radius:11px;font-size:13.5px;color:var(--muted)}
+.note b{color:var(--amber);font-weight:500}
+.steps{margin-top:10px;font-family:"JetBrains Mono","Noto Sans TC",monospace;font-size:13px;line-height:1.85;color:var(--muted);background:#0a0f1a;border:1px solid var(--line);border-radius:10px;padding:10px 12px;word-break:break-word}
+.steps b{color:var(--phos)} .steps .bad{color:var(--red);font-weight:700}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;color:var(--muted);padding:0 16px 8px}
+.legend i{display:inline-block;width:14px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.chk{display:flex;gap:8px;align-items:center;font-size:13.5px;color:var(--muted);margin-top:10px;cursor:pointer}
+.chk input{width:18px;height:18px;accent-color:#43d6ff}
+.verdict{margin-top:10px;font-size:14.5px;font-weight:700;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:#0a0f1a}
+.verdict.ok{color:var(--phos);border-color:rgba(125,255,196,.4)} .verdict.bad{color:var(--red);border-color:rgba(255,122,122,.45)}
+.quiz{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.quiz label{font-size:12.5px;color:var(--muted);display:flex;flex-direction:column;gap:3px;min-width:0}
+.quiz input{width:100%;min-width:0;font-family:"JetBrains Mono",monospace}
+@media(max-width:420px){.quiz{grid-template-columns:minmax(0,1fr)}}
+table.tb{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}
+.tb th,.tb td{border-bottom:1px solid var(--line);padding:5px 4px;text-align:right;font-family:"JetBrains Mono",monospace}
+.tb th{color:var(--dim);font-weight:500;font-family:"Noto Sans TC",sans-serif}
+.tb td:first-child,.tb th:first-child{text-align:left}
+footer{margin-top:22px;color:var(--dim);font-size:12.5px;line-height:1.75;max-width:92ch}
+footer b{color:var(--muted);font-weight:500}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">選修物理一 3-4　斜向拋射</div>
+  <h1>斜向拋射：水平等速 ＋ 鉛直上拋</h1>
+  <p class="lede">以初速 v₀、仰角 θ 拋出後只受重力：<strong>水平分量 v₀cos θ 不變（等速）</strong>，<strong>鉛直分量 v₀sin θ − gt 就是鉛直上拋</strong>（公式 3.17）。最高點 v_y = 0，t上 = v₀sin θ／g、H = (v₀sin θ)²／2g；回到同一高度 T = 2t上，射程 R = (2v₀²／g) sin θ cos θ，軌跡是拋物線 y = (tan θ)x − g x²／(2v₀²cos²θ)（公式 3.18～3.24）。</p>
+
+  <h2>① 拋出、頻閃與速度分量 <small>圖 3-7：每隔相同時間拍一張，下方是水平等速、左方是鉛直上拋</small></h2>
+  <div class="grid">
+    <section class="card">
+      <div class="head"><span class="t">頻閃照片・拖曳拋出點可改高度</span><span class="n" id="n1"></span></div>
+      <div class="box"><canvas id="cv1" aria-label="斜向拋射頻閃與速度分量"></canvas></div>
+      <div class="legend"><span><i style="background:#ff9f43"></i>拋體</span><span><i style="background:#43d6ff"></i>鉛直方向的影子（鉛直上拋）</span><span><i style="background:#ffcf6b"></i>水平方向的影子（等速）</span><span><i style="background:#7dffc4"></i>速度 v 與分量</span></div>
+      <div class="head" style="padding-top:0"><span class="t">x–t 與 y–t 圖</span><span class="n">x 是直線、y 是開口向下的拋物線</span></div>
+      <div class="box" style="margin-bottom:14px"><canvas id="cvXY" aria-label="水平位置與高度對時間的圖"></canvas></div>
+    </section>
+    <section class="card">
+      <div class="pad">
+        <div class="lab" style="margin-top:0">課本情境</div>
+        <div class="seg" id="pre1">
+          <button type="button" data-p="0">自由調整</button>
+          <button type="button" data-p="1">範例 3-6（60 m/s、30°）</button>
+          <button type="button" data-p="2">範例 3-6 改 60°</button>
+          <button type="button" data-p="3">從 20 m 高處拋出</button>
+        </div>
+        <div class="ctl"><div class="r">初速 v₀<span id="v0V"></span></div><input type="range" id="v0" min="1" max="80" step="0.5" value="20"></div>
+        <div class="ctl"><div class="r">仰角 θ<span id="thV"></span></div><input type="range" id="th" min="0" max="90" step="1" value="53"></div>
+        <div class="ctl"><div class="r">拋出點高度 h₀<span id="h0V"></span></div><input type="range" id="h0" min="0" max="100" step="0.5" value="0"></div>
+        <div class="ctl"><div class="r">重力加速度 g<span id="gV"></span></div><input type="range" id="g" min="1" max="25" step="0.1" value="10"></div>
+        <div class="ctl"><div class="r">時間 t<span id="tV"></span></div><input type="range" id="t" min="0" max="2" step="0.001" value="0"></div>
+        <div class="row"><button type="button" class="primary" id="play1">▶ 播放</button><button type="button" id="reset1">↺ 回到 t = 0</button>
+          <select id="strobe" aria-label="頻閃間隔"><option value="0">頻閃：自動</option><option value="0.1">0.1 s</option><option value="0.2">0.2 s</option><option value="0.5">0.5 s</option><option value="1">1 s</option></select></div>
+        <div class="read">
+          <div class="c"><small>到最高點 t上 = v₀sin θ／g</small><b id="rTu"></b></div>
+          <div class="a"><small>最大高度（離地）</small><b id="rH"></b></div>
+          <div class="c"><small>飛行時間 T</small><b id="rT"></b></div>
+          <div class="o"><small>水平射程 R</small><b id="rR"></b></div>
+          <div class="g"><small>此刻位置 (x, y)</small><b id="rP"></b></div>
+          <div class="g"><small>此刻速度 (vₓ, v_y)</small><b id="rV"></b></div>
+        </div>
+        <div class="steps" id="st1"></div>
+        <div class="note" id="note1"></div>
+      </div>
+    </section>
+  </div>
+
+  <h2>② 同初速、不同仰角 <small>圖 3-8：互補角射程相同、45° 最遠；知識延長線：拋出點較高時 45° 未必最遠</small></h2>
+  <div class="grid">
+    <section class="card">
+      <div class="head"><span class="t">五條軌跡＋你選的角度</span><span class="n" id="n2"></span></div>
+      <div class="box"><canvas id="cv2" aria-label="同初速不同仰角的軌跡"></canvas></div>
+      <div class="head" style="padding-top:0"><span class="t">射程 R 對仰角 θ</span><span class="n" id="nR"></span></div>
+      <div class="box" style="margin-bottom:14px"><canvas id="cvR" aria-label="射程對仰角的圖"></canvas></div>
+    </section>
+    <section class="card">
+      <div class="pad">
+        <div class="ctl" style="margin-top:0"><div class="r">初速 v₀（圖 3-8 為 50 m/s）<span id="w0V"></span></div><input type="range" id="w0" min="5" max="80" step="1" value="50"></div>
+        <div class="ctl"><div class="r">你選的仰角 θ<span id="wtV"></span></div><input type="range" id="wt" min="1" max="89" step="1" value="30"></div>
+        <div class="ctl"><div class="r">拋出點高度 h₀<span id="whV"></span></div><input type="range" id="wh" min="0" max="150" step="1" value="0"></div>
+        <label class="chk"><input type="checkbox" id="five" checked>畫出 15°、30°、45°、60°、75° 五條軌跡</label>
+        <div class="read">
+          <div class="o"><small>θ 的射程</small><b id="w1"></b></div>
+          <div class="p"><small>互補角 90° − θ 的射程</small><b id="w2"></b></div>
+          <div class="a"><small>θ 的最大高度、飛行時間</small><b id="w3"></b></div>
+          <div class="g"><small>射程最遠的仰角與射程</small><b id="w4"></b></div>
+        </div>
+        <div class="steps" id="st2"></div>
+        <div class="note" id="note2"></div>
+      </div>
+    </section>
+  </div>
+
+  <h2>③ 範例 3-7：從軌跡比較飛行時間與水平速度 <small>拖曳 A、B、C 的最高點改變軌跡</small></h2>
+  <div class="grid">
+    <section class="card">
+      <div class="head"><span class="t">同一鉛直面同時拋出・g = 10 m/s²</span><span class="n" id="n3"></span></div>
+      <div class="box"><canvas id="cv3" aria-label="三個小球的軌跡，可拖曳最高點"></canvas></div>
+      <div class="legend"><span><i style="background:#43d6ff"></i>A</span><span><i style="background:#ff9f43"></i>B</span><span><i style="background:#ff5ca8"></i>C</span></div>
+    </section>
+    <section class="card">
+      <div class="pad">
+        <div class="seg" id="pre3"><button type="button" data-p="0">課本的軌跡</button><button type="button" data-p="1">三球同射程</button><button type="button" data-p="2">三球同高</button></div>
+        <div class="row"><button type="button" class="primary" id="play3">▶ 同時拋出</button></div>
+        <table class="tb" id="tb3"></table>
+        <div class="steps" id="st3"></div>
+        <div class="note"><b>關鍵：</b>飛行時間只看最大高度 H（鉛直上拋 T = 2√(2H／g)）；水平速度 = 射程 ÷ 飛行時間。課本的圖 H<sub>A</sub> > H<sub>B</sub> = H<sub>C</sub>，所以 T：A > B = C；B、C 時間相同而 C 射程較大 → v<sub>C</sub> > v<sub>B</sub>；A、B 射程相同而 A 時間較長 → v<sub>B</sub> > v<sub>A</sub>，即 C > B > A。</div>
+      </div>
+    </section>
+  </div>
+
+  <h2>④ 範例 3-8：岸邊砲擊駛來的敵艦 <small>從高處斜向上射出，落點比拋出點低</small></h2>
+  <div class="grid">
+    <section class="card">
+      <div class="head"><span class="t">砲彈與敵艦同時運動</span><span class="n" id="n4"></span></div>
+      <div class="box"><canvas id="cv4" aria-label="岸邊砲擊駛來的敵艦"></canvas></div>
+    </section>
+    <section class="card">
+      <div class="pad">
+        <div class="ctl" style="margin-top:0"><div class="r">岸邊高度 h<span id="chV"></span></div><input type="range" id="ch" min="0" max="150" step="1" value="80"></div>
+        <div class="ctl"><div class="r">砲彈初速 v₀<span id="cvV"></span></div><input type="range" id="cv" min="10" max="80" step="1" value="50"></div>
+        <div class="ctl"><div class="r">仰角 θ（負值是俯角）<span id="ctV"></span></div><input type="range" id="ct" min="-30" max="80" step="1" value="37"></div>
+        <div class="ctl"><div class="r">敵艦駛向岸邊的速率 u<span id="cuV"></span></div><input type="range" id="cu" min="0" max="20" step="0.5" value="5"></div>
+        <div class="row"><button type="button" class="primary" id="play4">▶ 發砲</button><button type="button" id="rst4">範例 3-8 數據</button></div>
+        <div class="read">
+          <div class="c"><small>飛行時間 t</small><b id="c1"></b></div>
+          <div class="o"><small>水平射程 R</small><b id="c2"></b></div>
+          <div class="p"><small>發砲時敵艦離岸 R + ut</small><b id="c3"></b></div>
+          <div class="g"><small>擊中時的速率</small><b id="c4"></b></div>
+        </div>
+        <div class="steps" id="st4"></div>
+      </div>
+    </section>
+  </div>
+
+  <h2>⑤ 想一想：槍口瞄準樹上的猴子 <small>猴子看到火光同時鬆手落下，會不會被打中？</small></h2>
+  <div class="grid">
+    <section class="card">
+      <div class="head"><span class="t">沿瞄準線射出・子彈與猴子都落下 ½gt²</span><span class="n" id="n5"></span></div>
+      <div class="box"><canvas id="cv5" aria-label="槍口瞄準樹上的猴子"></canvas></div>
+    </section>
+    <section class="card">
+      <div class="pad">
+        <div class="ctl" style="margin-top:0"><div class="r">與樹的水平距離 D<span id="mDV"></span></div><input type="range" id="mD" min="5" max="60" step="0.5" value="30"></div>
+        <div class="ctl"><div class="r">猴子的高度 H<span id="mHV"></span></div><input type="range" id="mH" min="2" max="40" step="0.5" value="20"></div>
+        <div class="ctl"><div class="r">子彈初速 v₀<span id="mvV"></span></div><input type="range" id="mv" min="5" max="60" step="0.5" value="25"></div>
+        <label class="chk"><input type="checkbox" id="mlet" checked>猴子同時鬆手落下</label>
+        <div class="row"><button type="button" class="primary" id="play5">▶ 開槍</button></div>
+        <div class="verdict" id="ver5"></div>
+        <div class="steps" id="st5"></div>
+        <div class="note">若沒有重力，子彈沿瞄準線直走、猴子不動，一定命中。有重力時兩者在<b>每一刻都比「沒有重力時的位置」低 ½gt²</b>，所以仍然相遇（只要子彈在猴子落地前飛到樹下：v₀cos θ ≥ D／√(2H／g)）。</div>
+      </div>
+    </section>
+  </div>
+
+  <h2>⑥ 章末探究：Home Run Tracker 與真空預測 <small>106 mph、37°：實際最高 134 ft、飛 387 ft、6.2 s</small></h2>
+  <div class="grid">
+    <section class="card">
+      <div class="head"><span class="t">真空中的拋物線 vs 加上空氣阻力 vs 實測</span><span class="n" id="n6"></span></div>
+      <div class="box"><canvas id="cv6" aria-label="全壘打軌跡比較"></canvas></div>
+      <div class="legend"><span><i style="background:#43d6ff"></i>真空預測</span><span><i style="background:#ff9f43"></i>只加空氣阻力（∝ v²，示意）</span><span><i style="background:#ff5ca8"></i>Home Run Tracker 實測</span></div>
+    </section>
+    <section class="card">
+      <div class="pad">
+        <div class="ctl" style="margin-top:0"><div class="r">擊球初速<span id="hvV"></span></div><input type="range" id="hv" min="60" max="120" step="1" value="106"></div>
+        <div class="ctl"><div class="r">仰角 θ<span id="htV"></span></div><input type="range" id="ht" min="10" max="60" step="1" value="37"></div>
+        <div class="ctl"><div class="r">空氣阻力係數 k（a = −k|v|v）<span id="hkV"></span></div><input type="range" id="hk" min="0" max="0.012" step="0.0005" value="0.006"></div>
+        <table class="tb" id="tb6"></table>
+        <div class="steps" id="st6"></div>
+        <div class="note" id="note6"></div>
+      </div>
+    </section>
+  </div>
+
+  <h2>⑦ 換數字練習 <small>g = 10 m/s²、sin 37° = 0.6、sin 53° = 0.8，答案取到小數第一位</small></h2>
+  <section class="card" style="margin-top:12px">
+    <div class="pad">
+      <div id="qText" style="font-size:15px"></div>
+      <div class="quiz">
+        <label>飛行時間 T（s）<input type="number" id="aT" step="any" inputmode="decimal"></label>
+        <label>最大高度 H（m）<input type="number" id="aH" step="any" inputmode="decimal"></label>
+        <label>水平射程 R（m）<input type="number" id="aR" step="any" inputmode="decimal"></label>
+      </div>
+      <div class="row"><button type="button" class="primary" id="chk">檢查答案</button><button type="button" id="newq">換一題</button><button type="button" id="showq">看詳解</button><button type="button" id="toSim">放到 ① 看看</button></div>
+      <div class="verdict" id="qVer" hidden></div>
+      <div class="steps" id="qSol" hidden></div>
+    </div>
+  </section>
+
+  <footer><b>教學提示：</b>先在 ① 讓學生看頻閃照片下方與左方的「影子」：水平影子間距固定（等速），鉛直影子像鉛直上拋一樣先慢下來再加速落下。最高點速度不是零，而是 v₀cos θ。接著在 ② 比較 30° 與 60°：射程相同但 60° 飛得高、飛得久；再把拋出點升高，看最遠的角度變得比 45° 小。③ 的觀念是「高度決定時間、射程 ÷ 時間決定水平速度」，不用算出初速就能排序。模擬中 37°、53° 依課本取 sin 37° = 0.6、cos 37° = 0.8；①～⑤ 忽略空氣阻力，⑥ 的阻力模型只是示意。<br><b>來源：</b>選修物理一 Ch03 3-4 斜向拋射 p.77–83（公式 3.17～3.24、圖 3-7、圖 3-8、想一想、知識延長線 45° 未必最遠、範例 3-6～3-8）、章末探究實作題 p.90。</footer>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+const C={acc:"#43d6ff",phos:"#7dffc4",amber:"#ffcf6b",red:"#ff7a7a",pink:"#ff5ca8",org:"#ff9f43",sec:"#5be37d",txt:"#e8edf6",muted:"#8492aa",dim:"#5b6880",line:"#222c42"};
+const MONO='"JetBrains Mono",monospace';
+const fx=(x,n=1)=>{const v=Math.abs(x)<5e-10?0:x; return v.toFixed(n);};
+const D2R=Math.PI/180;
+/* 課本慣用 37°、53° 的 3:4:5 近似 */
+function sc(deg){const a=Math.round(deg*1000)/1000;
+  if(a===37)return [0.6,0.8]; if(a===53)return [0.8,0.6]; if(a===-37)return [-0.6,0.8]; if(a===-53)return [-0.8,0.6];
+  if(a===90)return [1,0]; if(a===0)return [0,1]; return [Math.sin(a*D2R),Math.cos(a*D2R)];}
+/* 依世界座標長寬比調整畫布高度，避免等比例時留下大片空白 */
+function fitH(sel,xspan,yspan,padX,padY,mn,mx){const cv=$(sel),w=cv.getBoundingClientRect().width||600;
+  const want=Math.round(Math.max(mn,Math.min(mx,(w-padX)*yspan/xspan+padY)));if(Math.abs(parseFloat(cv.style.height||0)-want)>1)cv.style.height=want+"px";}
+function setup(cv){const r=cv.getBoundingClientRect(),d=Math.min(window.devicePixelRatio||1,2),w=Math.max(1,Math.round(r.width)),h=Math.max(1,Math.round(r.height));
+  if(cv.width!==w*d||cv.height!==h*d){cv.width=w*d;cv.height=h*d;} const c=cv.getContext("2d"); c.setTransform(d,0,0,d,0,0); c.clearRect(0,0,w,h); return {c,w,h};}
+function arrow(c,x1,y1,x2,y2,col,lw=2.5){const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy); if(L<2) return; const ux=dx/L,uy=dy/L,hs=Math.min(10,L*.6);
+  c.strokeStyle=col;c.fillStyle=col;c.lineWidth=lw;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2-ux*hs*.8,y2-uy*hs*.8);c.stroke();
+  c.beginPath();c.moveTo(x2,y2);c.lineTo(x2-ux*hs-uy*hs*.5,y2-uy*hs+ux*hs*.5);c.lineTo(x2-ux*hs+uy*hs*.5,y2-uy*hs-ux*hs*.5);c.closePath();c.fill();}
+function txt(c,s,x,y,col,size=12,align="center",font=MONO){c.fillStyle=col;c.font=`${size}px ${font}`;c.textAlign=align;c.textBaseline="middle";c.fillText(s,x,y);}
+function tag(c,s,x,y,col,size=11.5,align="center"){c.font=`${size}px ${MONO}`;const tw=c.measureText(s).width+8;let x0=align==="left"?x:align==="right"?x-tw:x-tw/2;c.fillStyle="rgba(4,6,11,.85)";c.fillRect(x0,y-9,tw,17);txt(c,s,x0+tw/2,y,col,size);}
+function niceStep(span,n){const raw=span/n,p=Math.pow(10,Math.floor(Math.log10(raw))),m=raw/p;return (m<1.5?1:m<3.5?2:m<7.5?5:10)*p;}
+function slider(id,fmt){const el=$("#"+id),out=$("#"+id+"V");const f=()=>{out.textContent=fmt(+el.value);};f();return {el,get v(){return +el.value;},set v(x){el.value=x;f();},upd:f};}
+function setPressed(box,btn){box.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b===btn)));}
+function ball(c,x,y,r,col,alpha=1){c.save();c.globalAlpha=alpha;c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,7);c.fill();c.strokeStyle="rgba(0,0,0,.5)";c.lineWidth=1;c.stroke();c.restore();}
+/* 世界座標 → 畫面：等比例，地面 y = 0 */
+function frame(w,h,xmin,xmax,ymin,ymax,padL=34,padR=14,padT=16,padB=28){const pw=w-padL-padR,ph=h-padT-padB,s=Math.min(pw/(xmax-xmin),ph/(ymax-ymin));
+  const ox=padL+(pw-(xmax-xmin)*s)/2-xmin*s, oy=h-padB-Math.max(0,ph-(ymax-ymin)*s)*.45+ymin*s; return {s,X:x=>ox+x*s,Y:y=>oy-y*s,ox,oy};}
+function grid(c,F,w,h,xmin,xmax,ymin,ymax,unit="m"){
+  if(ymin<=0)ground(c,F,w,h);
+  const st=niceStep(Math.max(xmax-xmin,ymax-ymin),w<520?5:8);c.strokeStyle="#111827";c.lineWidth=1;
+  for(let x=Math.ceil(xmin/st)*st;x<=xmax+1e-9;x+=st){c.beginPath();c.moveTo(F.X(x),F.Y(Math.max(0,ymin)));c.lineTo(F.X(x),F.Y(ymax));c.stroke();txt(c,fx(x,st<1?1:0),F.X(x),Math.min(h-8,F.Y(Math.max(0,ymin))+12),C.dim,10);}
+  for(let y=Math.ceil(ymin/st)*st;y<=ymax+1e-9;y+=st){if(Math.abs(y)<1e-9)continue;c.beginPath();c.moveTo(F.X(xmin),F.Y(y));c.lineTo(F.X(xmax),F.Y(y));c.stroke();txt(c,fx(y,st<1?1:0),F.X(xmin)-4,F.Y(y),C.dim,10,"right");}
+  txt(c,unit,w-8,Math.min(h-8,F.Y(Math.max(0,ymin))+12),C.dim,10,"right");return st;}
+function ground(c,F,w,h,y=0){c.fillStyle="#141a26";c.fillRect(0,F.Y(y),w,h-F.Y(y));c.fillStyle="#2a3550";c.fillRect(0,F.Y(y),w,2);}
+/* 由高度 h0 斜拋落回 y = 0 的時間 */
+function flightT(vy,g,h0){return (vy+Math.sqrt(Math.max(0,vy*vy+2*g*h0)))/g;}
+
+/* ================= ① 斜向拋射 ================= */
+const V0=slider("v0",v=>fx(v,1)+" m/s"),TH=slider("th",v=>v+"°"),H0=slider("h0",v=>fx(v,1)+" m"),G=slider("g",v=>fx(v,1)+" m/s²"),TT=slider("t",v=>fx(v,2)+" s");
+const s1={play:false,preset:0};
+function P1(){const [s,co]=sc(TH.v),v0=V0.v,g=G.v,h0=H0.v,vx=v0*co,vy=v0*s,T=flightT(vy,g,h0),tu=Math.max(0,vy/g);
+  return {s,co,v0,g,h0,vx,vy,T,tu,H:h0+(vy>0?vy*vy/(2*g):0),R:vx*T};}
+function syncT(){const T=P1().T;TT.el.max=T.toFixed(4);TT.el.step=(T/1000).toFixed(5);if(TT.v>T)TT.v=T;TT.upd();}
+function strobeDt(T){const sel=+$("#strobe").value;if(sel>0)return sel;for(const d of [0.1,0.2,0.25,0.5,1,2]){if(T/d<=14)return d;}return 2;}
+function geo1(w,h){const p=P1(),xmax=Math.max(p.R,p.H*.6,5)*1.08,xmin=-Math.max(xmax*.1,3),ymax=Math.max(p.H,p.h0,2)*1.15;return {p,F:frame(w,h,xmin,xmax,0,ymax,34,14,14,28),xmin,xmax,ymax};}
+function draw1(){
+  {const p=P1(),xm=Math.max(p.R,p.H*.6,5)*1.08;fitH("#cv1",xm+Math.max(xm*.1,3),Math.max(p.H,p.h0,2)*1.15,48,42,220,420);}
+  const {c,w,h}=setup($("#cv1")),{p,F,xmin,xmax,ymax}=geo1(w,h),X=F.X,Y=F.Y,t=Math.min(TT.v,p.T);
+  const st=grid(c,F,w,h,xmin,xmax,0,ymax);
+  if(p.h0>0){c.fillStyle="#1d2638";c.fillRect(X(xmin),Y(p.h0),X(0)-X(xmin),Y(0)-Y(p.h0));c.fillStyle="#3a4660";c.fillRect(X(xmin),Y(p.h0)-3,X(0)-X(xmin),3);}
+  const pos=tt=>[p.vx*tt,p.h0+p.vy*tt-.5*p.g*tt*tt];
+  c.strokeStyle="rgba(255,159,67,.35)";c.setLineDash([5,5]);c.lineWidth=1.6;c.beginPath();for(let i=0;i<=160;i++){const [x,y]=pos(p.T*i/160);i?c.lineTo(X(x),Y(y)):c.moveTo(X(x),Y(y));}c.stroke();c.setLineDash([]);
+  /* 最高點 */
+  if(p.vy>0){const [xa,ya]=pos(p.tu);c.strokeStyle="rgba(255,207,107,.45)";c.setLineDash([3,4]);c.beginPath();c.moveTo(X(xa),Y(ya));c.lineTo(X(xa),Y(0));c.stroke();c.setLineDash([]);
+    tag(c,`H = ${fx(p.H,1)} m`,X(xa),Math.max(12,Y(ya)-14),C.amber,11);}
+  const dts=strobeDt(p.T),r=6,shX=X(xmin)+10;
+  for(let k=0;k*dts<=t+1e-9;k++){const [x,y]=pos(k*dts);ball(c,X(x),Y(y),r*.75,C.org,.45);
+    ball(c,shX,Y(y),4,C.acc,.5);ball(c,X(x),Y(0)+10,4,C.amber,.5);
+    c.strokeStyle="rgba(255,255,255,.1)";c.setLineDash([2,4]);c.lineWidth=1;c.beginPath();c.moveTo(shX,Y(y));c.lineTo(X(x),Y(y));c.moveTo(X(x),Y(y));c.lineTo(X(x),Y(0)+10);c.stroke();c.setLineDash([]);}
+  const [x,y]=pos(t),vy=p.vy-p.g*t;ball(c,X(x),Y(y),r,C.org);ball(c,shX,Y(y),5,C.acc);ball(c,X(x),Y(0)+10,5,C.amber);
+  const vs=Math.min(55/Math.max(1,p.v0,Math.hypot(p.vx,p.vy-p.g*p.T)),F.s*1.5);
+  arrow(c,X(x),Y(y),X(x)+p.vx*vs,Y(y),"rgba(125,255,196,.55)",2);arrow(c,X(x),Y(y),X(x),Y(y)-vy*vs,"rgba(125,255,196,.55)",2);
+  arrow(c,X(x),Y(y),X(x)+p.vx*vs,Y(y)-vy*vs,C.phos,2.8);
+  {const thr=Math.atan2(p.s,p.co);c.strokeStyle=C.amber;c.lineWidth=1.3;c.beginPath();c.arc(X(0),Y(p.h0),26,Math.min(0,-thr),Math.max(0,-thr));c.stroke();}
+  txt(c,`θ = ${TH.v}°`,X(0)+30,Y(p.h0)-12,C.amber,11,"left");
+  c.strokeStyle="rgba(255,255,255,.5)";c.lineWidth=1.5;c.beginPath();c.arc(X(0),Y(p.h0),11,0,7);c.stroke();txt(c,"↕",X(0)-16,Y(p.h0)-12,C.muted,12);
+  if(t>=p.T-1e-6)tag(c,`落地 R = ${fx(p.R,1)} m`,Math.min(X(p.R),w-70),Y(0)-16,C.org,11.5);
+  $("#n1").textContent=`頻閃間隔 ${dts} s・1 格 = ${st} m`;
+  $("#rTu").textContent=p.vy>0?fx(p.tu,3)+" s":"—（向下拋）";$("#rH").textContent=fx(p.H,2)+" m";$("#rT").textContent=fx(p.T,3)+" s";$("#rR").textContent=fx(p.R,2)+" m";
+  $("#rP").textContent=`(${fx(x,2)}, ${fx(y,2)}) m`;$("#rV").textContent=`(${fx(p.vx,2)}, ${fx(vy,2)}) m/s`;
+  const ang=TH.v,trig=(ang===37||ang===53)?`（課本取 sin ${ang}° = ${p.s}、cos ${ang}° = ${p.co}）`:"";
+  let s=`v₀ₓ = v₀cos θ = ${fx(p.vx,2)} m/s，v₀ᵧ = v₀sin θ = ${fx(p.vy,2)} m/s${trig}<br>`;
+  if(p.h0===0){s+=`t上 = v₀sin θ／g = <b>${fx(p.tu,3)} s</b>，T = 2t上 = <b>${fx(p.T,3)} s</b><br>H = (v₀sin θ)²／2g = <b>${fx(p.H,2)} m</b><br>R = (2v₀²／g) sin θ cos θ = <b>${fx(p.R,2)} m</b>`;
+    if(p.co>1e-6)s+=`<br>軌跡 y = ${fx(p.s/p.co,3)} x − ${fx(p.g/(2*p.v0*p.v0*p.co*p.co),5)} x²`;}
+  else s+=`落地：−${fx(p.h0,1)} = ${fx(p.vy,2)}T − ½(${fx(p.g,1)})T² → <b>T = ${fx(p.T,3)} s</b>（取正根）<br>R = v₀ₓT = <b>${fx(p.R,2)} m</b>，最大高度離地 h₀ + (v₀sin θ)²／2g = <b>${fx(p.H,2)} m</b>`;
+  s+=`<br>t = ${fx(t,2)} s：v_y = v₀sin θ − gt = ${fx(vy,2)} m/s，速率 ${fx(Math.hypot(p.vx,vy),2)} m/s`;
+  $("#st1").innerHTML=s;
+  let n="";
+  if(s1.preset===1)n=`<b>範例 3-6：</b>60 m/s、30°，v_y = 30 m/s → t上 = 3 s、<b>T = 6 s</b>；R = 60 cos 30° × 6 = <b>180√3 ≈ 311.8 m</b>；H = ½ × 10 × 3² = <b>45 m</b>。`;
+  else if(s1.preset===2)n=`<b>範例 3-6(4)：</b>改成 60°，T′ = 2 × 60 sin 60°／10 = 6√3 s，R′ = 30 × 6√3 = <b>180√3 m，和 30° 一樣</b>；但最高 135 m、飛 10.4 s。`;
+  else if(s1.preset===3)n=`<b>從高處拋出：</b>落地點比拋出點低，飛行時間要解 −h₀ = v₀ᵧT − ½gT²（取正根），T 比 2t上 長，射程也變大。`;
+  else n=`<b>觀察：</b>下方黃色影子每段間距相同（水平等速），左方藍色影子先變慢、在最高點停一下再加速落下（鉛直上拋）。最高點速度 = v₀cos θ = ${fx(p.vx,2)} m/s，不是零。`;
+  $("#note1").innerHTML=n;
+  drawXY(p,t);
+}
+function drawXY(p,t){
+  const {c,w,h}=setup($("#cvXY")),L=40,R=12,Tp=12,B=22,pw=w-L-R,ph=h-Tp-B,T=p.T,ymax=Math.max(p.H,p.R,1)*1.08;
+  const X=tt=>L+tt/T*pw,Y=y=>Tp+(ymax-y)/ymax*ph;
+  const sy=niceStep(ymax,4);c.strokeStyle="#141b2b";c.lineWidth=1;
+  for(let y=0;y<=ymax;y+=sy){c.beginPath();c.moveTo(L,Y(y));c.lineTo(w-R,Y(y));c.stroke();txt(c,fx(y,sy<1?1:0),L-5,Y(y),C.dim,10,"right");}
+  const st=niceStep(T,5);for(let tt=0;tt<=T+1e-9;tt+=st){c.beginPath();c.moveTo(X(tt),Tp);c.lineTo(X(tt),Tp+ph);c.stroke();txt(c,fx(tt,st<1?(st<.1?2:1):0),X(tt),h-10,C.dim,10);}
+  txt(c,"t (s)",w-R,Tp+ph-9,C.dim,10,"right");
+  const ln=(f,col)=>{c.strokeStyle=col;c.lineWidth=2.2;c.beginPath();for(let i=0;i<=100;i++){const tt=T*i/100;i?c.lineTo(X(tt),Y(f(tt))):c.moveTo(X(tt),Y(f(tt)));}c.stroke();c.fillStyle=col;c.beginPath();c.arc(X(t),Y(f(t)),4,0,7);c.fill();};
+  ln(tt=>p.vx*tt,C.amber);ln(tt=>p.h0+p.vy*tt-.5*p.g*tt*tt,C.acc);
+  c.strokeStyle="rgba(255,255,255,.3)";c.beginPath();c.moveTo(X(t),Tp);c.lineTo(X(t),Tp+ph);c.stroke();
+  txt(c,"x = v₀cos θ · t",X(T*.7),Y(p.vx*T*.7)-11,C.amber,11);txt(c,"y",X(Math.min(T,p.tu||T*.3)),Y(p.H)+12,C.acc,11);
+}
+const PRE1=[null,{v0:60,th:30,h0:0,g:10},{v0:60,th:60,h0:0,g:10},{v0:20,th:37,h0:20,g:10}];
+$("#pre1").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const p=+b.dataset.p;setPressed($("#pre1"),b);s1.preset=p;
+  if(p>0){const q=PRE1[p];V0.v=q.v0;TH.v=q.th;H0.v=q.h0;G.v=q.g;}syncT();TT.v=0;s1.play=true;$("#play1").textContent="❚❚ 暫停";draw1();});
+[V0,TH,H0,G].forEach(s=>s.el.addEventListener("input",()=>{s.upd();s1.preset=0;setPressed($("#pre1"),$("#pre1 button"));syncT();TT.v=P1().T;draw1();}));
+TT.el.addEventListener("input",()=>{TT.upd();s1.play=false;$("#play1").textContent="▶ 播放";draw1();});
+$("#strobe").addEventListener("change",draw1);
+$("#play1").onclick=()=>{if(!s1.play&&TT.v>=P1().T-1e-6)TT.v=0;s1.play=!s1.play;$("#play1").textContent=s1.play?"❚❚ 暫停":"▶ 播放";};
+$("#reset1").onclick=()=>{TT.v=0;s1.play=false;$("#play1").textContent="▶ 播放";draw1();};
+(function(){const cv=$("#cv1");let drag=false;
+  const hit=e=>{const r=cv.getBoundingClientRect(),{F}=geo1(r.width,r.height),px=e.clientX-r.left,py=e.clientY-r.top;return {F,px,py,on:Math.hypot(px-F.X(0),py-F.Y(H0.v))<26};};
+  cv.addEventListener("pointerdown",e=>{if(hit(e).on){drag=true;cv.setPointerCapture(e.pointerId);}});
+  cv.addEventListener("pointermove",e=>{const q=hit(e);cv.style.cursor=drag||q.on?"ns-resize":"default";if(!drag)return;
+    H0.v=Math.max(0,Math.min(100,Math.round((q.F.oy-q.py)/q.F.s*2)/2));s1.preset=0;syncT();TT.v=Math.min(TT.v,P1().T);draw1();});
+  const up=()=>{drag=false;};cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);})();
+
+/* ================= ② 同初速不同角度 ================= */
+const W0=slider("w0",v=>v+" m/s"),WT=slider("wt",v=>v+"°"),WH=slider("wh",v=>v+" m");
+const g2=10;
+function rangeAt(v0,deg,h0){const [s,co]=sc(deg);return v0*co*flightT(v0*s,g2,h0);}
+function bestAngle(v0,h0){/* sin θ* = v₀／√(2(v₀² + g h₀)) */const s=v0/Math.sqrt(2*(v0*v0+g2*h0));const th=Math.asin(s)/D2R;return {th,R:v0*Math.cos(th*D2R)*flightT(v0*Math.sin(th*D2R),g2,h0)};}
+function draw2(){
+  const {c,w,h}=setup($("#cv2")),v0=W0.v,h0=WH.v,th=WT.v,best=bestAngle(v0,h0);
+  const angs=$("#five").checked?[15,30,45,60,75]:[];
+  const all=[...angs,th,90-th,best.th];let xmax=0,ymax=h0+v0*v0/(2*g2);
+  all.forEach(a=>{xmax=Math.max(xmax,rangeAt(v0,a,h0));});
+  ymax=Math.max(h0+Math.pow(v0*Math.sin(Math.max(...all,th)*D2R),2)/(2*g2),2)*1.1;xmax*=1.06;
+  const xmin=-xmax*.05,F=frame(w,h,xmin,xmax,0,ymax,34,12,14,28),X=F.X,Y=F.Y;
+  const st=grid(c,F,w,h,xmin,xmax,0,ymax);
+  if(h0>0){c.fillStyle="#1d2638";c.fillRect(X(xmin),Y(h0),X(0)-X(xmin),Y(0)-Y(h0));}
+  const path=(a,col,lw,dash)=>{const [s,co]=sc(a),T=flightT(v0*s,g2,h0);c.strokeStyle=col;c.lineWidth=lw;c.setLineDash(dash||[]);c.beginPath();
+    for(let i=0;i<=120;i++){const t=T*i/120,x=v0*co*t,y=h0+v0*s*t-.5*g2*t*t;i?c.lineTo(X(x),Y(y)):c.moveTo(X(x),Y(y));}c.stroke();c.setLineDash([]);
+    const ah=Math.min(30,F.s*v0*.25);arrow(c,X(0),Y(h0),X(0)+co*ah,Y(h0)-s*ah,col,1.6);return v0*co*T;};
+  const cols={15:"#5aa9ff",30:"#ff5ca8",45:"#5be37d",60:"#ff8fb8",75:"#43d6ff"};
+  angs.forEach(a=>{const R=path(a,cols[a]+"99",1.5);const [s,co]=sc(a),tu=v0*s/g2;txt(c,a+"°",X(v0*co*tu),Y(h0+v0*s*tu)-9,cols[a],10.5);});
+  if(Math.abs(best.th-45)>.5||h0>0)path(best.th,"rgba(255,207,107,.9)",1.6,[6,4]);
+  path(90-th,"rgba(255,159,67,.6)",2,[4,4]);
+  const R=path(th,C.org,3);
+  tag(c,`R = ${fx(R,1)} m`,Math.min(X(R),w-60),Y(0)-14,C.org,11);
+  $("#n2").textContent=`v₀ = ${v0} m/s・1 格 = ${st} m`;
+  const Rc=rangeAt(v0,90-th,h0),[s,co]=sc(th),T=flightT(v0*s,g2,h0),H=h0+Math.pow(v0*s,2)/(2*g2);
+  $("#w1").textContent=fx(R,1)+" m";$("#w2").textContent=fx(Rc,1)+" m";$("#w3").textContent=`${fx(H,1)} m・${fx(T,2)} s`;$("#w4").textContent=`${fx(best.th,1)}°・${fx(best.R,1)} m`;
+  $("#st2").innerHTML=h0===0?`R = (2v₀²／g) sin θ cos θ = (v₀²／g) sin 2θ<br>sin 2θ = sin(180° − 2θ) = sin 2(90° − θ) → <b>互補角射程相同</b><br>sin 2θ 最大是 1（θ = 45°）→ 最大射程 v₀²／g = <b>${fx(v0*v0/g2,1)} m</b>`
+    :`拋出點高 ${h0} m 時，射程要用 T = [v₀sin θ + √((v₀sin θ)² + 2gh₀)]／g 計算<br>最遠的仰角滿足 sin θ* = v₀／√(2(v₀² + gh₀)) → <b>θ* = ${fx(best.th,1)}°</b>（< 45°）<br>此時 ${th}° 與 ${90-th}° 的射程<b>不再相同</b>`;
+  $("#note2").innerHTML=h0===0?`<b>圖 3-8：</b>初速都是 50 m/s，15° 與 75°、30° 與 60° 兩兩落在同一點，45° 最遠（250 m）。仰角大的飛得高、飛得久，但水平速度小。橘色虛線是你選的角度的互補角。`
+    :`<b>知識延長線：</b>鉛球、標槍是從約 2 m 高處擲出，最遠角度小於 45°；再加上空氣阻力與人體施力隨角度改變，實際最佳角度常在 40° 以下。黃色虛線是此高度下射程最遠的仰角。`;
+  drawR(v0,h0,th,best);
+}
+function drawR(v0,h0,th,best){
+  const {c,w,h}=setup($("#cvR")),L=44,Rr=12,Tp=12,B=22,pw=w-L-Rr,ph=h-Tp-B,rmax=best.R*1.1;
+  const X=a=>L+a/90*pw,Y=r=>Tp+(rmax-r)/rmax*ph;
+  const sy=niceStep(rmax,4);c.strokeStyle="#141b2b";c.lineWidth=1;
+  for(let r=0;r<=rmax;r+=sy){c.beginPath();c.moveTo(L,Y(r));c.lineTo(w-Rr,Y(r));c.stroke();txt(c,fx(r,0),L-5,Y(r),C.dim,10,"right");}
+  for(let a=0;a<=90;a+=15){c.beginPath();c.moveTo(X(a),Tp);c.lineTo(X(a),Tp+ph);c.stroke();txt(c,a+"°",X(a),h-10,C.dim,10);}
+  c.strokeStyle=C.acc;c.lineWidth=2.2;c.beginPath();for(let i=0;i<=180;i++){const a=i/2,r=rangeAt(v0,a,h0);i?c.lineTo(X(a),Y(r)):c.moveTo(X(a),Y(r));}c.stroke();
+  c.fillStyle=C.org;c.beginPath();c.arc(X(th),Y(rangeAt(v0,th,h0)),5,0,7);c.fill();
+  c.fillStyle="rgba(255,159,67,.6)";c.beginPath();c.arc(X(90-th),Y(rangeAt(v0,90-th,h0)),4,0,7);c.fill();
+  c.fillStyle=C.amber;c.beginPath();c.arc(X(best.th),Y(best.R),4,0,7);c.fill();
+  txt(c,"R (m)",L+4,Tp+6,C.dim,10,"left");
+  $("#nR").textContent=h0===0?"對稱於 45°":"最高點偏向 45° 以下";
+}
+[W0,WT,WH].forEach(s=>s.el.addEventListener("input",()=>{s.upd();draw2();}));$("#five").addEventListener("change",draw2);
+
+/* ================= ③ 範例 3-7 ================= */
+const g3=10;
+let B3=[{n:"A",R:6,H:5,col:C.acc},{n:"B",R:6,H:2.5,col:C.org},{n:"C",R:12,H:2.5,col:C.pink}];
+const PRE3=[[[6,5],[6,2.5],[12,2.5]],[[8,6],[8,3],[8,1]],[[4,3],[8,3],[12,3]]];
+const s3={t:0,play:false,drag:-1};
+const kin3=b=>{const T=2*Math.sqrt(2*b.H/g3),vx=b.R/T,vy=Math.sqrt(2*g3*b.H);return {T,vx,vy,v0:Math.hypot(vx,vy),th:Math.atan2(vy,vx)/D2R};};
+function geo3(w,h){const xmax=14,ymax=7;return frame(w,h,-.6,xmax,0,ymax,30,12,14,26);}
+function draw3(){
+  const {c,w,h}=setup($("#cv3")),F=geo3(w,h),X=F.X,Y=F.Y;grid(c,F,w,h,-.6,14,0,7);
+  B3.forEach(b=>{const k=kin3(b);c.strokeStyle=b.col;c.lineWidth=2.2;c.beginPath();for(let i=0;i<=80;i++){const t=k.T*i/80,x=k.vx*t,y=k.vy*t-.5*g3*t*t;i?c.lineTo(X(x),Y(y)):c.moveTo(X(x),Y(y));}c.stroke();
+    c.strokeStyle="rgba(255,255,255,.18)";c.setLineDash([3,4]);c.beginPath();c.moveTo(X(b.R/2),Y(b.H));c.lineTo(X(b.R/2),Y(0));c.moveTo(X(-.6),Y(b.H));c.lineTo(X(b.R/2),Y(b.H));c.stroke();c.setLineDash([]);
+    c.strokeStyle=b.col;c.lineWidth=2;c.beginPath();c.arc(X(b.R/2),Y(b.H),9,0,7);c.stroke();txt(c,b.n,X(b.R/2)+14,Y(b.H)-10,b.col,12);
+    const t=Math.min(s3.t,k.T);if(s3.t>0)ball(c,X(k.vx*t),Y(k.vy*t-.5*g3*t*t),6,b.col);});
+  $("#n3").textContent=`t = ${fx(s3.t,2)} s・拖曳圓圈`;
+  const K=B3.map(kin3);
+  $("#tb3").innerHTML=`<tr><th>球</th><th>H (m)</th><th>R (m)</th><th>T (s)</th><th>vₓ (m/s)</th><th>v₀ (m/s)</th><th>θ</th></tr>`+B3.map((b,i)=>`<tr><td style="color:${b.col}">${b.n}</td><td>${fx(b.H,1)}</td><td>${fx(b.R,1)}</td><td>${fx(K[i].T,2)}</td><td>${fx(K[i].vx,2)}</td><td>${fx(K[i].v0,1)}</td><td>${fx(K[i].th,0)}°</td></tr>`).join("");
+  const ord=(key)=>{const idx=[0,1,2].sort((a,b)=>K[b][key]-K[a][key]);let s=B3[idx[0]].n;for(let i=1;i<3;i++){s+=(Math.abs(K[idx[i]][key]-K[idx[i-1]][key])<1e-6?" = ":" > ")+B3[idx[i]].n;}return s;};
+  $("#st3").innerHTML=`飛行時間 T = 2√(2H／g)：<b>${ord("T")}</b><br>水平速度 vₓ = R／T：<b>${ord("vx")}</b><br>初速 v₀ = √(vₓ² + 2gH)：${ord("v0")}`;
+}
+$("#pre3").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;setPressed($("#pre3"),b);PRE3[+b.dataset.p].forEach(([R,H],i)=>{B3[i].R=R;B3[i].H=H;});s3.t=0;draw3();});
+$("#play3").onclick=()=>{s3.t=0;s3.play=true;};
+(function(){const cv=$("#cv3");
+  const loc=e=>{const r=cv.getBoundingClientRect(),F=geo3(r.width,r.height);return {F,px:e.clientX-r.left,py:e.clientY-r.top};};
+  cv.addEventListener("pointerdown",e=>{const {F,px,py}=loc(e);s3.drag=B3.findIndex(b=>Math.hypot(px-F.X(b.R/2),py-F.Y(b.H))<20);if(s3.drag>=0){cv.setPointerCapture(e.pointerId);setPressed($("#pre3"),null);}});
+  cv.addEventListener("pointermove",e=>{const {F,px,py}=loc(e);cv.style.cursor=s3.drag>=0||B3.some(b=>Math.hypot(px-F.X(b.R/2),py-F.Y(b.H))<20)?"grab":"default";if(s3.drag<0)return;
+    const b=B3[s3.drag];b.R=Math.max(1,Math.min(13.5,Math.round((px-F.ox)/F.s*4)/2));b.H=Math.max(.5,Math.min(6.8,Math.round((F.oy-py)/F.s*4)/4));s3.t=0;draw3();});
+  const up=()=>{s3.drag=-1;};cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);})();
+
+/* ================= ④ 範例 3-8 ================= */
+const CH=slider("ch",v=>v+" m"),CV=slider("cv",v=>v+" m/s"),CT=slider("ct",v=>(v<0?"俯角 "+(-v):v)+"°"),CU=slider("cu",v=>fx(v,1)+" m/s");
+const g4=10,s4={t:0,play:false};
+function P4(){const [s,co]=sc(CT.v),v0=CV.v,h=CH.v,vx=v0*co,vy=v0*s,T=flightT(vy,g4,h),R=vx*T;return {s,co,v0,h,vx,vy,T,R,d0:R+CU.v*T,u:CU.v};}
+function draw4(){
+  {const p=P4(),tp=Math.max(p.h+(p.vy>0?p.vy*p.vy/(2*g4):0),10)*1.12,xm=Math.max(p.d0,20)*1.08;fitH("#cv4",xm*1.08,tp*1.04,42,38,220,380);}
+  const {c,w,h}=setup($("#cv4")),p=P4(),t=Math.min(s4.t,p.T);
+  const top=Math.max(p.h+(p.vy>0?p.vy*p.vy/(2*g4):0),10)*1.12,xmax=Math.max(p.d0,20)*1.08,xmin=-Math.max(xmax*.08,8);
+  const F=frame(w,h,xmin,xmax,-Math.max(4,top*.04),top,30,12,14,24),X=F.X,Y=F.Y;
+  grid(c,F,w,h,xmin,xmax,0,top);
+  /* 海面與岸 */
+  c.fillStyle="rgba(67,120,180,.35)";c.fillRect(X(0),Y(0),w-X(0),h-Y(0));c.fillStyle="#2b5f8a";c.fillRect(X(0),Y(0)-1,w-X(0),2);
+  c.fillStyle="#2a3346";c.fillRect(X(xmin),Y(p.h),X(0)-X(xmin),h-Y(p.h));c.fillStyle="#3a4660";c.fillRect(X(xmin),Y(p.h)-3,X(0)-X(xmin),3);
+  if(p.h>0){c.strokeStyle="rgba(255,255,255,.4)";c.lineWidth=1;c.beginPath();c.moveTo(X(xmin)+8,Y(p.h));c.lineTo(X(xmin)+8,Y(0));c.stroke();txt(c,`${p.h} m`,X(xmin)+12,(Y(p.h)+Y(0))/2,C.txt,11,"left");}
+  /* 軌跡 */
+  c.strokeStyle="rgba(67,214,255,.35)";c.setLineDash([5,5]);c.lineWidth=1.6;c.beginPath();for(let i=0;i<=120;i++){const tt=p.T*i/120,x=p.vx*tt,y=p.h+p.vy*tt-.5*g4*tt*tt;i?c.lineTo(X(x),Y(y)):c.moveTo(X(x),Y(y));}c.stroke();c.setLineDash([]);
+  /* 砲 */
+  c.save();c.translate(X(0),Y(p.h));c.rotate(-Math.atan2(p.s,p.co));c.fillStyle="#9aa3a8";c.fillRect(-4,-4,26,8);c.restore();c.fillStyle="#5b6670";c.beginPath();c.arc(X(0),Y(p.h),7,0,7);c.fill();
+  const x=p.vx*t,y=p.h+p.vy*t-.5*g4*t*t;ball(c,X(x),Y(y),5,C.acc);
+  /* 艦 */
+  const sx=p.d0-p.u*t;c.fillStyle="#7a8a99";c.beginPath();c.moveTo(X(sx)-16,Y(0)-2);c.lineTo(X(sx)+16,Y(0)-2);c.lineTo(X(sx)+12,Y(0)+5);c.lineTo(X(sx)-12,Y(0)+5);c.closePath();c.fill();
+  c.fillRect(X(sx)-6,Y(0)-9,12,7);arrow(c,X(sx)-18,Y(0)-14,X(sx)-34,Y(0)-14,C.phos,2);
+  if(t>0&&t<p.T){c.strokeStyle="rgba(255,255,255,.25)";c.setLineDash([2,3]);c.beginPath();c.moveTo(X(sx),Y(0)+8);c.lineTo(X(p.d0),Y(0)+8);c.stroke();c.setLineDash([]);}
+  if(s4.t>=p.T-1e-6){tag(c,"💥 擊中",X(p.R),Y(0)-24,C.phos,12);
+    c.strokeStyle="rgba(255,255,255,.5)";c.lineWidth=1;[[0,p.R,"R"],[p.R,p.d0,"ut"]].forEach(([a,b,l])=>{c.beginPath();c.moveTo(X(a),Y(0)+14);c.lineTo(X(b),Y(0)+14);c.stroke();});}
+  $("#n4").textContent=`t = ${fx(t,2)} s`;
+  $("#c1").textContent=fx(p.T,2)+" s";$("#c2").textContent=fx(p.R,1)+" m";$("#c3").textContent=fx(p.d0,1)+" m";$("#c4").textContent=fx(Math.hypot(p.vx,p.vy-g4*p.T),1)+" m/s";
+  const trig=(Math.abs(CT.v)===37||Math.abs(CT.v)===53)?`（sin ${Math.abs(CT.v)}° = ${Math.abs(p.s)}）`:"";
+  $("#st4").innerHTML=`鉛直：−${p.h} = ${fx(p.vy,1)}t − 5t²${trig} → <b>t = ${fx(p.T,2)} s</b>（負根不合）<br>水平：R = v₀cos θ · t = ${fx(p.vx,1)} × ${fx(p.T,2)} = <b>${fx(p.R,1)} m</b><br>敵艦這段時間前進 ut = ${fx(p.u,1)} × ${fx(p.T,2)} = ${fx(p.u*p.T,1)} m → 發砲時相距 <b>${fx(p.d0,1)} m</b>`+
+    (p.h===80&&p.v0===50&&CT.v===37&&p.u===5?`<br>範例 3-8：t² − 6t − 16 = 0 → t = 8 s、R = 320 m、相距 360 m`:"");
+}
+[CH,CV,CT,CU].forEach(s=>s.el.addEventListener("input",()=>{s.upd();s4.t=P4().T;s4.play=false;draw4();}));
+$("#play4").onclick=()=>{s4.t=0;s4.play=true;};
+$("#rst4").onclick=()=>{CH.v=80;CV.v=50;CT.v=37;CU.v=5;s4.t=0;s4.play=true;};
+
+/* ================= ⑤ 瞄準猴子 ================= */
+const MD=slider("mD",v=>fx(v,1)+" m"),MH=slider("mH",v=>fx(v,1)+" m"),MV=slider("mv",v=>fx(v,1)+" m/s");
+const g5=10,s5={t:0,play:false};
+function P5(){const D=MD.v,Hm=MH.v,v0=MV.v,th=Math.atan2(Hm,D),vx=v0*Math.cos(th),vy=v0*Math.sin(th),tr=D/vx,tg=Math.sqrt(2*Hm/g5),tb=2*vy/g5,lt=$("#mlet").checked;
+  const hit=lt&&tr<=tg+1e-9;const end=lt?Math.min(tr,tg):Math.min(tr,tb);return {D,Hm,v0,th,vx,vy,tr,tg,tb,lt,hit,end};}
+function draw5(){
+  const {c,w,h}=setup($("#cv5")),p=P5(),t=Math.min(s5.t,p.end);
+  const F=frame(w,h,-2,p.D+4,0,p.Hm*1.25,26,12,14,24),X=F.X,Y=F.Y;grid(c,F,w,h,-2,p.D+4,0,p.Hm*1.25);
+  c.fillStyle="#3b2b1e";c.fillRect(X(p.D)+8,Y(p.Hm*1.2),8,Y(0)-Y(p.Hm*1.2));c.strokeStyle="#5f8f4e";c.lineWidth=4;c.beginPath();c.moveTo(X(p.D)+12,Y(p.Hm)-9);c.lineTo(X(p.D)-6,Y(p.Hm)-9);c.stroke();
+  c.strokeStyle="rgba(255,255,255,.3)";c.setLineDash([4,5]);c.lineWidth=1;c.beginPath();c.moveTo(X(0),Y(0));c.lineTo(X(p.D),Y(p.Hm));c.stroke();c.setLineDash([]);
+  c.save();c.translate(X(0),Y(0));c.rotate(-p.th);c.fillStyle="#9aa3a8";c.fillRect(-4,-4,24,8);c.restore();
+  /* 沒有重力時的位置（瞄準線上） */
+  const xs=p.vx*t,ys=p.vy*t;ball(c,X(xs),Y(ys),4,"#ffffff",.35);
+  const bx=xs,by=ys-.5*g5*t*t;
+  c.strokeStyle=C.acc;c.lineWidth=2.5;c.beginPath();for(let i=0;i<=60;i++){const tt=t*i/60;i?c.lineTo(X(p.vx*tt),Y(p.vy*tt-.5*g5*tt*tt)):c.moveTo(X(0),Y(0));}c.stroke();ball(c,X(bx),Y(Math.max(0,by)),5,C.acc);
+  if(t>0){c.strokeStyle="rgba(255,207,107,.7)";c.setLineDash([2,3]);c.beginPath();c.moveTo(X(xs),Y(ys));c.lineTo(X(bx),Y(by));c.stroke();c.setLineDash([]);txt(c,"½gt²",X(xs)+6,(Y(ys)+Y(by))/2,C.amber,10.5,"left");}
+  const my=p.lt?Math.max(0,p.Hm-.5*g5*t*t):p.Hm,mx=X(p.D),myp=Y(my);
+  c.fillStyle="#8a5a35";c.beginPath();c.arc(mx,myp+6,8,0,7);c.fill();c.beginPath();c.arc(mx,myp-7,6,0,7);c.fill();c.fillStyle="#e8c39a";c.beginPath();c.arc(mx,myp-6,3.5,0,7);c.fill();
+  if(p.lt&&t>0){c.strokeStyle="rgba(255,207,107,.7)";c.setLineDash([2,3]);c.beginPath();c.moveTo(mx+12,Y(p.Hm));c.lineTo(mx+12,myp);c.stroke();c.setLineDash([]);}
+  const done=s5.t>=p.end-1e-6;
+  if(done)tag(c,p.hit?"命中！":(p.lt?"猴子先落地":"從猴子下方經過"),mx,Math.max(14,myp-26),p.hit?C.phos:C.red,12,"right");
+  $("#n5").textContent=`θ = ${fx(p.th/D2R,1)}°・t = ${fx(t,2)} s`;
+  const v=$("#ver5"),vmin=p.D/p.tg/Math.cos(p.th);
+  if(p.lt){v.className="verdict "+(p.hit?"ok":"bad");v.textContent=p.hit?`命中：t = D／(v₀cos θ) = ${fx(p.tr,2)} s，兩者都落下 ${fx(.5*g5*p.tr*p.tr,2)} m`:`打不中：子彈飛到樹下要 ${fx(p.tr,2)} s，猴子 ${fx(p.tg,2)} s 就落地；v₀ 至少 ${fx(vmin,1)} m/s`;}
+  else{v.className="verdict bad";v.textContent=p.tr<=p.tb?`猴子不放手：子彈到樹下時已低於瞄準線 ${fx(.5*g5*p.tr*p.tr,2)} m，打不中`:`猴子不放手：子彈飛不到樹就落地了`;}
+  $("#st5").innerHTML=`瞄準角 tan θ = H／D = ${fx(p.Hm/p.D,3)} → θ = ${fx(p.th/D2R,1)}°<br>子彈到樹下的時間 t = D／(v₀cos θ) = <b>${fx(p.tr,3)} s</b><br>此時子彈高度 = H − ½gt²，猴子高度 = H − ½gt² → 相同<br>猴子落地時間 √(2H／g) = ${fx(p.tg,3)} s`;
+}
+[MD,MH,MV].forEach(s=>s.el.addEventListener("input",()=>{s.upd();s5.t=0;s5.play=false;draw5();}));
+$("#mlet").addEventListener("change",()=>{s5.t=0;s5.play=false;draw5();});
+$("#play5").onclick=()=>{s5.t=0;s5.play=true;};
+
+/* ================= ⑥ Home Run Tracker ================= */
+const HV=slider("hv",v=>`${v} mph = ${fx(v*1.61/3.6,1)} m/s`),HT=slider("ht",v=>v+"°"),HK=slider("hk",v=>v===0?"0（真空）":fx(v,4)+" /m");
+const g6=9.8,FT=3.28,H0B=1;/* 擊球點離地約 1 m */
+function dragPath(v0,th,k){const pts=[];let x=0,y=H0B,ux=v0*Math.cos(th*D2R),uy=v0*Math.sin(th*D2R),t=0,H=y;const dt=0.002;pts.push([0,y]);
+  while(y>=0&&t<30){const s=Math.hypot(ux,uy),ax=-k*s*ux,ay=-g6-k*s*uy;ux+=ax*dt;uy+=ay*dt;x+=ux*dt;y+=uy*dt;t+=dt;H=Math.max(H,y);if(Math.round(t/dt)%10===0)pts.push([x,y]);}
+  return {pts,R:x,H,T:t};}
+function draw6(){
+  const v0=HV.v*1.61/3.6,th=HT.v,k=HK.v;
+  const vac=dragPath(v0,th,0),dr=dragPath(v0,th,k);
+  const xmax=Math.max(vac.R,387/FT)*1.06*FT,ymax=Math.max(vac.H,134/FT)*1.2*FT;
+  fitH("#cv6",xmax*1.03,ymax,48,40,200,320);
+  const {c,w,h}=setup($("#cv6"));
+  const F=frame(w,h,-xmax*.03,xmax,0,ymax,36,12,14,26),X=F.X,Y=F.Y;grid(c,F,w,h,-xmax*.03,xmax,0,ymax,"ft");
+  const pl=(p,col,lw,dash)=>{c.strokeStyle=col;c.lineWidth=lw;c.setLineDash(dash||[]);c.beginPath();p.pts.forEach(([x,y],i)=>{i?c.lineTo(X(x*FT),Y(Math.max(0,y)*FT)):c.moveTo(X(x*FT),Y(y*FT));});c.stroke();c.setLineDash([]);};
+  pl(vac,C.acc,2.2);if(k>0)pl(dr,C.org,2.4);
+  /* 實測：最高 134 ft、落點 387 ft */
+  c.strokeStyle="rgba(255,92,168,.6)";c.setLineDash([3,4]);c.lineWidth=1.2;c.beginPath();c.moveTo(X(0),Y(134));c.lineTo(X(xmax),Y(134));c.stroke();c.setLineDash([]);
+  tag(c,"實測最高 134 ft",X(xmax*.02),Y(134)-12,C.pink,11,"left");
+  c.fillStyle="#4a5568";c.fillRect(X(387)-3,Y(14),8,Y(0)-Y(14));ball(c,X(387),Y(14),5,C.pink);tag(c,"387 ft・6.2 s",X(387),Y(14)-16,C.pink,11,X(387)>w*.7?"right":"center");
+  tag(c,`真空 ${fx(vac.R*FT,0)} ft`,Math.min(X(vac.R*FT),w-50),Y(0)-14,C.acc,11,"right");
+  $("#n6").textContent=`擊球點離地約 1 m・g = 9.8 m/s²`;
+  const row=(n,col,a,b,cc)=>`<tr><td style="color:${col}">${n}</td><td>${a}</td><td>${b}</td><td>${cc}</td></tr>`;
+  $("#tb6").innerHTML=`<tr><th></th><th>最高 (ft)</th><th>距離 (ft)</th><th>時間 (s)</th></tr>`+row("真空預測",C.acc,fx(vac.H*FT,0),fx(vac.R*FT,0),fx(vac.T,1))+(k>0?row("只加阻力",C.org,fx(dr.H*FT,0),fx(dr.R*FT,0),fx(dr.T,1)):"")+row("實測",C.pink,"134","387","6.2");
+  const vy=v0*Math.sin(th*D2R),vx=v0*Math.cos(th*D2R);
+  $("#st6").innerHTML=`(1) ${HV.v} mph × 1.61 km／3600 s = <b>${fx(v0,1)} m/s</b><br>(2) 真空：H = (v₀sin θ)²／2g = ${fx(vy*vy/(2*g6),1)} m ≈ <b>${fx(vy*vy/(2*g6)*FT,0)} ft</b>（加擊球點 1 m），R = (2v₀²／g) sin θ cos θ = ${fx(2*vx*vy/g6,1)} m ≈ <b>${fx(2*vx*vy/g6*FT,0)} ft</b>，T = 2v₀sin θ／g = ${fx(2*vy/g6,2)} s`;
+  $("#note6").innerHTML=`<b>比較：</b>真空預測的距離幾乎是實測的兩倍，表示<b>空氣阻力</b>大幅縮短射程。但只加阻力時，最高點與飛行時間都比實測小；實測卻飛得和真空差不多高、甚至更久（6.2 s）——球被打出時帶有強烈的逆旋，空氣對它產生向上的力（類似 3-9 的上飄球），讓球飛得更高更久。`;
+}
+[HV,HT,HK].forEach(s=>s.el.addEventListener("input",()=>{s.upd();draw6();}));
+
+/* ================= ⑦ 換數字練習 ================= */
+let Q=null;
+function newQ(){const v0=[10,20,25,30,40,50,60][Math.floor(Math.random()*7)],th=[30,37,45,53,60][Math.floor(Math.random()*5)];
+  const [s,co]=sc(th),T=2*v0*s/10,H=Math.pow(v0*s,2)/20,R=v0*co*T;Q={v0,th,s,co,T,H,R};
+  const ctx=["在水平地面上斜向拋出一顆小球","足球員從地面把球踢出","從地面發射一枚水火箭（忽略阻力）"][Math.floor(Math.random()*3)];
+  $("#qText").innerHTML=`${ctx}，初速 <b>${v0} m/s</b>、仰角 <b>${th}°</b>，最後落回同一水平面。求飛行時間、最大高度與水平射程。`;
+  ["#aT","#aH","#aR"].forEach(s=>$(s).value="");$("#qVer").hidden=true;$("#qSol").hidden=true;}
+function sol(){const q=Q;return `v₀ₓ = ${q.v0} × ${fx(q.co,3)} = ${fx(q.v0*q.co,2)} m/s，v₀ᵧ = ${q.v0} × ${fx(q.s,3)} = ${fx(q.v0*q.s,2)} m/s<br>T = 2v₀ᵧ／g = <b>${fx(q.T,2)} s</b><br>H = v₀ᵧ²／2g = <b>${fx(q.H,1)} m</b><br>R = v₀ₓT = <b>${fx(q.R,1)} m</b>`;}
+$("#chk").onclick=()=>{const ok=(s,val)=>{const a=parseFloat($(s).value);return isFinite(a)&&Math.abs(a-val)<=Math.max(.06,Math.abs(val)*.01);};
+  const r=[ok("#aT",Q.T),ok("#aH",Q.H),ok("#aR",Q.R)],n=r.filter(Boolean).length,v=$("#qVer");v.hidden=false;
+  v.className="verdict "+(n===3?"ok":"bad");v.textContent=n===3?"全對！":`答對 ${n} 題：${["T","H","R"].filter((_,i)=>!r[i]).join("、")} 再算算看`;if(n===3){$("#qSol").hidden=false;$("#qSol").innerHTML=sol();}};
+$("#showq").onclick=()=>{$("#qSol").hidden=false;$("#qSol").innerHTML=sol();};
+$("#newq").onclick=newQ;
+$("#toSim").onclick=()=>{V0.v=Q.v0;TH.v=Q.th;H0.v=0;G.v=10;s1.preset=0;setPressed($("#pre1"),$("#pre1 button"));syncT();TT.v=0;s1.play=true;$("#play1").textContent="❚❚ 暫停";draw1();$("#cv1").scrollIntoView({behavior:"smooth",block:"center"});};
+
+/* ================= 動畫迴圈 ================= */
+let last=performance.now();
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(s1.play){const T=P1().T;let t=TT.v+dt*Math.max(.5,Math.min(2.5,T/3));if(t>=T){t=T;s1.play=false;$("#play1").textContent="▶ 播放";}TT.v=t;draw1();}
+  if(s3.play){const Tm=Math.max(...B3.map(b=>kin3(b).T));s3.t+=dt*.6;if(s3.t>=Tm){s3.t=Tm;s3.play=false;}draw3();}
+  if(s4.play){const T=P4().T;s4.t+=dt*Math.max(.5,T/4);if(s4.t>=T){s4.t=T;s4.play=false;}draw4();}
+  if(s5.play){const p=P5();s5.t+=dt*Math.max(.4,p.end/2.5);if(s5.t>=p.end){s5.t=p.end;s5.play=false;}draw5();}
+  requestAnimationFrame(loop);}
+function all(){draw1();draw2();draw3();draw4();draw5();draw6();}
+setPressed($("#pre1"),$("#pre1 button"));setPressed($("#pre3"),$("#pre3 button"));
+syncT();TT.v=P1().T;s4.t=P4().T;newQ();all();requestAnimationFrame(loop);
+new ResizeObserver(()=>all()).observe(document.body);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(all);
+</script>
+</body>
+</html>
