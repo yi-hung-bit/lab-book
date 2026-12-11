@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>拍頻模擬</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  button,[role="button"],select,summary,input:not([type="checkbox"]){min-height:2.25rem}
+  body{padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+  :root{
+    --bg:#e8edf3; --panel:#ffffff; --panel2:#f1f5f9; --ink:#0f172a; --muted:#64748b;
+    --line:#d7dee8; --blue:#2563eb; --amber:#d97706; --teal:#0f766e; --red:#dc2626;
+    --accent:#0e7490; --accent-ink:#fff; --chip:#e0f2fe; --good:#047857;
+    --shadow:0 10px 30px rgba(15,23,42,.08);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{--bg:#0a111f;--panel:#131e33;--panel2:#0f1930;--ink:#e8eef7;--muted:#94a3b8;--line:#26334d;--chip:#12314a;--shadow:0 10px 30px rgba(0,0,0,.35)}
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Noto Sans TC",system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
+  .wrap{max-width:1080px;margin:0 auto;padding:20px 16px 48px}
+  header{padding:10px 2px 18px}
+  header h1{font-size:clamp(30px,6vw,46px);line-height:1.1;margin:0;font-weight:900;letter-spacing:.02em}
+  header h1 span{color:var(--accent)}
+  .lead{color:var(--muted);font-size:16px;margin:10px 0 0;max-width:720px}
+  .lead strong{color:var(--ink)}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:18px;margin-bottom:16px}
+  .card h2{margin:0 0 4px;font-size:20px;font-weight:900}
+  .card h2 .no{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:8px;background:var(--accent);color:#fff;font-size:14px;margin-right:8px;vertical-align:2px;font-family:"JetBrains Mono",monospace}
+  .sub{color:var(--muted);font-size:14px;margin:0 0 14px}
+  canvas{display:block;width:100%;border-radius:12px;background:var(--panel2);border:1px solid var(--line)}
+  #cvSrc{height:150px}
+  #cvSum{height:230px}
+  .cap{font-size:13px;color:var(--muted);margin:6px 2px 12px;display:flex;flex-wrap:wrap;gap:6px 16px}
+  .dot{display:inline-block;width:10px;height:10px;border-radius:50%;vertical-align:0;margin-right:5px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:760px){.grid2{grid-template-columns:1fr}}
+  .ctl{margin-bottom:14px}
+  .ctl label{display:flex;justify-content:space-between;align-items:baseline;font-weight:700;font-size:15px;margin-bottom:2px}
+  .val{font-family:"JetBrains Mono",monospace;font-weight:700;font-size:15px}
+  .val.b{color:var(--blue)} .val.a{color:var(--amber)}
+  input[type=range]{width:100%;accent-color:var(--accent);height:36px;cursor:pointer}
+  .rowbtns{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}
+  button{font-family:inherit;font-weight:700;font-size:15px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);padding:8px 16px;cursor:pointer;min-height:44px}
+  button:hover{border-color:var(--accent)}
+  button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+  button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  button.chipbtn{background:var(--chip);border-color:transparent;font-size:14px;padding:6px 12px;min-height:40px}
+  .checks{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:8px}
+  .checks label{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:500;padding:6px 2px;cursor:pointer}
+  .checks input{width:20px;height:20px;accent-color:var(--accent)}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:4px}
+  @media(max-width:760px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .stat{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px}
+  .stat .k{font-size:12.5px;color:var(--muted);font-weight:700}
+  .stat .v{font-family:"JetBrains Mono",monospace;font-size:22px;font-weight:700;line-height:1.3}
+  .stat .u{font-size:12px;color:var(--muted)}
+  .formula{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:16.5px;text-align:center;line-height:1.7;overflow-wrap:anywhere}
+  .formula .fnote{display:block;font-size:13.5px;color:var(--muted);margin-top:2px}
+  .formula .hl{color:var(--teal);font-weight:900}
+  .formula .hl2{color:var(--red);font-weight:900}
+  .mono{font-family:"JetBrains Mono",monospace}
+  /* loudness meter */
+  .meterwrap{display:flex;align-items:center;gap:12px;margin-top:12px}
+  .meter{flex:1;height:18px;border-radius:9px;background:var(--panel2);border:1px solid var(--line);overflow:hidden}
+  .meter>i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#14b8a6,#f59e0b,#ef4444);transition:none}
+  .meterlab{font-size:13px;color:var(--muted);font-weight:700;white-space:nowrap}
+  /* derivation */
+  .step{display:flex;gap:12px;padding:12px 0;border-top:1px dashed var(--line)}
+  .step:first-of-type{border-top:none}
+  .step .n{flex:0 0 30px;height:30px;border-radius:50%;background:var(--panel2);border:1.5px solid var(--accent);color:var(--accent);font-family:"JetBrains Mono",monospace;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:14px;margin-top:2px}
+  .step p{margin:0;font-size:15px}
+  .eq{font-size:16.5px;background:var(--panel2);border-radius:10px;padding:8px 12px;margin:6px 0;display:block;max-width:100%;overflow-wrap:anywhere;line-height:1.7}
+  .note{font-size:14px;color:var(--muted)}
+  .note b{color:var(--ink)}
+  ul.tight{margin:6px 0;padding-left:22px;font-size:15px}
+  ul.tight li{margin-bottom:6px}
+  .audiorow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .status{font-size:14px;font-weight:700;color:var(--good);min-height:24px;margin-top:8px}
+  .kbd{background:var(--panel2);border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:0 6px;font-family:"JetBrains Mono",monospace;font-size:13px}
+  footer{color:var(--muted);font-size:13px;text-align:center;padding:8px 0 0}
+  .warn{font-size:13.5px;color:var(--muted);background:var(--panel2);border-radius:10px;padding:10px 12px;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>拍頻 <span>Beat Frequency</span> 模擬</h1>
+  <p class="lead">兩個<strong>頻率相近</strong>的正弦波疊加後，合成波的振幅會週期性地忽大忽小——這就是<strong>拍頻</strong>。拖動滑桿改變 f<sub>1</sub>、f<sub>2</sub>，即時看波形、包絡線與每秒起伏次數如何改變，最後再用耳朵實際聽一聽。</p>
+</header>
+
+<!-- ============ 1. WAVE SIM ============ -->
+<section class="card">
+  <h2><span class="no">1</span>波形疊加模擬</h2>
+  <p class="sub">上方：兩個原始波 y<sub>1</sub>、y<sub>2</sub>；下方：合成波 y = y<sub>1</sub> + y<sub>2</sub> 與包絡線（紅色虛線）。</p>
+
+  <canvas id="cvSrc"></canvas>
+  <div class="cap">
+    <span><i class="dot" style="background:var(--blue)"></i>y<sub>1</sub> = A cos(2π f<sub>1</sub> t)</span>
+    <span><i class="dot" style="background:var(--amber)"></i>y<sub>2</sub> = A cos(2π f<sub>2</sub> t)</span>
+  </div>
+  <canvas id="cvSum"></canvas>
+  <div class="cap">
+    <span><i class="dot" style="background:var(--teal)"></i>合成波 y = y<sub>1</sub> + y<sub>2</sub></span>
+    <span><i class="dot" style="background:var(--red)"></i>包絡線 ±2A cos(π(f<sub>1</sub>−f<sub>2</sub>)t)</span>
+  </div>
+
+  <div class="meterwrap">
+    <span class="meterlab">此刻音量</span>
+    <div class="meter"><i id="meterFill"></i></div>
+    <span class="meterlab mono" id="meterPct">0%</span>
+  </div>
+
+  <div class="grid2" style="margin-top:16px">
+    <div>
+      <div class="ctl">
+        <label>波 1 頻率 f<sub>1</sub> <span class="val b" id="vF1">10.0 Hz</span></label>
+        <input type="range" id="sF1" min="5" max="15" step="0.1" value="10">
+      </div>
+      <div class="ctl">
+        <label>波 2 頻率 f<sub>2</sub> <span class="val a" id="vF2">11.0 Hz</span></label>
+        <input type="range" id="sF2" min="5" max="15" step="0.1" value="11">
+      </div>
+      <div class="ctl">
+        <label>播放速度 <span class="val" id="vSpd">1.0×</span></label>
+        <input type="range" id="sSpd" min="0.1" max="1.5" step="0.1" value="0.5">
+      </div>
+      <div class="rowbtns">
+        <button class="primary" id="btnPlay">⏸ 暫停</button>
+        <button id="btnReset">↺ 時間歸零</button>
+      </div>
+      <div class="checks">
+        <label><input type="checkbox" id="cSrc" checked> 顯示 y₁、y₂</label>
+        <label><input type="checkbox" id="cEnv" checked> 顯示包絡線</label>
+      </div>
+    </div>
+    <div>
+      <p style="margin:2px 0 8px;font-weight:700;font-size:14.5px">快速情境</p>
+      <div class="rowbtns" style="margin-top:0">
+        <button class="chipbtn" data-preset="10,10">完全同頻（無拍頻）</button>
+        <button class="chipbtn" data-preset="10,10.5">差 0.5 Hz（慢拍）</button>
+        <button class="chipbtn" data-preset="10,11">差 1 Hz</button>
+        <button class="chipbtn" data-preset="10,12">差 2 Hz</button>
+        <button class="chipbtn" data-preset="10,14">差 4 Hz（快拍）</button>
+      </div>
+      <p class="note" style="margin-top:10px">觀察重點：兩波頻率<strong>愈接近</strong>，包絡線起伏愈慢、拍頻愈低；頻率<strong>完全相同</strong>時包絡線變成直線，音量不再起伏，拍頻消失。</p>
+      <p class="note">圖中頻率刻意放慢（5–15 Hz）方便肉眼觀察；真實聲音的頻率是數百 Hz，原理完全相同，第 3 區可以實際播放來聽。</p>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="k">主波頻率（平均）(f₁+f₂)/2</div><div class="v" id="stAvg">10.5</div><div class="u">Hz — 聽到的音高</div></div>
+    <div class="stat"><div class="k">頻率差 |f₁−f₂|</div><div class="v" id="stDiff">1.0</div><div class="u">Hz</div></div>
+    <div class="stat"><div class="k">拍頻（每秒音量起伏次數）</div><div class="v" id="stBeat" style="color:var(--red)">1.0</div><div class="u">次／秒</div></div>
+    <div class="stat"><div class="k">拍週期（兩次最大聲間隔）</div><div class="v" id="stPeriod">1.00</div><div class="u">秒</div></div>
+  </div>
+
+  <p style="margin:14px 0 6px;font-weight:700;font-size:14.5px">把目前的數字代入合成波公式：</p>
+  <div class="formula" id="formulaLive">y = 2A cos(2π · 10.5 t) · cos(π · 1.0 t)</div>
+  <p class="note" style="margin-top:8px">第一個 cos 是快速振盪的<strong>主波</strong>（決定音高）；第二個 cos 變化緩慢，是<strong>包絡</strong>（決定音量起伏）。注意包絡本身的頻率是 |f<sub>1</sub>−f<sub>2</sub>|/2，但音量取絕對值，每半個包絡週期就出現一次最大聲，所以<strong>每秒聽到的起伏次數 = |f<sub>1</sub>−f<sub>2</sub>|</strong>，這才是拍頻。</p>
+</section>
+
+<!-- ============ 2. DERIVATION ============ -->
+<section class="card">
+  <h2><span class="no">2</span>數學推導</h2>
+  <p class="sub">取兩振幅同為 A、頻率相近的波，在同一點疊加。</p>
+  <div class="step"><div class="n">1</div><div>
+    <p>兩波的波動方程式：</p>
+    <span class="eq">y<sub>1</sub> = A cos(2π f<sub>1</sub> t)，&nbsp; y<sub>2</sub> = A cos(2π f<sub>2</sub> t)</span>
+  </div></div>
+  <div class="step"><div class="n">2</div><div>
+    <p>疊加原理：合成位移等於兩波位移相加。</p>
+    <span class="eq">y = y<sub>1</sub> + y<sub>2</sub> = A [ cos(2π f<sub>1</sub> t) + cos(2π f<sub>2</sub> t) ]</span>
+  </div></div>
+  <div class="step"><div class="n">3</div><div>
+    <p>用和差化積 cos α + cos β = 2 cos((α+β)/2) cos((α−β)/2)：</p>
+    <span class="eq">y = 2A cos( (f<sub>1</sub>+f<sub>2</sub>) π t ) · cos( (f<sub>1</sub>−f<sub>2</sub>) π t )</span>
+  </div></div>
+  <div class="step"><div class="n">4</div><div>
+    <p>拆成「主波 × 包絡」來看：</p>
+    <ul class="tight">
+      <li><b>主波</b> cos((f<sub>1</sub>+f<sub>2</sub>)πt)：頻率為平均值 <b>(f<sub>1</sub>+f<sub>2</sub>)/2</b>，振盪快，決定聽到的<strong>音高</strong>。</li>
+      <li><b>包絡</b> cos((f<sub>1</sub>−f<sub>2</sub>)πt)：頻率為 <b>|f<sub>1</sub>−f<sub>2</sub>|/2</b>，變化慢，決定<strong>音量起伏</strong>的速度；合成波的振幅在 0 與 2A 之間週期性變化。</li>
+      <li><b>拍頻</b>：音量每秒忽大忽小的次數為 <b class="mono">f<sub>拍</sub> = |f<sub>1</sub> − f<sub>2</sub>|</b>（包絡頻率的 2 倍，因為音量看的是包絡的絕對值）。</li>
+    </ul>
+  </div></div>
+</section>
+
+<!-- ============ 3. AUDIO ============ -->
+<section class="card">
+  <h2><span class="no">3</span>實際聽聽看</h2>
+  <p class="sub">用真實可聽頻率播放：基準音 f<sub>1</sub> 與第二音 f<sub>2</sub> = f<sub>1</sub> + Δf。先分別聽單音，再聽疊加後的拍頻。</p>
+  <div class="grid2">
+    <div>
+      <div class="ctl">
+        <label>基準音 f<sub>1</sub> <span class="val b" id="vBase">440 Hz</span></label>
+        <input type="range" id="sBase" min="220" max="660" step="1" value="440">
+      </div>
+      <div class="ctl">
+        <label>頻率差 Δf（= 拍頻） <span class="val" id="vDelta" style="color:var(--red)">3.0 Hz</span></label>
+        <input type="range" id="sDelta" min="0" max="12" step="0.5" value="3">
+      </div>
+      <div class="ctl">
+        <label>音量 <span class="val" id="vVol">50%</span></label>
+        <input type="range" id="sVol" min="0" max="100" step="5" value="50">
+      </div>
+    </div>
+    <div>
+      <p style="margin:2px 0 8px;font-weight:700;font-size:14.5px">播放（點同一顆可停止）</p>
+      <div class="audiorow">
+        <button id="btnA1">▶ 只聽 f₁（<span class="mono" id="lblA1">440</span> Hz）</button>
+        <button id="btnA2">▶ 只聽 f₂（<span class="mono" id="lblA2">443</span> Hz）</button>
+      </div>
+      <div class="audiorow" style="margin-top:8px">
+        <button class="primary" id="btnAB">▶ 聽疊加（拍頻）</button>
+        <button id="btnStop">■ 全部停止</button>
+      </div>
+      <div class="status" id="audioStatus"></div>
+      <div class="meterwrap" style="margin-top:2px">
+        <span class="meterlab">疊加音量</span>
+        <div class="meter"><i id="meterAudio"></i></div>
+        <span class="meterlab mono" id="beatCount">—</span>
+      </div>
+    </div>
+  </div>
+  <div class="warn">🔊 單獨聽 f<sub>1</sub> 或 f<sub>2</sub> 時幾乎分不出差別（只差幾 Hz）；但疊加後會清楚聽到「嗡—嗡—嗡—」的音量起伏，<b>數一數每秒嗡幾次，就等於 Δf</b>。Δf 調到 0 時起伏消失，只剩下一個穩定的音——這正是調音的原理。</div>
+</section>
+
+<!-- ============ 4. EXPLAIN ============ -->
+<section class="card">
+  <h2><span class="no">4</span>聽起來有什麼特徵？</h2>
+  <ul class="tight">
+    <li><b>音高固定：</b>主頻約為兩頻率的平均 (f<sub>1</sub>+f<sub>2</sub>)/2，聽起來像一個單一、固定的音高，不會忽高忽低。</li>
+    <li><b>音量忽大忽小：</b>振幅在 0 到 2A 之間週期性變化，每秒起伏 |f<sub>1</sub>−f<sub>2</sub>| 次，呈現「嗡嗡嗡」的脈動感，這就是<strong>拍頻</strong>。</li>
+    <li><b>差愈小、拍愈慢：</b>兩音愈接近，拍頻愈低、起伏愈緩慢；兩音完全相同時拍頻為 0，聲音穩定不變。</li>
+    <li><b>應用——調音：</b>樂器與標準音叉（或調音器）同時發聲，若聽到拍頻，表示兩音還沒對準；慢慢調整弦的鬆緊，拍頻愈來愈慢，直到拍頻消失，就表示兩音頻率相同、調音完成。鋼琴調音師也會數拍頻來做精密微調。</li>
+  </ul>
+  <p class="note">小挑戰：把第 1 區設成 f<sub>1</sub> = 10、f<sub>2</sub> = 10.2，拍週期長達 5 秒；再到第 3 區把 Δf 設成 0.5 Hz 播放疊加——慢慢數，10 秒內應該正好「嗡」5 次。</p>
+</section>
+
+<footer>拍頻模擬 · y = 2A cos((f₁+f₂)πt) cos((f₁−f₂)πt) · 拍頻 f<sub>拍</sub> = |f₁ − f₂|</footer>
+</div>
+
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+var sF1=$("sF1"),sF2=$("sF2"),sSpd=$("sSpd");
+var cvS=$("cvSrc"),cvM=$("cvSum");
+var playing=true, tOff=0, lastTs=null;
+var WIN=2.0; // seconds shown
+
+function state(){
+  return {f1:parseFloat(sF1.value), f2:parseFloat(sF2.value), spd:parseFloat(sSpd.value)};
+}
+function fmt(n,d){return n.toFixed(d===undefined?1:d)}
+
+/* ---------- readouts ---------- */
+function refresh(){
+  var s=state();
+  $("vF1").textContent=fmt(s.f1)+" Hz";
+  $("vF2").textContent=fmt(s.f2)+" Hz";
+  $("vSpd").textContent=fmt(s.spd)+"×";
+  var avg=(s.f1+s.f2)/2, diff=Math.abs(s.f1-s.f2);
+  $("stAvg").textContent=fmt(avg);
+  $("stDiff").textContent=fmt(diff);
+  $("stBeat").textContent=fmt(diff);
+  $("stPeriod").textContent= diff>0.001 ? fmt(1/diff,2) : "∞";
+  $("formulaLive").innerHTML="y = 2A cos(2π · <span class='hl'>"+fmt(avg)+"</span> t) · cos(π · <span class='hl2'>"+fmt(diff)+"</span> t)"
+    +"<span class='fnote'>主波 "+fmt(avg)+" Hz × 包絡 "+fmt(diff/2,2)+" Hz</span>";
+}
+[sF1,sF2,sSpd].forEach(function(el){el.addEventListener("input",refresh)});
+document.querySelectorAll("[data-preset]").forEach(function(b){
+  b.addEventListener("click",function(){
+    var p=b.getAttribute("data-preset").split(",");
+    sF1.value=p[0]; sF2.value=p[1]; refresh();
+  });
+});
+$("btnPlay").addEventListener("click",function(){
+  playing=!playing;
+  this.textContent= playing? "⏸ 暫停":"▶ 播放";
+  lastTs=null;
+});
+$("btnReset").addEventListener("click",function(){tOff=0; lastTs=null; if(!playing) draw(0);});
+
+/* ---------- canvas ---------- */
+function fit(cv){
+  var r=cv.getBoundingClientRect(), dpr=window.devicePixelRatio||1;
+  var h=parseInt(getComputedStyle(cv).height,10)||150;
+  cv.width=Math.round(r.width*dpr); cv.height=Math.round(h*dpr);
+  var ctx=cv.getContext("2d"); ctx.setTransform(dpr,0,0,dpr,0,0);
+  return {ctx:ctx,w:r.width,h:h};
+}
+function grid(ctx,w,h){
+  var cs=getComputedStyle(document.documentElement);
+  ctx.strokeStyle=cs.getPropertyValue("--line"); ctx.lineWidth=1;
+  ctx.beginPath();
+  for(var x=0;x<=w;x+=w/8){ctx.moveTo(x,0);ctx.lineTo(x,h)}
+  ctx.moveTo(0,h/2);ctx.lineTo(w,h/2);
+  ctx.stroke();
+  ctx.fillStyle=cs.getPropertyValue("--muted"); ctx.font="11px 'JetBrains Mono',monospace";
+  for(var i=0;i<=4;i++){ ctx.fillText((i*WIN/4).toFixed(1)+"s", 4+i*w/4, h-6); }
+}
+function plot(ctx,w,h,fn,color,width,dash){
+  var mid=h/2, amp=h*0.40;
+  ctx.strokeStyle=color; ctx.lineWidth=width; ctx.setLineDash(dash||[]);
+  ctx.beginPath();
+  for(var px=0;px<=w;px+=1.5){
+    var t=px/w*WIN;
+    var y=mid - fn(t)*amp;
+    if(px===0)ctx.moveTo(px,y); else ctx.lineTo(px,y);
+  }
+  ctx.stroke(); ctx.setLineDash([]);
+}
+function draw(now){
+  var s=state();
+  var cs=getComputedStyle(document.documentElement);
+  var cBlue=cs.getPropertyValue("--blue").trim(), cAmb=cs.getPropertyValue("--amber").trim(),
+      cTeal=cs.getPropertyValue("--teal").trim(), cRed=cs.getPropertyValue("--red").trim();
+  var A=1, f1=s.f1, f2=s.f2;
+  // source panel
+  var a=fit(cvS); grid(a.ctx,a.w,a.h);
+  if($("cSrc").checked){
+    plot(a.ctx,a.w,a.h,function(t){return A*Math.cos(2*Math.PI*f1*(t+tOff))},cBlue,2);
+    plot(a.ctx,a.w,a.h,function(t){return A*Math.cos(2*Math.PI*f2*(t+tOff))},cAmb,2);
+  }
+  // sum panel
+  var b=fit(cvM); grid(b.ctx,b.w,b.h);
+  if($("cEnv").checked){
+    var env=function(t){return 2*A*Math.cos(Math.PI*(f1-f2)*(t+tOff))};
+    plot(b.ctx,b.w,b.h,function(t){return env(t)/2},"rgba(220,38,38,.75)",1.6,[6,4]);
+    plot(b.ctx,b.w,b.h,function(t){return -env(t)/2},"rgba(220,38,38,.75)",1.6,[6,4]);
+  }
+  plot(b.ctx,b.w,b.h,function(t){
+    return (A*Math.cos(2*Math.PI*f1*(t+tOff))+A*Math.cos(2*Math.PI*f2*(t+tOff)))/2;
+  },cTeal,2.6);
+  // loudness meter (visual sim): intensity ∝ cos^2(pi * diff * t)
+  var diff=f1-f2;
+  var loud=Math.pow(Math.cos(Math.PI*diff*tOff),2);
+  $("meterFill").style.width=(loud*100).toFixed(0)+"%";
+  $("meterPct").textContent=(loud*100).toFixed(0)+"%";
+}
+function loop(ts){
+  if(lastTs===null)lastTs=ts;
+  var dt=(ts-lastTs)/1000; lastTs=ts;
+  if(playing){ tOff+=dt*state().spd; draw(ts); }
+  requestAnimationFrame(loop);
+}
+window.addEventListener("resize",function(){draw(0)});
+refresh(); draw(0); requestAnimationFrame(loop);
+
+/* ---------- audio ---------- */
+var AC=null, cur=null; // cur={type, nodes:[], gain, startAt, diff}
+function ac(){
+  if(!AC) AC=new (window.AudioContext||window.webkitAudioContext)();
+  if(AC.state==="suspended")AC.resume();
+  return AC;
+}
+function stopAudio(){
+  if(cur){ cur.nodes.forEach(function(n){try{n.stop()}catch(e){} try{n.disconnect()}catch(e){}}); cur=null; }
+  ["btnA1","btnA2","btnAB"].forEach(function(id){$(id).classList.remove("on")});
+  $("audioStatus").textContent="";
+  $("meterAudio").style.width="0%"; $("beatCount").textContent="—";
+  if(audioRaf)cancelAnimationFrame(audioRaf); audioRaf=null;
+}
+function playTone(type){
+  if(cur && cur.type===type){ stopAudio(); return; }
+  stopAudio();
+  var ctx=ac();
+  var base=parseFloat($("sBase").value), delta=parseFloat($("sDelta").value);
+  var vol=parseFloat($("sVol").value)/100*0.22;
+  var g=ctx.createGain(); g.gain.value=vol; g.connect(ctx.destination);
+  var nodes=[];
+  function osc(f){var o=ctx.createOscillator();o.type="sine";o.frequency.value=f;o.connect(g);o.start();nodes.push(o);return o;}
+  if(type==="a1")osc(base);
+  if(type==="a2")osc(base+delta);
+  if(type==="ab"){osc(base);osc(base+delta);}
+  cur={type:type,nodes:nodes,gain:g,startAt:ctx.currentTime,diff:(type==="ab"?delta:0)};
+  var map={a1:"btnA1",a2:"btnA2",ab:"btnAB"}; $(map[type]).classList.add("on");
+  $("audioStatus").textContent= type==="a1"? "正在播放 f₁ = "+base+" Hz（單音，音量穩定）"
+    : type==="a2"? "正在播放 f₂ = "+(base+delta)+" Hz（單音，音量穩定）"
+    : "正在播放疊加：拍頻 "+fmt(delta)+" 次／秒，仔細數音量起伏";
+  audioMeterLoop();
+}
+var audioRaf=null;
+function audioMeterLoop(){
+  if(!cur)return;
+  var el=AC.currentTime-cur.startAt;
+  if(cur.diff>0.01){
+    var loud=Math.pow(Math.cos(Math.PI*cur.diff*el),2);
+    $("meterAudio").style.width=(loud*100).toFixed(0)+"%";
+    $("beatCount").textContent="已起伏 "+Math.floor(el*cur.diff)+" 次";
+  }else if(cur.type==="ab"){
+    $("meterAudio").style.width="100%"; $("beatCount").textContent="無起伏（同頻）";
+  }else{
+    $("meterAudio").style.width="100%"; $("beatCount").textContent="單音恆定";
+  }
+  audioRaf=requestAnimationFrame(audioMeterLoop);
+}
+$("btnA1").addEventListener("click",function(){playTone("a1")});
+$("btnA2").addEventListener("click",function(){playTone("a2")});
+$("btnAB").addEventListener("click",function(){playTone("ab")});
+$("btnStop").addEventListener("click",stopAudio);
+function refreshAudio(){
+  var base=parseFloat($("sBase").value), delta=parseFloat($("sDelta").value);
+  $("vBase").textContent=base+" Hz";
+  $("vDelta").textContent=fmt(delta)+" Hz";
+  $("vVol").textContent=$("sVol").value+"%";
+  $("lblA1").textContent=base; $("lblA2").textContent=fmt(base+delta,1);
+  if(cur){ // live-update frequencies / volume while playing
+    var f=[base, base+delta];
+    cur.nodes.forEach(function(o,i){o.frequency.setTargetAtTime(f[cur.type==="a1"?0:(cur.type==="a2"?1:i)], AC.currentTime, 0.03);});
+    cur.gain.gain.setTargetAtTime(parseFloat($("sVol").value)/100*0.22, AC.currentTime, 0.03);
+    if(cur.type==="ab"){cur.diff=delta; cur.startAt=AC.currentTime;}
+  }
+}
+["sBase","sDelta","sVol"].forEach(function(id){$(id).addEventListener("input",refreshAudio)});
+refreshAudio();
+})();
+</script>
+</body>
+</html>
