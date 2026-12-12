@@ -58,6 +58,40 @@
   }
   #gesture-chip.fire { background: rgba(190,60,10,.75); border-color: #ffb37a; }
   #gesture-chip.shield { background: rgba(8,110,140,.78); border-color: #8ff3ff; }
+  #gesture-chip.bow { background: rgba(46,110,52,.82); border-color: #a8e063; }
+  #gesture-chip.storm { background: rgba(36,58,158,.85); border-color: #9be8ff; }
+  #storm-progress {
+    margin: 6px auto 0; width: 190px; max-width: 44vw; height: 10px; border-radius: 99px;
+    background: rgba(16,24,48,.55); border: 1px solid rgba(155,232,255,.55);
+    overflow: hidden; opacity: 0; transition: opacity .15s;
+  }
+  #storm-progress.show { opacity: 1; }
+  #storm-progress-fill {
+    height: 100%; width: 0%; border-radius: 99px;
+    background: linear-gradient(90deg, #4d7cff, #9be8ff, #fff);
+  }
+  /* ---------- crosshair ---------- */
+  #crosshair {
+    position: fixed; left: 50%; top: 46%; z-index: 11; width: 54px; height: 54px;
+    transform: translate(-50%,-50%); pointer-events: none; opacity: 0;
+    transition: opacity .18s; filter: drop-shadow(0 1px 4px rgba(10,20,50,.7));
+  }
+  #crosshair.show { opacity: 1; }
+  #crosshair .ring {
+    position: absolute; inset: 6px; border: 2px solid rgba(168,224,99,.95); border-radius: 50%;
+    box-shadow: inset 0 0 0 1px rgba(10,30,10,.35);
+  }
+  #crosshair .dot {
+    position: absolute; left: 50%; top: 50%; width: 5px; height: 5px; border-radius: 50%;
+    background: #eaffd0; transform: translate(-50%,-50%);
+  }
+  #crosshair .tick { position: absolute; background: rgba(168,224,99,.95); border-radius: 2px; }
+  #crosshair .tick.n { left: 50%; top: 0; width: 2px; height: 11px; transform: translateX(-50%); }
+  #crosshair .tick.s { left: 50%; bottom: 0; width: 2px; height: 11px; transform: translateX(-50%); }
+  #crosshair .tick.w { top: 50%; left: 0; height: 2px; width: 11px; transform: translateY(-50%); }
+  #crosshair .tick.e { top: 50%; right: 0; height: 2px; width: 11px; transform: translateY(-50%); }
+  #crosshair.locked .ring { border-color: #ffb35c; }
+  #crosshair.locked .tick { background: #ffb35c; }
 
   #hud-right { text-align: right; }
   #score { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.1;
@@ -95,6 +129,12 @@
     background: #7787ad; margin-right: 6px; vertical-align: 1px; }
   #pip-status.tracking .dot { background: #3fe08a; box-shadow: 0 0 8px #3fe08a; }
   #pip-status.searching .dot { background: #ffc44d; box-shadow: 0 0 8px #ffc44d; }
+  #pip-legend {
+    display: flex; justify-content: space-between; gap: 2px; padding: 4px 8px 6px;
+    background: rgba(10,16,36,.92); font-size: 10.5px; color: #dbe7ff; letter-spacing: .04em;
+  }
+  #pip-legend span { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
+  #pip-legend i { width: 8px; height: 8px; border-radius: 99px; display: inline-block; }
 
   /* ---------- action buttons ---------- */
   #actions {
@@ -112,6 +152,11 @@
   #btn-fire { background: radial-gradient(circle at 35% 30%, #ffb35c, #f06414 62%, #c23c05); }
   #btn-shield { background: radial-gradient(circle at 35% 30%, #7fe7ff, #1599c4 62%, #0b6a94); width: 66px; height: 66px; font-size: 16px; }
   #btn-storm { background: radial-gradient(circle at 35% 30%, #a8c8ff, #3d5fe0 62%, #243a9e); width: 62px; height: 62px; font-size: 16px; }
+  #btn-arrow {
+    position: absolute; right: 2px; bottom: 94px;
+    background: radial-gradient(circle at 35% 30%, #cdeea4, #5da83e 62%, #35701f);
+    width: 62px; height: 62px; font-size: 16px;
+  }
   #btn-storm:disabled { opacity: .45; }
   .action-btn.pressed { transform: scale(.92); filter: brightness(1.25); }
   .action-btn:disabled { opacity: .45; }
@@ -201,7 +246,11 @@
     #shield-meter { width: 84px; }
     .meter-label { font-size: 10px; }
     .hud-plate { padding: 6px 8px; border-radius: 12px; }
-    #gesture-chip { min-width: 0; font-size: 12px; padding: 3px 9px; white-space: nowrap; }
+    #gesture-chip { min-width: 0; font-size: 11.5px; padding: 3px 9px; white-space: normal; line-height: 1.45; }
+    #pip-legend { font-size: 10px; padding: 3px 6px 5px; }
+    #pip-legend .lg-full { display: none; }
+    #btn-arrow { width: 56px; height: 56px; font-size: 14px; bottom: 82px; }
+    #crosshair { width: 44px; height: 44px; }
     .small-btn { font-size: 11.5px; padding: 5px 8px; white-space: nowrap; min-height: 32px; }
     #hud-buttons { gap: 4px; }
     .action-btn { width: 68px; height: 68px; font-size: 17px; }
@@ -234,6 +283,7 @@
     <div id="wave-label">石塔守衛</div>
     <div id="enemies-left">史萊姆與哥布林正逼近石塔</div>
     <div><span id="gesture-chip">準備中</span></div>
+    <div id="storm-progress"><div id="storm-progress-fill"></div></div>
   </div>
   <div id="hud-right">
     <div id="score-label">分數</div>
@@ -245,10 +295,12 @@
   </div>
 </div>
 
+<div id="crosshair"><span class="ring"></span><span class="tick n"></span><span class="tick s"></span><span class="tick w"></span><span class="tick e"></span><span class="dot"></span></div>
+
 <div id="pip">
   <div id="pip-view">
     <video id="cam-video" playsinline muted></video>
-    <canvas id="cam-overlay" width="320" height="240"></canvas>
+    <canvas id="cam-overlay" width="480" height="360"></canvas>
     <div id="pip-empty">
       <svg viewBox="0 0 24 24" fill="none" stroke="#c9d8ff" stroke-width="1.6" stroke-linecap="round">
         <path d="M7 11.5V6a1.5 1.5 0 0 1 3 0v4.5V4.8a1.5 1.5 0 0 1 3 0v5.7V5.6a1.5 1.5 0 0 1 3 0v6.2c0 4.4-2.6 7.2-6 7.2-2.9 0-4.3-1.2-5.9-4.1L3 12.6c-.5-.9-.1-1.9.8-2.2.7-.3 1.5.1 1.9.8L7 13.2"/>
@@ -257,12 +309,20 @@
     </div>
   </div>
   <div id="pip-status"><span class="dot"></span><span id="pip-status-text">鏡頭未開啟，可用滑鼠／觸控玩</span></div>
+  <div id="pip-legend">
+    <span><i style="background:#ffd93d"></i>拇<span class="lg-full">指</span></span>
+    <span><i style="background:#ff6b9d"></i>食<span class="lg-full">指</span></span>
+    <span><i style="background:#4fe08a"></i>中<span class="lg-full">指</span></span>
+    <span><i style="background:#54d8f5"></i>無<span class="lg-full">名指</span></span>
+    <span><i style="background:#b388ff"></i>小<span class="lg-full">指</span></span>
+  </div>
 </div>
 
 <div id="actions">
   <button class="action-btn" id="btn-storm" type="button">閃電<small>雙手／E</small></button>
   <button class="action-btn" id="btn-shield" type="button">護盾<small>按住</small></button>
   <button class="action-btn" id="btn-fire" type="button">火球<small>按住蓄力</small></button>
+  <button class="action-btn" id="btn-arrow" type="button">弓箭<small>彈指／右鍵</small></button>
 </div>
 
 <div id="banner"><span id="banner-main">第一波</span><span id="banner-sub"></span></div>
@@ -274,13 +334,16 @@
     <p class="sub">手 勢 魔 法</p>
     <p class="story">史萊姆與哥布林從草原另一端湧來。你就是法師本人——伸出手，魔法陣在掌心亮起，把牠們擋在村莊外！</p>
     <div class="gestures">
-      <div class="gesture fire"><div class="g-name">蓄力</div><div class="g-how">手掌張開向上<br>火球越聚越大</div></div>
-      <div class="gesture move"><div class="g-name">丟火球</div><div class="g-how">向前推或握拳<br>命中大爆炸</div></div>
-      <div class="gesture shield"><div class="g-name">閃電風暴</div><div class="g-how">雙手張開／畫圈<br>藍色魔法陣落雷</div></div>
+      <div class="gesture fire"><div class="g-name">蓄力丟火球</div><div class="g-how">手掌張開蓄力<br>向前推或握拳丟出<br>推越用力飛越遠</div></div>
+      <div class="gesture move"><div class="g-name">彈指射箭</div><div class="g-how">拇指壓住中指<br>快速彈開射箭<br>箭可穿透敵人</div></div>
+      <div class="gesture move"><div class="g-name">舉弓瞄準</div><div class="g-how">左手張開停留舉弓<br>右手彈指放箭<br>單手捏合拉弓放開射</div></div>
+      <div class="gesture shield"><div class="g-name">閃電風暴</div><div class="g-how">雙手張開停留蓄勢<br>進度滿落雷<br>或單手畫圈</div></div>
+      <div class="gesture shield"><div class="g-name">護盾</div><div class="g-how">按住護盾鈕<br>或 Shift／右鍵按住<br>格擋石頭與撲擊</div></div>
+      <div class="gesture fire"><div class="g-name">半握不誤觸</div><div class="g-how">手指半握只是預備<br>握緊才丟火球<br>畫面會顯示手勢名稱</div></div>
     </div>
     <button class="big-btn primary" id="btn-start-cam" type="button">開啟鏡頭，用手勢玩</button>
     <button class="big-btn ghost" id="btn-start-mouse" type="button">不用鏡頭，滑鼠／觸控玩</button>
-    <p class="fine">滑鼠／觸控：移動游標瞄準、按住蓄力、放開丟火球、雙擊或按 E 放閃電風暴、右鍵或 Shift 護盾。<br>鏡頭影像只在本機處理，不會上傳。</p>
+    <p class="fine">滑鼠／觸控：移動游標瞄準、左鍵按住蓄力放開丟火球、右鍵輕點或空白鍵輕點射箭（右鍵按住護盾、空白鍵按住蓄力）、雙擊或按 E 放閃電風暴、Shift 護盾。<br>鏡頭影像只在本機處理，不會上傳。</p>
   </div>
 </div>
 
@@ -294,7 +357,7 @@
       <div><div class="num" id="final-kills">0</div><div class="lab">擊退敵人</div></div>
     </div>
     <button class="big-btn primary" id="btn-again" type="button">再守一次</button>
-    <p class="fine" id="over-tip">小訣竅：火球蓄滿再丟，爆炸範圍最大；敵人成群時用雙手閃電風暴清場。</p>
+    <p class="fine" id="over-tip">小訣竅：火球蓄滿再丟、推大力飛得遠；敵人排成一線時彈指射箭可穿透多隻；成群時雙手張開停留放閃電風暴清場。</p>
   </div>
 </div>
 
@@ -390,6 +453,14 @@ var AudioSys = {
     this.tone(130, 34, 0.6 + charge * 0.3, 'sine', 0.34 + charge * 0.2);
   },
   zap: function () { this.noise(0.16, 4200, 900, 0.13); this.tone(1400, 300, 0.12, 'square', 0.04); },
+  snap: function () { this.noise(0.07, 5200, 2400, 0.22); this.tone(1900, 900, 0.07, 'square', 0.05); },
+  bowShoot: function (power) {
+    this.snap();
+    this.noise(0.22, 2600, 700, 0.1 + power * 0.1);
+    this.tone(340 + power * 220, 120, 0.18, 'triangle', 0.09);
+  },
+  bowDraw: function () { this.noise(0.3, 500, 1100, 0.045); },
+  arrowHit: function () { this.noise(0.1, 1800, 500, 0.14); this.tone(620, 300, 0.09, 'square', 0.06); },
   thunder: function () {
     this.noise(1.5, 420, 60, 0.32);
     this.tone(74, 40, 1.3, 'sine', 0.3);
@@ -1572,8 +1643,11 @@ function updateParticles(dt) {
 }
 
 var fireballs = [];
-function spawnFireball(from, target, charge) {
+function spawnFireball(from, target, charge, pushPower) {
   charge = charge == null ? 0.25 : charge;
+  // push force grades the throw: a soft push lobs the fireball a short way
+  // (it bursts mid-field), a hard shove sends it deep into the enemy line.
+  var power = pushPower == null ? 1 : clamp(pushPower, 0.08, 1);
   var g = new THREE.Group();
   var r = 0.24 + charge * 0.62;
   var core = new THREE.Mesh(new THREE.SphereGeometry(r, 20, 14),
@@ -1583,10 +1657,13 @@ function spawnFireball(from, target, charge) {
   g.position.copy(from);
   scene.add(g);
   var dir = target.clone().sub(from).normalize();
+  var speed = 15 + power * 17 + charge * 4;
+  var range = 11 + power * 30; // soft push ~13 units, full shove ~41
   fireballs.push({
-    group: g, core: core, vel: dir.multiplyScalar(25 + charge * 5),
-    target: target, life: 2.8, trailT: 0, charge: charge,
-    dmg: 1 + Math.round(charge * 3), aoe: 1.9 + charge * 3.4
+    group: g, core: core, vel: dir.multiplyScalar(speed),
+    target: target, life: range / speed, trailT: 0, charge: charge,
+    dmg: 1 + Math.round(charge * 3), aoe: 1.9 + charge * 3.4,
+    power: power, travelled: 0, range: range
   });
 }
 function explodeFireball(pos, charge, dmg, aoe) {
@@ -1622,6 +1699,221 @@ function spawnRock(from, to) {
   rocks.push({ mesh: rock, vel: vel, spin: rand(4, 9) });
 }
 
+/* ================= bow & arrows (snap shot) ================= */
+// Bow is built in its local XY plane, limbs vertical, +Z toward the target,
+// string pulled toward -Z (the archer) as draw power builds.
+var bowGroup = new THREE.Group();
+var bowStringTop, bowStringBot, nockedArrow;
+var BOW_TIP_Y = 1.12, BOW_TIP_Z = 0.06;
+function makeArrowMesh(scale) {
+  var arrow = new THREE.Group();
+  var shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 1.5, 8), mat(0x9a6b3a, 0.8));
+  shaft.rotation.x = Math.PI / 2;
+  arrow.add(shaft);
+  var tip = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.34, 10),
+    new THREE.MeshStandardMaterial({ color: 0xdfe6ee, metalness: 0.85, roughness: 0.3, emissive: 0x8fb8d8, emissiveIntensity: 0.35 }));
+  tip.rotation.x = Math.PI / 2;
+  tip.position.z = 0.9;
+  arrow.add(tip);
+  var fletchMat = new THREE.MeshStandardMaterial({ color: 0xe03a2f, roughness: 0.7, side: THREE.DoubleSide });
+  for (var f = 0; f < 3; f++) {
+    var fin = new THREE.Mesh(new THREE.PlaneGeometry(0.02, 0.34), fletchMat);
+    fin.position.z = -0.58;
+    fin.rotation.z = (f / 3) * Math.PI * 2;
+    var holder = new THREE.Group();
+    fin.position.y = 0.13;
+    holder.add(fin);
+    holder.rotation.z = (f / 3) * Math.PI * 2;
+    arrow.add(holder);
+  }
+  var glow = glowSprite('rgba(168,224,99,.8)', 0.85);
+  glow.position.z = 0.55;
+  arrow.add(glow);
+  if (scale) arrow.scale.setScalar(scale);
+  return arrow;
+}
+(function buildBow() {
+  var limbMat = mat(0x7a4a22, 0.75);
+  var limbDark = mat(0x5d3a1a, 0.8);
+  var goldMat = mat(0xf2c14e, 0.35, 0.75);
+  var curve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(0, BOW_TIP_Y, BOW_TIP_Z),
+    new THREE.Vector3(0, 0.78, 0.24),
+    new THREE.Vector3(0, 0.38, 0.13),
+    new THREE.Vector3(0, 0, 0),
+    new THREE.Vector3(0, -0.38, 0.13),
+    new THREE.Vector3(0, -0.78, 0.24),
+    new THREE.Vector3(0, -BOW_TIP_Y, BOW_TIP_Z)
+  ]);
+  var limb = new THREE.Mesh(new THREE.TubeGeometry(curve, 36, 0.055, 10), limbMat);
+  limb.castShadow = true;
+  bowGroup.add(limb);
+  [BOW_TIP_Y, -BOW_TIP_Y].forEach(function (ty) {
+    var cap = new THREE.Mesh(new THREE.SphereGeometry(0.085, 10, 8), goldMat);
+    cap.position.set(0, ty, BOW_TIP_Z);
+    bowGroup.add(cap);
+  });
+  var grip = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.42, 12), limbDark);
+  bowGroup.add(grip);
+  var wrap = new THREE.Mesh(new THREE.TorusGeometry(0.09, 0.028, 8, 16), goldMat);
+  wrap.rotation.x = Math.PI / 2; wrap.position.y = 0.16;
+  bowGroup.add(wrap);
+  var wrap2 = wrap.clone(); wrap2.position.y = -0.16;
+  bowGroup.add(wrap2);
+  var gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.11),
+    new THREE.MeshStandardMaterial({ color: 0xa8e063, emissive: 0x4da33b, emissiveIntensity: 1.6, roughness: 0.25 }));
+  gem.position.set(0, 0.3, 0.14);
+  bowGroup.add(gem);
+  var stringMat = new THREE.MeshBasicMaterial({ color: 0xf5f0dc });
+  bowStringTop = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 1, 6), stringMat);
+  bowStringBot = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 1, 6), stringMat);
+  bowGroup.add(bowStringTop);
+  bowGroup.add(bowStringBot);
+  nockedArrow = makeArrowMesh(1);
+  bowGroup.add(nockedArrow);
+  bowGroup.visible = false;
+  bowGroup.position.set(-1.1, 1.6, 2.3);
+  scene.add(bowGroup);
+})();
+var _segA = new THREE.Vector3(), _segB = new THREE.Vector3(), _segMid = new THREE.Vector3();
+function setStringSegment(mesh, ax, ay, az, bx, by, bz) {
+  _segA.set(ax, ay, az); _segB.set(bx, by, bz);
+  _segMid.copy(_segA).lerp(_segB, 0.5);
+  mesh.position.copy(_segMid);
+  mesh.scale.set(1, _segA.distanceTo(_segB), 1);
+  mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), _segB.sub(_segA).normalize());
+}
+function poseBow(draw, showArrow) {
+  var pullZ = BOW_TIP_Z - draw * 0.62;
+  setStringSegment(bowStringTop, 0, BOW_TIP_Y, BOW_TIP_Z, 0, 0, pullZ);
+  setStringSegment(bowStringBot, 0, -BOW_TIP_Y, BOW_TIP_Z, 0, 0, pullZ);
+  nockedArrow.visible = !!showArrow;
+  nockedArrow.position.set(0, 0, pullZ + 0.72);
+}
+
+var arrows = [];
+var arrowRaycaster = new THREE.Raycaster();
+function crosshairScreenPos() {
+  // Where the aim point sits on screen: exact pointer in mouse mode,
+  // otherwise the aiming hand (left hand while it holds the bow).
+  if (input.mode === 'mouse' && input.pointerX != null && game.state === 'playing') {
+    return { x: input.pointerX, y: input.pointerY };
+  }
+  var t = (game.bowMode === 'left') ? handCtrl.lTarget : handCtrl.rTarget;
+  return {
+    x: clamp(0.5 + t.x * 0.165, 0.04, 0.96) * window.innerWidth,
+    y: clamp((3.05 - t.y) / 2.75, 0.05, 0.95) * window.innerHeight
+  };
+}
+function aimTargetFromCrosshair() {
+  var p = crosshairScreenPos();
+  var ndc = new THREE.Vector2((p.x / window.innerWidth) * 2 - 1, -(p.y / window.innerHeight) * 2 + 1);
+  arrowRaycaster.setFromCamera(ndc, camera);
+  var origin = arrowRaycaster.ray.origin, dir = arrowRaycaster.ray.direction;
+  // gentle magnetism: an enemy close to the crosshair line becomes the mark
+  var best = null, bestScore = Infinity;
+  enemies.forEach(function (e) {
+    if (e.dead) return;
+    var c = e.group.position.clone();
+    c.y = e.type === 'goblin' ? 1.35 * e.scale : 0.65 * e.scale;
+    var toC = c.clone().sub(origin);
+    var along = toC.dot(dir);
+    if (along < 2) return;
+    var perp = toC.clone().addScaledVector(dir, -along).length();
+    if (perp < 1.7 + e.radius) {
+      var score = perp + along * 0.012;
+      if (score < bestScore) { bestScore = score; best = c; }
+    }
+  });
+  if (best) return { target: best, locked: true };
+  return { target: origin.clone().addScaledVector(dir, 42), locked: false };
+}
+function shootArrow(power, fromSnap) {
+  if (game.state !== 'playing' || game.arrowCd > 0) return false;
+  power = clamp(power == null ? 0.7 : power, 0.25, 1);
+  game.arrowCd = 0.38;
+  game.bowFlashT = Math.max(game.bowFlashT, 0.55);
+  game.bowDraw = 0.12;
+  var aim = aimTargetFromCrosshair();
+  var from = bowGroup.visible
+    ? bowGroup.position.clone()
+    : new THREE.Vector3(handCtrl.rTarget.x - 0.4, handCtrl.rTarget.y + 0.55, 2.3);
+  var dir = aim.target.clone().sub(from).normalize();
+  var mesh = makeArrowMesh(1.15);
+  mesh.position.copy(from).addScaledVector(dir, 0.6);
+  mesh.lookAt(mesh.position.clone().add(dir));
+  scene.add(mesh);
+  arrows.push({
+    mesh: mesh, vel: dir.multiplyScalar(34 + power * 22),
+    life: 1.9, power: power, dmg: power > 0.82 ? 3 : 2,
+    hitSet: [], pierce: 0, trailT: 0, prev: mesh.position.clone()
+  });
+  handCtrl.thrust = Math.max(handCtrl.thrust, 0.55);
+  burst(from, 0xa8e063, 8, 1.8, 0.32, 0.75, 0.5);
+  AudioSys.bowShoot(power);
+  if (fromSnap) game.snapFlashT = 0.7;
+  return true;
+}
+function segmentPointDist(a, b, p) {
+  var ab = b.clone().sub(a);
+  var t = ab.lengthSq() > 0 ? clamp(p.clone().sub(a).dot(ab) / ab.lengthSq(), 0, 1) : 0;
+  return a.clone().addScaledVector(ab, t).distanceTo(p);
+}
+function updateArrows(dt) {
+  for (var i = arrows.length - 1; i >= 0; i--) {
+    var a = arrows[i];
+    a.life -= dt;
+    a.prev.copy(a.mesh.position);
+    a.vel.y -= 2.1 * dt; // slight drop over distance
+    a.mesh.position.addScaledVector(a.vel, dt);
+    a.mesh.lookAt(a.mesh.position.clone().add(a.vel));
+    a.trailT -= dt;
+    if (a.trailT <= 0) {
+      a.trailT = 0.018;
+      burst(a.mesh.position, 0xcdeea4, 1, 0.35, 0.3, 0.65, 0.5);
+    }
+    // piercing: the arrow keeps flying through every enemy on its line,
+    // each enemy struck only once per arrow.
+    enemies.slice().forEach(function (e) {
+      if (e.dead || a.hitSet.indexOf(e) >= 0) return;
+      var c = e.group.position.clone();
+      c.y = e.type === 'goblin' ? 1.35 * e.scale : 0.65 * e.scale;
+      if (segmentPointDist(a.prev, a.mesh.position, c) < e.radius + 0.42) {
+        a.hitSet.push(e);
+        a.pierce++;
+        var kb = a.vel.clone(); kb.y = 0; kb.normalize();
+        damageEnemy(e, a.dmg, a.mesh.position.clone().sub(kb));
+        burst(c, 0xa8e063, 14, 3.6, 0.45, 0.9);
+        AudioSys.arrowHit();
+        if (a.pierce >= 2) {
+          scorePop(c.clone().setY(c.y + 0.6), '穿透 x' + a.pierce + '！', '#cdeea4');
+          game.score += 50 * (a.pierce - 1);
+          renderScore();
+        }
+      }
+    });
+    // arrows can also knock a goblin rock out of the air
+    for (var k = rocks.length - 1; k >= 0; k--) {
+      if (segmentPointDist(a.prev, a.mesh.position, rocks[k].mesh.position) < 0.62) {
+        burst(rocks[k].mesh.position, 0xbfc6cf, 14, 3.8, 0.45, 0.85);
+        scorePop(rocks[k].mesh.position.clone(), '擊落石頭 +25', '#cdeea4');
+        game.score += 25;
+        renderScore();
+        scene.remove(rocks[k].mesh);
+        rocks.splice(k, 1);
+        AudioSys.arrowHit();
+      }
+    }
+    if (a.life <= 0 || a.mesh.position.z < -46 || a.mesh.position.y < 0.12 || Math.abs(a.mesh.position.x) > 30) {
+      if (a.mesh.position.y < 0.35 && a.mesh.position.z > -46) {
+        burst(a.mesh.position.clone().setY(0.25), 0xc2a06b, 7, 2, 0.4, 0.7);
+      }
+      scene.remove(a.mesh);
+      arrows.splice(i, 1);
+    }
+  }
+}
+
 /* ================= game state ================= */
 var ARENA = { x: 8.2, zMin: -3.2, zMax: 5.2 };
 var game = {
@@ -1632,6 +1924,9 @@ var game = {
   fireCd: 0, invuln: 0, shake: 0,
   charging: false, charge: 0, chargeGrace: 0,
   stormCd: 0, stormCastT: 0, stormStrikes: 0, stormStrikeTimer: 0,
+  stormHold: 0, stormLatch: false,
+  bowMode: null, bowDraw: 0, bowFlashT: 0, arrowCd: 0, snapFlashT: 0,
+  leftOpenTime: 0, pinchDrawTime: 0,
   toSpawn: 0, spawnTimer: 0, waveState: 'idle', waveTimer: 0,
   wizTarget: new THREE.Vector3(0, 0, 3.4),
   wizVel: new THREE.Vector3(),
@@ -1715,8 +2010,8 @@ function startWave(n) {
   game.spawnTimer = 0.4;
   game.waveState = 'spawning';
   $('wave-label').textContent = waveName(n);
-  var sub = n === 1 ? '史萊姆來了，張開手掌蓄力，向前推丟火球！'
-    : n === 2 ? '哥布林出現，會丟石頭——按住護盾格擋！'
+  var sub = n === 1 ? '史萊姆來了，張開手掌蓄力推火球，或彈指射箭！'
+    : n === 2 ? '哥布林出現，會丟石頭——護盾格擋，或射箭擊落石頭！'
     : n % 3 === 0 ? '守住這一波，回復一顆愛心' : '敵人越來越多了';
   showBanner(waveName(n), sub);
   AudioSys.horn();
@@ -1818,7 +2113,10 @@ var input = {
   mode: 'mouse', // mouse | hand
   pointerActive: false,
   pointerDownAt: 0, pointerDownPos: null, pointerHeld: false,
+  pointerX: null, pointerY: null,
   fireHeld: false, shieldHeld: false,
+  fireDelayUntil: 0, shieldDelayUntil: 0,
+  arrowQueued: false,
   keys: {}
 };
 function pointerToHand(cx, cy) {
@@ -1828,14 +2126,24 @@ function pointerToHand(cx, cy) {
   handCtrl.rTarget.y = clamp(lerp(3.05, 0.3, ny), 0.25, 3.15);
 }
 stage.addEventListener('pointermove', function (e) {
+  input.pointerX = e.clientX;
+  input.pointerY = e.clientY;
   if (input.mode === 'hand' && hand.tracking) return;
   pointerToHand(e.clientX, e.clientY);
 });
 stage.addEventListener('pointerdown', function (e) {
   AudioSys.ensure();
   if (game.state !== 'playing') return;
+  input.pointerX = e.clientX;
+  input.pointerY = e.clientY;
   pointerToHand(e.clientX, e.clientY);
-  if (e.button === 2) { input.shieldHeld = true; return; }
+  if (e.button === 2) {
+    // right-click tap = shoot an arrow; keep holding = shield
+    input.arrowQueued = true;
+    input.shieldHeld = true;
+    input.shieldDelayUntil = performance.now() + 240;
+    return;
+  }
   input.pointerDownAt = performance.now();
   input.pointerHeld = true; // hold = charge, release = throw
 });
@@ -1851,8 +2159,17 @@ stage.addEventListener('contextmenu', function (e) { e.preventDefault(); });
 
 window.addEventListener('keydown', function (e) {
   input.keys[e.key.toLowerCase()] = true;
-  if (e.key === ' ') { e.preventDefault(); AudioSys.ensure(); input.fireHeld = true; }
-  if (e.key === 'Shift') input.shieldHeld = true;
+  if (e.key === ' ') {
+    e.preventDefault();
+    AudioSys.ensure();
+    if (!e.repeat) {
+      // space tap = shoot an arrow; keep holding = charge a fireball
+      input.arrowQueued = true;
+      input.fireDelayUntil = performance.now() + 280;
+    }
+    input.fireHeld = true;
+  }
+  if (e.key === 'Shift') { input.shieldHeld = true; input.shieldDelayUntil = 0; }
   if (e.key.toLowerCase() === 'e' && !e.repeat) { AudioSys.ensure(); castStorm(); }
 });
 window.addEventListener('keyup', function (e) {
@@ -1877,16 +2194,30 @@ var btnFireHeld = false, btnShieldHeld = false;
 bindHoldButton($('btn-fire'), function () { btnFireHeld = true; }, function () { btnFireHeld = false; });
 bindHoldButton($('btn-shield'), function () { btnShieldHeld = true; }, function () { btnShieldHeld = false; });
 $('btn-storm').addEventListener('click', function () { AudioSys.ensure(); castStorm(); });
+$('btn-arrow').addEventListener('click', function () { AudioSys.ensure(); input.arrowQueued = true; });
 
 /* ================= hand tracking (MediaPipe) ================= */
 var hand = {
   enabled: false, loading: false, tracking: false,
-  gesture: 'none', // none | move | fist | palm (primary hand)
+  gesture: 'none', // primary (right) hand gesture, see GESTURE_NAMES
+  leftGesture: 'none', rightGesture: 'none',
   palmX: 0.5, palmY: 0.5, stillTime: 0, lastSeen: 0,
   twoHandsOpen: false, twoHandsTime: 0, handCount: 0,
-  pushThrow: false, circleThrow: false,
+  pushThrow: false, pushPower: 0, circleThrow: false,
+  snapEvent: null,       // {side, power, t} consumed by updateInputActions
+  pinchReleaseEvent: null,
+  pinching: false,
   stream: null, handsObj: null, rafId: 0, sending: false
 };
+var GESTURE_NAMES = {
+  none: '未偵測到手', move: '移動瞄準', palm: '張開手掌', fist: '握拳',
+  half: '半握', pinch: '捏合', snapReady: '彈指預備', snap: '彈指！',
+  point: '指向'
+};
+// per-finger skeleton colours, thumb -> pinky (matches the PiP legend)
+var FINGER_COLORS = ['#ffd93d', '#ff6b9d', '#4fe08a', '#54d8f5', '#b388ff'];
+var FINGER_LABELS = ['拇', '食', '中', '無', '小'];
+var FINGER_JOINTS = [[1,2,3,4], [5,6,7,8], [9,10,11,12], [13,14,15,16], [17,18,19,20]];
 var HAND_CONNECTIONS = [
   [0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],
   [9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]
@@ -1905,40 +2236,216 @@ function loadScript(src) {
     document.head.appendChild(s);
   });
 }
-function classifyGesture(lm) {
-  function d(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
-  var wrist = lm[0], ext = 0;
-  [[8,6],[12,10],[16,14],[20,18]].forEach(function (f) {
-    if (d(lm[f[0]], wrist) > d(lm[f[1]], wrist) * 1.1) ext++;
-  });
-  if (d(lm[4], lm[17]) > d(lm[3], lm[17]) * 1.12) ext++;
-  if (ext <= 1) return 'fist';
-  if (ext >= 4) return 'palm';
-  return 'move';
+function lmDist(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
+// How straight is one finger? 1 = fully extended, ~0.3 = curled into the palm.
+// Blends joint straightness (tip-to-knuckle vs summed segments) with reach
+// from the wrist, both normalised so hand size / distance do not matter.
+function fingerExtension(lm, joints, palmSize) {
+  var seg = 0;
+  for (var i = 0; i < joints.length - 1; i++) seg += lmDist(lm[joints[i]], lm[joints[i + 1]]);
+  var straight = seg > 0.001 ? lmDist(lm[joints[0]], lm[joints[3]]) / seg : 0;
+  var reach = palmSize > 0.001 ? lmDist(lm[0], lm[joints[3]]) / palmSize : 0;
+  // reach: curled fingertip sits ~1.0 palm-lengths from wrist, extended ~1.9
+  var reachScore = clamp((reach - 0.95) / 0.85, 0, 1);
+  return clamp(straight * 0.62 + reachScore * 0.38, 0, 1);
 }
-var gestureVotes = [];
+function analyzeHand(lm, prevGesture) {
+  var palmSize = Math.max(0.02, lmDist(lm[0], lm[9]));
+  var ext = FINGER_JOINTS.map(function (j) { return fingerExtension(lm, j, palmSize); });
+  // thumb reach is measured across the palm instead of from the wrist
+  var thumbReach = clamp((lmDist(lm[4], lm[17]) / palmSize - 0.55) / 0.95, 0, 1);
+  ext[0] = clamp(ext[0] * 0.5 + thumbReach * 0.5, 0, 1);
+  var four = [ext[1], ext[2], ext[3], ext[4]];
+  var avg = (four[0] + four[1] + four[2] + four[3]) / 4;
+  var curled = four.filter(function (v) { return v < 0.45; }).length;
+  var extended = four.filter(function (v) { return v > 0.72; }).length;
+  var pinchDist = lmDist(lm[4], lm[8]) / palmSize;   // thumb tip to index tip
+  var thumbMiddle = Math.min(lmDist(lm[4], lm[12]), lmDist(lm[4], lm[11])) / palmSize;
+  var othersOpen = (ext[2] + ext[3] + ext[4]) / 3;
+  var g;
+  if (pinchDist < 0.38 && othersOpen > 0.48 && avg > 0.34) {
+    g = 'pinch'; // thumb + index together, other fingers up: draw the bow
+  } else if (ext[2] < 0.52 && thumbMiddle < 0.52 && ext[1] > 0.55 && ext[3] > 0.5) {
+    g = 'snapReady'; // thumb pressing the curled middle finger, ready to flick
+  } else if (ext[1] > 0.8 && ext[2] < 0.45 && ext[3] < 0.45 && ext[4] < 0.5) {
+    g = 'point';
+  } else if (avg < 0.38 && curled >= 3) {
+    g = 'fist'; // only a properly closed fist counts
+  } else if (avg >= 0.76 && extended >= 3) {
+    g = 'palm';
+  } else if (avg < 0.68 || curled >= 2) {
+    g = 'half'; // half-grip: recognised, but never triggers a throw
+  } else {
+    g = 'move';
+  }
+  // hysteresis so a pose hovering on a threshold does not flicker
+  if (prevGesture === 'palm' && g === 'move' && avg > 0.62) g = 'palm';
+  if (prevGesture === 'fist' && g === 'half' && avg < 0.5) g = 'fist';
+  if (prevGesture === 'pinch' && g !== 'fist' && pinchDist < 0.55 && othersOpen > 0.42) g = 'pinch';
+  if (prevGesture === 'snapReady' && g === 'half' && ext[2] < 0.62 && thumbMiddle < 0.66) g = 'snapReady';
+  return {
+    gesture: g, ext: ext, avgExt: avg, palmSize: palmSize,
+    pinchDist: pinchDist, thumbMiddle: thumbMiddle
+  };
+}
+// Per-slot tracking state (screen-left hand / screen-right hand): filtered
+// palm position for smooth aiming, finger history for snap detection.
+function makeHandSlot() {
+  return {
+    gesture: 'none', fx: null, fy: null, ft: 0,
+    hist: [], lastSnapAt: 0, pinchSince: 0, wasPinching: false,
+    snapFlashUntil: 0
+  };
+}
+var handSlots = { left: makeHandSlot(), right: makeHandSlot() };
+function resetHandSlot(slot) {
+  slot.gesture = 'none'; slot.fx = null; slot.fy = null;
+  slot.hist = []; slot.pinchSince = 0; slot.wasPinching = false;
+}
+// Snap = thumb held against a curled middle (or index) finger, then that
+// finger extends very fast. Watch the extension velocity, not just the pose.
+function detectSnap(slot, info, now) {
+  slot.hist.push({
+    t: now, mid: info.ext[2], idx: info.ext[1],
+    tm: info.thumbMiddle, pinch: info.pinchDist
+  });
+  while (slot.hist.length && now - slot.hist[0].t > 420) slot.hist.shift();
+  if (now - slot.lastSnapAt < 480) return null;
+  var fingers = [
+    { key: 'mid', now: info.ext[2], contact: 'tm', contactMax: 0.62 },
+    { key: 'idx', now: info.ext[1], contact: 'pinch', contactMax: 0.5 }
+  ];
+  for (var f = 0; f < fingers.length; f++) {
+    var fg = fingers[f];
+    if (fg.now < 0.74) continue;
+    var minExt = 1, minT = 0, hadContact = false;
+    for (var i = 0; i < slot.hist.length - 1; i++) {
+      var h = slot.hist[i];
+      if (h[fg.key] < minExt) { minExt = h[fg.key]; minT = h.t; }
+      if (h[fg.contact] < fg.contactMax && h[fg.key] < 0.6) hadContact = true;
+    }
+    var dt = (now - minT) / 1000;
+    if (hadContact && minExt < 0.52 && dt > 0.02 && dt < 0.34) {
+      var velocity = (fg.now - minExt) / dt; // extension units per second
+      if (velocity > 2.1) {
+        slot.lastSnapAt = now;
+        slot.snapFlashUntil = now + 650;
+        slot.hist = [];
+        return clamp(0.45 + velocity * 0.14, 0.45, 1);
+      }
+    }
+  }
+  return null;
+}
 var palmTrail = []; // {x,y,t} for circle-gesture detection
-var scaleHistory = []; // {s,t} for push detection
+var scaleHistory = []; // {s,z,t} for push detection
 function palmCenter(lm) {
   var cx = 0, cy = 0;
   [0, 5, 9, 13, 17].forEach(function (i) { cx += lm[i].x; cy += lm[i].y; });
   return { x: 1 - cx / 5, y: cy / 5 }; // mirrored screen coords
 }
-function drawSkeleton(ctx, canvas, lm, color) {
-  ctx.strokeStyle = color;
-  ctx.lineWidth = 2.4;
-  HAND_CONNECTIONS.forEach(function (c) {
+function drawSkeleton(ctx, canvas, lm, info, slot) {
+  var W = canvas.width, H = canvas.height;
+  function px(p) { return (1 - p.x) * W; }
+  function py(p) { return p.y * H; }
+  var now = performance.now();
+  var snapFlash = slot && now < slot.snapFlashUntil;
+  // palm outline
+  ctx.strokeStyle = 'rgba(230,238,255,.75)';
+  ctx.lineWidth = 3;
+  ctx.lineJoin = 'round';
+  [[0,5],[5,9],[9,13],[13,17],[17,0],[0,1]].forEach(function (c) {
     ctx.beginPath();
-    ctx.moveTo((1 - lm[c[0]].x) * canvas.width, lm[c[0]].y * canvas.height);
-    ctx.lineTo((1 - lm[c[1]].x) * canvas.width, lm[c[1]].y * canvas.height);
+    ctx.moveTo(px(lm[c[0]]), py(lm[c[0]]));
+    ctx.lineTo(px(lm[c[1]]), py(lm[c[1]]));
     ctx.stroke();
   });
-  lm.forEach(function (p, i) {
-    ctx.fillStyle = i === 0 ? '#ffd93d' : '#ff8a5c';
+  // each finger in its own colour, knuckle to fingertip
+  FINGER_JOINTS.forEach(function (joints, fi) {
+    var highlight = snapFlash && fi === 2;
+    ctx.strokeStyle = FINGER_COLORS[fi];
+    ctx.lineWidth = highlight ? 7 : 4.2;
+    ctx.lineCap = 'round';
+    ctx.shadowColor = highlight ? '#4fe08a' : 'rgba(0,0,0,.45)';
+    ctx.shadowBlur = highlight ? 14 : 3;
     ctx.beginPath();
-    ctx.arc((1 - p.x) * canvas.width, p.y * canvas.height, i === 0 ? 4.5 : 3.2, 0, 7);
-    ctx.fill();
+    ctx.moveTo(px(lm[joints[0]]), py(lm[joints[0]]));
+    for (var j = 1; j < joints.length; j++) ctx.lineTo(px(lm[joints[j]]), py(lm[joints[j]]));
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+    // joints
+    joints.forEach(function (ji, idx) {
+      var tip = idx === joints.length - 1;
+      ctx.fillStyle = FINGER_COLORS[fi];
+      ctx.strokeStyle = '#101830';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(px(lm[ji]), py(lm[ji]), tip ? 6.5 : 4, 0, 7);
+      ctx.fill(); ctx.stroke();
+    });
+    // fingertip label so every finger is identifiable at a glance
+    var tipP = lm[joints[3]];
+    ctx.font = 'bold 15px "Noto Sans TC", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = 'rgba(10,16,36,.9)';
+    var lx = clamp(px(tipP), 12, W - 12), ly = clamp(py(tipP) - 16, 12, H - 12);
+    ctx.strokeText(FINGER_LABELS[fi], lx, ly);
+    ctx.fillStyle = FINGER_COLORS[fi];
+    ctx.fillText(FINGER_LABELS[fi], lx, ly);
   });
+  // wrist marker
+  ctx.fillStyle = '#ffffff';
+  ctx.strokeStyle = '#101830';
+  ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  ctx.arc(px(lm[0]), py(lm[0]), 5.5, 0, 7);
+  ctx.fill(); ctx.stroke();
+  // pinch: link thumb and index tips; snap-ready: ring the contact point
+  if (info && info.gesture === 'pinch') {
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 2.6;
+    ctx.setLineDash([6, 5]);
+    ctx.beginPath();
+    ctx.moveTo(px(lm[4]), py(lm[4]));
+    ctx.lineTo(px(lm[8]), py(lm[8]));
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  if (info && (info.gesture === 'snapReady' || snapFlash)) {
+    ctx.strokeStyle = snapFlash ? '#ffffff' : '#4fe08a';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc((px(lm[4]) + px(lm[12])) / 2, (py(lm[4]) + py(lm[12])) / 2, snapFlash ? 26 : 17, 0, 7);
+    ctx.stroke();
+  }
+}
+function curlForGesture(g, avgExt) {
+  if (g === 'fist') return 1.35;
+  if (g === 'palm') return 0.06;
+  if (g === 'pinch') return 0.62;
+  if (g === 'snapReady') return 0.78;
+  if (g === 'half') return clamp(1.15 - avgExt * 0.9, 0.45, 1.05);
+  return 0.5;
+}
+// Adaptive smoothing: heavy smoothing while the hand is nearly still (kills
+// landmark jitter), light smoothing while it moves fast (stays responsive).
+function smoothPalm(slot, c, now) {
+  if (slot.fx == null) {
+    slot.fx = c.x; slot.fy = c.y; slot.ft = now;
+    return { x: c.x, y: c.y };
+  }
+  var dt = clamp((now - slot.ft) / 1000, 0.008, 0.12);
+  slot.ft = now;
+  var dx = c.x - slot.fx, dy = c.y - slot.fy;
+  var dist = Math.hypot(dx, dy);
+  if (dist < 0.0035) return { x: slot.fx, y: slot.fy }; // dead-zone for tremor
+  var speed = dist / dt; // screen-widths per second
+  var alpha = clamp(1 - Math.exp(-dt * (5.5 + speed * 26)), 0.16, 0.94);
+  slot.fx += dx * alpha;
+  slot.fy += dy * alpha;
+  return { x: slot.fx, y: slot.fy };
 }
 function onHandResults(results) {
   var canvas = $('cam-overlay'), ctx = canvas.getContext('2d');
@@ -1949,13 +2456,17 @@ function onHandResults(results) {
     if (now - hand.lastSeen > 650) {
       hand.tracking = false;
       hand.gesture = 'none';
+      hand.leftGesture = 'none';
+      hand.rightGesture = 'none';
       hand.handCount = 0;
       hand.twoHandsOpen = false;
       hand.twoHandsTime = 0;
-      gestureVotes = [];
+      hand.pinching = false;
       palmTrail = [];
       scaleHistory = [];
-      handCtrl.showLeft = false;
+      resetHandSlot(handSlots.left);
+      resetHandSlot(handSlots.right);
+      if (game.stormCastT <= 0 && game.bowMode !== 'left') handCtrl.showLeft = false;
       if (hand.enabled) setPipStatus('把手舉到鏡頭前', 'searching');
     }
     return;
@@ -1963,58 +2474,87 @@ function onHandResults(results) {
   hand.tracking = true;
   hand.lastSeen = now;
   hand.handCount = handsLm.length;
-  var dtH = hand._lastT ? (now - hand._lastT) / 1000 : 0.033;
+  var dtH = hand._lastT ? clamp((now - hand._lastT) / 1000, 0.008, 0.12) : 0.033;
   hand._lastT = now;
-  // sort by screen x: leftmost -> left hand model, rightmost -> right
-  var infos = handsLm.map(function (lm) {
-    return { lm: lm, c: palmCenter(lm), g: classifyGesture(lm) };
-  }).sort(function (a, b) { return a.c.x - b.c.x; });
-  infos.forEach(function (info, idx) {
-    drawSkeleton(ctx, canvas, info.lm, idx === infos.length - 1 ? 'rgba(84,216,245,.95)' : 'rgba(140,180,255,.9)');
+  // sort by screen x: leftmost = left (bow) hand, rightmost = right (casting) hand
+  var raw = handsLm.map(function (lm) { return { lm: lm, c: palmCenter(lm) }; })
+    .sort(function (a, b) { return a.c.x - b.c.x; });
+  var assigned = [];
+  if (raw.length >= 2) {
+    assigned.push({ slot: handSlots.left, side: 'left', lm: raw[0].lm, c: raw[0].c });
+    assigned.push({ slot: handSlots.right, side: 'right', lm: raw[raw.length - 1].lm, c: raw[raw.length - 1].c });
+  } else {
+    assigned.push({ slot: handSlots.right, side: 'right', lm: raw[0].lm, c: raw[0].c });
+    if (hand.leftGesture !== 'none') {
+      hand.leftGesture = 'none';
+      resetHandSlot(handSlots.left);
+    }
+  }
+  assigned.forEach(function (a) {
+    a.info = analyzeHand(a.lm, a.slot.gesture);
+    a.slot.gesture = a.info.gesture;
+    a.smooth = smoothPalm(a.slot, a.c, now);
+    // snap detection on either hand; the bow hand snapping still looses an arrow
+    var snapPower = detectSnap(a.slot, a.info, now);
+    if (snapPower != null && game.state === 'playing') {
+      hand.snapEvent = { side: a.side, power: snapPower, t: now };
+    }
+    drawSkeleton(ctx, canvas, a.lm, a.info, a.slot);
   });
   function mapToWorld(c, target) {
     target.x = clamp(((c.x - 0.5) / 0.38) * 2.6, -2.8, 2.8);
     target.y = clamp(lerp(3.1, 0.25, (c.y - 0.12) / 0.76), 0.2, 3.2);
     target.z = 2.7;
   }
-  var primary = infos[infos.length - 1]; // rightmost = casting hand
-  mapToWorld(primary.c, handCtrl.rTarget);
-  handCtrl.rCurl = primary.g === 'fist' ? 1.35 : primary.g === 'palm' ? 0.06 : 0.55;
-  if (infos.length >= 2) {
-    mapToWorld(infos[0].c, handCtrl.lTarget);
-    handCtrl.lCurl = infos[0].g === 'fist' ? 1.35 : infos[0].g === 'palm' ? 0.06 : 0.55;
+  var primary = assigned[assigned.length - 1];
+  var leftInfo = assigned.length >= 2 ? assigned[0] : null;
+  mapToWorld(primary.smooth, handCtrl.rTarget);
+  handCtrl.rCurl = curlForGesture(primary.info.gesture, primary.info.avgExt);
+  hand.rightGesture = primary.info.gesture;
+  hand.gesture = primary.info.gesture;
+  hand.palmX = primary.smooth.x;
+  hand.palmY = primary.smooth.y;
+  if (leftInfo) {
+    mapToWorld(leftInfo.smooth, handCtrl.lTarget);
+    handCtrl.lCurl = curlForGesture(leftInfo.info.gesture, leftInfo.info.avgExt);
+    hand.leftGesture = leftInfo.info.gesture;
     handCtrl.showLeft = true;
-  } else if (game.stormCastT <= 0) {
+  } else if (game.stormCastT <= 0 && game.bowMode !== 'pinch') {
     handCtrl.showLeft = false;
   }
-  hand.twoHandsOpen = infos.length >= 2 && infos.every(function (i) { return i.g === 'palm'; });
+  hand.twoHandsOpen = !!leftInfo &&
+    leftInfo.info.gesture === 'palm' && primary.info.gesture === 'palm';
   if (hand.twoHandsOpen) hand.twoHandsTime += dtH; else hand.twoHandsTime = 0;
-  // primary gesture with voting debounce
-  gestureVotes.push(primary.g);
-  if (gestureVotes.length > 3) gestureVotes.shift();
-  var counts = {};
-  gestureVotes.forEach(function (v) { counts[v] = (counts[v] || 0) + 1; });
-  var best = primary.g, bestN = 0;
-  Object.keys(counts).forEach(function (k) { if (counts[k] > bestN) { bestN = counts[k]; best = k; } });
-  hand.gesture = best;
-  hand.palmX = primary.c.x;
-  hand.palmY = primary.c.y;
-  // push detection: hand scale (wrist -> middle knuckle) growing fast = pushing toward camera
+  // single-hand pinch = draw the bow; releasing the pinch looses the arrow
+  var pinchNow = !leftInfo && primary.info.gesture === 'pinch';
+  var rSlot = handSlots.right;
+  if (pinchNow && !rSlot.wasPinching) rSlot.pinchSince = now;
+  if (!pinchNow && rSlot.wasPinching && game.state === 'playing' && !leftInfo) {
+    hand.pinchReleaseEvent = { heldMs: now - rSlot.pinchSince, t: now };
+  }
+  rSlot.wasPinching = pinchNow;
+  hand.pinching = pinchNow;
+  // push detection, graded: how fast the hand grows toward the camera
+  // (scale = wrist to middle knuckle) plus wrist depth velocity.
   var lm = primary.lm;
-  var scale = Math.hypot(lm[0].x - lm[9].x, lm[0].y - lm[9].y);
-  scaleHistory.push({ s: scale, t: now });
-  while (scaleHistory.length && now - scaleHistory[0].t > 300) scaleHistory.shift();
+  var scale = lmDist(lm[0], lm[9]);
+  scaleHistory.push({ s: scale, z: lm[0].z || 0, t: now });
+  while (scaleHistory.length && now - scaleHistory[0].t > 260) scaleHistory.shift();
   if (scaleHistory.length > 2 && game.charging) {
     var oldest = scaleHistory[0];
-    if (oldest.s > 0.02 && scale / oldest.s > 1.22) {
+    var span = Math.max(0.05, (now - oldest.t) / 1000);
+    var ratio = oldest.s > 0.02 ? scale / oldest.s : 1;
+    var zVel = (oldest.z - (lm[0].z || 0)) / span; // + when pushing toward camera
+    if (ratio > 1.15 || (ratio > 1.08 && zVel > 0.55)) {
       hand.pushThrow = true;
+      hand.pushPower = clamp(Math.max((ratio - 1.06) / 0.42, zVel * 0.55), 0.12, 1);
       scaleHistory = [];
     }
   }
   // circle detection: accumulate signed angle around trail centroid
-  palmTrail.push({ x: primary.c.x, y: primary.c.y, t: now });
+  palmTrail.push({ x: primary.smooth.x, y: primary.smooth.y, t: now });
   while (palmTrail.length && now - palmTrail[0].t > 1400) palmTrail.shift();
-  if (best === 'palm' && palmTrail.length > 14 && infos.length === 1) {
+  if (primary.info.gesture === 'palm' && palmTrail.length > 14 && !leftInfo) {
     var cx = 0, cy = 0;
     palmTrail.forEach(function (p) { cx += p.x; cy += p.y; });
     cx /= palmTrail.length; cy /= palmTrail.length;
@@ -2034,10 +2574,16 @@ function onHandResults(results) {
       palmTrail = [];
     }
   }
-  var label = hand.twoHandsOpen ? '追蹤中：雙手張開——閃電風暴！'
-    : best === 'fist' ? '追蹤中：握拳'
-    : best === 'palm' ? '追蹤中：張開手掌——蓄力中'
-    : '追蹤中：移動手掌瞄準';
+  var label;
+  if (now < handSlots.right.snapFlashUntil || now < handSlots.left.snapFlashUntil) {
+    label = '追蹤中：彈指！射箭';
+  } else if (hand.twoHandsOpen) {
+    label = '追蹤中：雙手張開——閃電蓄勢中';
+  } else if (leftInfo) {
+    label = '左手：' + GESTURE_NAMES[hand.leftGesture] + '｜右手：' + GESTURE_NAMES[hand.rightGesture];
+  } else {
+    label = '追蹤中：' + GESTURE_NAMES[hand.rightGesture];
+  }
   setPipStatus(label, 'tracking');
 }
 function startCamera() {
@@ -2045,7 +2591,7 @@ function startCamera() {
   hand.loading = true;
   setPipStatus('正在開啟鏡頭與手部追蹤…', 'searching');
   var mediaReady = (navigator.mediaDevices && navigator.mediaDevices.getUserMedia)
-    ? navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: 'user' }, audio: false })
+    ? navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 960 }, height: { ideal: 720 }, facingMode: 'user' }, audio: false })
     : Promise.reject(new Error('此瀏覽器不支援鏡頭'));
   return mediaReady.then(function (stream) {
     hand.stream = stream;
@@ -2061,8 +2607,8 @@ function startCamera() {
       locateFile: function (file) { return 'https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/' + file; }
     });
     hand.handsObj.setOptions({
-      maxNumHands: 2, modelComplexity: 0,
-      minDetectionConfidence: 0.55, minTrackingConfidence: 0.5
+      maxNumHands: 2, modelComplexity: 1, // full model: steadier fingertips for snap/pinch
+      minDetectionConfidence: 0.5, minTrackingConfidence: 0.5
     });
     hand.handsObj.onResults(onHandResults);
     hand.enabled = true;
@@ -2100,6 +2646,14 @@ function stopCamera(silent) {
   hand.enabled = false;
   hand.tracking = false;
   hand.gesture = 'none';
+  hand.leftGesture = 'none';
+  hand.rightGesture = 'none';
+  hand.twoHandsOpen = false;
+  hand.pinching = false;
+  hand.snapEvent = null;
+  hand.pinchReleaseEvent = null;
+  resetHandSlot(handSlots.left);
+  resetHandSlot(handSlots.right);
   if (hand.rafId) cancelAnimationFrame(hand.rafId);
   if (hand.stream) {
     hand.stream.getTracks().forEach(function (tr) { tr.stop(); });
@@ -2107,8 +2661,8 @@ function stopCamera(silent) {
   }
   var video = $('cam-video');
   video.srcObject = null;
-  var ctx = $('cam-overlay').getContext('2d');
-  ctx.clearRect(0, 0, 320, 240);
+  var overlay = $('cam-overlay');
+  overlay.getContext('2d').clearRect(0, 0, overlay.width, overlay.height);
   $('pip-empty').style.display = 'flex';
   $('btn-camera').textContent = '開啟鏡頭';
   if (input.mode === 'hand') input.mode = 'mouse';
@@ -2135,9 +2689,10 @@ function cancelCharge() {
   chargeCircle.visible = false;
   chargeCircle2.visible = false;
 }
-function throwFireball() {
+function throwFireball(pushPower) {
   if (!game.charging) return;
   var charge = clamp(game.charge, 0.07, 1);
+  var power = pushPower == null ? 1 : clamp(pushPower, 0.1, 1);
   game.charging = false;
   game.charge = 0;
   game.fireCd = 0.3;
@@ -2164,14 +2719,21 @@ function throwFireball() {
   } else {
     target = new THREE.Vector3(aimX, 1.2, -28);
   }
-  spawnFireball(from, target, charge);
+  spawnFireball(from, target, charge, power);
   burst(from, 0xffa63d, 10, 2.4, 0.35, 0.85, 1);
   AudioSys.throwBall(charge);
+  if (pushPower != null) {
+    scorePop(from.clone().setY(from.y + 0.5),
+      power > 0.78 ? '大力推！飛好遠' : power > 0.45 ? '中力推' : '輕推，飛不遠',
+      '#ffb35c');
+  }
 }
 var STORM_COOLDOWN = 11;
 function castStorm() {
   if (game.state !== 'playing' || game.stormCd > 0 || game.stormCastT > 0) return false;
   cancelCharge();
+  game.stormHold = 0;
+  game.bowMode = null;
   game.stormCd = STORM_COOLDOWN;
   game.stormCastT = 2.1;
   game.stormStrikes = 9 + Math.min(5, game.wave);
@@ -2197,7 +2759,7 @@ function updateStorm(dt) {
   $('btn-storm').disabled = game.stormCd > 0 || game.state !== 'playing';
   if (game.stormCastT <= 0) {
     stormCircleSky.visible = false;
-    stormCircleHand.visible = false;
+    if (game.stormHold <= 0.02) stormCircleHand.visible = false;
     return;
   }
   game.stormCastT -= dt;
@@ -2256,6 +2818,15 @@ function resetGame() {
   game.fireCd = 0; game.invuln = 0; game.shake = 0;
   cancelCharge();
   game.stormCd = 0; game.stormCastT = 0; game.stormStrikes = 0;
+  game.stormHold = 0; game.stormLatch = false;
+  game.bowMode = null; game.bowDraw = 0; game.bowFlashT = 0;
+  game.arrowCd = 0; game.snapFlashT = 0; game.leftOpenTime = 0;
+  arrows.forEach(function (a) { scene.remove(a.mesh); });
+  arrows = [];
+  bowGroup.visible = false;
+  hand.snapEvent = null;
+  hand.pinchReleaseEvent = null;
+  input.arrowQueued = false;
   bolts.forEach(function (b) { scene.remove(b.group); });
   bolts = [];
   handCtrl.rTarget.set(1.0, 0.75, 2.7);
@@ -2277,6 +2848,8 @@ function startGame() {
 function gameOver() {
   game.state = 'over';
   game.shieldOn = false;
+  game.bowMode = null;
+  bowGroup.visible = false;
   cancelCharge();
   burst(new THREE.Vector3(0, 2, 3.4), 0xb388ff, 40, 5.5, 1, 1.1);
   AudioSys.over();
@@ -2318,7 +2891,11 @@ $('btn-sound').addEventListener('click', function () {
 /* ================= update ================= */
 function updateHands(dt) {
   var t = game.time;
-  var follow = clamp(1 - Math.pow(0.000001, dt), 0, 1);
+  // responsive follow: big movements catch up fast, small ones ease in
+  function followAlpha(handMesh, target) {
+    var dist = handMesh.position.distanceTo(target);
+    return clamp(1 - Math.exp(-dt * (11 + dist * 16)), 0, 1);
+  }
   handCtrl.thrust = Math.max(0, handCtrl.thrust - dt * 3.4);
   var thrustCurve = Math.sin(clamp(handCtrl.thrust, 0, 1) * Math.PI);
   // idle sway when nobody is aiming
@@ -2329,8 +2906,8 @@ function updateHands(dt) {
     rT.set(1.0 + Math.sin(t * 0.9) * 0.14, 0.85 + Math.sin(t * 1.7) * 0.09, 2.7);
   }
   if (game.state === 'over') rT.y = Math.max(rT.y - 1.4, -0.6);
-  handR.position.lerp(rT, follow);
-  handL.position.lerp(lT, follow);
+  handR.position.lerp(rT, followAlpha(handR, rT));
+  handL.position.lerp(lT, followAlpha(handL, lT));
   // hand orientation: palm up while charging, palm forward for storm, relaxed otherwise
   var chargingPose = game.charging;
   var stormPose = game.stormCastT > 0;
@@ -2343,9 +2920,11 @@ function updateHands(dt) {
   handR.position.y += thrustCurve * 0.22;
   // finger curl
   var rCurlTarget = game.charging ? 0.1 : handCtrl.rCurl;
-  poseHand(handR, lerp(handR.userData.curl, rCurlTarget, clamp(dt * 11, 0, 1)));
-  poseHand(handL, lerp(handL.userData.curl, handCtrl.lCurl, clamp(dt * 11, 0, 1)));
-  handL.visible = handCtrl.showLeft;
+  if (game.snapFlashT > 0) rCurlTarget = 0.08; // fingers flicked open
+  poseHand(handR, lerp(handR.userData.curl, rCurlTarget, clamp(dt * 13, 0, 1)));
+  var lCurlTarget = game.bowMode === 'left' ? 0.95 : handCtrl.lCurl; // gripping the bow
+  poseHand(handL, lerp(handL.userData.curl, lCurlTarget, clamp(dt * 13, 0, 1)));
+  handL.visible = handCtrl.showLeft || game.bowMode === 'left' || game.stormCastT > 0 || game.stormHold > 0.02;
   // charge orb + gold rune circles in the palm
   var showCharge = game.charging || idle;
   chargeOrb.visible = showCharge;
@@ -2388,6 +2967,52 @@ function updateHands(dt) {
   } else {
     chargeLight.intensity = 0;
   }
+  // bow + crosshair while aiming (left-hand hold, pinch draw, or mouse shot)
+  var bowVisible = game.state === 'playing' &&
+    (game.bowMode != null || game.bowFlashT > 0);
+  bowGroup.visible = bowVisible;
+  var crosshair = $('crosshair');
+  if (bowVisible) {
+    var anchor;
+    if (game.bowMode === 'left') {
+      anchor = handL.position.clone(); anchor.x -= 0.18; anchor.y += 0.42; anchor.z -= 0.55;
+    } else if (game.bowMode === 'pinch') {
+      anchor = handR.position.clone(); anchor.x -= 1.05; anchor.y += 0.5; anchor.z -= 0.5;
+    } else {
+      anchor = new THREE.Vector3(handCtrl.rTarget.x * 0.55 - 0.95, 1.55 + handCtrl.rTarget.y * 0.22, 2.25);
+    }
+    bowGroup.position.lerp(anchor, clamp(1 - Math.exp(-dt * 18), 0, 1));
+    var aim = aimTargetFromCrosshair();
+    bowGroup.lookAt(aim.target);
+    bowGroup.rotateZ(clamp(-handCtrl.rTarget.x * 0.05, -0.18, 0.18));
+    poseBow(game.bowDraw, game.arrowCd <= 0.05);
+    var cp = crosshairScreenPos();
+    crosshair.style.left = cp.x + 'px';
+    crosshair.style.top = cp.y + 'px';
+    crosshair.classList.add('show');
+    crosshair.classList.toggle('locked', aim.locked);
+  } else if (game.state === 'playing' && input.mode === 'mouse' && input.pointerX != null) {
+    // mouse players always see where a right-click arrow would go
+    crosshair.style.left = input.pointerX + 'px';
+    crosshair.style.top = input.pointerY + 'px';
+    crosshair.classList.add('show');
+    crosshair.classList.toggle('locked', aimTargetFromCrosshair().locked);
+  } else {
+    crosshair.classList.remove('show');
+  }
+  // storm hold preview: blue rune circle grows between the hands
+  if (game.stormHold > 0.02 && game.stormCastT <= 0) {
+    var midH = handR.position.clone().add(handL.position).multiplyScalar(0.5);
+    midH.y += 1.0; midH.z -= 0.6;
+    stormCircleHand.visible = true;
+    stormCircleHand.position.copy(midH);
+    stormCircleHand.lookAt(camera.position);
+    stormCircleHand.rotateZ(-t * (1 + game.stormHold * 3));
+    stormCircleHand.scale.setScalar(0.35 + game.stormHold * 0.85);
+    stormCircleHand.material.opacity = 0.25 + game.stormHold * 0.6;
+  } else if (game.stormCastT <= 0) {
+    stormCircleHand.visible = false;
+  }
   // shield bubble
   shieldBubble.visible = game.shieldOn;
   shieldWire.visible = game.shieldOn;
@@ -2401,23 +3026,97 @@ function updateHands(dt) {
   wizard.visible = false;
 }
 
+var STORM_HOLD_TIME = 0.85; // two open hands must be held this long
 function updateInputActions(dt) {
+  var progressEl = $('storm-progress');
   if (game.state !== 'playing') {
     game.shieldOn = false;
+    game.stormHold = 0;
+    progressEl.classList.remove('show');
     if (game.charging) cancelCharge();
     return;
   }
+  var nowMs = performance.now();
   game.fireCd -= dt;
-  // storm triggers: two open hands held, or circle gesture
-  if (hand.twoHandsOpen && hand.twoHandsTime > 0.35) {
-    if (castStorm()) hand.twoHandsTime = -1.2;
+  game.arrowCd = Math.max(0, game.arrowCd - dt);
+  game.bowFlashT = Math.max(0, game.bowFlashT - dt);
+  game.snapFlashT = Math.max(0, game.snapFlashT - dt);
+
+  /* ---- lightning: two open hands held, with visible progress ---- */
+  if (!hand.twoHandsOpen) game.stormLatch = false;
+  if (hand.twoHandsOpen && !game.stormLatch && game.stormCastT <= 0) {
+    if (game.stormCd <= 0) {
+      game.stormHold = clamp(game.stormHold + dt / STORM_HOLD_TIME, 0, 1);
+      if (game.stormHold >= 1) {
+        game.stormLatch = true; // must close the hands before the next cast
+        castStorm();
+      }
+    } else {
+      game.stormHold = 0; // on cooldown: holding does not queue a cast
+    }
+  } else if (game.stormCastT <= 0) {
+    game.stormHold = Math.max(0, game.stormHold - dt * 2.4);
   }
+  progressEl.classList.toggle('show', game.stormHold > 0.02 && game.stormCastT <= 0);
+  $('storm-progress-fill').style.width = Math.round(game.stormHold * 100) + '%';
   if (hand.circleThrow) {
     hand.circleThrow = false;
     castStorm();
   }
-  // shield
-  var wantShield = btnShieldHeld || input.shieldHeld;
+
+  /* ---- bow aiming: left hand open hold, or single-hand pinch draw ---- */
+  var twoHands = hand.enabled && hand.tracking && hand.handCount >= 2;
+  if (twoHands && hand.leftGesture === 'palm' && !hand.twoHandsOpen && game.stormCastT <= 0) {
+    game.leftOpenTime += dt;
+  } else {
+    game.leftOpenTime = 0;
+  }
+  var prevBowMode = game.bowMode;
+  if (game.stormCastT > 0 || hand.twoHandsOpen) {
+    game.bowMode = null;
+  } else if (hand.enabled && hand.tracking && hand.pinching) {
+    game.bowMode = 'pinch';
+  } else if (game.leftOpenTime > 0.35) {
+    game.bowMode = 'left';
+  } else if (game.bowMode === 'pinch' && !hand.pinching) {
+    game.bowMode = null;
+  } else if (game.bowMode === 'left' && hand.leftGesture !== 'palm') {
+    game.bowMode = null;
+  }
+  if (game.bowMode && !prevBowMode) {
+    if (game.charging) cancelCharge();
+    game.bowDraw = Math.max(game.bowDraw, 0.18);
+    AudioSys.bowDraw();
+  }
+  if (game.bowMode) {
+    // draw power builds while aiming; a full draw shoots harder (dmg 3)
+    game.bowDraw = clamp(game.bowDraw + dt / 0.85, 0, 1);
+  } else {
+    game.bowDraw = Math.max(0, game.bowDraw - dt * 2.2);
+  }
+
+  /* ---- arrow releases: snap, pinch release, mouse right-click / space ---- */
+  if (hand.pinchReleaseEvent) {
+    hand.pinchReleaseEvent = null;
+    hand.snapEvent = null; // the same flick may also read as a snap; shoot once
+    shootArrow(0.45 + game.bowDraw * 0.55, false);
+    game.bowMode = null;
+  }
+  if (hand.snapEvent) {
+    var snap = hand.snapEvent;
+    hand.snapEvent = null;
+    var snapPower = game.bowMode ? 0.5 + game.bowDraw * 0.5 : snap.power;
+    if (game.charging) cancelCharge(); // snapping switches from fireball to bow
+    shootArrow(snapPower, true);
+  }
+  if (input.arrowQueued) {
+    input.arrowQueued = false;
+    shootArrow(game.bowMode ? 0.5 + game.bowDraw * 0.5 : 0.85, false);
+  }
+
+  /* ---- shield ---- */
+  var wantShield = btnShieldHeld ||
+    (input.shieldHeld && nowMs >= input.shieldDelayUntil);
   if (game.shieldLocked && game.shieldEnergy > 32) game.shieldLocked = false;
   game.shieldOn = wantShield && !game.shieldLocked && game.shieldEnergy > 0 && game.stormCastT <= 0;
   if (game.shieldOn) {
@@ -2434,37 +3133,98 @@ function updateInputActions(dt) {
   }
   $('shield-fill').style.width = game.shieldEnergy + '%';
   $('shield-meter').classList.toggle('low', game.shieldEnergy < 32);
-  // charge inputs
-  var handCharge = hand.enabled && hand.tracking && hand.gesture === 'palm' && !hand.twoHandsOpen;
-  var wantCharge = handCharge || input.pointerHeld || btnFireHeld || input.fireHeld;
-  var handThrow = hand.pushThrow || (hand.enabled && hand.tracking && hand.gesture === 'fist');
-  if (hand.pushThrow) hand.pushThrow = false;
+
+  /* ---- fireball charge / throw, graded by grip and push force ---- */
+  var handCharge = hand.enabled && hand.tracking && hand.gesture === 'palm' &&
+    !hand.twoHandsOpen && !game.bowMode;
+  var mouseCharge = input.pointerHeld || btnFireHeld ||
+    (input.fireHeld && nowMs >= input.fireDelayUntil);
+  var wantCharge = handCharge || mouseCharge;
+  var pushed = hand.pushThrow;
+  var pushPower = hand.pushPower;
+  hand.pushThrow = false;
+  var fistThrow = hand.enabled && hand.tracking && hand.gesture === 'fist';
   if (!game.charging) {
-    if (wantCharge && !game.shieldOn && game.fireCd <= 0 && game.stormCastT <= 0) startCharge();
+    if (wantCharge && !game.shieldOn && game.fireCd <= 0 && game.stormCastT <= 0 && !game.bowMode) {
+      startCharge();
+    }
+  } else if (pushed && hand.enabled && hand.tracking) {
+    throwFireball(pushPower); // push force decides how far it flies
+  } else if (fistThrow) {
+    throwFireball(0.8); // a proper fist throws at fixed strong power
+  } else if (hand.enabled && hand.tracking &&
+      (hand.gesture === 'half' || hand.gesture === 'snapReady') && !mouseCharge) {
+    // half-grip / snap-ready: hold the fireball without throwing (no false
+    // trigger); charge pauses until the palm opens, the fist closes fully,
+    // or the snap fires and switches to the bow.
+    game.chargeGrace = 0;
+  } else if (wantCharge) {
+    game.chargeGrace = 0;
+  } else if (mouseCharge === false && (input.pointerHeld || btnFireHeld || input.fireHeld)) {
+    // space still inside its tap window: not a release yet
+    game.chargeGrace = 0;
   } else {
-    game.charge = clamp(game.charge + dt / 1.55, 0, 1);
-    if (handThrow && hand.enabled && hand.tracking) {
-      throwFireball();
-    } else if (!wantCharge) {
-      // mouse/button release throws immediately; hand gesture flicker gets a grace period
-      var fromHand = hand.enabled && hand.tracking && !input.pointerHeld && !btnFireHeld && !input.fireHeld;
-      if (fromHand) {
-        game.chargeGrace += dt;
-        if (game.chargeGrace > 0.32) throwFireball();
-      } else {
-        throwFireball();
-      }
+    var fromHand = hand.enabled && hand.tracking && !input.pointerHeld && !btnFireHeld && !input.fireHeld;
+    if (fromHand) {
+      // gesture flicker / hand briefly lost: grace period, then a soft lob
+      game.chargeGrace += dt;
+      if (game.chargeGrace > 0.4) throwFireball(0.45);
     } else {
-      game.chargeGrace = 0;
+      throwFireball(1); // mouse / button release: full throw, as before
     }
   }
-  // gesture chip
-  if (game.stormCastT > 0) setGestureChip('閃電風暴！', 'shield');
-  else if (game.shieldOn) setGestureChip('護盾展開中', 'shield');
-  else if (game.charging) setGestureChip(game.charge >= 1 ? '蓄滿了——向前推丟出！' : '蓄力中… ' + Math.round(game.charge * 100) + '%', 'fire');
-  else if (hand.enabled && hand.tracking) setGestureChip(hand.twoHandsOpen ? '雙手張開——閃電風暴' : '張開手掌蓄力', '');
-  else if (hand.enabled) setGestureChip('把手舉到鏡頭前', '');
-  else setGestureChip('按住蓄力，放開丟出', '');
+  if (game.charging && wantCharge) {
+    game.charge = clamp(game.charge + dt / 1.55, 0, 1);
+  }
+
+  /* ---- recognised-gesture readout ---- */
+  var chipText, chipKind = '';
+  if (game.snapFlashT > 0) {
+    chipText = '彈指！弓箭射出';
+    chipKind = 'bow';
+  } else if (game.stormCastT > 0) {
+    chipText = '閃電風暴！';
+    chipKind = 'storm';
+  } else if (game.stormHold > 0.02) {
+    chipText = '雙手張開——閃電蓄勢 ' + Math.round(game.stormHold * 100) + '%';
+    chipKind = 'storm';
+  } else if (game.bowMode === 'left') {
+    chipText = '左手張開舉弓瞄準（拉弓 ' + Math.round(game.bowDraw * 100) + '%）｜右手：' +
+      GESTURE_NAMES[hand.rightGesture] + '，彈指放箭';
+    chipKind = 'bow';
+  } else if (game.bowMode === 'pinch') {
+    chipText = '捏合拉弓中（' + Math.round(game.bowDraw * 100) + '%）——放開射箭';
+    chipKind = 'bow';
+  } else if (game.shieldOn) {
+    chipText = '護盾展開中';
+    chipKind = 'shield';
+  } else if (game.charging) {
+    var gripNote = (hand.enabled && hand.tracking && hand.gesture === 'half')
+      ? '半握——火球未丟出，握緊或向前推'
+      : (hand.enabled && hand.tracking && hand.gesture === 'snapReady')
+        ? '彈指預備——快速彈開射箭' : null;
+    chipText = gripNote || (game.charge >= 1
+      ? '蓄滿了——向前推丟出，推大力飛得遠！'
+      : '張開手掌蓄力中… ' + Math.round(game.charge * 100) + '%');
+    chipKind = 'fire';
+  } else if (hand.enabled && hand.tracking) {
+    if (hand.handCount >= 2) {
+      chipText = '左手：' + GESTURE_NAMES[hand.leftGesture] +
+        '｜右手：' + GESTURE_NAMES[hand.rightGesture];
+    } else {
+      chipText = '辨識到：' + GESTURE_NAMES[hand.rightGesture] +
+        (hand.rightGesture === 'snapReady' ? '——快速彈開射箭！'
+          : hand.rightGesture === 'palm' ? '——蓄力中'
+          : hand.rightGesture === 'half' ? '——握緊才丟火球'
+          : '');
+    }
+    if (hand.rightGesture === 'snapReady' || hand.leftGesture === 'snapReady') chipKind = 'bow';
+  } else if (hand.enabled) {
+    chipText = '把手舉到鏡頭前';
+  } else {
+    chipText = '左鍵按住蓄力放開丟火球｜右鍵／空白鍵輕點射箭';
+  }
+  setGestureChip(chipText, chipKind);
 }
 
 function updateEnemies(dt) {
@@ -2594,11 +3354,12 @@ function updateEnemies(dt) {
 }
 
 function updateProjectiles(dt) {
+  updateArrows(dt);
   for (var i = fireballs.length - 1; i >= 0; i--) {
     var f = fireballs[i];
     f.life -= dt;
-    // gentle homing toward nearest enemy ahead
-    var best = null, bd = 7;
+    // gentle homing toward nearest enemy ahead (a soft push barely steers)
+    var best = null, bd = 3 + f.power * 4.5;
     enemies.forEach(function (e) {
       if (e.dead) return;
       var d = e.group.position.distanceTo(f.group.position);
