@@ -36,11 +36,14 @@ body {
 #time-meter { margin-top:4px; width:150px; height:10px; border-radius:99px; background:rgba(255,255,255,.18); overflow:hidden; }
 #time-fill { height:100%; width:100%; border-radius:99px; background:linear-gradient(90deg,#57a773,#f2b234); }
 #time-meter.low #time-fill { background:linear-gradient(90deg,#d64541,#e8862e); }
-#ammo-row { display:flex; align-items:center; gap:5px; margin-top:8px; }
+#ammo-row { display:flex; align-items:center; gap:5px; margin-top:8px; flex-wrap:wrap; max-width:196px; }
 #ammo-row .lab { font-size:11px; letter-spacing:.14em; opacity:.88; margin-right:2px; }
 .eraser-ico { width:26px; height:15px; border-radius:3px; background:linear-gradient(180deg,#8a5a33 0 46%,#4c4c55 46% 100%);
   box-shadow:inset 0 0 0 1px rgba(0,0,0,.3); transition:opacity .2s,transform .2s; }
 .eraser-ico.spent { opacity:.16; transform:scale(.85); }
+.eraser-ico.chalk-ico { width:22px; height:8px; border-radius:99px; background:linear-gradient(180deg,#ffffff,#cfd8dc); }
+.eraser-ico.plane-ico { width:24px; height:16px; border-radius:2px; clip-path:polygon(0 88%,100% 8%,62% 100%,46% 62%);
+  background:linear-gradient(135deg,#ffffff,#bcd9f5); box-shadow:none; }
 #ammo-row.shake { animation:shake .35s; }
 @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-4px)} 75%{transform:translateX(4px)} }
 #combo-meter { margin-top:7px; width:150px; height:6px; border-radius:99px; background:rgba(255,255,255,.16); overflow:hidden; }
@@ -55,6 +58,8 @@ body {
 }
 #gesture-chip.fire { background:rgba(190,60,10,.78); border-color:#ffb37a; }
 #gesture-chip.summon { background:rgba(70,44,150,.8); border-color:#c4a8ff; }
+#gesture-chip.pinch { background:rgba(12,105,120,.82); border-color:#7de8f5; }
+#gesture-chip.half { background:rgba(150,95,10,.82); border-color:#ffd76a; }
 #speech {
   margin:7px auto 0; max-width:min(520px,72vw); display:table; padding:5px 14px; border-radius:12px;
   background:rgba(255,253,244,.94); color:#33402f; font-weight:800; font-size:14.5px;
@@ -91,9 +96,82 @@ body {
 #reticle.lock-ok::before,#reticle.lock-ok::after { background:#ffd76a; }
 #reticle.lock-ok .dot { background:#ffd76a; }
 
+/* ---------- gesture readout / fingers ---------- */
+#gesture-panel {
+  position:fixed; left:14px; z-index:10; width:224px;
+  bottom:calc(202px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  background:rgba(13,34,24,.72); border:1px solid rgba(255,255,255,.26);
+  border-radius:14px; padding:9px 11px 10px; backdrop-filter:blur(7px);
+  box-shadow:0 6px 22px rgba(8,24,16,.4); pointer-events:none;
+}
+#gesture-panel .gp-head { display:flex; justify-content:space-between; align-items:baseline; gap:8px; }
+#gesture-name { font-size:17px; font-weight:900; letter-spacing:.04em; color:#ffe9a8; white-space:nowrap; }
+#gesture-mode { font-size:11px; font-weight:700; color:#a9c6ae; white-space:nowrap; }
+#gesture-detail { margin-top:2px; font-size:11.5px; line-height:1.45; color:#dcecdf; min-height:17px; }
+#fingers { margin-top:7px; display:grid; gap:4px; }
+.finger-row { display:grid; grid-template-columns:30px 1fr 34px; align-items:center; gap:7px; font-size:11px; font-weight:700; }
+.finger-row .f-name { color:#eaf4e6; }
+.finger-track { height:7px; border-radius:99px; background:rgba(255,255,255,.16); overflow:hidden; }
+.finger-fill { height:100%; width:0%; border-radius:99px; background:#57c785; transition:width .07s linear,background .12s; }
+.finger-row .f-val { text-align:right; font-variant-numeric:tabular-nums; color:#cfe6d4; }
+#gesture-metrics { margin-top:7px; padding-top:7px; border-top:1px solid rgba(255,255,255,.16);
+  display:flex; justify-content:space-between; gap:6px; font-size:11px; font-weight:700; color:#cfe6d4; }
+#gesture-metrics b { color:#fff; font-variant-numeric:tabular-nums; }
+
+/* ---------- weapon switcher + push power ---------- */
+#weapon-bar {
+  position:fixed; right:16px; z-index:10; width:122px;
+  bottom:calc(114px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  display:flex; flex-direction:column; gap:6px; padding:6px; border-radius:18px;
+  background:rgba(13,34,24,.66); border:1px solid rgba(255,255,255,.24); backdrop-filter:blur(7px);
+}
+.weapon-btn {
+  width:100%; min-height:50px; padding:6px 10px; border-radius:13px; cursor:pointer;
+  font-family:inherit; color:#dcecdf; background:rgba(255,255,255,.07);
+  border:1.5px solid transparent; text-align:left; touch-action:none;
+}
+.weapon-btn .w-name { display:flex; justify-content:space-between; gap:8px; font-size:15px; font-weight:900; }
+.weapon-btn .w-count { color:#ffe9a8; font-variant-numeric:tabular-nums; }
+.weapon-btn .w-desc { margin-top:1px; font-size:10.5px; font-weight:700; color:#a9c6ae; white-space:nowrap; }
+.weapon-btn.selected { background:rgba(255,233,168,.16); border-color:#ffd76a; color:#fff;
+  box-shadow:0 0 0 1px rgba(255,215,106,.35),0 5px 16px rgba(0,0,0,.28); }
+.weapon-btn.selected .w-desc { color:#ffe9a8; }
+.weapon-btn:active { transform:scale(.97); }
+#power-wrap {
+  position:fixed; left:50%; transform:translateX(-50%); z-index:10; width:min(360px,52vw);
+  bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  padding:7px 12px 9px; border-radius:14px; pointer-events:none;
+  background:rgba(13,34,24,.62); border:1px solid rgba(255,255,255,.22); backdrop-filter:blur(7px);
+  opacity:.92; transition:opacity .2s;
+}
+#power-wrap .p-head { display:flex; justify-content:space-between; gap:10px; font-size:11.5px; font-weight:900; letter-spacing:.06em; white-space:nowrap; }
+#power-val { color:#ffe9a8; font-variant-numeric:tabular-nums; }
+#power-track { position:relative; margin-top:5px; height:11px; border-radius:99px;
+  background:linear-gradient(90deg,rgba(87,199,133,.35),rgba(242,178,52,.4),rgba(214,69,65,.45)); overflow:visible; }
+#power-fill { height:100%; width:0%; border-radius:99px;
+  background:linear-gradient(90deg,#57c785,#f2b234 62%,#e8574f); transition:width .06s linear; }
+#power-need { position:absolute; top:-4px; width:3px; height:19px; margin-left:-1.5px; border-radius:2px;
+  background:#fff; box-shadow:0 0 6px rgba(255,255,255,.9); display:none; }
+#power-scale { display:flex; justify-content:space-between; margin-top:3px; font-size:10px; font-weight:700; color:#a9c6ae; }
+
+/* ---------- summon hold progress ---------- */
+#summon-progress {
+  position:fixed; left:50%; top:41%; z-index:11; width:118px; height:118px;
+  transform:translate(-50%,-50%) scale(.9); border-radius:50%; pointer-events:none;
+  display:none; align-items:center; justify-content:center; text-align:center;
+  background:conic-gradient(#b794ff 0deg,rgba(255,255,255,.16) 0deg);
+  box-shadow:0 10px 34px rgba(30,10,70,.5);
+}
+#summon-progress.show { display:flex; transform:translate(-50%,-50%) scale(1); }
+#summon-progress .sp-inner { width:92px; height:92px; border-radius:50%;
+  background:rgba(24,16,52,.88); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; }
+#summon-progress .sp-title { font-size:14px; font-weight:900; letter-spacing:.08em; }
+#summon-progress .sp-pct { font-size:22px; font-weight:900; color:#d9c6ff; font-variant-numeric:tabular-nums; line-height:1; }
+#summon-progress .sp-hint { font-size:10.5px; font-weight:700; color:#c4a8ff; }
+
 /* ---------- camera PiP ---------- */
 #pip {
-  position:fixed; left:14px; z-index:10; width:196px;
+  position:fixed; left:14px; z-index:10; width:224px;
   bottom:calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
   border-radius:14px; overflow:hidden; border:2px solid rgba(255,255,255,.45);
   box-shadow:0 8px 28px rgba(8,24,16,.45); background:#12241b;
@@ -183,13 +261,15 @@ body {
 }
 .card .sub { margin:5px 0 0; font-size:14px; letter-spacing:.3em; text-indent:.3em; color:#ffd98a; font-weight:700; }
 .card .story { margin:13px 0 0; font-size:14.5px; line-height:1.75; color:#e4f0e2; }
-.gestures { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:17px 0 4px; }
-.gesture { border:1px solid rgba(255,255,255,.22); border-radius:14px; padding:12px 6px 10px; background:rgba(255,255,255,.06); }
-.gesture .g-name { font-family:"LXGW WenKai TC",serif; font-weight:700; font-size:18px; letter-spacing:.06em; }
-.gesture .g-how { margin-top:4px; font-size:12px; line-height:1.55; color:#cfe6d4; }
+.gestures { display:grid; grid-template-columns:repeat(3,1fr); gap:9px; margin:17px 0 4px; }
+.gesture { border:1px solid rgba(255,255,255,.22); border-radius:14px; padding:11px 6px 9px; background:rgba(255,255,255,.06); }
+.gesture .g-name { font-family:"LXGW WenKai TC",serif; font-weight:700; font-size:17px; letter-spacing:.04em; }
+.gesture .g-how { margin-top:4px; font-size:11.5px; line-height:1.55; color:#cfe6d4; }
 .gesture.aim .g-name { color:#a8e063; }
 .gesture.fire .g-name { color:#ffb35c; }
 .gesture.summon .g-name { color:#c4a8ff; }
+.gesture.pinch .g-name { color:#7de8f5; }
+.gesture.push .g-name { color:#ffd76a; }
 .rules { text-align:left; margin:14px auto 2px; max-width:430px; font-size:13.5px; line-height:1.65; color:#dcecdf; font-weight:500; }
 .rules b { color:#ffe9a8; }
 .big-btn {
@@ -209,7 +289,24 @@ body {
 .final-stats .lab { font-size:11.5px; letter-spacing:.18em; color:#b9d6bc; margin-top:2px; }
 
 @media (max-width:640px) {
-  #pip { width:122px; left:10px; }
+  #pip { width:128px; left:10px; }
+  #gesture-panel { width:150px; left:10px; padding:7px 8px 8px;
+    bottom:calc(132px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))); }
+  #gesture-name { font-size:13.5px; }
+  #gesture-mode { display:none; }
+  #gesture-detail { font-size:10.5px; min-height:15px; }
+  .finger-row { grid-template-columns:36px 1fr 26px; font-size:10px; gap:5px; }
+  .finger-row .f-name { white-space:nowrap; }
+  #power-wrap .p-head { font-size:10.5px; }
+  #gesture-metrics { font-size:9.5px; }
+  #weapon-bar { width:94px; right:10px; gap:5px; padding:5px;
+    bottom:calc(86px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))); }
+  .weapon-btn { min-height:44px; padding:5px 7px; border-radius:11px; }
+  .weapon-btn .w-name { font-size:13px; }
+  .weapon-btn .w-desc { font-size:9.5px; }
+  #power-wrap { width:min(300px,76vw); bottom:auto; top:calc(122px + env(safe-area-inset-top,0px)); }
+  #summon-progress { width:100px; height:100px; }
+  #summon-progress .sp-inner { width:78px; height:78px; }
   #pip-status { font-size:11px; padding:5px 8px; }
   #hud { padding-left:8px; padding-right:8px; gap:4px; }
   .hud-plate { min-width:104px; padding:6px 8px; border-radius:12px; }
@@ -243,7 +340,7 @@ body {
   <div class="hud-plate">
     <div class="meter-label"><span>下課倒數</span><b id="time-val">60 秒</b></div>
     <div id="time-meter"><div id="time-fill"></div></div>
-    <div id="ammo-row"><span class="lab">板擦</span></div>
+    <div id="ammo-row"><span class="lab" id="ammo-label">板擦</span></div>
     <div id="combo-meter"><div id="combo-fill"></div></div>
   </div>
   <div id="hud-center">
@@ -262,10 +359,50 @@ body {
   </div>
 </div>
 
+<div id="gesture-panel" aria-live="off">
+  <div class="gp-head"><span id="gesture-name">滑鼠模式</span><span id="gesture-mode">手勢辨識</span></div>
+  <div id="gesture-detail">開啟鏡頭後，這裡會顯示看懂的手勢與每根手指狀態</div>
+  <div id="fingers"></div>
+  <div id="gesture-metrics">
+    <span>握拳 <b id="metric-fist">—</b></span>
+    <span>捏合 <b id="metric-pinch">—</b></span>
+    <span>推力 <b id="metric-push">—</b></span>
+  </div>
+</div>
+
+<div id="power-wrap">
+  <div class="p-head"><span>向前推・力道</span><span id="power-val">輕推＝前排　用力推＝後排</span></div>
+  <div id="power-track"><div id="power-fill"></div><div id="power-need"></div></div>
+  <div id="power-scale"><span>前排</span><span>中排</span><span>後排・全力</span></div>
+</div>
+
+<div id="weapon-bar" role="group" aria-label="攻擊道具">
+  <button class="weapon-btn selected" id="weapon-eraser" type="button">
+    <span class="w-name">板擦 <span class="w-count" id="count-eraser">×5</span></span>
+    <span class="w-desc">標準・分數最高</span>
+  </button>
+  <button class="weapon-btn" id="weapon-chalk" type="button">
+    <span class="w-name">粉筆 <span class="w-count" id="count-chalk">×12</span></span>
+    <span class="w-desc">飛快・分數較低</span>
+  </button>
+  <button class="weapon-btn" id="weapon-plane" type="button">
+    <span class="w-name">紙飛機 <span class="w-count" id="count-plane">×3</span></span>
+    <span class="w-desc">慢・範圍打醒</span>
+  </button>
+</div>
+
+<div id="summon-progress">
+  <div class="sp-inner">
+    <span class="sp-title">雙手召喚</span>
+    <span class="sp-pct" id="summon-pct">0%</span>
+    <span class="sp-hint">兩手張開・保持住</span>
+  </div>
+</div>
+
 <div id="pip">
   <div id="pip-view">
     <video id="cam-video" playsinline muted></video>
-    <canvas id="cam-overlay" width="320" height="240"></canvas>
+    <canvas id="cam-overlay" width="448" height="336"></canvas>
     <div id="pip-empty">
       <svg viewBox="0 0 24 24" fill="none" stroke="#cfe6d4" stroke-width="1.6" stroke-linecap="round">
         <path d="M7 11.5V6a1.5 1.5 0 0 1 3 0v4.5V4.8a1.5 1.5 0 0 1 3 0v5.7V5.6a1.5 1.5 0 0 1 3 0v6.2c0 4.4-2.6 7.2-6 7.2-2.9 0-4.3-1.2-5.9-4.1L3 12.6c-.5-.9-.1-1.9.8-2.2.7-.3 1.5.1 1.9.8L7 13.2"/>
@@ -289,16 +426,19 @@ body {
   <div class="card">
     <h1>教室板擦大作戰</h1>
     <p class="sub">第 一 人 稱 老 師</p>
-    <p class="story">你站在講台前，手裡握著板擦。物理課才剛開始，台下已經有人趴睡、滑手機、放空——60 秒內把他們全部打醒！</p>
+    <p class="story">你站在講台上俯瞰整間教室，手裡握著板擦，後排也看得一清二楚。物理課才剛開始，台下已經有人趴睡、滑手機、放空——60 秒內把他們全部打醒！</p>
     <div class="gestures">
-      <div class="gesture aim"><div class="g-name">瞄準</div><div class="g-how">移動手掌<br>準心鎖定學生</div></div>
-      <div class="gesture fire"><div class="g-name">丟板擦</div><div class="g-how">握拳或向前推<br>板擦飛出去</div></div>
-      <div class="gesture summon"><div class="g-name">窗外支援</div><div class="g-how">雙手張開<br>紙飛機／教官／烏鴉</div></div>
+      <div class="gesture aim"><div class="g-name">瞄準</div><div class="g-how">移動手掌<br>準心貼著手走</div></div>
+      <div class="gesture fire"><div class="g-name">全握拳丟出</div><div class="g-how">半握不丟<br>完全握緊才丟</div></div>
+      <div class="gesture push"><div class="g-name">向前推</div><div class="g-how">推越用力飛越遠<br>後排要全力推</div></div>
+      <div class="gesture pinch"><div class="g-name">捏合換道具</div><div class="g-how">拇指食指捏起來<br>板擦／粉筆／紙飛機</div></div>
+      <div class="gesture summon"><div class="g-name">雙手張開</div><div class="g-how">兩手張開停留一下<br>召喚窗外支援</div></div>
+      <div class="gesture aim"><div class="g-name">看懂沒？</div><div class="g-how">左下顯示手勢名稱<br>與每根手指狀態</div></div>
     </div>
-    <p class="rules">趴睡 <b>+100</b>、滑手機 <b>+80</b>、發呆 <b>+60</b>，連擊再加分；誤傷認真聽課的乖學生 <b>−80</b> 並斷連擊。板擦只有 5 塊，丟完要等補充。</p>
+    <p class="rules">趴睡 <b>+100</b>、滑手機 <b>+80</b>、發呆 <b>+60</b>，連擊再加分；誤傷乖學生 <b>−80</b> 並斷連擊。粉筆飛快但分數低，紙飛機慢卻能範圍打醒鄰座。</p>
     <button class="big-btn primary" id="btn-start-cam" type="button">開啟鏡頭，用手勢玩</button>
     <button class="big-btn ghost" id="btn-start-mouse" type="button">不用鏡頭，滑鼠／觸控玩</button>
-    <p class="fine">滑鼠／觸控：移動瞄準、點擊丟板擦；右下按鈕或按 1／2／3 召喚窗外支援，E 依序召喚。<br>鏡頭影像只在本機處理，不會上傳。</p>
+    <p class="fine">滑鼠／觸控：移動瞄準、點擊丟出；點右側道具欄或按 Q 切換道具，1／2／3 或 E 召喚窗外支援。<br>鏡頭影像只在本機處理，不會上傳。</p>
   </div>
 </div>
 
@@ -315,7 +455,7 @@ body {
       <div><div class="num" id="r-special">0</div><div class="lab">窗外支援</div></div>
     </div>
     <button class="big-btn primary" id="btn-again" type="button">再上一節課</button>
-    <p class="fine">小訣竅：準心變紅才是壞學生；雙手張開可以輪流召喚紙飛機、教官和烏鴉。</p>
+    <p class="fine">小訣竅：半握不會丟、全握才丟；後排要用力向前推，捏合可以換粉筆或紙飛機。</p>
   </div>
 </div>
 
@@ -381,6 +521,10 @@ var AudioSys = {
     src.start(t);
   },
   throwIt: function () { this.noise(0.22, 500, 2400, 0.16); },
+  throwChalk: function () { this.noise(0.13, 1400, 3400, 0.11); },
+  throwPlane: function () { this.noise(0.55, 600, 1900, 0.1); },
+  switchWeapon: function () { this.tone(740, 740, 0.07, 'triangle', 0.11); this.tone(1108, 1108, 0.1, 'triangle', 0.11, 0.06); },
+  short: function () { this.tone(320, 190, 0.2, 'triangle', 0.12); },
   hit: function (c) {
     this.noise(0.12, 900, 200, 0.3);
     this.tone(180, 70, 0.14, 'sine', 0.3);
@@ -420,14 +564,15 @@ stage.appendChild(renderer.domElement);
 var scene = new THREE.Scene();
 scene.background = new THREE.Color(0x2a3a30);
 var camera = new THREE.PerspectiveCamera(54, 1, 0.1, 120);
-camera.position.set(0, 2.9, 9.3);
+var CAM_Y = 4.45; // raised viewpoint: standing on the podium, back rows clear of front heads
+camera.position.set(0, CAM_Y, 9.3);
 var camBaseZ = 9.3, shakeT = 0;
 
 function resize() {
   var w = window.innerWidth, h = window.innerHeight;
   renderer.setSize(w, h);
   camera.aspect = w / h;
-  camera.fov = camera.aspect < 0.8 ? 76 : (camera.aspect < 1.45 ? 60 : 54);
+  camera.fov = camera.aspect < 0.8 ? 78 : (camera.aspect < 1.45 ? 63 : 57);
   camBaseZ = camera.aspect < 0.8 ? 11.8 : (camera.aspect < 1.45 ? 10.0 : 9.3);
   camera.updateProjectionMatrix();
   layoutClassroom();
@@ -937,7 +1082,7 @@ function layoutClassroom() {
       0, frontZ - s.row * rowStep);
     s.headPos.set(s.group.position.x, 1.82 * scale, s.group.position.z - 0.26 * scale);
   });
-  if (typeof podium !== 'undefined') podium.position.z = camBaseZ - 1.85;
+  if (typeof podium !== 'undefined') podium.position.z = camBaseZ - 4.4;
 }
 function setState(s, st) {
   s.state = st;
@@ -1072,15 +1217,56 @@ scene.add(handL);
 poseHand(handR, 0.55);
 poseHand(handL, 0.1);
 
-/* eraser gripped in the right hand */
+/* attack item gripped in the right hand: eraser / chalk / paper plane */
+function makeChalkMesh(scale) {
+  var g = new THREE.Group();
+  var stick = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.062, 0.62, 12), mat(0xfdfbf2, 0.92));
+  stick.rotation.z = Math.PI / 2;
+  stick.castShadow = true;
+  g.add(stick);
+  var tip = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.14, 12), mat(0xffffff, 0.92));
+  tip.rotation.z = -Math.PI / 2;
+  tip.position.x = 0.38;
+  g.add(tip);
+  g.scale.setScalar(scale || 1);
+  return g;
+}
+function makePaperPlaneMesh(scale) {
+  var g = new THREE.Group();
+  var wingMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6, side: THREE.DoubleSide });
+  function tri(pts) {
+    var m = new THREE.Mesh(new THREE.BufferGeometry(), wingMat);
+    m.geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(pts), 3));
+    m.geometry.computeVertexNormals();
+    m.castShadow = true;
+    return m;
+  }
+  g.add(tri([0.55, 0, 0, -0.5, 0.06, 0, -0.42, 0.3, -0.42]));
+  g.add(tri([0.55, 0, 0, -0.42, 0.3, 0.42, -0.5, 0.06, 0]));
+  g.add(tri([0.55, 0, 0, -0.5, 0.06, 0, -0.42, -0.3, 0]));
+  g.scale.setScalar(scale || 1);
+  return g;
+}
 var heldEraser = makeEraserMesh(1.9);
 heldEraser.position.set(0, 0.62, 0.3);
 heldEraser.rotation.set(0.5, 0.15, 0.1);
 handR.add(heldEraser);
+var heldChalk = makeChalkMesh(1.55);
+heldChalk.position.set(0.05, 0.72, 0.34);
+heldChalk.rotation.set(0.25, -0.35, 0.55);
+heldChalk.visible = false;
+handR.add(heldChalk);
+var heldPlane = makePaperPlaneMesh(1.35);
+heldPlane.position.set(0, 0.78, 0.3);
+heldPlane.rotation.set(-0.25, -0.5, 0.12);
+heldPlane.visible = false;
+handR.add(heldPlane);
+var heldItems = { eraser: heldEraser, chalk: heldChalk, plane: heldPlane };
+var heldBaseScale = { eraser: 1.9, chalk: 1.55, plane: 1.35 };
 
 var handCtrl = {
-  rTarget: new THREE.Vector3(1.05, 1.0, 4.95),
-  lTarget: new THREE.Vector3(-1.05, 1.0, 4.95),
+  rTarget: new THREE.Vector3(1.05, 1.8, 4.95),
+  lTarget: new THREE.Vector3(-1.05, 1.8, 4.95),
   rCurl: 0.55, lCurl: 0.1,
   showLeft: false, thrust: 0, raiseT: 0
 };
@@ -1169,7 +1355,9 @@ var LINES = {
   hit: ['物理課也敢睡？', '板擦伺候！', '醒了沒？看黑板！', '這就是簡諧運動——被打醒的振盪！', '好，繼續上課。'],
   phone: ['手機沒收警告一次！', '滑什麼滑，看公式！'],
   miss: ['咳…老師手滑。', '對不起，老師瞄準系統校正中。', '乖學生受委屈了，老師請你吃糖。'],
-  empty: ['板擦用完了！等值日生補充…'],
+  empty: ['道具用完了！等值日生補充…'],
+  short: ['力道不夠，掉在半路了！後排要用力推！', '太輕了！推得再用力一點！'],
+  over: ['太用力，飛過頭了！前排輕推就好。'],
   plane: ['窗外紙飛機？誰丟的！…丟得好。'],
   patrol: ['教官來了！全班立正！'],
   crow: ['烏鴉！？教室怎麼會有烏鴉！'],
@@ -1195,31 +1383,78 @@ function setGestureChip(text, kind) {
 }
 
 /* ================= game state ================= */
+var WEAPONS = {
+  eraser: { key: 'eraser', name: '板擦', maxAmmo: 5, refill: 1.1, throwCd: 0.3,
+    speed: 1, scoreMul: 1, mistake: -80, iconClass: '', emptyText: '沒板擦了！' },
+  chalk: { key: 'chalk', name: '粉筆', maxAmmo: 12, refill: 0.45, throwCd: 0.16,
+    speed: 1.85, scoreMul: 0.45, mistake: -40, iconClass: 'chalk-ico', emptyText: '沒粉筆了！' },
+  plane: { key: 'plane', name: '紙飛機', maxAmmo: 3, refill: 2.4, throwCd: 0.55,
+    speed: 0.58, scoreMul: 0.8, mistake: -80, iconClass: 'plane-ico', emptyText: '沒紙飛機了！' }
+};
+var WEAPON_ORDER = ['eraser', 'chalk', 'plane'];
 var game = {
   state: 'ready', // ready | playing | over
   paused: false, time: 0, timeLeft: 60,
   score: 0, combo: 0, comboTimer: 0, maxCombo: 0,
   woken: 0, mistakes: 0, specialsUsed: 0,
-  ammo: 5, ammoTimer: 0, throwCd: 0, spawnTimer: 0.4,
+  weapon: 'eraser',
+  ammo: { eraser: 5, chalk: 12, plane: 3 },
+  ammoTimers: { eraser: 0, chalk: 0, plane: 0 },
+  throwCd: 0, spawnTimer: 0.4, switchCd: 0,
   cds: { plane: 0, patrol: 0, crow: 0 },
-  lastSpecial: -1, heldPop: 0
+  lastSpecial: -1, heldPop: 0,
+  pushPower: 0, pushFlash: 0
 };
+function weaponCfg() { return WEAPONS[game.weapon]; }
+function currentAmmo() { return game.ammo[game.weapon]; }
 var CD_MAX = { plane: 12, patrol: 25, crow: 18 };
 var SPECIAL_ORDER = ['plane', 'patrol', 'crow'];
 var spBtns = { plane: $('btn-plane'), patrol: $('btn-patrol'), crow: $('btn-crow') };
 
-/* ammo icons */
-var ammoIcons = [];
-for (var ai = 0; ai < 5; ai++) {
-  var ico = document.createElement('span');
-  ico.className = 'eraser-ico';
-  $('ammo-row').appendChild(ico);
-  ammoIcons.push(ico);
-}
+/* ammo icons (rebuilt per weapon) + weapon switcher */
+var weaponBtns = { eraser: $('weapon-eraser'), chalk: $('weapon-chalk'), plane: $('weapon-plane') };
 function updateAmmoUI() {
-  ammoIcons.forEach(function (ic, i) { ic.classList.toggle('spent', i >= game.ammo); });
-  heldEraser.visible = game.ammo > 0;
+  var cfg = weaponCfg();
+  $('ammo-label').textContent = cfg.name;
+  var row = $('ammo-row');
+  row.querySelectorAll('.eraser-ico').forEach(function (el) { el.remove(); });
+  for (var i = 0; i < cfg.maxAmmo; i++) {
+    var ico = document.createElement('span');
+    ico.className = 'eraser-ico' + (cfg.iconClass ? ' ' + cfg.iconClass : '') +
+      (i >= currentAmmo() ? ' spent' : '');
+    row.appendChild(ico);
+  }
+  WEAPON_ORDER.forEach(function (k) {
+    $('count-' + k).textContent = '×' + game.ammo[k];
+    weaponBtns[k].classList.toggle('selected', k === game.weapon);
+    heldItems[k].visible = k === game.weapon && game.ammo[k] > 0;
+  });
 }
+function setWeapon(key, announce) {
+  if (!WEAPONS[key] || game.switchCd > 0) return false;
+  if (key === game.weapon && announce !== 'force') return false;
+  game.weapon = key;
+  game.switchCd = 0.28;
+  game.heldPop = 1;
+  updateAmmoUI();
+  if (announce) {
+    AudioSys.ensure();
+    AudioSys.switchWeapon();
+    say('換上' + weaponCfg().name + '！' +
+      (key === 'chalk' ? '飛得快，分數低一點。' :
+       key === 'plane' ? '慢慢飛，但能打醒鄰座。' : '標準配備，分數最高。'));
+    scorePop(new THREE.Vector3(handR.position.x, handR.position.y + 0.95, handR.position.z),
+      weaponCfg().name, '#7de8f5');
+  }
+  return true;
+}
+function cycleWeapon() {
+  var next = WEAPON_ORDER[(WEAPON_ORDER.indexOf(game.weapon) + 1) % WEAPON_ORDER.length];
+  return setWeapon(next, true);
+}
+WEAPON_ORDER.forEach(function (k) {
+  weaponBtns[k].addEventListener('click', function () { setWeapon(k, true); });
+});
 function updateScoreUI() {
   $('score').textContent = game.score;
   $('combo-label').textContent = game.combo > 1 ? '連擊 ×' + game.combo : '';
@@ -1244,7 +1479,7 @@ function wakeStudent(s, basePts, opts) {
   opts = opts || {};
   if (!isBad(s)) return false;
   var bonus = opts.noCombo ? 0 : Math.min(game.combo, 10) * 10;
-  var pts = basePts + bonus;
+  var pts = Math.round((basePts + bonus) * (opts.scoreMul == null ? 1 : opts.scoreMul));
   addScore(pts);
   game.woken++;
   if (!opts.noCombo) bumpCombo();
@@ -1257,7 +1492,7 @@ function wakeStudent(s, basePts, opts) {
 }
 
 /* ================= aiming ================= */
-var aim = { x: 0, y: 0.1, active: false, target: null };
+var aim = { x: 0, y: 0.1, tx: 0, ty: 0.1, active: false, target: null };
 function updateTarget() {
   aim.target = null;
   if (!aim.active) { targetRing.visible = false; $('reticle').style.display = 'none'; return; }
@@ -1286,49 +1521,108 @@ function updateTarget() {
   }
 }
 
-/* ================= throwing erasers ================= */
+/* ================= throwing (eraser / chalk / paper plane) ================= */
 var projectiles = [];
-function throwEraser() {
-  if (game.state !== 'playing' || game.paused) return;
+/* Push power -> how far the item flies. Front row needs a light push,
+   back row needs a full-power push. White tick on the power bar shows
+   the power the currently locked student needs. */
+function powerToRange(power) { return 3.4 + clamp(power, 0, 1) * 11.2; }
+function rangeToPower(dist) { return clamp((dist - 3.4) / 11.2, 0, 1); }
+function powerLabel(power) {
+  return power < 0.28 ? '輕推' : power < 0.55 ? '中推' : power < 0.82 ? '用力推' : '全力推！';
+}
+function makeProjectileMesh(weapon) {
+  if (weapon === 'chalk') return makeChalkMesh(1.7);
+  if (weapon === 'plane') return makePaperPlaneMesh(1.55);
+  return makeEraserMesh(1.9);
+}
+/* opts: { power: 0..1|null (null = auto, mouse/fist), source: 'mouse'|'fist'|'push' } */
+function throwEraser(opts) {
+  opts = opts || {};
+  if (game.state !== 'playing' || game.paused) return false;
   AudioSys.ensure();
-  if (game.throwCd > 0) return;
-  if (game.ammo <= 0) {
+  if (game.throwCd > 0) return false;
+  var cfg = weaponCfg();
+  if (currentAmmo() <= 0) {
     AudioSys.empty();
     sayRandom('empty');
     var row = $('ammo-row');
     row.classList.remove('shake'); void row.offsetWidth; row.classList.add('shake');
-    scorePop(new THREE.Vector3(handR.position.x, handR.position.y + 0.8, handR.position.z), '沒板擦了！', '#ff8a7a');
-    return;
+    scorePop(new THREE.Vector3(handR.position.x, handR.position.y + 0.8, handR.position.z),
+      cfg.emptyText, '#ff8a7a');
+    return false;
   }
-  game.ammo--;
-  game.throwCd = 0.3;
+  game.ammo[game.weapon]--;
+  game.throwCd = cfg.throwCd;
   updateAmmoUI();
-  AudioSys.throwIt();
+  if (game.weapon === 'chalk') AudioSys.throwChalk();
+  else if (game.weapon === 'plane') AudioSys.throwPlane();
+  else AudioSys.throwIt();
   handCtrl.thrust = 1;
   handCtrl.rCurl = 0.15;
 
   var from = new THREE.Vector3();
-  heldEraser.getWorldPosition(from);
+  heldItems[game.weapon].getWorldPosition(from);
+  if (!heldItems[game.weapon].visible) from.copy(handR.position).add(new THREE.Vector3(0, 0.5, 0));
   var target = aim.target;
-  var to;
+  var aimPoint;
   if (target) {
-    to = target.headPos.clone();
+    aimPoint = target.headPos.clone();
   } else {
     var dir = new THREE.Vector3(aim.x, aim.y, 0.5).unproject(camera).sub(camera.position).normalize();
     var tHit = (camera.position.z + 2) / Math.max(0.2, -dir.z);
-    to = camera.position.clone().addScaledVector(dir, tHit);
-    to.y = Math.max(0.5, to.y);
+    aimPoint = camera.position.clone().addScaledVector(dir, tHit);
+    aimPoint.y = Math.max(0.5, aimPoint.y);
   }
-  var mesh = makeEraserMesh(1.9);
+  var dist = from.distanceTo(aimPoint);
+  var power = opts.power == null ? rangeToPower(dist) : clamp(opts.power, 0.05, 1);
+  game.pushPower = power;
+  game.pushFlash = 0.9;
+  var range = powerToRange(power);
+  var outcome = 'hit'; // hit | short | over
+  var to = aimPoint.clone();
+  if (opts.power != null) {
+    if (range < dist * 0.9) outcome = 'short';
+    else if (range > dist * 1.62 && dist < 7.5) outcome = 'over';
+    if (outcome !== 'hit') {
+      var dirv = aimPoint.clone().sub(from).normalize();
+      to = from.clone().addScaledVector(dirv, Math.min(range, 15));
+      to.y = outcome === 'short' ? Math.max(0.85, to.y - 0.7) : to.y + 0.35;
+    }
+  }
+  var travel = from.distanceTo(to);
+  var mesh = makeProjectileMesh(game.weapon);
   mesh.position.copy(from);
   scene.add(mesh);
   projectiles.push({
-    mesh: mesh, from: from, to: to, target: target,
-    t: 0, dur: 0.34 + from.distanceTo(to) * 0.016,
-    arc: 0.55 + from.distanceTo(to) * 0.07
+    mesh: mesh, from: from, to: to,
+    target: outcome === 'hit' ? target : null,
+    aimedAt: target, outcome: outcome,
+    weapon: game.weapon, power: power, source: opts.source || 'mouse',
+    t: 0,
+    dur: clamp((0.3 + travel * 0.02) / cfg.speed / (0.75 + power * 0.55), 0.16, 1.5),
+    arc: (game.weapon === 'plane' ? 0.9 : 0.5) + travel * 0.06 - power * 0.25,
+    spin: game.weapon === 'chalk' ? 26 : game.weapon === 'plane' ? 0 : 16,
+    phase: Math.random() * Math.PI * 2
   });
+  return true;
 }
 function resolveHit(p) {
+  var cfg = WEAPONS[p.weapon];
+  if (p.outcome === 'short') {
+    AudioSys.short();
+    dustBurst(p.to);
+    scorePop(p.to.clone().add(new THREE.Vector3(0, 0.45, 0)), '力道不夠…', '#ffb35c');
+    sayRandom('short');
+    return;
+  }
+  if (p.outcome === 'over') {
+    AudioSys.short();
+    dustBurst(p.to);
+    scorePop(p.to.clone().add(new THREE.Vector3(0, 0.45, 0)), '飛過頭了！', '#ffb35c');
+    sayRandom('over');
+    return;
+  }
   var s = p.target;
   if (!s) {
     dustBurst(p.to);
@@ -1338,17 +1632,30 @@ function resolveHit(p) {
   if (isBad(s)) {
     AudioSys.hit(game.combo);
     var st = s.state;
-    wakeStudent(s, POINTS[st]);
-    if (Math.random() < 0.45) say(s.name + '，醒醒！');
+    wakeStudent(s, POINTS[st], { scoreMul: cfg.scoreMul });
+    if (p.weapon === 'plane') {
+      /* paper plane: slow, but wakes bad neighbours around the target */
+      var splashed = 0;
+      students.forEach(function (o) {
+        if (o === s || !isBad(o)) return;
+        if (o.headPos.distanceTo(s.headPos) < 3.4) {
+          wakeStudent(o, POINTS[o.state], { scoreMul: 0.6 });
+          splashed++;
+        }
+      });
+      if (splashed) say('紙飛機掃到鄰座，一起醒來！');
+      else if (Math.random() < 0.45) say(s.name + '，醒醒！');
+      else sayRandom(st === 'phone' ? 'phone' : 'hit');
+    } else if (Math.random() < 0.45) say(s.name + '，醒醒！');
     else sayRandom(st === 'phone' ? 'phone' : 'hit');
   } else if (s.state === 'ok') {
-    addScore(-80);
+    addScore(cfg.mistake);
     game.mistakes++;
     resetCombo();
     AudioSys.wrong();
     sayRandom('miss');
     var pos = s.headPos.clone(); pos.y += 0.55;
-    scorePop(pos, '−80 誤傷！', '#ff8a7a');
+    scorePop(pos, cfg.mistake + ' 誤傷！', '#ff8a7a');
     dustBurst(s.headPos);
     setState(s, 'shock');
     if (!reducedMotion) shakeT = Math.max(shakeT, 0.25);
@@ -1369,10 +1676,18 @@ function updateProjectiles(dt) {
     var t = p.t;
     p.mesh.position.lerpVectors(p.from, p.to, t);
     p.mesh.position.y += Math.sin(t * Math.PI) * p.arc;
-    p.mesh.rotation.x += dt * 16;
-    p.mesh.rotation.z += dt * 9;
-    if (Math.random() < dt * 40) {
-      burst(p.mesh.position, 0xfffaf0, 1, 0.15, 0.35, 0.16, 0);
+    if (p.weapon === 'plane') {
+      p.mesh.position.x += Math.sin(t * Math.PI * 3 + p.phase) * 0.16;
+      p.mesh.rotation.z = Math.sin(t * Math.PI * 3 + p.phase) * 0.55;
+      p.mesh.rotation.y = Math.atan2(-(p.to.z - p.from.z), p.to.x - p.from.x) +
+        Math.sin(t * Math.PI * 3 + p.phase) * 0.2;
+      if (Math.random() < dt * 26) burst(p.mesh.position, 0xdceeff, 1, 0.1, 0.4, 0.18, 0);
+    } else {
+      p.mesh.rotation.x += dt * p.spin;
+      p.mesh.rotation.z += dt * p.spin * 0.55;
+      if (Math.random() < dt * 40) {
+        burst(p.mesh.position, p.weapon === 'chalk' ? 0xffffff : 0xfffaf0, 1, 0.15, 0.35, 0.16, 0);
+      }
     }
   }
 }
@@ -1735,7 +2050,9 @@ function updateStudents(dt) {
 
 function updateHands(dt) {
   var t = game.time;
-  var follow = clamp(1 - Math.pow(0.000001, dt), 0, 1);
+  /* fast follow: the 3D hand sticks to the real hand (aim itself is
+     one-euro filtered, so this does not reintroduce jitter) */
+  var follow = clamp(1 - Math.exp(-dt * (hand.tracking ? 26 : 18)), 0, 1);
   handCtrl.thrust = Math.max(0, handCtrl.thrust - dt * 3.2);
   var thrustCurve = Math.sin(clamp(handCtrl.thrust, 0, 1) * Math.PI);
   handCtrl.raiseT = Math.max(0, handCtrl.raiseT - dt);
@@ -1745,16 +2062,16 @@ function updateHands(dt) {
   rT.z = handZ; lT.z = handZ;
   var idle = game.state !== 'playing' && !hand.tracking;
   if (idle) {
-    rT.set(1.05 + Math.sin(t * 0.9) * 0.13, 1.02 + Math.sin(t * 1.7) * 0.08, handZ);
+    rT.set(1.05 + Math.sin(t * 0.9) * 0.13, 1.82 + Math.sin(t * 1.7) * 0.08, handZ);
   }
   if (handCtrl.raiseT > 0) {
-    rT.x = Math.max(rT.x, 1.35); rT.y = Math.max(rT.y, 2.15);
-    lT.set(-1.35, 2.15, handZ);
+    rT.x = Math.max(rT.x, 1.35); rT.y = Math.max(rT.y, 2.95);
+    lT.set(-1.35, 2.95, handZ);
     handCtrl.showLeft = true;
   } else if (!hand.tracking || hand.handCount < 2) {
     handCtrl.showLeft = false;
   }
-  if (game.state === 'over') rT.y = Math.max(rT.y - 0.9, 0.35);
+  if (game.state === 'over') rT.y = Math.max(rT.y - 0.9, 1.0);
   handR.position.lerp(rT, follow);
   handL.position.lerp(lT, follow);
   var summonPose = handCtrl.raiseT > 0;
@@ -1769,26 +2086,26 @@ function updateHands(dt) {
   poseHand(handR, lerp(handR.userData.curl, rCurlTarget, clamp(dt * 12, 0, 1)));
   poseHand(handL, lerp(handL.userData.curl, summonPose ? 0.06 : handCtrl.lCurl, clamp(dt * 12, 0, 1)));
   handL.visible = handCtrl.showLeft;
-  /* held eraser pop-in when a fresh one is ready */
+  /* held item pop-in on refill / weapon switch */
+  var held = heldItems[game.weapon], baseScale = heldBaseScale[game.weapon];
   if (game.heldPop > 0) {
     game.heldPop = Math.max(0, game.heldPop - dt * 3.4);
-    var popScale = 1.9 * (1 + Math.sin(game.heldPop * Math.PI) * 0.35);
-    heldEraser.scale.setScalar(popScale);
+    held.scale.setScalar(baseScale * (1 + Math.sin(game.heldPop * Math.PI) * 0.35));
   } else {
-    heldEraser.scale.setScalar(1.9);
+    held.scale.setScalar(baseScale);
   }
 }
 
 /* ================= input: mouse / touch / keys ================= */
 var input = { mode: 'mouse' };
 function pointerAim(e) {
-  aim.x = (e.clientX / window.innerWidth) * 2 - 1;
-  aim.y = -((e.clientY / window.innerHeight) * 2 - 1);
+  aim.x = aim.tx = (e.clientX / window.innerWidth) * 2 - 1;
+  aim.y = aim.ty = -((e.clientY / window.innerHeight) * 2 - 1);
   aim.active = true;
   if (input.mode === 'mouse') {
     handCtrl.rTarget.x = clamp(aim.x * 2.35, -2.7, 2.7);
-    handCtrl.rTarget.y = clamp(1.18 + aim.y * 1.05, 0.45, 2.7);
-    handCtrl.rCurl = 0.55;
+    handCtrl.rTarget.y = clamp(2.0 + aim.y * 0.95, 1.25, 3.15);
+    handCtrl.rCurl = game.weapon === 'plane' ? 0.3 : game.weapon === 'chalk' ? 0.42 : 0.55;
   }
 }
 stage.addEventListener('pointermove', pointerAim);
@@ -1805,17 +2122,41 @@ window.addEventListener('keydown', function (e) {
   else if (key === '2') { AudioSys.ensure(); summonPatrol(); }
   else if (key === '3') { AudioSys.ensure(); summonCrow(); }
   else if (key === 'e') summonNext();
+  else if (key === 'q') cycleWeapon();
+  else if (key === 'z') setWeapon('eraser', true);
+  else if (key === 'x') setWeapon('chalk', true);
+  else if (key === 'c') setWeapon('plane', true);
   else if (key === ' ') { e.preventDefault(); updateTarget(); throwEraser(); }
   else if (key === 'p') togglePause();
 });
 
-/* ================= hand tracking (MediaPipe) ================= */
+/* ================= hand tracking (MediaPipe) =================
+   Fine-grained gestures:
+   - aim: one-euro filtered palm centre (steady when slow, no lag when fast)
+   - fist: per-finger curl grading, half-fist never throws, full fist does
+   - push: palm-scale growth velocity + distance -> throw power / range
+   - pinch: thumb-tip to index-tip distance -> cycle weapon
+   - two open hands held ~0.65s (with progress) -> summon window support */
 var hand = {
   enabled: false, loading: false, tracking: false,
-  gesture: 'none', prevGesture: 'none', throwLatch: true,
-  twoHandsOpen: false, twoHandsTime: 0, handCount: 0, lastSeen: 0,
+  gesture: 'none', rawGesture: 'none', handCount: 0, lastSeen: 0,
+  analysis: null, secondAnalysis: null,
+  throwLatch: true, pinchLatch: true, pushLatch: true,
+  fistFrames: 0, pinchFrames: 0, pushFrames: 0,
+  pinchFlash: 0, pushPreview: 0, pushVel: 0, pushPeakScale: 0, pushAt: 0,
+  twoHandsOpen: false, twoHandsTime: 0,
+  summonProgress: 0, summonLatch: true,
+  stableSince: 0, lastResultAt: 0,
   stream: null, handsObj: null, rafId: 0, sending: false
 };
+var SUMMON_HOLD = 0.65;
+var FINGER_DEFS = [
+  { name: '拇指', short: '拇', joints: [1, 2, 3, 4], color: '#ffd93d' },
+  { name: '食指', short: '食', joints: [5, 6, 7, 8], color: '#ff8a5c' },
+  { name: '中指', short: '中', joints: [9, 10, 11, 12], color: '#57c785' },
+  { name: '無名指', short: '無', joints: [13, 14, 15, 16], color: '#54d8f5' },
+  { name: '小指', short: '小', joints: [17, 18, 19, 20], color: '#c4a8ff' }
+];
 var HAND_CONNECTIONS = [
   [0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],
   [9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]
@@ -1835,39 +2176,317 @@ function loadScript(src) {
     document.head.appendChild(s);
   });
 }
-function classifyGesture(lm) {
-  function d(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
-  var wrist = lm[0], ext = 0;
-  [[8,6],[12,10],[16,14],[20,18]].forEach(function (f) {
-    if (d(lm[f[0]], wrist) > d(lm[f[1]], wrist) * 1.1) ext++;
-  });
-  if (d(lm[4], lm[17]) > d(lm[3], lm[17]) * 1.12) ext++;
-  if (ext <= 1) return 'fist';
-  if (ext >= 4) return 'palm';
-  return 'move';
+
+/* ---- one-euro filter: kills jitter at rest, stays glued when moving ---- */
+function euroAlpha(cutoff, dt) {
+  var tau = 1 / (2 * Math.PI * cutoff);
+  return 1 / (1 + tau / dt);
 }
-var gestureVotes = [];
-var scaleHistory = [];
+function makeOneEuro(minCutoff, beta) {
+  return {
+    x: null, dx: 0, t: 0,
+    reset: function () { this.x = null; this.dx = 0; this.t = 0; },
+    filter: function (v, tSec) {
+      if (this.x === null || tSec - this.t > 0.35 || Math.abs(v - this.x) > 0.42) {
+        this.x = v; this.dx = 0; this.t = tSec;
+        return v;
+      }
+      var dt = Math.max(1 / 240, tSec - this.t);
+      this.t = tSec;
+      var rawDx = (v - this.x) / dt;
+      this.dx += euroAlpha(1.5, dt) * (rawDx - this.dx);
+      var cutoff = minCutoff + beta * Math.abs(this.dx);
+      this.x += euroAlpha(cutoff, dt) * (v - this.x);
+      return this.x;
+    }
+  };
+}
+var palmFilterR = { x: makeOneEuro(1.15, 3.0), y: makeOneEuro(1.15, 3.0) };
+var palmFilterL = { x: makeOneEuro(1.15, 3.0), y: makeOneEuro(1.15, 3.0) };
+function filterPalm(filters, c, nowMs) {
+  var tSec = nowMs / 1000;
+  var fx = filters.x.filter(c.x, tSec);
+  var fy = filters.y.filter(c.y, tSec);
+  /* small velocity lead cancels camera + inference latency */
+  return {
+    x: clamp(fx + clamp(filters.x.dx * 0.02, -0.035, 0.035), 0, 1),
+    y: clamp(fy + clamp(filters.y.dx * 0.02, -0.035, 0.035), 0, 1)
+  };
+}
+
+/* ---- per-finger curl analysis ---- */
+function dist2(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
+function angleAt(b, a, c) {
+  var v1 = { x: a.x - b.x, y: a.y - b.y, z: (a.z || 0) - (b.z || 0) };
+  var v2 = { x: c.x - b.x, y: c.y - b.y, z: (c.z || 0) - (b.z || 0) };
+  var m1 = Math.hypot(v1.x, v1.y, v1.z), m2 = Math.hypot(v2.x, v2.y, v2.z);
+  if (m1 < 1e-6 || m2 < 1e-6) return 180;
+  var cos = clamp((v1.x * v2.x + v1.y * v2.y + v1.z * v2.z) / (m1 * m2), -1, 1);
+  return Math.acos(cos) * 180 / Math.PI;
+}
+function fingerCurl(lm, joints) {
+  /* knuckle (MCP) + PIP + DIP: a real fist folds at all three,
+     a half-fist only part-way, so the score separates them cleanly */
+  var mcp = angleAt(lm[joints[0]], lm[0], lm[joints[1]]);
+  var pip = angleAt(lm[joints[1]], lm[joints[0]], lm[joints[2]]);
+  var dip = angleAt(lm[joints[2]], lm[joints[1]], lm[joints[3]]);
+  return clamp(((180 - mcp) * 0.34 + (180 - pip) * 0.42 + (180 - dip) * 0.24) / 105, 0, 1);
+}
 function palmCenter(lm) {
   var cx = 0, cy = 0;
   [0, 5, 9, 13, 17].forEach(function (i) { cx += lm[i].x; cy += lm[i].y; });
   return { x: 1 - cx / 5, y: cy / 5 }; // mirrored screen coords
 }
-function drawSkeleton(ctx, canvas, lm, color) {
-  ctx.strokeStyle = color;
-  ctx.lineWidth = 2.4;
-  HAND_CONNECTIONS.forEach(function (c) {
+function analyzeHand(lm) {
+  var palmSize = Math.max(0.02, dist2(lm[0], lm[9]));
+  var curls = FINGER_DEFS.map(function (def) { return fingerCurl(lm, def.joints); });
+  /* thumb also judged by how far its tip reaches across the palm */
+  var thumbReach = clamp((1.18 - dist2(lm[4], lm[17]) / palmSize) / 0.78, 0, 1);
+  curls[0] = clamp(curls[0] * 0.55 + thumbReach * 0.45, 0, 1);
+  var fistScore = curls[1] * 0.28 + curls[2] * 0.3 + curls[3] * 0.24 + curls[4] * 0.18;
+  var extended = 0, deeplyCurled = 0;
+  for (var i = 1; i < 5; i++) {
+    if (curls[i] < 0.42) extended++;
+    if (curls[i] >= 0.6) deeplyCurled++;
+  }
+  var pinchRatio = dist2(lm[4], lm[8]) / palmSize;
+  var otherCurl = (curls[2] + curls[3] + curls[4]) / 3;
+  var isPinch = pinchRatio < 0.42 && otherCurl < 0.58 && fistScore < 0.72;
+  /* calibrated: relaxed ~0.19, half-fist ~0.42-0.58, full fist ~0.84+ */
+  var isFullFist = fistScore >= 0.74 && deeplyCurled >= 3;
+  var isOpen = fistScore < 0.36 && extended >= 3 && !isPinch;
+  var isHalf = !isFullFist && fistScore >= 0.42;
+  var gesture = isPinch ? 'pinch' : isFullFist ? 'fist' : isOpen ? 'palm' :
+    isHalf ? 'half' : 'move';
+  return {
+    lm: lm, c: palmCenter(lm), curls: curls, fistScore: fistScore,
+    pinchRatio: pinchRatio, scale: palmSize,
+    isPinch: isPinch, isFullFist: isFullFist, isOpen: isOpen, isHalf: isHalf,
+    gesture: gesture
+  };
+}
+
+/* ---- gesture readout panel (name + every finger) ---- */
+var fingerRows = [];
+(function buildFingerRows() {
+  var wrap = $('fingers');
+  FINGER_DEFS.forEach(function (def) {
+    var row = document.createElement('div');
+    row.className = 'finger-row';
+    row.innerHTML = '<span class="f-name"></span>' +
+      '<span class="finger-track"><span class="finger-fill" style="display:block"></span></span>' +
+      '<span class="f-val">—</span>';
+    row.querySelector('.f-name').textContent = def.name;
+    row.querySelector('.f-name').style.color = def.color;
+    wrap.appendChild(row);
+    fingerRows.push({ fill: row.querySelector('.finger-fill'), val: row.querySelector('.f-val') });
+  });
+})();
+var GESTURE_TEXT = {
+  none: ['尚未偵測到手', '把手舉到鏡頭前，掌心朝向鏡頭'],
+  palm: ['張開手掌', '移動手掌瞄準・全握拳或向前推丟出'],
+  move: ['移動瞄準中', '手指自然放鬆，準心跟著手掌走'],
+  half: ['半握拳', '還沒丟出——完全握緊才會丟，半握不誤觸'],
+  fist: ['全握拳！', '四指完全彎曲——丟出！'],
+  pinch: ['捏合', '拇指食指捏起來——切換攻擊道具'],
+  push: ['向前推！', '推得越用力飛越遠，後排要全力推'],
+  summon: ['雙手張開', '兩隻手都張開並保持住，召喚窗外支援']
+};
+var readoutTimer = 0;
+function updateGestureReadout(dt) {
+  readoutTimer -= dt;
+  if (readoutTimer > 0) return;
+  readoutTimer = 0.07;
+  var a = hand.tracking ? hand.analysis : null;
+  var nameEl = $('gesture-name'), detailEl = $('gesture-detail');
+  if (!hand.enabled) {
+    nameEl.textContent = '滑鼠模式';
+    detailEl.textContent = '移動瞄準、點擊丟出；按 Q 或點右側切換道具';
+  } else if (!a) {
+    nameEl.textContent = GESTURE_TEXT.none[0];
+    detailEl.textContent = GESTURE_TEXT.none[1];
+  } else {
+    var key = hand.twoHandsOpen ? 'summon' : hand.gesture;
+    var text = GESTURE_TEXT[key] || GESTURE_TEXT.move;
+    nameEl.textContent = text[0];
+    detailEl.textContent = hand.twoHandsOpen
+      ? '召喚進度 ' + Math.round(hand.summonProgress * 100) + '%——保持雙手張開'
+      : text[1];
+  }
+  $('gesture-mode').textContent = hand.handCount >= 2 ? '雙手追蹤中' :
+    hand.tracking ? '單手追蹤中' : '手勢辨識';
+  fingerRows.forEach(function (row, i) {
+    if (!a) {
+      row.fill.style.width = '0%';
+      row.val.textContent = '—';
+      return;
+    }
+    var curl = a.curls[i];
+    row.fill.style.width = Math.round(curl * 100) + '%';
+    row.fill.style.background = curl < 0.35 ? '#57c785' : curl < 0.68 ? '#f2b234' :
+      curl < 0.85 ? '#e8862e' : '#e8574f';
+    row.val.textContent = Math.round(curl * 100) + '%';
+  });
+  $('metric-fist').textContent = a ? Math.round(a.fistScore * 100) + '%' : '—';
+  $('metric-pinch').textContent = a ? (a.isPinch ? '捏合中' : a.pinchRatio.toFixed(2)) : '—';
+  $('metric-push').textContent = a ? Math.round(Math.max(hand.pushPreview,
+    game.pushFlash > 0 ? game.pushPower : 0) * 100) + '%' : '—';
+  /* summon progress ring */
+  var ring = $('summon-progress');
+  if (hand.twoHandsOpen && hand.summonProgress > 0.02) {
+    ring.classList.add('show');
+    ring.style.background = 'conic-gradient(#b794ff ' +
+      Math.round(hand.summonProgress * 360) + 'deg,rgba(255,255,255,.16) 0deg)';
+    $('summon-pct').textContent = Math.round(hand.summonProgress * 100) + '%';
+  } else {
+    ring.classList.remove('show');
+  }
+}
+function updatePowerUI() {
+  var shown = Math.max(hand.tracking ? hand.pushPreview : 0,
+    game.pushFlash > 0 ? game.pushPower : 0);
+  $('power-fill').style.width = Math.round(shown * 100) + '%';
+  var need = $('power-need'), label = $('power-val'), text;
+  if (aim.target) {
+    var dist = handR.position.distanceTo(aim.target.headPos);
+    var needPower = rangeToPower(dist);
+    need.style.display = 'block';
+    need.style.left = Math.round(needPower * 100) + '%';
+    text = game.pushFlash > 0
+      ? '力道 ' + Math.round(game.pushPower * 100) + '%・' + powerLabel(game.pushPower)
+      : shown > 0.08 ? '推力累積中… ' + Math.round(shown * 100) + '%'
+      : '鎖定第 ' + (aim.target.row + 1) + ' 排・需要約 ' + Math.round(needPower * 100) + '% 力道';
+  } else {
+    need.style.display = 'none';
+    text = game.pushFlash > 0
+      ? '力道 ' + Math.round(game.pushPower * 100) + '%・' + powerLabel(game.pushPower)
+      : '輕推＝前排　用力推＝後排';
+  }
+  if (label.textContent !== text) label.textContent = text;
+}
+
+/* ---- camera PiP skeleton: every finger its own colour + label ---- */
+function drawSkeleton(ctx, canvas, info, isPrimary) {
+  var lm = info.lm;
+  function px(p) { return { x: (1 - p.x) * canvas.width, y: p.y * canvas.height }; }
+  var palmPts = [0, 5, 9, 13, 17].map(function (i) { return px(lm[i]); });
+  var centre = px({ x: 1 - info.c.x, y: info.c.y });
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  /* palm */
+  ctx.beginPath();
+  palmPts.forEach(function (p, i) { if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); });
+  ctx.closePath();
+  ctx.fillStyle = 'rgba(255,255,255,.10)';
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,.55)';
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+  /* pinch link */
+  if (info.pinchRatio < 0.78) {
+    var tp = px(lm[4]), ip = px(lm[8]);
     ctx.beginPath();
-    ctx.moveTo((1 - lm[c[0]].x) * canvas.width, lm[c[0]].y * canvas.height);
-    ctx.lineTo((1 - lm[c[1]].x) * canvas.width, lm[c[1]].y * canvas.height);
+    ctx.setLineDash([6, 5]);
+    ctx.strokeStyle = info.isPinch ? '#7de8f5' : 'rgba(255,217,61,.75)';
+    ctx.lineWidth = 3;
+    ctx.moveTo(tp.x, tp.y); ctx.lineTo(ip.x, ip.y);
     ctx.stroke();
-  });
-  lm.forEach(function (p, i) {
-    ctx.fillStyle = i === 0 ? '#ffd93d' : '#ff8a5c';
+    ctx.setLineDash([]);
+    if (info.isPinch) {
+      ctx.font = '900 17px "Noto Sans TC", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(8,30,36,.9)';
+      var mx = (tp.x + ip.x) / 2, my = (tp.y + ip.y) / 2 - 14;
+      ctx.strokeText('捏合', mx, my);
+      ctx.fillStyle = '#7de8f5';
+      ctx.fillText('捏合', mx, my);
+    }
+  }
+  /* fingers */
+  FINGER_DEFS.forEach(function (def) {
+    var pts = def.joints.map(function (j) { return px(lm[j]); });
     ctx.beginPath();
-    ctx.arc((1 - p.x) * canvas.width, p.y * canvas.height, i === 0 ? 4.5 : 3.2, 0, 7);
+    pts.forEach(function (p, i) { if (i === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y); });
+    ctx.strokeStyle = def.color;
+    ctx.lineWidth = isPrimary ? 6.5 : 5.5;
+    ctx.shadowColor = def.color;
+    ctx.shadowBlur = 7;
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+    pts.forEach(function (p) {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 5, 0, 7);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+      ctx.lineWidth = 2.4;
+      ctx.strokeStyle = def.color;
+      ctx.stroke();
+    });
+    /* fingertip label, pushed outward from the palm centre */
+    var tip = pts[pts.length - 1];
+    var dx = tip.x - centre.x, dy = tip.y - centre.y;
+    var len = Math.hypot(dx, dy) || 1;
+    var lx = clamp(tip.x + dx / len * 21, 15, canvas.width - 15);
+    var ly = clamp(tip.y + dy / len * 21, 15, canvas.height - 15);
+    ctx.beginPath();
+    ctx.arc(lx, ly, 13.5, 0, 7);
+    ctx.fillStyle = def.color;
     ctx.fill();
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = 'rgba(10,26,18,.85)';
+    ctx.stroke();
+    ctx.font = '900 15px "Noto Sans TC", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#16241b';
+    ctx.fillText(def.short, lx, ly + 1);
   });
+  /* wrist + role */
+  var wrist = px(lm[0]);
+  ctx.beginPath();
+  ctx.arc(wrist.x, wrist.y, 7, 0, 7);
+  ctx.fillStyle = '#ffd93d';
+  ctx.fill();
+  ctx.lineWidth = 2.5;
+  ctx.strokeStyle = 'rgba(10,26,18,.85)';
+  ctx.stroke();
+  var role = isPrimary ? '丟擲手' : '支援手';
+  ctx.font = '900 15px "Noto Sans TC", sans-serif';
+  var rw = ctx.measureText(role).width + 16;
+  var rx = clamp(wrist.x - rw / 2, 3, canvas.width - rw - 3);
+  var ry = clamp(wrist.y + 12, 3, canvas.height - 26);
+  ctx.fillStyle = 'rgba(10,28,19,.82)';
+  ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(rx, ry, rw, 23, 8); else ctx.rect(rx, ry, rw, 23);
+  ctx.fill();
+  ctx.fillStyle = isPrimary ? '#ffe9a8' : '#c4d8ff';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(role, rx + rw / 2, ry + 12);
+  ctx.restore();
+}
+
+var scaleHistory = [];
+function resetHandState() {
+  hand.tracking = false;
+  hand.gesture = 'none';
+  hand.rawGesture = 'none';
+  hand.handCount = 0;
+  hand.analysis = null;
+  hand.secondAnalysis = null;
+  hand.twoHandsOpen = false;
+  hand.summonProgress = 0;
+  hand.summonLatch = true;
+  hand.throwLatch = true;
+  hand.pinchLatch = true;
+  hand.pushLatch = true;
+  hand.fistFrames = hand.pinchFrames = hand.pushFrames = 0;
+  hand.pushPreview = 0;
+  hand.pushVel = 0;
+  scaleHistory = [];
+  palmFilterR.x.reset(); palmFilterR.y.reset();
+  palmFilterL.x.reset(); palmFilterL.y.reset();
 }
 function onHandResults(results) {
   var canvas = $('cam-overlay'), ctx = canvas.getContext('2d');
@@ -1875,89 +2494,158 @@ function onHandResults(results) {
   var handsLm = results.multiHandLandmarks || [];
   var now = performance.now();
   if (!handsLm.length) {
-    if (now - hand.lastSeen > 650) {
-      hand.tracking = false;
-      hand.gesture = 'none';
-      hand.prevGesture = 'none';
-      hand.handCount = 0;
-      hand.twoHandsOpen = false;
-      hand.twoHandsTime = 0;
-      gestureVotes = [];
-      scaleHistory = [];
+    if (now - hand.lastSeen > 650 && hand.tracking) {
+      resetHandState();
       if (hand.enabled) setPipStatus('把手舉到鏡頭前', 'searching');
     }
     return;
   }
+  var gap = now - hand.lastResultAt;
+  hand.lastResultAt = now;
+  if (!hand.tracking || gap > 400) {
+    hand.stableSince = now;
+    palmFilterR.x.reset(); palmFilterR.y.reset();
+    palmFilterL.x.reset(); palmFilterL.y.reset();
+    scaleHistory = [];
+  }
   hand.tracking = true;
   hand.lastSeen = now;
   hand.handCount = handsLm.length;
-  var dtH = hand._lastT ? (now - hand._lastT) / 1000 : 0.033;
-  hand._lastT = now;
-  var infos = handsLm.map(function (lm) {
-    return { lm: lm, c: palmCenter(lm), g: classifyGesture(lm) };
-  }).sort(function (a, b) { return a.c.x - b.c.x; });
+  var dtH = clamp(gap / 1000, 0.008, 0.1);
+  var infos = handsLm.map(analyzeHand).sort(function (a, b) { return a.c.x - b.c.x; });
+  var primary = infos[infos.length - 1]; // screen-right hand throws
+  var secondary = infos.length >= 2 ? infos[0] : null;
+  hand.analysis = primary;
+  hand.secondAnalysis = secondary;
+  hand.rawGesture = primary.gesture;
   infos.forEach(function (info, idx) {
-    drawSkeleton(ctx, canvas, info.lm, idx === infos.length - 1 ? 'rgba(84,216,245,.95)' : 'rgba(140,180,255,.9)');
+    drawSkeleton(ctx, canvas, info, idx === infos.length - 1);
   });
+
+  var fc = filterPalm(palmFilterR, primary.c, now);
   function mapToWorld(c, target) {
     target.x = clamp(((c.x - 0.5) / 0.38) * 2.6, -2.8, 2.8);
-    target.y = clamp(lerp(2.85, 0.35, (c.y - 0.12) / 0.76), 0.3, 2.95);
+    target.y = clamp(lerp(3.55, 1.15, (c.y - 0.12) / 0.76), 1.1, 3.6);
   }
-  var primary = infos[infos.length - 1]; // rightmost = throwing hand
-  mapToWorld(primary.c, handCtrl.rTarget);
-  handCtrl.rCurl = primary.g === 'fist' ? 1.3 : primary.g === 'palm' ? 0.12 : 0.55;
-  if (infos.length >= 2) {
-    mapToWorld(infos[0].c, handCtrl.lTarget);
-    handCtrl.lCurl = infos[0].g === 'fist' ? 1.3 : infos[0].g === 'palm' ? 0.06 : 0.55;
+  mapToWorld(fc, handCtrl.rTarget);
+  handCtrl.rCurl = primary.isPinch ? 0.38 :
+    clamp(0.06 + primary.fistScore * 1.18, 0.06, 1.24);
+  if (secondary) {
+    var fc2 = filterPalm(palmFilterL, secondary.c, now);
+    mapToWorld(fc2, handCtrl.lTarget);
+    handCtrl.lCurl = clamp(0.06 + secondary.fistScore * 1.18, 0.06, 1.24);
     handCtrl.showLeft = true;
   }
-  hand.twoHandsOpen = infos.length >= 2 && infos.every(function (i) { return i.g === 'palm'; });
-  if (hand.twoHandsOpen) hand.twoHandsTime += dtH; else hand.twoHandsTime = 0;
 
-  /* aim follows the throwing palm */
+  /* two open hands, held: summon with progress, release to re-arm */
+  hand.twoHandsOpen = !!secondary && primary.isOpen && secondary.isOpen &&
+    Math.abs(primary.c.x - secondary.c.x) > 0.16;
+  if (hand.twoHandsOpen) {
+    if (hand.summonLatch && game.state === 'playing' && !game.paused) {
+      hand.summonProgress += dtH / SUMMON_HOLD;
+      if (hand.summonProgress >= 1) {
+        hand.summonProgress = 0;
+        hand.summonLatch = false;
+        summonNext();
+      }
+    }
+  } else {
+    hand.summonProgress = Math.max(0, hand.summonProgress - dtH * 2.4);
+    hand.summonLatch = true;
+  }
+  hand.twoHandsTime = hand.summonProgress * SUMMON_HOLD;
+
+  /* aim follows the filtered palm; reticle chases it at render rate */
   if (input.mode === 'hand' && !hand.twoHandsOpen) {
-    aim.x = clamp((primary.c.x - 0.5) * 2 * 0.95, -1, 1);
-    aim.y = clamp((0.5 - primary.c.y) * 2 * 0.95, -1, 1);
+    aim.tx = clamp((fc.x - 0.5) * 2 * 1.24, -1, 1);
+    aim.ty = clamp((0.5 - fc.y) * 2 * 1.16, -1, 1);
     aim.active = true;
   }
-  /* gesture with voting debounce */
-  gestureVotes.push(primary.g);
-  if (gestureVotes.length > 3) gestureVotes.shift();
-  var counts = {};
-  gestureVotes.forEach(function (v) { counts[v] = (counts[v] || 0) + 1; });
-  var best = primary.g, bestN = 0;
-  Object.keys(counts).forEach(function (k) { if (counts[k] > bestN) { bestN = counts[k]; best = k; } });
-  hand.prevGesture = hand.gesture;
-  hand.gesture = best;
-  if (best !== 'fist') hand.throwLatch = true;
-  /* fist edge = throw */
-  if (best === 'fist' && hand.prevGesture !== 'fist' && hand.throwLatch &&
-      !hand.twoHandsOpen && game.state === 'playing') {
-    hand.throwLatch = false;
-    updateTarget();
-    throwEraser();
+
+  /* latches re-arm only on a clear release (hysteresis, no double-fire) */
+  if (primary.fistScore < 0.55) hand.throwLatch = true;
+  if (primary.pinchRatio > 0.58) hand.pinchLatch = true;
+  hand.fistFrames = primary.isFullFist ? hand.fistFrames + 1 : 0;
+  hand.pinchFrames = primary.isPinch ? hand.pinchFrames + 1 : 0;
+  hand.pinchFlash = Math.max(0, hand.pinchFlash - dtH);
+
+  /* push measurement: how fast + how far the palm grows toward camera */
+  scaleHistory.push({ s: primary.scale, t: now, cx: primary.c.x, cy: primary.c.y });
+  while (scaleHistory.length && now - scaleHistory[0].t > 500) scaleHistory.shift();
+  var baseline = primary.scale, oldSample = null;
+  scaleHistory.forEach(function (h) {
+    if (h.s < baseline) baseline = h.s;
+    if (h.t <= now - 100) oldSample = h;
+  });
+  var growth = baseline > 0.01 ? primary.scale / baseline - 1 : 0;
+  var pushVel = 0;
+  if (oldSample && oldSample.s > 0.01) {
+    pushVel = Math.log(primary.scale / oldSample.s) / ((now - oldSample.t) / 1000);
   }
-  /* push detection: hand scale growing fast = pushing toward the camera */
-  var lm = primary.lm;
-  var scale = Math.hypot(lm[0].x - lm[9].x, lm[0].y - lm[9].y);
-  scaleHistory.push({ s: scale, t: now });
-  while (scaleHistory.length && now - scaleHistory[0].t > 300) scaleHistory.shift();
-  if (scaleHistory.length > 2 && hand.throwLatch && !hand.twoHandsOpen &&
-      game.state === 'playing' && best !== 'fist') {
-    var oldest = scaleHistory[0];
-    if (oldest.s > 0.02 && scale / oldest.s > 1.3) {
-      hand.throwLatch = false;
-      scaleHistory = [];
-      updateTarget();
-      throwEraser();
+  hand.pushVel = pushVel;
+  var centreSpeed = 0;
+  if (oldSample && oldSample.cx != null) {
+    centreSpeed = Math.hypot(primary.c.x - oldSample.cx, primary.c.y - oldSample.cy) /
+      ((now - oldSample.t) / 1000);
+  }
+  var preview = pushVel > 0.25
+    ? clamp(((pushVel - 0.25) / 1.55) * 0.72 + (growth / 0.38) * 0.28, 0, 1)
+    : 0;
+  hand.pushPreview = hand.pushPreview * 0.35 + preview * 0.65;
+  if (!hand.pushLatch) {
+    hand.pushPeakScale = Math.max(hand.pushPeakScale, primary.scale);
+    if (primary.scale < hand.pushPeakScale * 0.9 || now - hand.pushAt > 1300) {
+      hand.pushLatch = true;
+      scaleHistory = [{ s: primary.scale, t: now, cx: primary.c.x, cy: primary.c.y }];
     }
   }
-  var label = hand.twoHandsOpen ? '追蹤中：雙手張開——召喚支援！'
-    : best === 'fist' ? '追蹤中：握拳——板擦丟出！'
-    : best === 'palm' ? '追蹤中：移動手掌瞄準，握拳丟出'
+
+  var playing = game.state === 'playing' && !game.paused;
+  if (!hand.twoHandsOpen && playing) {
+    if (primary.isPinch && hand.pinchFrames >= 2 && hand.pinchLatch) {
+      hand.pinchLatch = false;
+      hand.pinchFlash = 0.85;
+      cycleWeapon();
+    } else if (primary.isFullFist && hand.fistFrames >= 2 && hand.throwLatch) {
+      hand.throwLatch = false;
+      updateTarget();
+      throwEraser({ source: 'fist' });
+    } else if (!primary.isPinch && primary.fistScore < 0.75) {
+      /* toward the camera, not sideways: centre stays roughly put */
+      var pushing = pushVel > 0.42 && growth > 0.07 && centreSpeed < 0.6 &&
+        now - hand.stableSince > 350;
+      hand.pushFrames = pushing ? hand.pushFrames + 1 : 0;
+      if (hand.pushFrames >= 2 && hand.pushLatch) {
+        hand.pushLatch = false;
+        hand.pushAt = now;
+        hand.pushPeakScale = primary.scale;
+        hand.pushFrames = 0;
+        var power = clamp(Math.max(preview, hand.pushPreview), 0.08, 1);
+        hand.pushPreview = 0;
+        updateTarget();
+        throwEraser({ power: power, source: 'push' });
+      }
+    } else {
+      hand.pushFrames = 0;
+    }
+  }
+
+  hand.gesture = hand.twoHandsOpen ? 'summon' :
+    hand.pinchFlash > 0 ? 'pinch' :
+    (hand.pushPreview > 0.34 && pushVel > 0.4) ? 'push' :
+    primary.gesture;
+
+  var label = hand.twoHandsOpen
+    ? '雙手張開——召喚進度 ' + Math.round(hand.summonProgress * 100) + '%，保持住'
+    : hand.gesture === 'pinch' ? '捏合——切換成' + weaponCfg().name
+    : hand.gesture === 'fist' ? '全握拳——丟出' + weaponCfg().name + '！'
+    : hand.gesture === 'push' ? '向前推——力道 ' + Math.round(hand.pushPreview * 100) + '%'
+    : hand.gesture === 'half' ? '半握（' + Math.round(primary.fistScore * 100) + '%）——握緊才丟'
+    : hand.gesture === 'palm' ? '張開手掌瞄準中・握拳／推／捏合'
     : '追蹤中：移動手掌瞄準';
   setPipStatus(label, 'tracking');
 }
+
 function startCamera() {
   if (hand.enabled || hand.loading) return Promise.resolve(true);
   hand.loading = true;
@@ -1979,8 +2667,8 @@ function startCamera() {
       locateFile: function (file) { return 'https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/' + file; }
     });
     hand.handsObj.setOptions({
-      maxNumHands: 2, modelComplexity: 0,
-      minDetectionConfidence: 0.55, minTrackingConfidence: 0.5
+      maxNumHands: 2, modelComplexity: 1,
+      minDetectionConfidence: 0.6, minTrackingConfidence: 0.55
     });
     hand.handsObj.onResults(onHandResults);
     hand.enabled = true;
@@ -2013,9 +2701,7 @@ function startCamera() {
 }
 function stopCamera(silent) {
   hand.enabled = false;
-  hand.tracking = false;
-  hand.gesture = 'none';
-  hand.handCount = 0;
+  resetHandState();
   if (hand.rafId) cancelAnimationFrame(hand.rafId);
   if (hand.stream) {
     hand.stream.getTracks().forEach(function (tr) { tr.stop(); });
@@ -2024,7 +2710,7 @@ function stopCamera(silent) {
   var video = $('cam-video');
   video.srcObject = null;
   var ctx = $('cam-overlay').getContext('2d');
-  ctx.clearRect(0, 0, 320, 240);
+  ctx.clearRect(0, 0, $('cam-overlay').width, $('cam-overlay').height);
   $('pip-empty').style.display = 'flex';
   $('btn-camera').textContent = '開啟鏡頭';
   if (input.mode === 'hand') input.mode = 'mouse';
@@ -2054,7 +2740,12 @@ game.timeLeft = 60;
 game.score = 0;
 game.combo = 0; game.comboTimer = 0; game.maxCombo = 0;
 game.woken = 0; game.mistakes = 0; game.specialsUsed = 0;
-game.ammo = 5; game.ammoTimer = 0; game.throwCd = 0; game.spawnTimer = 0.5;
+game.weapon = 'eraser';
+game.ammo = { eraser: 5, chalk: 12, plane: 3 };
+game.ammoTimers = { eraser: 0, chalk: 0, plane: 0 };
+game.throwCd = 0; game.switchCd = 0; game.spawnTimer = 0.5;
+game.pushPower = 0; game.pushFlash = 0;
+hand.summonProgress = 0; hand.summonLatch = true;
 game.cds = { plane: 0, patrol: 0, crow: 0};
 game.lastSpecial = -1;
 SPECIAL_ORDER.forEach(function (k) {
@@ -2147,17 +2838,20 @@ game.comboTimer -= dt;
 if (game.comboTimer <= 0) resetCombo(); else updateScoreUI();
 }
 if (game.throwCd > 0) game.throwCd -= dt;
-if (game.ammo < 5) {
-game.ammoTimer += dt;
-if (game.ammoTimer >= 1.1) {
-game.ammoTimer = 0;
-game.ammo++;
-game.heldPop = 1;
+if (game.switchCd > 0) game.switchCd -= dt;
+WEAPON_ORDER.forEach(function (k) {
+if (game.ammo[k] < WEAPONS[k].maxAmmo) {
+game.ammoTimers[k] += dt;
+if (game.ammoTimers[k] >= WEAPONS[k].refill) {
+game.ammoTimers[k] = 0;
+game.ammo[k]++;
+if (k === game.weapon) game.heldPop = 1;
 updateAmmoUI();
 }
 } else {
-game.ammoTimer = 0;
+game.ammoTimers[k] = 0;
 }
+});
 game.spawnTimer -= dt;
 if (game.spawnTimer <= 0) {
 spawnBad();
@@ -2167,30 +2861,40 @@ game.spawnTimer = Math.max(0.5, 1.05 - elapsed * 0.009) * (0.75 + Math.random() 
 SPECIAL_ORDER.forEach(function (k) {
 if (game.cds[k] > 0) game.cds[k] = Math.max(0, game.cds[k] - dt);
 });
-/* two open hands held = summon the next window attack */
-if (hand.twoHandsOpen && hand.twoHandsTime > 0.35) {
-summonNext();
-hand.twoHandsTime = -1.4;
-}
 }
 updateCdUI(dt);
 
 /* gesture chip */
 if (game.state === 'playing') {
 if (game.paused) setGestureChip('暫停中', '');
-else if (hand.twoHandsOpen) setGestureChip('雙手張開——召喚支援！', 'summon');
+else if (hand.twoHandsOpen) setGestureChip('雙手張開——召喚 ' + Math.round(hand.summonProgress * 100) + '%', 'summon');
 else if (hand.enabled && hand.tracking) {
-setGestureChip(hand.gesture === 'fist'? '板擦丟出！': '移動手掌瞄準・握拳丟出',
-hand.gesture === 'fist'? 'fire': '');
+if (hand.gesture === 'fist') setGestureChip('全握拳——丟出' + weaponCfg().name + '！', 'fire');
+else if (hand.gesture === 'pinch') setGestureChip('捏合——換成' + weaponCfg().name, 'pinch');
+else if (hand.gesture === 'push') setGestureChip('向前推——力道 ' + Math.round(hand.pushPreview * 100) + '%', 'fire');
+else if (hand.gesture === 'half') setGestureChip('半握 ' + Math.round((hand.analysis ? hand.analysis.fistScore : 0) * 100) + '%——握緊才丟', 'half');
+else if (aim.target && isBad(aim.target)) setGestureChip('鎖定' + aim.target.name + '——全握或用力推！', 'fire');
+else setGestureChip('移動手掌瞄準・' + weaponCfg().name, '');
 } else if (hand.enabled) setGestureChip('把手舉到鏡頭前', '');
 else if (aim.target && isBad(aim.target)) setGestureChip('鎖定' + aim.target.name + '——丟！', 'fire');
 else if (aim.target) setGestureChip(aim.target.name + '很認真，別丟他', '');
-else setGestureChip('移動瞄準・點擊丟板擦', '');
+else setGestureChip('移動瞄準・點擊丟' + weaponCfg().name, '');
 } else if (game.state === 'ready') {
 setGestureChip('準備上課', '');
 } else {
 setGestureChip('下課了', '');
 }
+
+/* reticle chases the filtered palm target at render rate: smooth, no step */
+if (input.mode === 'hand' && hand.tracking) {
+var aimFollow = 1 - Math.exp(-dt * 34);
+aim.x += (aim.tx - aim.x) * aimFollow;
+aim.y += (aim.ty - aim.y) * aimFollow;
+}
+if (game.pushFlash > 0) game.pushFlash = Math.max(0, game.pushFlash - dt);
+if (!hand.tracking) hand.pushPreview = Math.max(0, hand.pushPreview - dt * 2.5);
+updateGestureReadout(dt);
+updatePowerUI();
 
 /* camera: gentle sway + aim parallax + shake */
 shakeT = Math.max(0, shakeT - dt);
@@ -2200,10 +2904,10 @@ var shakeX = shakeT > 0? rand(-1, 1) * shakeT * 0.14: 0;
 var shakeY = shakeT > 0? rand(-1, 1) * shakeT * 0.11: 0;
 camera.position.set(
 swayX + aim.x * 0.22 + shakeX,
-2.9 + swayY + aim.y * 0.1 + shakeY,
+CAM_Y + swayY + aim.y * 0.1 + shakeY,
 camBaseZ
 );
-camera.lookAt(aim.x * 0.55, 1.22 + aim.y * 0.22, -3);
+camera.lookAt(aim.x * 0.55, 0.6 + aim.y * 0.22, -3);
 secPivot.rotation.z = -(t % 60) / 60 * Math.PI * 2;
 
 updateTarget();
