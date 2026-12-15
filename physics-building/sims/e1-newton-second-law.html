@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>牛頓第二定律與座標選擇</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070a12;--bg2:#0c111d;--panel:#111726;--panel2:#161d2e;--line:#222c42;--txt:#e8edf6;--muted:#8492aa;--dim:#5b6880;--acc:#43d6ff;--phos:#7dffc4;--amber:#ffcf6b;--red:#ff7a7a;--pink:#ff5ca8;--org:#ff9f43}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--txt);font-family:"Noto Sans TC",system-ui,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
+body{padding:clamp(12px,2.2vw,28px);background:radial-gradient(900px 500px at 80% -10%,rgba(67,214,255,.08),transparent 60%),var(--bg)}
+.wrap{max-width:1180px;margin:0 auto}
+.eyebrow{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.2em;color:var(--acc);margin-bottom:6px}
+h1{font-size:clamp(22px,3.2vw,34px);line-height:1.25}
+h2{font-size:18px;margin:26px 0 0;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+h2 small{font-size:13px;color:var(--muted);font-weight:400}
+.lede{color:var(--muted);max-width:82ch;margin-top:6px;font-size:15px}
+.lede strong{color:var(--txt);font-weight:500}
+.grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;margin-top:12px;align-items:start}
+@media(max-width:880px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:16px;overflow:hidden;min-width:0}
+.pad{padding:14px 16px}
+.head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;padding:12px 16px 4px}
+.head .t{font-family:"JetBrains Mono","Noto Sans TC",monospace;font-size:12px;letter-spacing:.12em;color:var(--dim)}
+.head .n{font-size:12.5px;color:var(--muted)}
+.box{margin:6px 14px 14px;border-radius:10px;overflow:hidden;border:1px solid #1b2336;background:#04060b}
+canvas{display:block;width:100%;touch-action:manipulation}
+#cvProj{height:300px}#cvInc{height:370px}#cvStr{height:220px}#cvBox{height:300px}#cvBlk{height:330px}
+@media(max-width:560px){#cvProj{height:250px}#cvInc{height:300px}#cvStr{height:170px}#cvBox{height:260px}#cvBlk{height:300px}}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+button,input[type=number],select{font-family:inherit;font-size:13px;font-weight:500;border:1px solid var(--line);background:var(--panel2);color:var(--txt);padding:7px 10px;border-radius:9px}
+button{cursor:pointer}
+button:hover{border-color:var(--acc)}
+button.primary{background:var(--acc);border-color:var(--acc);color:#04121a;font-weight:700}
+.seg button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#04121a;font-weight:700}
+.lab{font-size:12.5px;color:var(--dim);margin:12px 0 6px;letter-spacing:.08em}
+.ctl{margin-top:10px}
+.ctl .r{display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:5px;gap:8px}
+.ctl .r span{font-family:"JetBrains Mono",monospace;color:var(--acc);text-align:right}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:4px;outline:none;background:linear-gradient(90deg,#334155,#64748b)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid #0c1322;cursor:pointer}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid #0c1322;cursor:pointer}
+.chk{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:13.5px;color:var(--muted);margin-top:10px}
+.chk label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.chk input{accent-color:var(--acc);width:16px;height:16px}
+.read{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.read div{background:#0a0f1a;border:1px solid var(--line);border-radius:10px;padding:7px 10px;min-width:0}
+.read small{display:block;font-size:11.5px;color:var(--dim)}
+.read b{font-family:"JetBrains Mono",monospace;font-size:14px;font-weight:700;word-break:break-word}
+.read .wide{grid-column:1/-1}
+.cN b{color:var(--pink)}.cW b{color:var(--acc)}.cF b{color:var(--phos)}.cA b{color:var(--amber)}.cP b{color:var(--org)}.cf b{color:var(--red)}
+.note{margin-top:12px;padding:11px 13px;background:#0a0f1a;border:1px solid var(--line);border-radius:11px;font-size:13.5px;color:var(--muted)}
+.note b{color:var(--amber);font-weight:500}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;color:var(--muted);padding:0 16px 10px}
+.legend i{display:inline-block;width:14px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.verdict{margin-top:10px;font-size:14px;font-weight:500;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:#0a0f1a}
+.verdict.ok{color:var(--phos);border-color:rgba(125,255,196,.4)}.verdict.bad{color:var(--red);border-color:rgba(255,122,122,.45)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.q{font-size:15px;margin-top:4px}
+footer{margin-top:22px;color:var(--dim);font-size:12.5px;line-height:1.75;max-width:92ch}
+footer b{color:var(--muted);font-weight:500}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">選修物理一 4-3　牛頓第二運動定律</div>
+  <h1>牛頓第二定律與座標選擇</h1>
+  <p class="lede">物體受外力作用時，會沿著<strong>合力方向</strong>產生加速度，加速度與合力成正比、與質量成反比：<strong>F = ma</strong>（公式 4.3）。力和加速度都是向量，解題時先選好座標，再寫成分量式 <strong>Fₓ = maₓ、F_y = ma_y</strong>（公式 4.4）。座標怎麼選都對，但<strong>選沿著加速度方向的座標</strong>，方程式最簡單。</p>
+
+  <h2>① 斜向拋射：只受重力 <small>圖 4-5　拋出後 F = (0, −mg) → a = (0, −g)</small></h2>
+  <div class="grid">
+    <section class="card">
+      <div class="head"><span class="t">頻閃軌跡與速度分量</span><span class="n" id="projN"></span></div>
+      <div class="box"><canvas id="cvProj" aria-label="斜向拋射的棒球軌跡、速度分量與重力"></canvas></div>
+      <div class="legend"><span><i style="background:#ff9f43"></i>速度 v</span><span><i style="background:#ffcf6b"></i>vₓ、v_y 分量</span><span><i style="background:#43d6ff"></i>重力 mg（合力）</span></div>
+    </section>
+    <section class="card">
+      <div class="pad">
+        <div class="ctl" style="margin-top:0"><div class="r">初速 v₀<span id="v0V"></span></div><input type="range" id="v0" min="5" max="40" step="1" value="20"></div>
+        <div class="ctl"><div class="r">仰角 θ<span id="thpV"></span></div><input type="range" id="thp" min="10" max="80" step="1" value="45"></div>
+        <div class="ctl"><div class="r">球的質量 m<span id="mpV"></span></div><input type="range" id="mp" min="0.05" max="2" step="0.05" value="0.15"></div>
+        <div class="row"><button type="button" id="bProj">暫停</button></div>
+        <div class="read" id="projRead"></div>
+        <div class="note">拋出後只受重力：水平方向 <b>Fₓ = 0 → aₓ = 0</b>，vₓ 不變，頻閃點的水平間距都一樣；鉛直方向 <b>F_y = −mg → a_y = −g</b>，v_y 每秒減少 g。改變質量，重力變大，但加速度仍是 −g——質量大的球受力大、也比較難加速，兩者剛好抵消。</div>
+      </div>
+    </section>
+  </div>
+
+  <h2>② 光滑斜面：一般座標 vs 斜面座標 <small>圖 4-6、公式 4.5～4.8</small></h2>
+  <div class="grid">
+    <section class="card">
+      <div class="head"><span class="t" id="incTitle">斜面方向直角坐標系</span><span class="n" id="incN"></span></div>
+      <div class="box"><canvas id="cvInc" aria-label="斜面上的木塊受正向力與重力，可切換兩種座標"></canvas></div>
+      <div class="legend"><span><i style="background:#ff5ca8"></i>正向力 N</span><span><i style="background:#43d6ff"></i>重力 mg</span><span><i style="background:#7dffc4"></i>合力 ΣF</span><span><i style="background:#ff7a7a"></i>摩擦力 f</span><span>虛線：分量</span></div>
+    </section>
+    <section class="card">
+      <div class="pad">
+        <div class="lab" style="margin-top:0">座標系</div>
+        <div class="seg" id="cSeg">
+          <button type="button" data-c="gen" aria-pressed="false">① 一般直角坐標（x 水平、y 鉛直）</button>
+          <button type="button" data-c="tilt" aria-pressed="true">② 斜面方向坐標（x′ 沿斜面、y′ 垂直斜面）</button>
+        </div>
+        <div class="ctl"><div class="r">斜面傾角 θ<span id="thiV"></span></div><input type="range" id="thi" min="5" max="70" step="1" value="30"></div>
+        <div class="ctl"><div class="r">木塊質量 m<span id="miV"></span></div><input type="range" id="mi" min="0.5" max="10" step="0.5" value="2"></div>
+        <div class="ctl"><div class="r">摩擦係數 μ（課本為光滑 μ = 0）<span id="muiV"></span></div><input type="range" id="mui" min="0" max="0.8" step="0.05" value="0"></div>
+        <div class="row"><button type="button" class="primary" id="bInc">放手讓木塊滑下</button><button type="button" id="bIncR">放回頂端</button></div>
+        <div class="read" id="incRead"></div>
+        <div class="note" id="incNote"></div>
+      </div>
+    </section>
+  </div>
+
+  <h2>③ 範例 4-3 頻閃照片：哪一段合力為零？ <small>每隔 0.02 s 記錄一次位置（仿課本圖）</small></h2>
+  <div class="grid">
+    <section class="card">
+      <div class="head"><span class="t">水平面上移動的小球（俯視）</span><span class="n">Δt = 0.02 s</span></div>
+      <div class="box"><canvas id="cvStr" aria-label="小球每隔 0.02 秒的位置，分成甲乙丙丁戊五段"></canvas></div>
+    </section>
+    <section class="card">
+      <div class="pad">
+        <div class="q">點選你認為<b style="color:var(--amber)">合力為零</b>的那一段：</div>
+        <div class="seg" id="sSeg" style="margin-top:8px">
+          <button type="button" data-s="0">(A) 甲</button><button type="button" data-s="1">(B) 乙</button><button type="button" data-s="2">(C) 丙</button><button type="button" data-s="3">(D) 丁</button><button type="button" data-s="4">(E) 戊</button>
+        </div>
+        <div class="chk"><label><input type="checkbox" id="showV">畫出每 0.02 s 的位移（∝ 速度）</label></div>
+        <div class="verdict" id="sV" hidden></div>
+        <div class="note">合力為零 ⇔ 加速度為零 ⇔ 速度的<b>大小和方向都不變</b>：頻閃點要排成<b>直線</b>，而且<b>間距相等</b>。只要轉彎（方向變）或間距變大變小（快慢變），就一定有合力。</div>
+      </div>
+    </section>
+  </div>
+
+  <h2>④ 範例 4-4 斜向拉皮箱 <small>拉力分解成水平與鉛直分量，各方向分別列 F = ma</small></h2>
+  <div class="grid">
+    <section class="card">
+      <div class="head"><span class="t">皮箱的受力圖</span><span class="n" id="boxN"></span></div>
+      <div class="box"><canvas id="cvBox" aria-label="斜向拉動皮箱的受力圖"></canvas></div>
+      <div class="legend"><span><i style="background:#b48cff"></i>拉力 F</span><span><i style="background:#ff5ca8"></i>正向力 N</span><span><i style="background:#43d6ff"></i>重力 mg</span><span><i style="background:#ff7a7a"></i>摩擦力</span><span><i style="background:#ffcf6b"></i>加速度 a</span></div>
+    </section>
+    <section class="card">
+      <div class="pad">
+        <div class="ctl" style="margin-top:0"><div class="r">拉力 F<span id="FbV"></span></div><input type="range" id="Fb" min="0" max="1000" step="10" value="300"></div>
+        <div class="ctl"><div class="r">仰角 φ<span id="phV"></span></div><input type="range" id="ph" min="0" max="85" step="1" value="37"></div>
+        <div class="ctl"><div class="r">皮箱質量 m<span id="mbV"></span></div><input type="range" id="mb" min="10" max="100" step="5" value="60"></div>
+        <div class="ctl"><div class="r">地面摩擦係數 μ（課本光滑）<span id="mubV"></span></div><input type="range" id="mub" min="0" max="0.6" step="0.05" value="0"></div>
+        <div class="row"><button type="button" id="b44">範例 4-4（300 N、37°、60 kg）</button><span style="font-size:12.5px;color:var(--dim)">g = 10 m/s²</span></div>
+        <div class="read" id="boxRead"></div>
+        <div class="note" id="boxNote"></div>
+      </div>
+    </section>
+  </div>
+
+  <h2>⑤ 範例 4-5 並排推動的物體 <small>先看整體求 a，再隔離一個物體求接觸力</small></h2>
+  <div class="grid">
+    <section class="card">
+      <div class="head"><span class="t">上：整體　下：隔離的受力圖（點物體切換）</span><span class="n" id="blkN"></span></div>
+      <div class="box"><canvas id="cvBlk" aria-label="光滑平面上並排的物體受左右推力，點選一個物體看它的受力圖"></canvas></div>
+    </section>
+    <section class="card">
+      <div class="pad">
+        <div class="lab" style="margin-top:0">題目</div>
+        <div class="seg" id="pSeg">
+          <button type="button" data-p="ex45" aria-pressed="true">範例 4-5（2m、3m、m；5F、2F）</button>
+          <button type="button" data-p="ch8" aria-pressed="false">章末 8（3 kg、1 kg；60 N、40 N）</button>
+          <button type="button" data-p="cus" aria-pressed="false">自訂</button>
+        </div>
+        <div id="cusBox">
+          <div class="ctl"><div class="r">物體個數<span id="nbV"></span></div><input type="range" id="nb" min="2" max="3" step="1" value="3"></div>
+          <div class="ctl"><div class="r">m_A<span id="m1V"></span></div><input type="range" id="m1" min="1" max="10" step="1" value="2"></div>
+          <div class="ctl"><div class="r">m_B<span id="m2V"></span></div><input type="range" id="m2" min="1" max="10" step="1" value="3"></div>
+          <div class="ctl" id="m3Row"><div class="r">m_C<span id="m3V"></span></div><input type="range" id="m3" min="1" max="10" step="1" value="1"></div>
+          <div class="ctl"><div class="r">左端向右推力 F_左<span id="FLV"></span></div><input type="range" id="FL" min="0" max="100" step="1" value="50"></div>
+          <div class="ctl"><div class="r">右端向左推力 F_右<span id="FRV"></span></div><input type="range" id="FR" min="0" max="100" step="1" value="20"></div>
+        </div>
+        <div class="read" id="blkRead"></div>
+        <div class="note" id="blkNote"></div>
+      </div>
+    </section>
+  </div>
+
+  <footer><b>來源</b>：選修物理一 第 4 章 4-2 範例 4-3（p.100）；4-3 牛頓第二運動定律（p.101–105 公式 4.2～4.8、圖 4-4～4-6、範例 4-4、範例 4-5）；章末習題 8（p.123）。<br><b>教學提示</b>：①先問「球往上飛時，有沒有一個向上的力？」再看受力只有 mg，順便破除「運動方向就是受力方向」的迷思。②同一題用兩種座標各算一次，比較哪一種要解聯立：一般座標下 N 未知、兩個分量都有加速度；斜面座標下 a_y′ = 0，一行就得到 N = mg cos θ。③範例 4-3 讓學生用「直線＋等距」兩個條件逐段檢查。④把 φ 拉大時 N 變小、加速度也變小，φ 大到 F sin φ > mg 時皮箱離地。⑤先整體再隔離：接觸力是內力，看整體時互相抵消；點不同物體，各列一次 ΣF = m a 都會得到同一個 a。</footer>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const C={F:"#b48cff",N:"#ff5ca8",W:"#43d6ff",R:"#7dffc4",f:"#ff7a7a",a:"#ffcf6b",v:"#ff9f43"};
+const fmt=(v,d=2)=>{const r=Number(v.toFixed(d));return (Object.is(r,-0)?0:r).toString();};
+const mn=(v,d=2)=>fmt(v,d).replace(/^-/,"−");
+const rad=d=>d*Math.PI/180;
+function setup(cv){const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;cv.width=Math.max(1,Math.round(r.width*d));cv.height=Math.max(1,Math.round(r.height*d));const c=cv.getContext("2d");c.setTransform(d,0,0,d,0,0);return {c,w:r.width,h:r.height};}
+function arrow(c,x1,y1,x2,y2,col,lw=3,dash=null,head=11){const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy);c.save();c.strokeStyle=col;c.fillStyle=col;c.lineWidth=lw;c.lineCap="round";if(dash)c.setLineDash(dash);if(L<1.5){c.restore();return;}const ux=dx/L,uy=dy/L,h=Math.min(head,L*.45);c.beginPath();c.moveTo(x1,y1);c.lineTo(x2-ux*h*.8,y2-uy*h*.8);c.stroke();c.setLineDash([]);c.beginPath();c.moveTo(x2,y2);c.lineTo(x2-ux*h-uy*h*.5,y2-uy*h+ux*h*.5);c.lineTo(x2-ux*h+uy*h*.5,y2-uy*h-ux*h*.5);c.closePath();c.fill();c.restore();}
+function label(c,t,x,y,col,sz=13,al="center"){c.save();c.font=`700 ${sz}px "Noto Sans TC","JetBrains Mono",sans-serif`;c.fillStyle=col;c.textAlign=al;c.textBaseline="middle";c.fillText(t,x,y);c.restore();}
+function press(seg,attr,val){seg.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset[attr]===String(val))));}
+const bg=(c,w,h)=>{c.fillStyle="#04060b";c.fillRect(0,0,w,h);};
+
+/* ---------- ① 斜向拋射 ---------- */
+const G1=9.8;let pT=0,pRun=true,pLast=performance.now();
+function drawProj(){
+  const v0=+$("v0").value,th=rad(+$("thp").value),m=+$("mp").value;
+  $("v0V").textContent=v0+" m/s";$("thpV").textContent=$("thp").value+"°";$("mpV").textContent=fmt(m)+" kg";
+  const vx=v0*Math.cos(th),vy0=v0*Math.sin(th),T=2*vy0/G1,R=vx*T,H=vy0*vy0/(2*G1);
+  const S=setup($("cvProj")),c=S.c,w=S.w,h=S.h;bg(c,w,h);
+  const s=Math.min((w-60)/R,(h-70)/H),ox=30,oy=h-26;const P=(x,y)=>[ox+x*s,oy-y*s];
+  c.fillStyle="#1e3a24";c.fillRect(0,oy,w,h-oy);
+  // axes inset
+  arrow(c,w-70,40,w-30,40,"#5b6880",1.5,null,7);arrow(c,w-70,40,w-70,8,"#5b6880",1.5,null,7);label(c,"x",w-22,40,"#5b6880",11);label(c,"y",w-70,4+4,"#5b6880",11,"left");
+  // path
+  c.save();c.setLineDash([4,5]);c.strokeStyle="rgba(67,214,255,.35)";c.lineWidth=1.5;c.beginPath();for(let i=0;i<=80;i++){const t=T*i/80,[X,Y]=P(vx*t,vy0*t-.5*G1*t*t);i?c.lineTo(X,Y):c.moveTo(X,Y);}c.stroke();c.restore();
+  // strobe
+  const n=10;for(let i=0;i<=n;i++){const t=T*i/n;if(t>pT+1e-9)break;const [X,Y]=P(vx*t,vy0*t-.5*G1*t*t);c.beginPath();c.arc(X,Y,4,0,7);c.fillStyle="rgba(232,237,246,.45)";c.fill();c.save();c.setLineDash([2,4]);c.strokeStyle="rgba(232,237,246,.18)";c.beginPath();c.moveTo(X,Y);c.lineTo(X,oy);c.stroke();c.restore();}
+  const t=Math.min(pT,T),x=vx*t,y=vy0*t-.5*G1*t*t,vy=vy0-G1*t;const [bx,by]=P(x,y);
+  const ks=Math.min(55,(h-70)*.5)/v0;
+  arrow(c,bx,by,bx+vx*ks,by,C.a,2,[5,4],8);arrow(c,bx,by,bx,by-vy*ks,C.a,2,[5,4],8);arrow(c,bx,by,bx+vx*ks,by-vy*ks,C.v,3);
+  arrow(c,bx,by,bx,by+42,C.W,3.5);label(c,"mg",bx+18,by+36,C.W,12);
+  label(c,"vₓ",bx+vx*ks+12,by+10,C.a,11);if(Math.abs(vy)*ks>12)label(c,"v_y",bx-16,by-vy*ks/2,C.a,11);
+  c.beginPath();c.arc(bx,by,7,0,7);c.fillStyle="#f4f4f0";c.fill();
+  $("projN").textContent=`t = ${fmt(t,2)} s／T = ${fmt(T,2)} s`;
+  $("projRead").innerHTML=`<div class="cW"><small>合力 F = (Fₓ, F_y)</small><b>(0, −${fmt(m*G1,2)}) N</b></div><div class="cA"><small>加速度 a = F／m</small><b>(0, −9.8) m/s²</b></div>
+  <div><small>vₓ（始終不變）</small><b>${fmt(vx,2)} m/s</b></div><div><small>v_y = v₀ sin θ − gt</small><b>${mn(vy,2)} m/s</b></div>
+  <div><small>位置 (x, y)</small><b>(${fmt(x,1)}, ${fmt(Math.max(0,y),1)}) m</b></div><div><small>射程 R／最大高度 H</small><b>${fmt(R,1)} m／${fmt(H,1)} m</b></div>`;
+  return T;
+}
+$("bProj").addEventListener("click",()=>{pRun=!pRun;$("bProj").textContent=pRun?"暫停":"繼續";});
+["v0","thp","mp"].forEach(id=>$(id).addEventListener("input",()=>{pT=0;drawProj();}));
+
+/* ---------- ② 斜面 ---------- */
+const G2=9.8;let cmode="tilt",iS=0,iRun=false,iT=0;const LEN=2;// 斜面長 2 m
+function incPhys(){const th=rad(+$("thi").value),m=+$("mi").value,mu=+$("mui").value;const N=m*G2*Math.cos(th),Wp=m*G2*Math.sin(th);
+  let stat=false,f=0,a;if(Wp<=mu*N+1e-9){stat=true;f=Wp;a=0;}else{f=mu*N;a=(Wp-f)/m;}return {th,m,mu,N,Wp,f,a,stat};}
+function drawInc(){
+  const P=incPhys(),{th,m,mu,N,Wp,f,a,stat}=P;
+  $("thiV").textContent=$("thi").value+"°";$("miV").textContent=fmt(m,1)+" kg";$("muiV").textContent=fmt(mu,2);
+  const S=setup($("cvInc")),c=S.c,w=S.w,h=S.h;bg(c,w,h);
+  const x0=w*0.05,y0=h-28;let bw=w*0.9,hh=bw*Math.tan(th);if(hh>h-90){hh=h-90;bw=hh/Math.tan(th);}
+  c.fillStyle="rgba(91,227,125,.13)";c.strokeStyle="#3d6b4f";c.lineWidth=2;c.beginPath();c.moveTo(x0,y0);c.lineTo(x0+bw,y0);c.lineTo(x0,y0-hh);c.closePath();c.fill();c.stroke();
+  c.strokeStyle="#ffcf6b";c.lineWidth=1.5;c.beginPath();c.arc(x0+bw,y0,30,Math.PI,Math.PI+th);c.stroke();label(c,"θ",x0+bw-42,y0-9,"#ffcf6b",13);
+  const Lpx=Math.hypot(bw,hh),ux=Math.cos(th),uy=Math.sin(th),nx=Math.sin(th),ny=-Math.cos(th);
+  const sPx=Lpx*(0.12+0.46*Math.min(1,iS/LEN));
+  const bs=Math.max(22,Math.min(34,20+m*1.6));const px=x0+ux*sPx,py=y0-hh+uy*sPx,cx=px+nx*bs/2,cy=py+ny*bs/2;
+  c.save();c.translate(cx,cy);c.rotate(th);c.fillStyle="#8a5a3a";c.fillRect(-bs*.7,-bs/2,bs*1.4,bs);c.strokeStyle="#c08a5c";c.lineWidth=1;c.strokeRect(-bs*.7,-bs/2,bs*1.4,bs);c.restore();
+  const sc=Math.max(30,Math.min(85,(h-60)*.3,h-6-cy))/(m*G2);
+  const Nx=nx*N*sc,Ny=ny*N*sc;// screen
+  arrow(c,cx,cy,cx,cy+m*G2*sc,C.W,3.5);label(c,"mg",cx+20,cy+m*G2*sc-4,C.W,13);
+  arrow(c,cx,cy,cx+Nx,cy+Ny,C.N,3.5);label(c,"N",cx+Nx+nx*12,cy+Ny+ny*12,C.N,13);
+  if(f>0.01){arrow(c,cx,cy,cx-ux*f*sc,cy-uy*f*sc,C.f,3);label(c,"f",cx-ux*f*sc-ux*12,cy-uy*f*sc-uy*12-8,C.f,13);}
+  const net=m*a;if(net>0.01){arrow(c,cx+2,cy+2,cx+2+ux*net*sc,cy+2+uy*net*sc,C.R,4);label(c,"ΣF",cx+ux*net*sc+ux*16+4,cy+uy*net*sc+uy*16+10,C.R,13);}
+  // components
+  if(cmode==="gen"){
+    arrow(c,cx,cy,cx+Nx,cy,C.N,1.8,[6,4],8);arrow(c,cx,cy,cx,cy+Ny,C.N,1.8,[6,4],8);
+    c.save();c.setLineDash([3,4]);c.strokeStyle="rgba(255,92,168,.4)";c.beginPath();c.moveTo(cx+Nx,cy);c.lineTo(cx+Nx,cy+Ny);c.lineTo(cx,cy+Ny);c.stroke();c.restore();
+    label(c,"N sin θ",cx+Nx+30,cy+12,C.N,11);label(c,"N cos θ",cx-34,cy+Ny,C.N,11);
+    if(net>0.01){const ax=ux*net*sc,ay=uy*net*sc;arrow(c,cx,cy,cx+ax,cy,C.R,1.6,[4,4],7);arrow(c,cx+ax,cy,cx+ax,cy+ay,C.R,1.6,[4,4],7);}
+  }else{
+    const pa=[cx+ux*Wp*sc,cy+uy*Wp*sc],pp=[cx-nx*m*G2*Math.cos(th)*sc,cy-ny*m*G2*Math.cos(th)*sc];
+    arrow(c,cx,cy,pa[0],pa[1],C.W,1.8,[6,4],8);arrow(c,cx,cy,pp[0],pp[1],C.W,1.8,[6,4],8);
+    c.save();c.setLineDash([3,4]);c.strokeStyle="rgba(67,214,255,.4)";c.beginPath();c.moveTo(pa[0],pa[1]);c.lineTo(cx,cy+m*G2*sc);c.lineTo(pp[0],pp[1]);c.stroke();c.restore();
+    label(c,"mg sin θ",pa[0]+ux*10+30,pa[1]+uy*10,C.W,11);label(c,"mg cos θ",pp[0]-36,pp[1]+4,C.W,11);
+  }
+  // axes inset
+  const ax0=w-58,ay0=72;
+  if(cmode==="gen"){arrow(c,ax0,ay0,ax0+38,ay0,"#cbd5e1",1.6,null,7);arrow(c,ax0,ay0,ax0,ay0-38,"#cbd5e1",1.6,null,7);label(c,"x",ax0+46,ay0,"#cbd5e1",12);label(c,"y",ax0,ay0-46,"#cbd5e1",12);}
+  else{arrow(c,ax0,ay0,ax0+ux*38,ay0+uy*38,"#cbd5e1",1.6,null,7);arrow(c,ax0,ay0,ax0+nx*38,ay0+ny*38,"#cbd5e1",1.6,null,7);label(c,"x′",ax0+ux*48,ay0+uy*48,"#cbd5e1",12);label(c,"y′",ax0+nx*48,ay0+ny*48,"#cbd5e1",12);}
+  c.strokeStyle="#2b3548";c.strokeRect(ax0-14,ay0-62,72,62+Math.max(14,uy*48+12));
+  $("incTitle").textContent=cmode==="gen"?"一般直角坐標系":"斜面方向直角坐標系";
+  const v=a*iT;$("incN").textContent=`沿斜面 ${fmt(Math.min(iS,LEN),2)} m／${LEN} m・v = ${fmt(v,2)} m/s`;
+  const mg=m*G2,cs=Math.cos(th),sn=Math.sin(th);let html;
+  if(cmode==="gen"){
+    html=`<div class="cN wide"><small>N = (N sin θ, N cos θ)</small><b>(${fmt(N*sn,2)}, ${fmt(N*cs,2)}) N</b></div>
+    <div class="cW wide"><small>W = (0, −mg)</small><b>(0, −${fmt(mg,2)}) N</b></div>
+    ${mu>0?`<div class="cf wide"><small>f = (−f cos θ, f sin θ)</small><b>(${mn(-f*cs)}, ${fmt(f*sn)}) N</b></div>`:""}
+    <div class="cF wide"><small>公式 4.5　ΣF = N + W${mu>0?" + f":""} = (N sin θ${mu>0?" − f cos θ":""}, N cos θ − mg${mu>0?" + f sin θ":""})</small><b>(${mn(N*sn-f*cs)}, ${mn(N*cs-mg+f*sn)}) N</b></div>
+    <div class="cA wide"><small>a = (aₓ, a_y)：兩個分量都不為零，要兩式聯立才能解 N 與 a</small><b>(${mn(a*cs,3)}, ${mn(-a*sn,3)}) m/s²</b></div>`;
+  }else{
+    html=`<div class="cN"><small>N = (0, N)</small><b>(0, ${fmt(N,2)}) N</b></div><div class="cW"><small>W = (mg sin θ, −mg cos θ)</small><b>(${fmt(mg*sn)}, −${fmt(mg*cs)}) N</b></div>
+    ${mu>0?`<div class="cf wide"><small>f = (−f, 0)${stat?"　靜摩擦 f = mg sin θ":"　動摩擦 f = μN"}</small><b>(${mn(-f)}, 0) N</b></div>`:""}
+    <div class="cF wide"><small>公式 4.6　ΣF = (mg sin θ${mu>0?" − f":""}, N − mg cos θ)</small><b>(${fmt(Wp-f)}, 0) N</b></div>
+    <div class="cN"><small>公式 4.7　F_y′ = 0 → N = mg cos θ</small><b>${fmt(N,2)} N</b></div><div class="cA"><small>公式 4.8　a_x′ = ${mu>0?"g(sin θ − μ cos θ)":"g sin θ"}</small><b>${fmt(a,3)} m/s²</b></div>`;
+  }
+  html+=`<div class="wide"><small>從頂端滑到底（${LEN} m）所需時間 t = √(2L／a)</small><b>${a>0?fmt(Math.sqrt(2*LEN/a),2)+" s":"不會滑動"}</b></div>`;
+  $("incRead").innerHTML=html;
+  $("incNote").innerHTML=cmode==="gen"?`一般座標下，N 斜斜的要拆成兩個分量，而且加速度沿斜面、x 與 y 兩個方向都有分量：寫出 <b>N sin θ = maₓ</b>、<b>N cos θ − mg = ma_y</b> 還不夠，要再加上「沿斜面運動」的條件才能解。換成②斜面座標看看哪一種比較省事。`
+    :`斜面座標的 x′ 沿著加速度方向，垂直斜面方向沒有運動：<b>a_y′ = 0</b> 一行就得到 N = mg cos θ，沿斜面 <b>mg sin θ = ma</b> 得 a = g sin θ，<b>與質量無關</b>。${stat?" 現在 tan θ ≤ μ，重力沿斜面的分力不超過最大靜摩擦力，木塊靜止，合力為零。":""}${mu>0&&!stat?" 有摩擦時，摩擦力沿 −x′，a = g(sin θ − μ cos θ)。":""}`;
+}
+$("cSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;cmode=b.dataset.c;press($("cSeg"),"c",cmode);drawInc();});
+["thi","mi","mui"].forEach(id=>$(id).addEventListener("input",()=>{iS=0;iT=0;iRun=false;drawInc();}));
+$("bInc").addEventListener("click",()=>{if(iS>=LEN){iS=0;iT=0;}iRun=true;});
+$("bIncR").addEventListener("click",()=>{iS=0;iT=0;iRun=false;drawInc();});
+
+/* ---------- ③ 範例 4-3 頻閃 ---------- */
+const SEGS=[
+  {n:"甲",p:[[2,10],[5,10],[9,10],[14,10],[20,10]],why:"直線，但間距 3、4、5、6 越來越大：越來越快，有沿運動方向的合力。"},
+  {n:"乙",p:[[20,10],[26,10.5],[31.5,12],[36.5,14.5],[41,18]],why:"路徑彎曲：速度方向在改變，有指向彎曲內側的合力。"},
+  {n:"丙",p:[[41,18],[44,22],[47,26],[50,30]],why:"直線而且間距相等：速度的大小、方向都不變，a = 0，所以合力為零。"},
+  {n:"丁",p:[[50,30],[54,32.5],[58.5,33.5],[63,32.5],[67,30]],why:"路徑彎曲（在最低處轉向往上）：速度方向改變，有合力。"},
+  {n:"戊",p:[[67,30],[70.5,26.5],[73.5,23.5],[76,21],[78,19]],why:"直線，但間距越來越小：越來越慢，有和運動方向相反的合力。"}];
+let sSel=-1;
+function drawStr(){
+  const S=setup($("cvStr")),c=S.c,w=S.w,h=S.h;bg(c,w,h);
+  const s=Math.min((w-30)/80,(h-40)/30),ox=(w-80*s)/2-2*s+6,oy=20-6*s;const P=([x,y])=>[ox+x*s,oy+y*s];
+  SEGS.forEach((g,i)=>{const on=i===sSel;
+    g.p.forEach((q,k)=>{if(i>0&&k===0)return;const [X,Y]=P(q);c.beginPath();c.arc(X,Y,on?5:4,0,7);c.fillStyle=on?(i===2?"#7dffc4":"#ff7a7a"):"#2fd3c7";c.fill();});
+    if($("showV").checked)for(let k=0;k<g.p.length-1;k++){const [a0,a1]=P(g.p[k]),[b0,b1]=P(g.p[k+1]);arrow(c,a0,a1,b0,b1,"rgba(255,207,107,.8)",1.6,null,6);}
+    // boundary tick
+    const [X,Y]=P(g.p[g.p.length-1]);if(i<4){const nx=g.p[g.p.length-1][0]-g.p[g.p.length-2][0],ny=g.p[g.p.length-1][1]-g.p[g.p.length-2][1],L=Math.hypot(nx,ny);c.strokeStyle="#cbd5e1";c.lineWidth=1.5;c.beginPath();c.moveTo(X-ny/L*10,Y+nx/L*10);c.lineTo(X+ny/L*10,Y-nx/L*10);c.stroke();}
+    const mid=g.p[Math.floor(g.p.length/2)],[mx,my]=P(mid);const up=i===3?1:-1;label(c,g.n,mx+(i===2?16:0),my+up*16,on?"#ffcf6b":"#cbd5e1",13);
+  });
+  const [s0,s1]=P(SEGS[0].p[0]);c.strokeStyle="#cbd5e1";c.lineWidth=1.5;c.beginPath();c.moveTo(s0,s1-10);c.lineTo(s0,s1+10);c.stroke();
+}
+$("sSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;sSel=+b.dataset.s;press($("sSeg"),"s",sSel);const v=$("sV");v.hidden=false;const ok=sSel===2;v.className="verdict "+(ok?"ok":"bad");
+  v.innerHTML=(ok?"答對了！(C) 丙。":`再想想。${SEGS[sSel].n}：`)+SEGS[sSel].why+(ok?"":" 正確答案是 (C) 丙。");drawStr();});
+$("showV").addEventListener("change",drawStr);
+
+/* ---------- ④ 範例 4-4 ---------- */
+const G4=10;
+function trig(d){if(d===37)return [0.6,0.8,true];if(d===53)return [0.8,0.6,true];return [Math.sin(rad(d)),Math.cos(rad(d)),false];}
+function drawBox(){
+  const F=+$("Fb").value,ph=+$("ph").value,m=+$("mb").value,mu=+$("mub").value;
+  $("FbV").textContent=F+" N";$("phV").textContent=ph+"°";$("mbV").textContent=m+" kg";$("mubV").textContent=fmt(mu,2);
+  const [sn,cs,book]=trig(ph),Fx=F*cs,Fy=F*sn,mg=m*G4;let N=mg-Fy,lift=false;if(N<0){N=0;lift=true;}
+  let f=0,a=0,stat=false;if(!lift){if(Fx<=mu*N+1e-9){f=Fx;stat=true;a=0;}else{f=mu*N;a=(Fx-f)/m;}}else a=Fx/m;
+  const ay=lift?(Fy-mg)/m:0;
+  const S=setup($("cvBox")),c=S.c,w=S.w,h=S.h;bg(c,w,h);
+  const gy=h-60;c.fillStyle="#2b3548";c.fillRect(0,gy,w,8);
+  const bw=Math.min(90,w*.2),bh=bw*.8,bx=w*.38,by=gy-bh-(lift?18:0);
+  c.fillStyle="#8a5a3a";c.fillRect(bx-bw/2,by,bw,bh);c.strokeStyle="#c08a5c";c.strokeRect(bx-bw/2,by,bw,bh);
+  for(let k=1;k<4;k++){c.strokeStyle="rgba(0,0,0,.25)";c.beginPath();c.moveTo(bx-bw/2,by+bh*k/4);c.lineTo(bx+bw/2,by+bh*k/4);c.stroke();}
+  const cx=bx,cy=by+bh/2,sc=Math.min(110,h-8-cy,cy-16)/Math.max(mg,F,1);
+  arrow(c,cx,cy,cx,cy+mg*sc,C.W,3.5);label(c,"mg",cx-22,cy+mg*sc-6,C.W,13);
+  if(N>0.5){arrow(c,cx-8,cy,cx-8,cy-N*sc,C.N,3.5);label(c,"N",cx-22,cy-N*sc+6,C.N,13);}
+  const tx=bx+bw/2,ty=by+bh*.25;
+  if(F>0){arrow(c,tx,ty,tx+Fx*sc,ty-Fy*sc,C.F,3.5);label(c,"F",tx+Fx*sc+12,ty-Fy*sc-6,C.F,13);
+    arrow(c,tx,ty,tx+Fx*sc,ty,C.F,1.8,[6,4],8);arrow(c,tx,ty,tx,ty-Fy*sc,C.F,1.8,[6,4],8);label(c,"Fₓ",tx+Fx*sc/2,ty+12,C.F,11);label(c,"F_y",tx-16,ty-Fy*sc/2,C.F,11);
+    if(ph>0){c.strokeStyle="#ffcf6b";c.lineWidth=1.3;c.beginPath();c.arc(tx,ty,22,-rad(ph),0);c.stroke();label(c,ph+"°",tx+34,ty-8,"#ffcf6b",11);}}
+  if(f>0.5){arrow(c,bx-bw/2,by+bh-4,bx-bw/2-f*sc,by+bh-4,C.f,3);label(c,stat?"f（靜）":"f",bx-bw/2-f*sc/2,by+bh-18,C.f,12);}
+  if(a>0.001){arrow(c,bx+4,by-30,bx+4+Math.min(80,a*14),by-30,C.a,3,null,9);label(c,"a",bx+4+Math.min(80,a*14)+12,by-30,C.a,13);}
+  $("boxN").textContent=lift?"皮箱離地！":(stat?"拉不動，靜止":"沿水平向右加速");
+  $("boxRead").innerHTML=`<div class="cP"><small>Fₓ = F cos φ${book?"（取 cos "+ph+"° = "+cs+"）":""}</small><b>${fmt(Fx,1)} N</b></div><div class="cP"><small>F_y = F sin φ${book?"（取 sin "+ph+"° = "+sn+"）":""}</small><b>${fmt(Fy,1)} N</b></div>
+  <div class="cN wide"><small>鉛直方向 a_y = 0：N + F_y = mg → N = mg − F_y = ${mg} − ${fmt(Fy,1)}</small><b>${lift?"0 N（F_y > mg，皮箱被拉離地面）":fmt(N,1)+" N"}</b></div>
+  ${mu>0&&!lift?`<div class="cf wide"><small>${stat?"Fₓ ≤ μN：靜摩擦力 f = Fₓ":"動摩擦力 f = μN"}</small><b>${fmt(f,1)} N</b></div>`:""}
+  <div class="cA wide"><small>水平方向 Fₓ${mu>0?" − f":""} = ma → a = ${mu>0?"(Fₓ − f)":"Fₓ"}／m</small><b>${fmt(a,2)} m/s²${lift?`　（鉛直 a_y = ${fmt(ay,2)} m/s²）`:""}</b></div>`;
+  let note;
+  if(lift)note=`仰角太大：F_y = ${fmt(Fy,1)} N 超過重量 ${mg} N，正向力不可能是負的，皮箱會被拉離地面，這時 a_y ≠ 0。`;
+  else if(ph===37&&F===300&&m===60&&mu===0)note=`範例 4-4：<b>N = 600 − 180 = 420 N</b>（比重量小，因為拉力有向上的分量），<b>a = 240／60 = 4 m/s²</b>。`;
+  else note=`斜向拉：拉力只有 Fₓ 使皮箱加速，F_y 幫忙「提」起皮箱，讓地面的正向力變小（N < mg）。仰角越大，Fₓ 越小、N 也越小${mu>0?"；有摩擦時，N 變小也讓摩擦力變小，所以斜向拉有時反而比水平拉更省力":""}。`;
+  $("boxNote").innerHTML=note;
+}
+["Fb","ph","mb","mub"].forEach(id=>$(id).addEventListener("input",drawBox));
+$("b44").addEventListener("click",()=>{$("Fb").value=300;$("ph").value=37;$("mb").value=60;$("mub").value=0;drawBox();});
+
+/* ---------- ⑤ 接觸物體 ---------- */
+let preset="ex45",bSel=0,BL=[];
+const NAMES=["A","B","C"];
+function blkData(){
+  if(preset==="ex45")return {ms:[2,3,1],FL:5,FR:2,mu:"m",fu:"F",sym:true};
+  if(preset==="ch8")return {ms:[3,1],FL:60,FR:40,mu:"kg",fu:"N",sym:false};
+  const n=+$("nb").value;return {ms:[+$("m1").value,+$("m2").value,+$("m3").value].slice(0,n),FL:+$("FL").value,FR:+$("FR").value,mu:"kg",fu:"N",sym:false};
+}
+function drawBlk(){
+  $("cusBox").hidden=preset!=="cus";
+  ["nb","m1","m2","m3","FL","FR"].forEach(id=>$(id+"V").textContent=$(id).value+(id==="nb"?" 個":id[0]==="m"?" kg":" N"));
+  $("m3Row").hidden=+$("nb").value<3;
+  const D=blkData(),ms=D.ms,n=ms.length,M=ms.reduce((a,b)=>a+b,0),a=(D.FL-D.FR)/M;if(bSel>=n)bSel=0;
+  const P=[];let acc=0;for(let i=0;i<n-1;i++){acc+=ms[i];P.push(D.FL-acc*a);}
+  const S=setup($("cvBlk")),c=S.c,w=S.w,h=S.h;bg(c,w,h);
+  const mU=D.sym?"m":"kg",fU=D.sym?"F":"N",aU=D.sym?"F/m":"m/s²";
+  const mq=v=>D.sym?(v===1?"m":v+"m"):v+" kg",fq=v=>D.sym?(v===1?"F":fmt(v,2)+"F"):fmt(v,1)+" N";
+  // top: whole system
+  const gy=h*0.42,unitW=Math.min(32,(w-160)/M);let x=(w-unitW*M)/2;BL=[];
+  c.fillStyle="#2b3548";c.fillRect(10,gy,w-20,6);
+  const cols=["#8a5a3a","#a06b44","#7a4c30"];
+  ms.forEach((mm,i)=>{const bw=unitW*mm,bh=Math.min(gy-40,26+Math.sqrt(mm)*16);c.fillStyle=cols[i];c.fillRect(x,gy-bh,bw,bh);c.strokeStyle=i===bSel?"#ffcf6b":"#c08a5c";c.lineWidth=i===bSel?2.5:1;c.strokeRect(x,gy-bh,bw,bh);
+    label(c,mq(mm),x+bw/2,gy-bh/2,"#f4f1e8",12);label(c,NAMES[i],x+bw/2,gy-bh-10,"#cbd5e1",12);BL.push([x,gy-bh,bw,bh]);x+=bw;});
+  const fs=Math.min(70,(w-unitW*M)/2-30)/Math.max(D.FL,D.FR,1);
+  const [lx,ly,,lh]=BL[0],[rx,ry,rw,rh]=BL[n-1];
+  if(D.FL>0){arrow(c,lx-D.FL*fs-4,ly+lh*.6,lx-2,ly+lh*.6,C.F,3);label(c,fq(D.FL),lx-D.FL*fs/2-4,ly+lh*.6-13,C.F,12);}
+  if(D.FR>0){arrow(c,rx+rw+D.FR*fs+4,ry+rh*.6,rx+rw+2,ry+rh*.6,C.F,3);label(c,fq(D.FR),rx+rw+D.FR*fs/2+4,ry+rh*.6-13,C.F,12);}
+  if(Math.abs(a)>1e-9){const ax0=w/2,al=Math.sign(a)*Math.min(60,20+Math.abs(a)*(D.sym?60:6));arrow(c,ax0-al/2,18,ax0+al/2,18,C.a,3,null,9);label(c,"a = "+fmt(Math.abs(a),3)+" "+aU,ax0,34,C.a,12);}
+  // bottom: isolated FBD
+  c.strokeStyle="#1d2740";c.setLineDash([4,4]);c.beginPath();c.moveTo(0,gy+20);c.lineTo(w,gy+20);c.stroke();c.setLineDash([]);
+  label(c,`隔離 ${NAMES[bSel]}（只看水平方向）`,12,gy+36,"#8492aa",12,"left");
+  const k=bSel,Lf=k===0?D.FL:P[k-1],Rf=k===n-1?D.FR:P[k],by=gy+(h-gy)*0.62,bw=Math.max(44,unitW*ms[k]),bh=34,bx=w/2-bw/2;
+  c.fillStyle=cols[k];c.fillRect(bx,by-bh/2,bw,bh);c.strokeStyle="#ffcf6b";c.strokeRect(bx,by-bh/2,bw,bh);label(c,NAMES[k]+"  "+mq(ms[k]),bx+bw/2,by,"#f4f1e8",12);
+  const fs2=Math.min(80,w/2-bw/2-40)/Math.max(Lf,Rf,1);
+  if(Lf>1e-9){arrow(c,bx-Lf*fs2-4,by,bx-2,by,k===0?C.F:C.N,3);label(c,(k===0?"F_左 ":"F_"+NAMES[k-1]+NAMES[k]+" ")+fq(Lf),bx-Lf*fs2/2,by-16,k===0?C.F:C.N,12);}
+  if(Rf>1e-9){arrow(c,bx+bw+Rf*fs2+4,by,bx+bw+2,by,k===n-1?C.F:C.N,3);label(c,(k===n-1?"F_右 ":"F_"+NAMES[k+1]+NAMES[k]+" ")+fq(Rf),bx+bw+Rf*fs2/2,by-16,k===n-1?C.F:C.N,12);}
+  label(c,`ΣF = ${fq(Lf)} − ${fq(Rf)} = ${fq(Lf-Rf)}　m a = ${mq(ms[k])} × ${fmt(a,3)} ${aU} = ${fq(ms[k]*a)}`,w/2,h-16,"#7dffc4",11.5);
+  $("blkN").textContent=D.sym?"單位：質量 m、力 F":"單位：kg、N";
+  let html=`<div class="cA wide"><small>整體：ΣF = F_左 − F_右 = (Σm) a → a = (${fq(D.FL)} − ${fq(D.FR)})／${mq(M)}</small><b>${fmt(a,3)} ${aU}${D.sym?"（= F／2m）":""}</b></div>`;
+  P.forEach((p,i)=>{html+=`<div class="cN"><small>${NAMES[i]}、${NAMES[i+1]} 間的作用力</small><b>${fq(p)}</b></div>`;});
+  html+=`<div class="${P.length%2?"":"wide"}"><small>${NAMES[k]} 所受合力 = m${NAMES[k]} a</small><b>${fq(ms[k]*a)}</b></div>`;
+  $("blkRead").innerHTML=html;
+  $("blkNote").innerHTML=preset==="ex45"?`範例 4-5：整體 5F − 2F = 6m·a → <b>a = F／2m</b>；隔離 A：5F − F_BA = 2m × F／2m = F → <b>F_BA = 4F</b>。點 C 試試：F_BC − 2F = m·a → F_BC = 2.5F，得到同一個 a。`
+    :preset==="ch8"?`章末 8：a = (60 − 40)／4 = <b>5 m/s²</b>（向右）；隔離 B：F_AB − 40 = 1 × 5 → <b>F_AB = 45 N</b>。A 所受合力 3 × 5 = 15 N、B 所受合力 5 N；A、B 間的作用力與反作用力都是 45 N。`
+    :`接觸力是系統的內力，看整體時成對抵消，只剩外力 F_左、F_右。越靠近推力大的一端，接觸力越大。把 F_左 與 F_右 調成一樣，a = 0，但物體間仍互相擠壓。`;
+}
+$("pSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;preset=b.dataset.p;press($("pSeg"),"p",preset);bSel=0;drawBlk();});
+["nb","m1","m2","m3","FL","FR"].forEach(id=>$(id).addEventListener("input",drawBlk));
+$("cvBlk").addEventListener("click",e=>{const r=$("cvBlk").getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;BL.forEach(([bx,by,bw,bh],i)=>{if(x>=bx&&x<=bx+bw&&y>=by-14&&y<=by+bh)bSel=i;});drawBlk();});
+
+/* ---------- loop ---------- */
+function loop(now){const dt=Math.min(.05,(now-pLast)/1000);pLast=now;
+  if(pRun){const v0=+$("v0").value,th=rad(+$("thp").value),T=2*v0*Math.sin(th)/G1;pT+=dt*T/3;if(pT>T+0.35*T/3)pT=0;}
+  drawProj();
+  if(iRun){const a=incPhys().a;if(a<=0){iRun=false;}else{iT+=dt;iS=.5*a*iT*iT;if(iS>=LEN){iS=LEN;iT=Math.sqrt(2*LEN/a);iRun=false;}}drawInc();}
+  requestAnimationFrame(loop);}
+function all(){drawProj();drawInc();drawStr();drawBox();drawBlk();}
+all();requestAnimationFrame(loop);
+let rt;window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(all,80);});
+</script>
+</body>
+</html>
