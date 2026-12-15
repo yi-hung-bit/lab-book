@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>週期、頻率與波速</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070a12;--bg2:#0c111d;--panel:#111726;--panel2:#161d2e;--line:#222c42;--txt:#e8edf6;--muted:#8492aa;--dim:#5b6880;--acc:#ffd166;--phos:#7dffc4;--cyan:#43d6ff;--red:#ff7a7a;--pink:#ff8fd0}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html,body{background:var(--bg);color:var(--txt);font-family:"Noto Sans TC",system-ui,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
+body{padding:clamp(12px,2.2vw,28px);background:radial-gradient(900px 500px at 80% -10%,rgba(67,214,255,.07),transparent 60%),var(--bg)}
+.wrap{max-width:1180px;margin:0 auto}
+.eyebrow{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.3em;color:var(--acc);text-transform:uppercase;margin-bottom:6px}
+h1{font-size:clamp(23px,3.3vw,36px);line-height:1.2}
+.lede{color:var(--muted);max-width:78ch;margin-top:6px;font-size:15px}
+.lede b{color:var(--acc);font-weight:500}
+.modebar{display:flex;flex-wrap:wrap;margin-top:16px;border:1px solid var(--line);border-radius:12px;overflow:hidden;width:max-content;max-width:100%}
+.modebar button{border:0;border-radius:0;padding:9px 16px;background:var(--panel2);font-size:14px}
+.modebar button[aria-pressed="true"]{background:var(--acc);color:#231a02;font-weight:700}
+.card{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:16px;overflow:hidden;min-width:0;margin-top:14px}
+.pad{padding:14px 16px}
+.head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;padding:12px 16px 4px}
+.head .t{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.16em;color:var(--dim);text-transform:uppercase}
+.head .n{font-size:12.5px;color:var(--muted)}
+.box{margin:6px 14px 12px;border-radius:10px;overflow:hidden;border:1px solid #1b2336;background:#04060b}
+canvas{display:block;width:100%;touch-action:pan-y}
+#cv{height:300px}
+@media(max-width:560px){#cv{height:230px}}
+#cvH{height:150px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.lab{font-size:13px;color:var(--muted);margin:10px 0 6px}
+.lab:first-child{margin-top:0}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+button{font-family:inherit;font-size:13px;font-weight:500;border:1px solid var(--line);background:var(--panel2);color:var(--txt);padding:7px 12px;border-radius:9px;cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:disabled{opacity:.4;cursor:default}
+button.primary{background:var(--acc);border-color:var(--acc);color:#231a02;font-weight:700}
+.seg button[aria-pressed="true"]{border-color:var(--acc);color:var(--acc)}
+.sl{display:flex;align-items:center;gap:10px;margin-top:2px}
+.sl span{font-size:13.5px;min-width:52px}
+.sl input[type=range]{flex:1;accent-color:var(--acc);min-width:0}
+.sl b{font-family:"JetBrains Mono",monospace;font-size:13px;color:var(--muted);min-width:84px;text-align:right}
+.stat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 14px;margin-top:6px}
+@media(max-width:420px){.stat{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stat div{font-size:12.5px;color:var(--muted)}
+.stat b{display:block;font-family:"JetBrains Mono",monospace;font-size:16px;color:var(--phos);font-weight:700}
+.stat b.w{color:#fff}.stat b.c{color:var(--cyan)}.stat b.a{color:var(--acc)}.stat b.p{color:var(--pink)}
+.note{margin-top:12px;padding:12px 14px;background:#0a0f1a;border:1px solid var(--line);border-radius:11px;font-size:13.5px;color:var(--muted)}
+.note b{color:var(--acc);font-weight:500}
+.note p+p{margin-top:6px}
+.formula{margin-top:10px;padding:10px 12px;border:1px solid #3a3220;background:#15120a;border-radius:10px;font-size:14.5px;text-align:center}
+.formula b{color:var(--acc)}
+.formula .m{font-family:"JetBrains Mono",monospace;color:var(--phos)}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
+th,td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:center}
+th{color:var(--muted);font-weight:500;font-size:12.5px}
+td{font-family:"JetBrains Mono",monospace}
+tr.on td{color:#231a02;background:var(--acc);font-weight:700}
+tr.done td{color:var(--phos)}
+.tbl{max-width:100%;overflow-x:auto}
+.q{border-top:1px dashed var(--line);padding:10px 0}
+.q:first-child{border-top:0;padding-top:0}
+.q p{font-size:14px;margin-bottom:6px}
+.fb{margin-top:6px;font-size:13.5px;min-height:1.6em;color:var(--muted)}
+.fb.ok{color:#bff5dc}.fb.bad{color:#ffc9c9}
+.q button.ok{border-color:#1f6f55;background:#071a14}
+.q button.bad{border-color:#7a2a2a;background:#1a0808}
+.ex{font-size:14.5px}
+.ex .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+.ex input{width:92px;font-family:"JetBrains Mono",monospace;font-size:14px;background:#04060b;border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:5px 8px}
+.ex .u{color:var(--muted);font-size:13px}
+.ex .r{font-size:13px;min-width:0}
+.ex .r.ok{color:#bff5dc}.ex .r.bad{color:#ffc9c9}
+.sol{margin-top:10px;font-size:13.5px;color:var(--muted);display:none}
+.sol.show{display:block}
+.sol b{color:var(--acc);font-weight:500}
+footer{margin-top:18px;color:var(--dim);font-size:12.5px;line-height:1.7;max-width:84ch}
+footer b{color:var(--muted);font-weight:500}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">2上 3-1 · 週期、頻率與波速</div>
+  <h1>週期、頻率與波速</h1>
+  <p class="lede">手拉著繩子上下擺動一次，就產生<b>一個全波</b>；擺動一次所需的時間是<b>週期 T</b>，每秒擺動的次數是<b>頻率 f</b>，f = 1／T。波每經過一個週期前進一個波長，所以<b>波速 v = λ／T = f × λ</b>。同一條繩子波速固定，擺得越快，波長越短。</p>
+
+  <div class="modebar" role="group" aria-label="選擇模式">
+    <button type="button" data-m="P" aria-pressed="true">① 逐格看一個週期</button>
+    <button type="button" data-m="V" aria-pressed="false">② 波速與波長（60 cm 繩子）</button>
+    <button type="button" data-m="E" aria-pressed="false">③ 由波形圖求波速</button>
+  </div>
+
+  <section class="card">
+    <div class="head"><span class="t" id="cvT">繩波（側面看）</span><span class="n" id="cvN"></span></div>
+    <div class="box"><canvas id="cv" aria-label="手上下擺動繩子產生繩波的動畫"></canvas></div>
+    <div class="pad" style="padding-top:0">
+      <div class="seg" id="ctlP">
+        <button type="button" id="bPrev">◀ 上一格</button>
+        <button type="button" class="primary" id="bNext">下一格（+¼ 週期）▶</button>
+        <button type="button" id="bAll">連續播放一個週期</button>
+        <button type="button" id="bP0">從頭開始</button>
+      </div>
+      <div class="seg" id="ctlV" hidden>
+        <button type="button" class="primary" id="bPlay">暫停</button>
+        <button type="button" id="bReset">重新開始</button>
+        <button type="button" id="bRec">記錄這一組</button>
+      </div>
+      <div class="seg" id="ctlE" hidden>
+        <button type="button" class="primary" id="bNew">換一題</button>
+        <button type="button" id="bMove" aria-pressed="true">波形移動</button>
+      </div>
+      <div class="stat" style="margin-top:12px" id="stat"></div>
+    </div>
+  </section>
+
+  <div class="grid">
+    <section class="card"><div class="pad" id="leftPanel">
+      <div id="setP">
+        <div class="lab">週期 T（手擺動一次的時間）</div>
+        <div class="sl"><span>週期</span><input type="range" id="slT" min="0.1" max="0.5" step="0.05" value="0.2" aria-label="週期"><b id="vT"></b></div>
+        <div class="lab">振幅（手擺動的高度）</div>
+        <div class="sl"><span>振幅</span><input type="range" id="slA1" min="1" max="5" step="0.5" value="3" aria-label="振幅"><b id="vA1"></b></div>
+        <div class="lab">產生波數與時間（圖 3-5）</div>
+        <div class="tbl"><table><thead><tr><th>手的動作</th><th>產生波數</th><th>時間</th></tr></thead><tbody id="tbP"></tbody></table></div>
+      </div>
+      <div id="setV" hidden>
+        <div class="lab">繩子（介質）</div>
+        <div class="seg" id="ropes"></div>
+        <div class="lab">擺動頻率 f（手每秒擺動幾次）</div>
+        <div class="sl"><span>頻率</span><input type="range" id="slF" min="1" max="10" step="0.5" value="5" aria-label="頻率"><b id="vF"></b></div>
+        <div class="lab">振幅</div>
+        <div class="sl"><span>振幅</span><input type="range" id="slA2" min="1" max="5" step="0.5" value="3" aria-label="振幅"><b id="vA2"></b></div>
+        <div class="lab">畫面放慢</div>
+        <div class="seg" id="slows"></div>
+        <div class="lab">記錄表（同一條繩子換不同頻率）</div>
+        <div class="tbl"><table><thead><tr><th>繩子</th><th>f (Hz)</th><th>T (s)</th><th>λ (cm)</th><th>f × λ (cm/s)</th></tr></thead><tbody id="tbV"><tr><td colspan="5" style="font-family:inherit;color:var(--dim)">按「記錄這一組」加入</td></tr></tbody></table></div>
+      </div>
+      <div id="setE" hidden class="ex">
+        <div class="lab">例 1 型：讀波形圖，再求波速</div>
+        <p id="exQ"></p>
+        <div class="row"><span>(1) 振幅 =</span><input id="in1" inputmode="decimal" aria-label="振幅答案"><span class="u">cm</span><span class="r" id="r1"></span></div>
+        <div class="row"><span>(2) 波長 =</span><input id="in2" inputmode="decimal" aria-label="波長答案"><span class="u">cm</span><span class="r" id="r2"></span></div>
+        <div class="row"><span id="q3l">(3) 波速 =</span><input id="in3" inputmode="decimal" aria-label="第三小題答案"><span class="u" id="q3u">cm/s</span><span class="r" id="r3"></span></div>
+        <div class="row"><button type="button" class="primary" id="bChk">對答案</button><button type="button" id="bSol">看解答</button></div>
+        <div class="sol" id="sol"></div>
+      </div>
+      <div class="note" id="tip"></div>
+    </div></section>
+    <section class="card"><div class="pad">
+      <div id="hBox">
+        <div class="lab">手（波源）的位置－時間圖</div>
+        <div class="box" style="margin:0 0 8px"><canvas id="cvH" aria-label="手的位置隨時間變化的圖"></canvas></div>
+      </div>
+      <div class="formula" id="fm"></div>
+      <div class="note" id="explain"></div>
+    </div></section>
+  </div>
+
+  <section class="card"><div class="pad">
+    <div class="lab">想一想（點選答案）</div>
+    <div id="quiz"></div>
+  </div></section>
+
+  <footer>
+    <b>模型說明：</b>繩上第 x 處重複手在 x ÷ v 秒前的動作（波速 v 固定），手由靜止先往上擺，所以 ¼ 週期時手在波峰、繩上出現 ¼ 個波（圖 3-5）。模式 ① 的繩子波速設為 120 cm/s，T = 0.2 秒時波長 24 cm。模式 ② 的三條繩子波速分別為 60、120、240 cm/s，繩長 60 cm，先不考慮波碰到牆後的反射；改變頻率時，新的波形從手這端開始傳出去，舊的波形繼續往前走。實際的繩波振動很快，畫面可以放慢觀察；上下方向依畫面大小放大顯示，所有讀數都是實際數值。<br>
+    <b>來源：</b>國中自然 2 上 第 3 章 3-1 ③ 週期與頻率、④ 波速（p.78–80 圖 3-5、圖 3-6、例 1）。模式 ③ 的題目依例 1 的波形圖（振幅 2 cm、波長 10 cm）改編，數字可換。
+  </footer>
+</div>
+
+<script>
+(()=>{
+"use strict";
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const r2=v=>Math.round(v*100)/100;
+const fmt=(v,d=2)=>{const s=(Math.round(v*Math.pow(10,d))/Math.pow(10,d)).toFixed(d);return s.replace(/\.?0+$/,'')||'0';};
+function fit(c){const d=Math.min(2,devicePixelRatio||1);const w=c.clientWidth,h=c.clientHeight;if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d);}const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);return {x,w,h};}
+function txt(x,s,X,Y,o={}){x.font=o.f||'12px "Noto Sans TC",sans-serif';x.fillStyle=o.c||'#c9d1dc';x.textAlign=o.a||'center';x.textBaseline=o.b||'middle';x.fillText(s,X,Y);}
+function arrow(x,x1,y1,x2,y2,col,w=2,head=7){x.strokeStyle=col;x.fillStyle=col;x.lineWidth=w;x.beginPath();x.moveTo(x1,y1);x.lineTo(x2,y2);x.stroke();const a=Math.atan2(y2-y1,x2-x1);x.beginPath();x.moveTo(x2,y2);x.lineTo(x2-head*Math.cos(a-.45),y2-head*Math.sin(a-.45));x.lineTo(x2-head*Math.cos(a+.45),y2-head*Math.sin(a+.45));x.closePath();x.fill();}
+function bracketH(x,x1,x2,y,label,col){x.strokeStyle=col;x.lineWidth=1.5;x.beginPath();x.moveTo(x1,y-5);x.lineTo(x1,y+5);x.moveTo(x2,y-5);x.lineTo(x2,y+5);x.moveTo(x1,y);x.lineTo(x2,y);x.stroke();
+  x.font='600 12px "Noto Sans TC",sans-serif';const tw=x.measureText(label).width+10;x.fillStyle='#04060b';x.fillRect((x1+x2)/2-tw/2,y-9,tw,18);txt(x,label,(x1+x2)/2,y,{c:col,f:'600 12px "Noto Sans TC",sans-serif'});}
+
+// ---- 常數（單位：cm、s） ----
+const LEN=60;                 // 繩長 cm
+const ROPES=[{n:'繩子甲',v:60},{n:'繩子乙',v:120},{n:'繩子丙',v:240}];
+const V1=120;                 // 模式①波速 cm/s
+const DT=1/2000;              // 積分步長（秒）
+const HN=Math.ceil((LEN/60+0.6)/DT)+20;
+const SLOWS=[1,0.2,0.1,0.05];
+
+// ---- 狀態 ----
+const P={mode:'P',T:0.2,A1:3,rope:1,f:5,A2:3,slow:0.1,run:true,move:true};
+let t=0, th=0, hi=0, Hth=new Float64Array(HN), HA=new Float64Array(HN), Hon=new Uint8Array(HN);
+let pk=0, pTarget=0, playing=false; // 模式①：目前第幾格（0..4）
+function curV(){return P.mode==='P'?V1:ROPES[P.rope].v;}
+function curF(){return P.mode==='P'?1/P.T:P.f;}
+function curA(){return P.mode==='P'?P.A1:P.A2;}
+function reset(){t=0;th=0;hi=0;Hth.fill(0);HA.fill(0);Hon.fill(0);}
+function step1(){t+=DT;th+=2*Math.PI*curF()*DT;Hth[hi%HN]=th;HA[hi%HN]=curA();Hon[hi%HN]=1;hi++;}
+function advance(dt){let n=Math.round(dt/DT);while(n-->0) step1();}
+// 手在 tau 秒前的位移（cm）
+function src(tau){
+  if(tau<0) tau=0;
+  const kf=hi-1-tau/DT; if(kf<0) return 0;
+  const k=Math.floor(kf), fr=kf-k;
+  const val=j=>(j<0||j>=hi||hi-j>HN||!Hon[j%HN])?0:HA[j%HN]*Math.sin(Hth[j%HN]);
+  if(k>=hi-1) return val(hi-1);
+  return val(k)*(1-fr)+val(k+1)*fr;
+}
+const disp=xc=>{const v=curV();return xc/v>t?0:src(xc/v);};
+
+// ---- 模式①：跳到第 k 格 ----
+function gotoQuarter(k){reset();advance(k*P.T/4);pk=k;}
+
+// ---- 繪圖：繩子 ----
+const cv=$('cv'); let VEX=1;
+function drawRope(){
+  const {x,w,h}=fit(cv);
+  x.clearRect(0,0,w,h);
+  const ml=Math.max(54,w*0.07), mr=P.mode==='V'?26:16, sx=(w-ml-mr)/LEN, X=xc=>ml+xc*sx;
+  const y0=h*0.5;
+  const sy=Math.max(sx,Math.min(h*0.3/5, h*0.3/5)); VEX=sy/sx;
+  const v=curV(), front=v*t;
+  // 尺
+  x.strokeStyle='#2a3550';x.lineWidth=1;x.beginPath();x.moveTo(X(0),h-18);x.lineTo(X(LEN),h-18);x.stroke();
+  for(let c=0;c<=LEN;c+=5){const big=c%10===0;x.beginPath();x.moveTo(X(c),h-18);x.lineTo(X(c),h-18-(big?7:4));x.stroke();if(big) txt(x,c===LEN?'60 cm':String(c),X(c),h-8,{c:'#5b6880',a:c===LEN?'right':'center',f:'10px "JetBrains Mono",monospace'});}
+  // 平衡位置
+  x.setLineDash([6,5]);x.strokeStyle='#33405a';x.beginPath();x.moveTo(X(0),y0);x.lineTo(X(LEN),y0);x.stroke();x.setLineDash([]);
+  // 牆（模式②）
+  if(P.mode==='V'){x.fillStyle='#3a4660';x.fillRect(X(LEN)+2,y0-h*0.36,8,h*0.72);for(let i=0;i<8;i++){x.strokeStyle='#5b6880';x.beginPath();x.moveTo(X(LEN)+10,y0-h*0.36+i*h*0.09);x.lineTo(X(LEN)+18,y0-h*0.36+i*h*0.09+8);x.stroke();}}
+  // 前進方向
+  arrow(x,X(LEN*0.42),18,X(LEN*0.42)+46,18,'#43d6ff',2,7);
+  txt(x,'波前進方向',X(LEN*0.42)+52,18,{a:'left',c:'#43d6ff',f:'600 12px "Noto Sans TC",sans-serif'});
+  // 波傳到這裡
+  if(front<LEN&&t>0){const fx=X(front);x.setLineDash([4,4]);x.strokeStyle='#5b6880';x.beginPath();x.moveTo(fx,32);x.lineTo(fx,h-28);x.stroke();x.setLineDash([]);
+    txt(x,'波傳到這裡',fx,36,{c:'#8492aa',f:'11px "Noto Sans TC",sans-serif',a:fx>w-80?'right':'left'});}
+  // 一個波長的填色（模式①）
+  if(P.mode==='P'&&t>0){const lam=V1*P.T, xe=Math.min(front,LEN);
+    x.fillStyle='rgba(125,255,196,.12)';x.beginPath();x.moveTo(X(0),y0);for(let i=0;i<=200;i++){const xc=i/200*xe;x.lineTo(X(xc),y0-disp(xc)*sy);}x.lineTo(X(xe),y0);x.closePath();x.fill();
+    if(pk===4&&!playing){bracketH(x,X(0),X(lam),Math.max(46,y0-P.A1*sy-26),'1 個全波 = 波長 λ = '+fmt(lam,1)+' cm','#7dffc4');}
+  }
+  // 繩子
+  x.strokeStyle='#d7c7a6';x.lineWidth=5;x.lineCap='round';x.beginPath();
+  for(let i=0;i<=360;i++){const xc=i/360*LEN,Y=y0-disp(xc)*sy;i?x.lineTo(X(xc),Y):x.moveTo(X(xc),Y);}x.stroke();
+  x.strokeStyle='#8a7a5c';x.lineWidth=1;x.setLineDash([2,4]);x.beginPath();for(let i=0;i<=360;i++){const xc=i/360*LEN,Y=y0-disp(xc)*sy;i?x.lineTo(X(xc),Y):x.moveTo(X(xc),Y);}x.stroke();x.setLineDash([]);x.lineCap='butt';
+  // 波長標示（模式②）：找最靠近手的兩個波峰
+  if(P.mode==='V'){const M=600,ys=[];for(let i=0;i<=M;i++) ys.push(disp(i/M*LEN));const cr=[];
+    for(let i=1;i<M;i++){const xc=i/M*LEN;if(xc>front-0.5)break;if(ys[i]>ys[i-1]&&ys[i]>=ys[i+1]&&ys[i]>0.7*P.A2) cr.push(xc);}
+    if(cr.length>1) bracketH(x,X(cr[0]),X(cr[1]),Math.max(46,y0-P.A2*sy-26),'λ ≈ '+fmt(cr[1]-cr[0],1)+' cm','#7dffc4');
+    lastCrests=cr;}
+  // 手
+  const hy=y0-src(0)*sy, hx=X(0);
+  x.fillStyle='#e8c09a';x.beginPath();x.roundRect?x.roundRect(hx-30,hy-12,26,24,7):x.rect(hx-30,hy-12,26,24);x.fill();
+  x.fillStyle='#c99a72';x.fillRect(hx-44,hy-6,16,12);
+  // 手的運動方向
+  const vh=(src(0)-src(0.002));
+  if(t>0&&Math.abs(vh)>1e-4){const up=vh>0;arrow(x,hx-17,hy+(up?18:-18),hx-17,hy+(up?-26:26),'#ff7a7a',3,8);}
+}
+let lastCrests=[];
+
+// ---- 繪圖：手的位置－時間圖 ----
+const cvH=$('cvH');
+function drawHand(){
+  const {x,w,h}=fit(cvH);x.clearRect(0,0,w,h);
+  const ml=38,mr=12,mt=14,mb=24;const y0=mt+(h-mt-mb)/2;
+  const span=P.mode==='P'?Math.max(P.T*1.25,0.1):Math.min(2,3/P.f);
+  const tx=s=>ml+s/span*(w-ml-mr), A=5, sy=(h-mt-mb)/2/A;
+  x.strokeStyle='#2a3550';x.lineWidth=1;x.beginPath();x.moveTo(ml,y0);x.lineTo(w-mr,y0);x.moveTo(ml,mt);x.lineTo(ml,h-mb);x.stroke();
+  txt(x,'時間 (s)',w-mr,h-8,{a:'right',c:'#5b6880',f:'10px "Noto Sans TC",sans-serif'});
+  txt(x,'cm',ml-6,mt+2,{a:'right',c:'#5b6880',f:'10px "JetBrains Mono",monospace'});
+  [-A,0,A].forEach(v=>txt(x,String(v),ml-6,y0-v*sy,{a:'right',c:'#5b6880',f:'10px "JetBrains Mono",monospace'}));
+  // 時間格線
+  const T=1/curF();
+  if(P.mode==='P'){for(let k=0;k<=5;k++){const s=k*T/4;if(s>span)break;x.strokeStyle=k%4===0?'#3a4660':'#1f2840';x.beginPath();x.moveTo(tx(s),mt);x.lineTo(tx(s),h-mb);x.stroke();txt(x,fmt(s,3),tx(s),h-mb+9,{c:'#5b6880',f:'10px "JetBrains Mono",monospace'});}}
+  // 曲線：顯示最近 span 秒（模式①從 0 開始）
+  const t0=P.mode==='P'?0:Math.max(0,t-span);
+  x.strokeStyle='#ffd166';x.lineWidth=2;x.beginPath();let first=true;
+  for(let i=0;i<=300;i++){const s=t0+i/300*span;if(s>t)break;const y=src(t-s);const X=tx(s-t0),Y=y0-y*sy;first?(x.moveTo(X,Y),first=false):x.lineTo(X,Y);}x.stroke();
+  // 週期標示
+  if(P.mode==='P'&&t>=P.T-1e-9){const yy=mt+4;x.strokeStyle='#7dffc4';x.lineWidth=1.5;x.beginPath();x.moveTo(tx(0),yy);x.lineTo(tx(P.T),yy);x.stroke();txt(x,'1 個週期 T = '+fmt(P.T,2)+' s',(tx(0)+tx(P.T))/2,yy+10,{c:'#7dffc4',f:'600 11px "Noto Sans TC",sans-serif'});}
+  if(P.mode==='V'&&t>T*1.2){const te=t-t0;const yy=mt+4;const a=tx(te-T),b=tx(te);x.strokeStyle='#7dffc4';x.lineWidth=1.5;x.beginPath();x.moveTo(a,yy);x.lineTo(b,yy);x.stroke();txt(x,'T = '+fmt(T,3)+' s',(a+b)/2,yy+10,{c:'#7dffc4',f:'600 11px "Noto Sans TC",sans-serif'});}
+}
+
+// ---- 模式③：波形圖 ----
+let EX=null, eph=0;
+const EXA=[1,1.5,2,2.5,3,4], EXL=[5,8,10,12,15,20], EXF=[2,4,5,6,8,10];
+function pick(a){return a[Math.floor(Math.random()*a.length)];}
+function newEx(first){
+  const kind=first?0:Math.floor(Math.random()*3);
+  const A=first?2:pick(EXA), lam=first?10:pick(EXL), f=first?5:pick(kind===1?[2,4,5,8,10]:EXF);
+  EX={kind,A,lam,f,v:f*lam};
+  ['in1','in2','in3'].forEach(i=>$(i).value='');['r1','r2','r3'].forEach(i=>{$(i).textContent='';$(i).className='r';});
+  $('sol').classList.remove('show');
+  if(kind===0){$('exQ').innerHTML=`一條繩波向右傳播，某瞬間的波形如上圖。已知波源每秒振動 <b style="color:var(--acc)">${f}</b> 次，求：(1) 振幅 (2) 波長 (3) 波速。`;$('q3l').textContent='(3) 波速 =';$('q3u').textContent='cm/s';}
+  else if(kind===1){$('exQ').innerHTML=`一條繩波向右傳播，某瞬間的波形如上圖。已知波源每 <b style="color:var(--acc)">${fmt(1/f,3)}</b> 秒振動一次，求：(1) 振幅 (2) 波長 (3) 波速。`;$('q3l').textContent='(3) 波速 =';$('q3u').textContent='cm/s';}
+  else {$('exQ').innerHTML=`一條繩波向右傳播，某瞬間的波形如上圖。已知這條繩子的波速是 <b style="color:var(--acc)">${EX.v}</b> cm/s，求：(1) 振幅 (2) 波長 (3) 波源的頻率。`;$('q3l').textContent='(3) 頻率 =';$('q3u').textContent='Hz';}
+  const s3=kind===2?`f = v ÷ λ = ${EX.v} ÷ ${lam} = <b>${f} Hz</b>（週期 T = 1／f = ${fmt(1/f,3)} s）`:(kind===1?`f = 1／T = 1 ÷ ${fmt(1/f,3)} = ${f} Hz，v = f × λ = ${f} × ${lam} = <b>${EX.v} cm/s</b>`:`v = f × λ = ${f} × ${lam} = <b>${EX.v} cm/s</b>（也等於 λ／T = ${lam} ÷ ${fmt(1/f,3)}）`);
+  $('sol').innerHTML=`<p>(1) 振幅是波峰到平衡位置（中線）的距離：<b>${fmt(A,1)} cm</b>（不是波峰到波谷的 ${fmt(2*A,1)} cm）。</p><p>(2) 波長是相鄰兩波峰（或一個完整的高低起伏）的距離：<b>${lam} cm</b>。</p><p>(3) ${s3}。</p>`;
+  eph=0;
+}
+function checkEx(){
+  const want=[EX.A,EX.lam,EX.kind===2?EX.f:EX.v];
+  ['in1','in2','in3'].forEach((id,i)=>{const s=$(id).value.trim();const r=$('r'+(i+1));if(!s){r.textContent='';r.className='r';return;}
+    const v=parseFloat(s);const ok=isFinite(v)&&Math.abs(v-want[i])<=Math.max(0.01,Math.abs(want[i])*0.01);
+    r.className='r '+(ok?'ok':'bad');
+    if(ok) r.textContent='正確';
+    else if(i===0&&Math.abs(v-2*EX.A)<0.01) r.textContent='這是波峰到波谷，振幅只算一半';
+    else if(i===1&&Math.abs(v-EX.lam/2)<0.01) r.textContent='這只有半個波，數到相鄰兩個波峰';
+    else r.textContent='再看看圖';});
+}
+function drawEx(){
+  const {x,w,h}=fit(cv);x.clearRect(0,0,w,h);
+  const ml=Math.max(46,w*0.06),mr=36,mt=26,mb=34;
+  const XMAX=EX.lam*3>=40?Math.ceil(EX.lam*3/10)*10:Math.max(30,Math.ceil(EX.lam*3/5)*5);
+  const sx=(w-ml-mr)/XMAX;const YMAX=5;const sy=(h-mt-mb)/2/YMAX;const y0=mt+(h-mt-mb)/2;
+  const X=c=>ml+c*sx, Y=c=>y0-c*sy;
+  // 方格
+  const gx=XMAX<=30?1:XMAX<=60?2:5;
+  for(let c=0;c<=XMAX+1e-9;c+=gx){x.strokeStyle=Math.round(c)%(gx*5)===0?'#26304a':'#141b2c';x.lineWidth=1;x.beginPath();x.moveTo(X(c),Y(YMAX));x.lineTo(X(c),Y(-YMAX));x.stroke();}
+  for(let c=-YMAX;c<=YMAX;c+=0.5){x.strokeStyle=Math.abs(c%1)<1e-9?'#1f2840':'#11172a';x.beginPath();x.moveTo(X(0),Y(c));x.lineTo(X(XMAX),Y(c));x.stroke();}
+  // 軸
+  x.strokeStyle='#5b6880';x.lineWidth=1.5;x.beginPath();x.moveTo(X(0),y0);x.lineTo(X(XMAX)+12,y0);x.moveTo(X(0),Y(YMAX)-6);x.lineTo(X(0),Y(-YMAX));x.stroke();
+  arrow(x,X(XMAX),y0,X(XMAX)+14,y0,'#5b6880',1.5,6);
+  const step=XMAX<=30?5:10;
+  for(let c=step;c<=XMAX;c+=step) txt(x,String(c),X(c),y0+12,{c:'#8492aa',f:'11px "JetBrains Mono",monospace'});
+  for(let c=-YMAX;c<=YMAX;c++){if(c===0)continue;txt(x,String(c),X(0)-6,Y(c),{a:'right',c:'#8492aa',f:'11px "JetBrains Mono",monospace'});}
+  txt(x,'cm',X(XMAX)+16,y0+14,{a:'right',c:'#8492aa',f:'11px "Noto Sans TC",sans-serif'});
+  txt(x,'cm',X(0)-6,Y(YMAX)-10,{a:'right',c:'#8492aa',f:'11px "Noto Sans TC",sans-serif'});
+  // 波形 y = A sin(2π(x/λ) − φ)
+  x.strokeStyle='#8fd46a';x.lineWidth=2.5;x.beginPath();
+  for(let i=0;i<=600;i++){const c=i/600*XMAX;const y=EX.A*Math.sin(2*Math.PI*c/EX.lam-eph);i?x.lineTo(X(c),Y(y)):x.moveTo(X(c),Y(y));}x.stroke();
+  arrow(x,X(XMAX*0.62),Y(YMAX)+4,X(XMAX*0.62)+52,Y(YMAX)+4,'#e8edf6',2,7);
+}
+
+// ---- UI ----
+const TIPS={
+  P:'<b>試試看：</b>一格一格按「下一格」：每過 ¼ 週期，手依序到波峰、回到靜止位置、到波谷、再回到靜止位置，繩上就多出 ¼ 個波。手完整擺動一次（4 格），剛好產生 1 個全波，波也剛好前進 1 個波長。把週期拉長再試一次，波長變長了嗎？',
+  V:'<b>試試看：</b>按「記錄這一組」，再把頻率改成別的數值記錄幾組：λ 會變，但 f × λ 一直等於這條繩子的波速。換一條繩子（換介質），波速才會改變。',
+  E:'<b>讀圖技巧：</b>振幅看「波峰到中線」，不是波峰到波谷；波長看「相鄰兩個波峰」或「一個完整的高低起伏」。橫軸是位置（cm），不是時間，所以從這張圖讀不出週期，週期或頻率要由題目給。'
+};
+const EXPL={
+  P:'<p>手由<b>靜止位置</b>往上到波峰（①）、回到靜止位置（②）、往下到波谷（③）、再回到靜止位置（④），完整擺動一次就產生<b>一個全波</b>。</p><p>產生一個全波所需的時間是<b>週期 T</b>（單位秒）；波源每秒振動的次數是<b>頻率 f</b>（單位 1/s，也就是赫茲 Hz）。手擺得愈快，週期愈小、頻率愈大，兩者互為倒數。</p>',
+  V:'<p>波在一個週期內剛好前進<b>一個波長</b>，所以 <b>波速 = 波長 ÷ 週期 = 頻率 × 波長</b>。</p><p>波速的快慢和<b>介質</b>的種類有關：同一條繩子，不管手擺得快或慢，波速都一樣；擺動頻率變大時，60 cm 繩子上的波數增加、波長變小（圖 3-6）。</p>',
+  E:'<p>波形圖像是替繩子「拍一張照片」：橫軸是位置、縱軸是偏離平衡位置的距離。</p><p>從圖上可以讀出<b>振幅</b>和<b>波長</b>；再配合題目給的頻率（或週期），就能用 <b>v = f × λ</b>（或 v = λ／T）求波速；反過來知道波速，也能求頻率。</p>'
+};
+function ui(){
+  document.querySelectorAll('.modebar button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===P.mode)));
+  $('ctlP').hidden=P.mode!=='P';$('ctlV').hidden=P.mode!=='V';$('ctlE').hidden=P.mode!=='E';
+  $('setP').hidden=P.mode!=='P';$('setV').hidden=P.mode!=='V';$('setE').hidden=P.mode!=='E';
+  $('hBox').hidden=P.mode==='E';
+  $('tip').innerHTML=TIPS[P.mode];$('explain').innerHTML=EXPL[P.mode];
+  $('cvT').textContent=P.mode==='E'?'某瞬間的波形圖（例 1 型）':(P.mode==='V'?'60 cm 的繩子（側面看）':'手拉繩子上下擺動（側面看）');
+  $('fm').innerHTML=P.mode==='P'?'<b>頻率 = 1 ÷ 週期</b>　<span class="m">f = 1／T</span>':'<b>波速 = 波長 ÷ 週期 = 頻率 × 波長</b><br><span class="m">v = λ／T = f × λ</span>';
+  $('bPlay').textContent=P.run?'暫停':'播放';
+  $('bMove').setAttribute('aria-pressed',String(P.move));
+  document.querySelectorAll('#ropes button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===P.rope)));
+  document.querySelectorAll('#slows button').forEach((b,i)=>b.setAttribute('aria-pressed',String(SLOWS[i]===P.slow)));
+  $('bPrev').disabled=pk<=0||playing;$('bNext').disabled=pk>=4||playing;$('bAll').disabled=playing;
+}
+const ACTS=['手在靜止位置','① 手由靜止位置到波峰','② 手回到靜止位置','③ 手由靜止位置到波谷','④ 手再回到靜止位置'];
+const FR=['0','¼','½','¾','1'];
+function table(){
+  const cur=playing?Math.floor(t/(P.T/4)+1e-6):pk;
+  $('tbP').innerHTML=ACTS.map((a,k)=>`<tr class="${k===cur?'on':(k<cur?'done':'')}"><td style="font-family:inherit;text-align:left">${a}</td><td>${FR[k]} 個波</td><td>${(()=>{const s=k*P.T/4;return s.toFixed(Math.abs(Math.round(s*100)-s*100)<1e-6?2:3);})()} 秒</td></tr>`).join('');
+}
+function stats(){
+  let h='';
+  if(P.mode==='P'){const lam=V1*P.T;
+    h=`<div>時間<b class="w">${t.toFixed(3)} s</b></div><div>產生的波數<b class="a">${fmt(t/P.T,2)} 個</b></div><div>週期 T<b>${fmt(P.T,2)} s</b></div><div>頻率 f = 1／T<b>${fmt(1/P.T,2)} Hz</b></div><div>波長 λ<b class="c">${fmt(lam,1)} cm</b></div><div>波前進距離<b class="p">${fmt(Math.min(V1*t,LEN),1)} cm</b></div>`;}
+  else if(P.mode==='V'){const v=ROPES[P.rope].v, lam=v/P.f;
+    h=`<div>頻率 f<b class="a">${fmt(P.f,1)} Hz</b></div><div>週期 T = 1／f<b>${fmt(1/P.f,3)} s</b></div><div>波長 λ = v ÷ f<b class="c">${fmt(lam,1)} cm</b></div><div>波速 v（${ROPES[P.rope].n}）<b class="w">${v} cm/s</b></div><div>60 cm 內的波數<b class="p">${fmt(LEN/lam,2)} 個</b></div><div>f × λ<b>${fmt(P.f*lam,1)} cm/s</b></div>`;}
+  else {h=`<div>振幅<b class="c">${$('r1').classList.contains('ok')?fmt(EX.A,1)+' cm':'？'}</b></div><div>波長<b class="c">${$('r2').classList.contains('ok')?EX.lam+' cm':'？'}</b></div><div>${EX.kind===2?'頻率':'波速'}<b class="a">${$('r3').classList.contains('ok')?(EX.kind===2?EX.f+' Hz':EX.v+' cm/s'):'？'}</b></div>`;}
+  if($('stat').dataset.h!==h){$('stat').innerHTML=h;$('stat').dataset.h=h;}
+  $('vT').textContent=fmt(P.T,2)+' s';$('vA1').textContent=fmt(P.A1,1)+' cm';$('vA2').textContent=fmt(P.A2,1)+' cm';$('vF').textContent=fmt(P.f,1)+' Hz';
+  let n='';
+  if(P.mode==='P') n=`波速 ${V1} cm/s・畫面放慢 ${Math.round(1/0.1)} 倍`;
+  else if(P.mode==='V') n=`t = ${t.toFixed(2)} s・波速 ${ROPES[P.rope].v} cm/s`+(P.slow<1?`・畫面放慢 ${Math.round(1/P.slow)} 倍`:'');
+  else n=P.move?'波形向右移動':'';
+  if(P.mode!=='E'&&VEX>1.05) n+=`・上下放大 ${fmt(VEX,1)} 倍`;
+  $('cvN').textContent=n;
+}
+// 按鈕
+document.querySelectorAll('.modebar button').forEach(b=>b.onclick=()=>{P.mode=b.dataset.m;playing=false;reset();if(P.mode==='P') gotoQuarter(0);if(P.mode==='E'&&!EX) newEx(true);P.run=true;ui();});
+$('bNext').onclick=()=>{if(pk<4){pTarget=(pk+1)*P.T/4;playing=true;ui();}};
+$('bPrev').onclick=()=>{if(pk>0){gotoQuarter(pk-1);ui();}};
+$('bAll').onclick=()=>{gotoQuarter(0);pTarget=P.T;playing=true;ui();};
+$('bP0').onclick=()=>{playing=false;gotoQuarter(0);ui();};
+$('slT').oninput=e=>{P.T=+e.target.value;playing=false;gotoQuarter(pk);ui();};
+$('slA1').oninput=e=>{P.A1=+e.target.value;playing=false;gotoQuarter(pk);ui();};
+$('bPlay').onclick=()=>{P.run=!P.run;ui();};
+$('bReset').onclick=()=>{reset();P.run=true;ui();};
+$('slF').oninput=e=>{P.f=+e.target.value;};
+$('slA2').oninput=e=>{P.A2=+e.target.value;};
+$('ropes').innerHTML=ROPES.map((r,i)=>`<button type="button" data-i="${i}">${r.n}（v = ${r.v} cm/s）</button>`).join('');
+$('ropes').querySelectorAll('button').forEach(b=>b.onclick=()=>{P.rope=+b.dataset.i;reset();ui();});
+$('slows').innerHTML=SLOWS.map(s=>`<button type="button">${s===1?'不放慢':'放慢 '+Math.round(1/s)+' 倍'}</button>`).join('');
+$('slows').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{P.slow=SLOWS[i];ui();});
+const recs=[];
+$('bRec').onclick=()=>{const v=ROPES[P.rope].v,lam=v/P.f;recs.push([ROPES[P.rope].n,P.f,1/P.f,lam,P.f*lam]);if(recs.length>8) recs.shift();
+  $('tbV').innerHTML=recs.map(r=>`<tr><td style="font-family:inherit">${r[0]}</td><td>${fmt(r[1],1)}</td><td>${fmt(r[2],3)}</td><td>${fmt(r[3],1)}</td><td>${fmt(r[4],1)}</td></tr>`).join('');};
+$('bNew').onclick=()=>newEx(false);
+$('bMove').onclick=()=>{P.move=!P.move;ui();};
+$('bChk').onclick=checkEx;
+$('bSol').onclick=()=>$('sol').classList.toggle('show');
+
+// ---- 想一想 ----
+const QZ=[
+  {q:'手上下完整擺動一次，產生一個全波需要 0.25 秒，這個波的頻率是多少？',o:['0.25 Hz','4 Hz','25 Hz'],a:1,ok:'對！f = 1／T = 1 ÷ 0.25 = 4 Hz。',no:'頻率和週期互為倒數：f = 1 ÷ 0.25。'},
+  {q:'同一條繩子，手擺動的頻率變成原來的 2 倍，波速會？',o:['變成 2 倍','不變','變成一半'],a:1,ok:'對！波速由介質決定；頻率變 2 倍時，波長變成一半。',no:'到模式 ② 只改頻率，看讀數「f × λ」有沒有變。'},
+  {q:'承上題，這時波長會？',o:['變成 2 倍','不變','變成一半'],a:2,ok:'對！v = f × λ 固定，f 變 2 倍、λ 就變一半。',no:'v 不變，f × λ 要維持相同。'},
+  {q:'某繩波的頻率是 5 Hz、波長是 24 cm，波速是多少？',o:['4.8 cm/s','29 cm/s','120 cm/s'],a:2,ok:'對！v = f × λ = 5 × 24 = 120 cm/s，就是模式 ① 的繩子。',no:'波速 = 頻率 × 波長。'},
+  {q:'一個波經過一個週期，會前進多遠？',o:['一個振幅','一個波長','半個波長'],a:1,ok:'對！所以波速 = 波長 ÷ 週期。',no:'看模式 ① 第 4 格：手擺動一次時，波前剛好走到一個波長的位置。'},
+  {q:'從「某瞬間的波形圖」（橫軸是位置）可以直接讀出哪兩個量？',o:['振幅和波長','振幅和週期','波長和頻率'],a:0,ok:'對！週期或頻率要另外知道才能求波速。',no:'橫軸是位置，不是時間，所以讀不出週期。'}
+];
+$('quiz').innerHTML=QZ.map((z,i)=>`<div class="q"><p>${i+1}. ${z.q}</p><div class="seg">${z.o.map((o,j)=>`<button type="button" data-q="${i}" data-o="${j}">${o}</button>`).join('')}</div><div class="fb" id="fb${i}"></div></div>`).join('');
+$('quiz').querySelectorAll('button').forEach(b=>b.onclick=()=>{const i=+b.dataset.q,j=+b.dataset.o,z=QZ[i],ok=j===z.a;
+  b.parentElement.querySelectorAll('button').forEach(x=>x.classList.remove('ok','bad'));b.classList.add(ok?'ok':'bad');
+  const fb=$('fb'+i);fb.className='fb '+(ok?'ok':'bad');fb.textContent=ok?z.ok:z.no;});
+
+// ---- 主迴圈 ----
+gotoQuarter(0);ui();table();
+let last=performance.now();
+function frame(now){
+  const dt=Math.min(0.05,(now-last)/1000);last=now;
+  if(P.mode==='P'){
+    if(playing){const d=Math.min(dt*0.1,pTarget-t);if(d>0) advance(d);
+      if(t>=pTarget-DT*0.5){playing=false;pk=Math.round(pTarget/(P.T/4));gotoQuarter(pk);ui();}}
+    drawRope();drawHand();table();
+  }else if(P.mode==='V'){
+    if(P.run) advance(dt*P.slow);
+    drawRope();drawHand();
+  }else{
+    if(P.move) eph+=2*Math.PI*0.4*dt;
+    drawEx();
+  }
+  stats();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+window.__sim={P,get t(){return t;},disp,src,gotoQuarter,get EX(){return EX;},newEx,checkEx,get crests(){return lastCrests;}};
+})();
+</script>
+</body>
+</html>
