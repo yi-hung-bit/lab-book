@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>聲音的傳播與聲速</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070a12;--bg2:#0c111d;--panel:#111726;--panel2:#161d2e;--line:#222c42;--txt:#e8edf6;--muted:#8492aa;--dim:#5b6880;--acc:#ffd166;--phos:#7dffc4;--cyan:#43d6ff;--red:#ff7a7a;--pink:#ff8fd0}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html,body{background:var(--bg);color:var(--txt);font-family:"Noto Sans TC",system-ui,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
+body{padding:clamp(12px,2.2vw,28px);background:radial-gradient(900px 500px at 80% -10%,rgba(67,214,255,.07),transparent 60%),var(--bg)}
+.wrap{max-width:1180px;margin:0 auto}
+.eyebrow{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.3em;color:var(--acc);text-transform:uppercase;margin-bottom:6px}
+h1{font-size:clamp(23px,3.3vw,36px);line-height:1.2}
+.lede{color:var(--muted);max-width:78ch;margin-top:6px;font-size:15px}
+.lede b{color:var(--acc);font-weight:500}
+.modebar{display:flex;flex-wrap:wrap;margin-top:16px;border:1px solid var(--line);border-radius:12px;overflow:hidden;width:max-content;max-width:100%}
+.modebar button{border:0;border-radius:0;padding:9px 16px;background:var(--panel2);font-size:14px}
+.modebar button[aria-pressed="true"]{background:var(--acc);color:#231a02;font-weight:700}
+.card{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:16px;overflow:hidden;min-width:0;margin-top:14px}
+.pad{padding:14px 16px}
+.head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;padding:12px 16px 4px}
+.head .t{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.16em;color:var(--dim);text-transform:uppercase}
+.head .n{font-size:12.5px;color:var(--muted)}
+.box{margin:6px 14px 12px;border-radius:10px;overflow:hidden;border:1px solid #1b2336;background:#04060b}
+canvas{display:block;width:100%;touch-action:pan-y}
+#cv{height:320px}
+@media(max-width:560px){#cv{height:260px}}
+#cvH{height:170px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.lab{font-size:13px;color:var(--muted);margin:10px 0 6px}
+.lab:first-child{margin-top:0}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+button{font-family:inherit;font-size:13px;font-weight:500;border:1px solid var(--line);background:var(--panel2);color:var(--txt);padding:7px 12px;border-radius:9px;cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:disabled{opacity:.4;cursor:default}
+button.primary{background:var(--acc);border-color:var(--acc);color:#231a02;font-weight:700}
+.seg button[aria-pressed="true"]{border-color:var(--acc);color:var(--acc)}
+.sl{display:flex;align-items:center;gap:10px;margin-top:2px}
+.sl span{font-size:13.5px;min-width:52px}
+.sl input[type=range]{flex:1;accent-color:var(--acc);min-width:0}
+.sl b{font-family:"JetBrains Mono",monospace;font-size:13px;color:var(--muted);min-width:84px;text-align:right}
+.stat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 14px;margin-top:6px}
+@media(max-width:420px){.stat{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stat div{font-size:12.5px;color:var(--muted)}
+.stat b{display:block;font-family:"JetBrains Mono",monospace;font-size:16px;color:var(--phos);font-weight:700}
+.stat b.w{color:#fff}.stat b.c{color:var(--cyan)}.stat b.a{color:var(--acc)}.stat b.p{color:var(--pink)}.stat b.r{color:var(--red)}
+.note{margin-top:12px;padding:12px 14px;background:#0a0f1a;border:1px solid var(--line);border-radius:11px;font-size:13.5px;color:var(--muted)}
+.note b{color:var(--acc);font-weight:500}
+.note p+p{margin-top:6px}
+.formula{margin-top:10px;padding:10px 12px;border:1px solid #3a3220;background:#15120a;border-radius:10px;font-size:14.5px;text-align:center}
+.formula b{color:var(--acc)}
+.formula .m{font-family:"JetBrains Mono",monospace;color:var(--phos)}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
+th,td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:center}
+th{color:var(--muted);font-weight:500;font-size:12.5px}
+td{font-family:"JetBrains Mono",monospace}
+tr.on td{color:#231a02;background:var(--acc);font-weight:700}
+.tbl{max-width:100%;overflow-x:auto}
+.q{border-top:1px dashed var(--line);padding:10px 0}
+.q:first-child{border-top:0;padding-top:0}
+.q p{font-size:14px;margin-bottom:6px}
+.fb{margin-top:6px;font-size:13.5px;min-height:1.6em;color:var(--muted)}
+.fb.ok{color:#bff5dc}.fb.bad{color:#ffc9c9}
+.q button.ok{border-color:#1f6f55;background:#071a14}
+.q button.bad{border-color:#7a2a2a;background:#1a0808}
+.ex{font-size:14.5px}
+.ex .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+.ex input{width:110px;font-family:"JetBrains Mono",monospace;font-size:14px;background:#04060b;border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:5px 8px}
+.ex .u{color:var(--muted);font-size:13px}
+.ex .r{font-size:13px;min-width:0}
+.ex .r.ok{color:#bff5dc}.ex .r.bad{color:#ffc9c9}
+.sol{margin-top:10px;font-size:13.5px;color:var(--muted);display:none}
+.sol.show{display:block}
+.sol b{color:var(--acc);font-weight:500}
+footer{margin-top:18px;color:var(--dim);font-size:12.5px;line-height:1.7;max-width:84ch}
+footer b{color:var(--muted);font-weight:500}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">2上 3-2 · 聲音的傳播與聲速</div>
+  <h1>聲音的傳播與聲速</h1>
+  <p class="lede">音叉振動時推擠旁邊的空氣，形成<b>疏密相間的縱波</b>一路傳到耳朵；空氣分子只在原處前後振動，傳出去的是振動的能量。聲音需要<b>介質</b>才能傳播，在真空中聽不到；一般而言聲音在<b>固體中最快、液體次之、氣體最慢</b>，空氣中的聲速還會隨氣溫升高而變快。</p>
+
+  <div class="modebar" role="group" aria-label="選擇模式">
+    <button type="button" data-m="A" aria-pressed="true">① 音叉推動空氣</button>
+    <button type="button" data-m="J" aria-pressed="false">② 保鮮罐抽氣</button>
+    <button type="button" data-m="S" aria-pressed="false">③ 不同介質的聲速</button>
+  </div>
+
+  <section class="card">
+    <div class="head"><span class="t" id="cvT"></span><span class="n" id="cvN"></span></div>
+    <div class="box"><canvas id="cv" aria-label="聲音傳播的動畫"></canvas></div>
+    <div class="pad" style="padding-top:0">
+      <div class="seg" id="ctlA">
+        <button type="button" class="primary" id="bStrike">敲音叉</button>
+        <button type="button" id="bRunA">暫停</button>
+        <button type="button" id="bBand" aria-pressed="true">疏密色帶</button>
+      </div>
+      <div class="seg" id="ctlJ" hidden>
+        <button type="button" class="primary" id="bPump">開始抽氣</button>
+        <button type="button" id="bVent">打開氣閥放空氣進去</button>
+        <button type="button" id="bRing" aria-pressed="true">手機響鈴</button>
+        <button type="button" id="bAudio" aria-pressed="false">播放鈴聲聲音</button>
+      </div>
+      <div class="seg" id="ctlS" hidden>
+        <button type="button" class="primary" id="bGo">敲一下（同時出發）</button>
+        <button type="button" id="bRstS">重來</button>
+      </div>
+      <div class="stat" style="margin-top:12px" id="stat"></div>
+    </div>
+  </section>
+
+  <div class="grid">
+    <section class="card"><div class="pad">
+      <div id="setA">
+        <div class="lab">音叉的頻率（每秒振動次數）</div>
+        <div class="seg" id="forks"></div>
+        <div class="lab">敲的力道（振幅，畫面放大顯示）</div>
+        <div class="sl"><span>力道</span><input type="range" id="slAmp" min="1" max="3" step="0.5" value="2" aria-label="振幅"><b id="vAmp"></b></div>
+        <div class="lab">介質</div>
+        <div class="seg" id="medA"></div>
+      </div>
+      <div id="setJ" hidden>
+        <div class="lab">罐內剩下的空氣</div>
+        <div class="sl"><span>空氣</span><input type="range" id="slAir" min="0" max="100" step="1" value="100" aria-label="罐內空氣百分比"><b id="vAir"></b></div>
+        <div class="lab">觀察紀錄</div>
+        <div class="tbl"><table><thead><tr><th>罐內空氣</th><th>聽到的鈴聲</th><th>手機螢幕</th></tr></thead><tbody id="tbJ"></tbody></table></div>
+      </div>
+      <div id="setS" hidden>
+        <div class="lab">傳播距離</div>
+        <div class="sl"><span>距離</span><input type="range" id="slD" min="100" max="5000" step="100" value="1000" aria-label="距離"><b id="vD"></b></div>
+        <div class="lab">空氣的溫度</div>
+        <div class="sl"><span>氣溫</span><input type="range" id="slTemp" min="-20" max="40" step="1" value="25" aria-label="氣溫"><b id="vTemp"></b></div>
+        <div class="lab">各介質的聲速與傳到終點的時間（圖 3-11）</div>
+        <div class="tbl"><table><thead><tr><th>介質</th><th>狀態</th><th>聲速 (m/s)</th><th>時間 t = d ÷ v</th></tr></thead><tbody id="tbS"></tbody></table></div>
+      </div>
+      <div class="note" id="tip"></div>
+    </div></section>
+    <section class="card"><div class="pad">
+      <div id="hBox">
+        <div class="lab" id="hLab"></div>
+        <div class="box" style="margin:0 0 8px"><canvas id="cvH" aria-label="輔助圖"></canvas></div>
+      </div>
+      <div class="formula" id="fm"></div>
+      <div class="note" id="explain"></div>
+    </div></section>
+  </div>
+
+  <section class="card" id="exCard"><div class="pad ex">
+    <div class="lab">算算看：用聲速求距離或時間（可換題）</div>
+    <p id="exQ"></p>
+    <div class="row"><span id="exL">答案 =</span><input id="in1" inputmode="decimal" aria-label="答案"><span class="u" id="exU"></span><span class="r" id="r1"></span></div>
+    <div class="row"><button type="button" class="primary" id="bChk">對答案</button><button type="button" id="bSol">看解答</button><button type="button" id="bNew">換一題</button></div>
+    <div class="sol" id="sol"></div>
+  </div></section>
+
+  <section class="card"><div class="pad">
+    <div class="lab">想一想（點選答案）</div>
+    <div id="quiz"></div>
+  </div></section>
+
+  <footer>
+    <b>模型說明：</b>模式 ① 的空氣柱長 3 m，波長依 λ = v ÷ f 照實際比例畫出；空氣分子實際的振動幅度非常小，畫面把前後振動放大，時間也放慢數百倍，並以一個個小點代表一小團空氣。模式 ② 為示意：罐內空氣越少，傳出的鈴聲越小（以分貝示意）；真實實驗抽不到完全真空，聲音也會經由罐子底座等固體傳出一點點，所以通常只是「變得很小聲」。模式 ③ 的聲速是 25 ℃ 時的數值（課本圖 3-11）；空氣的聲速用 v ≈ 331 + 0.6 T（T 為攝氏溫度）估算，0 ℃ 約 331 m/s、15 ℃ 約 340 m/s；水和金屬的聲速受溫度影響較小，這裡固定不變。<br>
+    <b>來源：</b>國中自然 2 上 第 3 章 3-2 聲音的傳播（p.81–84 圖 3-7～3-11、探索活動 空氣對聲音傳播的影響）。
+  </footer>
+</div>
+
+<script>
+(()=>{
+"use strict";
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const fmt=(v,d=2)=>{const s=(Math.round(v*Math.pow(10,d))/Math.pow(10,d)).toFixed(d);return s.indexOf('.')>=0?(s.replace(/0+$/,'').replace(/\.$/,'')):s;};
+function fit(c){const d=Math.min(2,devicePixelRatio||1);const w=c.clientWidth,h=c.clientHeight;if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d);}const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);return {x,w,h};}
+function txt(x,s,X,Y,o={}){x.font=o.f||'12px "Noto Sans TC",sans-serif';x.fillStyle=o.c||'#c9d1dc';x.textAlign=o.a||'center';x.textBaseline=o.b||'middle';x.fillText(s,X,Y);}
+function arrow(x,x1,y1,x2,y2,col,w=2,head=7){x.strokeStyle=col;x.fillStyle=col;x.lineWidth=w;x.beginPath();x.moveTo(x1,y1);x.lineTo(x2,y2);x.stroke();const a=Math.atan2(y2-y1,x2-x1);x.beginPath();x.moveTo(x2,y2);x.lineTo(x2-head*Math.cos(a-.45),y2-head*Math.sin(a-.45));x.lineTo(x2-head*Math.cos(a+.45),y2-head*Math.sin(a+.45));x.closePath();x.fill();}
+function rr(x,a,b,w,h,r){x.beginPath();if(x.roundRect)x.roundRect(a,b,w,h,r);else x.rect(a,b,w,h);}
+
+// ---- 物理常數 ----
+const airV=T=>331+0.6*T;                // 空氣聲速 (m/s)，T 為 ℃
+const MED=[                              // 25 ℃（課本圖 3-11）
+  {n:'空氣',s:'氣體',v:null,c:'#43d6ff'},
+  {n:'水',s:'液體',v:1493,c:'#7dffc4'},
+  {n:'銅',s:'固體',v:3560,c:'#ffb36b'},
+  {n:'鐵',s:'固體',v:5130,c:'#ff8fd0'}
+];
+const medV=(i,T)=>i===0?airV(T):MED[i].v;
+const FORKS=[256,440,512];
+const LTUBE=3;                           // 模式① 空氣柱長 (m)
+
+// ---- 狀態 ----
+const P={mode:'A',f:440,amp:2,medA:0,band:true,runA:true,air:1,pumping:0,ring:true,audio:false,d:1000,T:25};
+let tauA=0, struck=true;                 // 模式①：實際經過時間 (s)
+let tS=0, runS=false;                    // 模式③：實際經過時間
+const DISP_HZ=0.8;                       // 畫面上一秒振動約 0.8 次
+
+// ---- 模式①：音叉與空氣柱 ----
+function vA(){return P.medA===0?airV(25):MED[P.medA].v;}
+function sAt(xm){const v=vA();if(!struck||xm>v*tauA) return 0;return Math.sin(2*Math.PI*P.f*(tauA-xm/v));} // 歸一化位移
+const PCOL=[];{let s=7;const r=()=>{s=(s*16807)%2147483647;return s/2147483647;};for(let i=0;i<2000;i++) PCOL.push([r()-0.5,r()-0.5]);}
+const cv=$('cv');
+function drawA(){
+  const {x,w,h}=fit(cv);x.clearRect(0,0,w,h);
+  const fx=Math.max(54,w*0.08), ex=w-Math.max(40,w*0.05), X0=fx+22, X1=ex-18;
+  const sx=(X1-X0)/LTUBE, top=Math.max(h*0.2,64), bot=h*0.74, mid=(top+bot)/2;
+  const lam=vA()/P.f, lamPx=lam*sx, ampPx=lamPx*0.045*P.amp;
+  // 疏密色帶
+  if(P.band){for(let px=X0;px<X1;px+=2){const xm=(px-X0)/sx;const v=vA();if(!struck||xm>v*tauA) continue;
+      const c=Math.cos(2*Math.PI*P.f*(tauA-xm/v)); // 密度變化 ∝ +cos（位移為 sin 時，密部在 cos=+1 處）
+      const k=c*0.045*P.amp*2*Math.PI; // = -ds/dx（與粒子位移一致）
+      x.fillStyle=k>0?`rgba(255,122,122,${Math.min(.42,k*0.55)})`:`rgba(67,214,255,${Math.min(.32,-k*0.42)})`;x.fillRect(px,top,2,bot-top);}}
+  // 管壁
+  x.strokeStyle='#33405a';x.lineWidth=1.5;x.beginPath();x.moveTo(X0,top);x.lineTo(X1,top);x.moveTo(X0,bot);x.lineTo(X1,bot);x.stroke();
+  // 粒子
+  const gap=Math.max(5,Math.min(8,w/150)), rows=Math.floor((bot-top-10)/gap), cols=Math.floor((X1-X0)/gap);
+  const med=MED[P.medA];
+  x.fillStyle=P.medA===0?'#9fb3cc':med.c;
+  let k=0;const hiCol=Math.floor(cols*0.5), hiRow=Math.floor(rows/2);
+  let hiX=0,hiY=0;
+  for(let i=0;i<=cols;i++){const x0=X0+i*gap;const xm=(x0-X0)/sx;const s=sAt(xm)*ampPx;
+    for(let j=0;j<rows;j++){const jt=PCOL[k++%PCOL.length];const px=x0+s+jt[0]*gap*0.2, py=top+6+j*gap+jt[1]*gap*0.4;
+      if(i===hiCol&&j===hiRow){hiX=px;hiY=py;continue;}
+      x.fillRect(px-1.2,py-1.2,2.4,2.4);}}
+  // 追蹤一個空氣分子
+  const hx0=X0+hiCol*gap;
+  x.strokeStyle='rgba(255,209,102,.6)';x.lineWidth=1;x.beginPath();x.moveTo(hx0-ampPx,bot+8);x.lineTo(hx0+ampPx,bot+8);x.moveTo(hx0-ampPx,bot+4);x.lineTo(hx0-ampPx,bot+12);x.moveTo(hx0+ampPx,bot+4);x.lineTo(hx0+ampPx,bot+12);x.stroke();
+  txt(x,'這個分子只在原處前後振動',hx0,bot+22,{c:'#ffd166',f:'11.5px "Noto Sans TC",sans-serif'});
+  x.fillStyle='#ffd166';x.beginPath();x.arc(hiX,hiY,4,0,7);x.fill();
+  // 音叉
+  const s0=sAt(0)*ampPx;
+  x.fillStyle='#8f9bb0';
+  x.fillRect(fx-14,mid-46,8,92);
+  x.fillRect(fx-2+s0,mid-46,8,92);
+  x.fillRect(fx-14,mid+40,20+Math.max(0,s0),8);
+  x.fillRect(fx-8,mid+46,8,36);
+  if(struck&&tauA*P.f<400){txt(x,'音叉',fx-6,mid-58,{c:'#8492aa',f:'11.5px "Noto Sans TC",sans-serif'});}
+  // 耳朵
+  const s1=sAt(LTUBE)*ampPx;
+  x.strokeStyle='#e8c09a';x.lineWidth=3;x.beginPath();x.ellipse(ex+8,mid,12,30,0,-Math.PI/2,Math.PI/2);x.stroke();
+  x.strokeStyle='#ffd166';x.lineWidth=2;x.beginPath();x.moveTo(X1+3+s1,mid-14);x.lineTo(X1+3+s1,mid+14);x.stroke();
+  txt(x,'耳朵',ex+6,mid-44,{c:'#8492aa',f:'11.5px "Noto Sans TC",sans-serif'});
+  // 波前與方向
+  const front=vA()*tauA;
+  if(struck&&front<LTUBE){const pf=X0+front*sx;x.setLineDash([4,4]);x.strokeStyle='#5b6880';x.lineWidth=1;x.beginPath();x.moveTo(pf,top-6);x.lineTo(pf,bot+2);x.stroke();x.setLineDash([]);
+    txt(x,'聲音傳到這裡',pf,top-14,{c:'#8492aa',f:'11px "Noto Sans TC",sans-serif',a:pf>w-90?'right':'left'});}
+  arrow(x,X0+8,11,X0+56,11,'#43d6ff',2,7);txt(x,'聲波前進方向',X0+62,11,{a:'left',c:'#43d6ff',f:'600 12px "Noto Sans TC",sans-serif'});
+  // 密部、疏部標示（在完整波段中找第一個密部與疏部）
+  if(struck&&front>lam*1.2){const v=vA();let best=null,bestR=null;
+    for(let px=X0+4;px<Math.min(X1,X0+front*sx)-4;px+=1){const xm=(px-X0)/sx;const ph=2*Math.PI*P.f*(tauA-xm/v);const c=Math.cos(ph);
+      if(best===null&&c>0.995&&px>X0+lamPx*0.3) best=px; if(bestR===null&&c<-0.995&&px>X0+lamPx*0.3) bestR=px; if(best&&bestR) break;}
+    if(best) txt(x,'密部',best,bot+38,{c:'#ff9a9a',f:'600 12px "Noto Sans TC",sans-serif'});
+    if(bestR) txt(x,'疏部',bestR,bot+38,{c:'#7fdcff',f:'600 12px "Noto Sans TC",sans-serif'});
+    if(best&&bestR){const a=Math.min(best,bestR);const l2=lamPx;if(a+l2<X1){x.strokeStyle='#7dffc4';x.lineWidth=1.5;const yy=top-24;x.beginPath();x.moveTo(best,yy-4);x.lineTo(best,yy+4);x.moveTo(best+l2,yy-4);x.lineTo(best+l2,yy+4);x.moveTo(best,yy);x.lineTo(best+l2,yy);x.stroke();
+      if(best+l2<X1) txt(x,'λ = '+fmt(lam,3)+' m',best+l2/2,yy-9,{c:'#7dffc4',f:'600 11.5px "JetBrains Mono",monospace'});}}}
+  // 尺
+  x.strokeStyle='#2a3550';x.lineWidth=1;x.beginPath();x.moveTo(X0,h-14);x.lineTo(X1,h-14);x.stroke();
+  for(let c=0;c<=LTUBE*10;c++){const big=c%5===0;const px=X0+c/10*sx;x.beginPath();x.moveTo(px,h-14);x.lineTo(px,h-14-(big?6:3));x.stroke();if(c%10===0) txt(x,(c/10)+' m',px,h-5,{c:'#5b6880',f:'10px "JetBrains Mono",monospace'});}
+}
+
+// 模式①輔助圖：被追蹤的分子位移－時間
+function drawHA(){
+  const {x,w,h}=fit(cvH);x.clearRect(0,0,w,h);
+  const ml=36,mr=10,mt=14,mb=22,y0=mt+(h-mt-mb)/2,A=(h-mt-mb)/2-4;
+  x.strokeStyle='#2a3550';x.lineWidth=1;x.beginPath();x.moveTo(ml,y0);x.lineTo(w-mr,y0);x.moveTo(ml,mt);x.lineTo(ml,h-mb);x.stroke();
+  txt(x,'前',ml-8,mt+6,{a:'right',c:'#5b6880',f:'11px "Noto Sans TC",sans-serif'});txt(x,'後',ml-8,h-mb-6,{a:'right',c:'#5b6880',f:'11px "Noto Sans TC",sans-serif'});
+  const T=1/P.f, span=3*T, xm=LTUBE*0.5, v=vA();
+  txt(x,'時間（顯示最近 3 個週期，共 '+fmt(span*1000,2)+' ms）',w-mr,h-7,{a:'right',c:'#5b6880',f:'10px "Noto Sans TC",sans-serif'});
+  x.strokeStyle='#ffd166';x.lineWidth=2;x.beginPath();let f=true;
+  for(let i=0;i<=300;i++){const tt=tauA-span+i/300*span;let s=0;if(struck&&tt>xm/v) s=Math.sin(2*Math.PI*P.f*(tt-xm/v));const X=ml+i/300*(w-ml-mr),Y=y0-s*A*P.amp/3;f?(x.moveTo(X,Y),f=false):x.lineTo(X,Y);}x.stroke();
+}
+
+// ---- 模式②：保鮮罐抽氣 ----
+const OUT=[],IN=[];
+{let s=11;const r=()=>{s=(s*16807)%2147483647;return s/2147483647;};
+ for(let i=0;i<160;i++) OUT.push({x:r(),y:r(),vx:r()-0.5,vy:r()-0.5});
+ for(let i=0;i<140;i++) IN.push({x:r(),y:r(),vx:r()-0.5,vy:r()-0.5,k:r()});}
+let rings=[], ringT=0, simT=0;
+function dB(){return P.air<=0.001?0:Math.max(0,62+20*Math.log10(P.air));}
+function levelWord(a){const d=a<=0.001?0:Math.max(0,62+20*Math.log10(a));return d<=0?'聽不到':d<25?'幾乎聽不到':d<45?'很小聲':d<57?'變小聲':'清楚';}
+function drawJ(dt){
+  const {x,w,h}=fit(cv);x.clearRect(0,0,w,h);
+  const cx=w*(w<700?0.36:0.42), baseY=h*0.82, R=Math.min(w*0.26,h*0.58), jarTop=baseY-R*1.15;
+  // 外面空氣
+  x.fillStyle='rgba(159,179,204,.55)';
+  OUT.forEach(p=>{p.x+=p.vx*dt*0.06;p.y+=p.vy*dt*0.06;if(p.x<0||p.x>1)p.vx*=-1;if(p.y<0||p.y>1)p.vy*=-1;p.x=clamp(p.x,0,1);p.y=clamp(p.y,0,1);
+    const px=p.x*w, py=p.y*baseY;const dx=(px-cx)/(R*1.05),dy=(py-baseY)/(R*1.2);if(dx*dx+dy*dy<1.05) return;x.fillRect(px-1.2,py-1.2,2.4,2.4);});
+  // 罐子
+  x.save();x.beginPath();x.ellipse(cx,baseY,R,R*1.15,0,Math.PI,2*Math.PI);x.closePath();x.fillStyle='rgba(30,45,70,.35)';x.fill();x.clip();
+  const n=Math.round(IN.length*P.air);
+  x.fillStyle='#9fb3cc';
+  IN.forEach((p,i)=>{p.x+=p.vx*dt*0.08;p.y+=p.vy*dt*0.08;if(p.x<0||p.x>1)p.vx*=-1;if(p.y<0||p.y>1)p.vy*=-1;p.x=clamp(p.x,0,1);p.y=clamp(p.y,0,1);
+    if(i>=n) return;x.fillRect(cx-R+p.x*2*R-1.2,jarTop+p.y*(baseY-jarTop)-1.2,2.4,2.4);});
+  // 聲波環
+  rings.forEach(r=>{const a=Math.max(0,1-r.r/(R*2.2))*P.air;if(a<=0.01)return;x.strokeStyle=`rgba(255,209,102,${a*0.9})`;x.lineWidth=2;x.beginPath();x.arc(cx,baseY-R*0.32,r.r,0,7);x.stroke();});
+  x.restore();
+  // 罐外傳出的聲波（強度 ∝ 罐內空氣）
+  rings.forEach(r=>{if(r.r<R*1.1)return;const a=Math.max(0,1-r.r/(R*2.6))*P.air;if(a<=0.01)return;x.strokeStyle=`rgba(255,209,102,${a*0.8})`;x.lineWidth=2;x.beginPath();x.arc(cx,baseY-R*0.32,r.r,Math.PI*1.05,Math.PI*1.95);x.stroke();});
+  x.strokeStyle='#9fb3cc';x.lineWidth=2.5;x.beginPath();x.ellipse(cx,baseY,R,R*1.15,0,Math.PI,2*Math.PI);x.stroke();
+  x.fillStyle='#3a4660';x.fillRect(cx-R*1.2,baseY,R*2.4,10);
+  // 手機
+  const pw=Math.max(26,R*0.26), ph=pw*1.8, px=cx-pw/2, py=baseY-ph-4;
+  rr(x,px,py,pw,ph,5);x.fillStyle='#1b2232';x.fill();
+  const lit=P.ring&&(Math.floor(simT*2)%2===0);
+  rr(x,px+3,py+5,pw-6,ph-12,3);x.fillStyle=P.ring?(lit?'#7dffc4':'#3fae86'):'#0d1320';x.fill();
+  if(P.ring) txt(x,'♪',cx,py+ph/2-2,{c:'#04261a',f:'700 '+Math.round(pw*0.5)+'px sans-serif'});
+  // 幫浦管
+  x.strokeStyle='#5b6880';x.lineWidth=5;x.beginPath();const pX=cx+R*1.38;x.moveTo(cx+R*0.9,baseY+5);x.lineTo(pX,baseY+5);x.lineTo(pX,baseY-R*0.6);x.stroke();
+  rr(x,pX-14,baseY-R*0.6-40,28,40,5);x.fillStyle=P.pumping>0?'#ffd166':(P.pumping<0?'#43d6ff':'#3a4660');x.fill();
+  txt(x,P.pumping>0?'抽氣中':(P.pumping<0?'進氣中':'抽氣幫浦'),pX,baseY-R*0.6-50,{c:'#8492aa',f:'11.5px "Noto Sans TC",sans-serif'});
+  // 分貝計
+  const mx=w-(w<700?38:Math.max(70,w*0.1)), my=h*0.16, mh=h*0.62;
+  rr(x,mx,my,26,mh,6);x.fillStyle='#0b111d';x.fill();x.strokeStyle='#2a3550';x.lineWidth=1;x.stroke();
+  const lv=dB()/70;x.fillStyle=lv>0.75?'#ffd166':lv>0.4?'#7dffc4':'#43d6ff';x.fillRect(mx+4,my+mh-4-(mh-8)*lv,18,(mh-8)*lv);
+  txt(x,fmt(dB(),0)+' dB',mx+13,my+mh+14,{c:'#e8edf6',f:'600 12px "JetBrains Mono",monospace'});
+  txt(x,'聽到的',mx+13,my-22,{c:'#8492aa',f:'11px "Noto Sans TC",sans-serif'});txt(x,'聲音大小',mx+13,my-9,{c:'#8492aa',f:'11px "Noto Sans TC",sans-serif'});
+  txt(x,'罐內空氣 '+Math.round(P.air*100)+' %',cx,jarTop-12,{c:'#e8edf6',f:'600 13px "Noto Sans TC",sans-serif'});
+}
+function drawHJ(){
+  const {x,w,h}=fit(cvH);x.clearRect(0,0,w,h);
+  const ml=40,mr=12,mt=12,mb=26;
+  x.strokeStyle='#2a3550';x.lineWidth=1;x.beginPath();x.moveTo(ml,mt);x.lineTo(ml,h-mb);x.lineTo(w-mr,h-mb);x.stroke();
+  const X=a=>ml+a*(w-ml-mr), Y=d=>h-mb-d/70*(h-mt-mb);
+  [0,20,40,60].forEach(d=>txt(x,String(d),ml-6,Y(d),{a:'right',c:'#5b6880',f:'10px "JetBrains Mono",monospace'}));
+  [0,25,50,75,100].forEach(p=>txt(x,p+'%',X(p/100),h-mb+11,{c:'#5b6880',f:'10px "JetBrains Mono",monospace'}));
+  txt(x,'罐內空氣',w-mr,h-4,{a:'right',c:'#5b6880',f:'10px "Noto Sans TC",sans-serif'});txt(x,'dB',ml-6,mt-2,{a:'right',c:'#5b6880',f:'10px "JetBrains Mono",monospace'});
+  x.strokeStyle='#ffd166';x.lineWidth=2;x.beginPath();for(let i=0;i<=200;i++){const a=i/200;const d=a<=0.001?0:Math.max(0,62+20*Math.log10(a));i?x.lineTo(X(a),Y(d)):x.moveTo(X(a),Y(d));}x.stroke();
+  x.fillStyle='#7dffc4';x.beginPath();x.arc(X(P.air),Y(dB()),5,0,7);x.fill();
+}
+
+// ---- 模式③：不同介質的聲速 ----
+function drawS(){
+  const {x,w,h}=fit(cv);x.clearRect(0,0,w,h);
+  const ml=Math.max(70,w*0.1), mr=Math.max(70,w*0.12), mt=30, lane=(h-mt-20)/4;
+  const X=dm=>ml+dm/P.d*(w-ml-mr);
+  txt(x,'起點',ml,14,{c:'#8492aa',f:'11px "Noto Sans TC",sans-serif'});txt(x,'終點 '+P.d+' m',X(P.d),14,{c:'#8492aa',f:'11px "Noto Sans TC",sans-serif'});
+  MED.forEach((m,i)=>{const yc=mt+lane*(i+0.5), v=medV(i,P.T), pos=Math.min(P.d,v*tS), tArr=P.d/v;
+    x.fillStyle=i===0?'rgba(67,214,255,.08)':i===1?'rgba(125,255,196,.08)':'rgba(255,179,107,.10)';x.fillRect(ml,yc-lane*0.32,w-ml-mr,lane*0.64);
+    txt(x,m.n,ml-10,yc-7,{a:'right',c:m.c,f:'700 14px "Noto Sans TC",sans-serif'});
+    txt(x,fmt(v,1)+' m/s',ml-10,yc+10,{a:'right',c:'#8492aa',f:'10.5px "JetBrains Mono",monospace'});
+    x.strokeStyle='#33405a';x.lineWidth=1;x.beginPath();x.moveTo(X(P.d),yc-lane*0.36);x.lineTo(X(P.d),yc+lane*0.36);x.stroke();
+    if(tS>0){const px=X(pos);
+      const g=x.createLinearGradient(ml,0,px,0);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,m.c+'66');x.fillStyle=g;x.fillRect(ml,yc-lane*0.32,px-ml,lane*0.64);
+      x.strokeStyle=m.c;x.lineWidth=3;x.beginPath();x.moveTo(px,yc-lane*0.3);x.lineTo(px,yc+lane*0.3);x.stroke();
+      for(let k=1;k<=2;k++){x.globalAlpha=0.5/k;x.beginPath();x.moveTo(px-6*k,yc-lane*0.24);x.lineTo(px-6*k,yc+lane*0.24);x.stroke();}x.globalAlpha=1;}
+    const done=tS>=tArr;
+    txt(x,done?'到達 '+fmt(tArr,3)+' s':(tS>0?fmt(Math.min(tS,tArr),3)+' s':''),X(P.d)+8,yc,{a:'left',c:done?m.c:'#8492aa',f:(done?'700 ':'')+'12px "JetBrains Mono",monospace'});
+  });
+  // 鐵鎚
+  x.fillStyle='#8f9bb0';x.fillRect(ml-4,mt-12,8,8);
+}
+function drawHS(){
+  const {x,w,h}=fit(cvH);x.clearRect(0,0,w,h);
+  const ml=44,mr=12,mt=12,mb=26,T0=-20,T1=40,V0=315,V1=366;
+  const X=T=>ml+(T-T0)/(T1-T0)*(w-ml-mr), Y=v=>h-mb-(v-V0)/(V1-V0)*(h-mt-mb);
+  x.strokeStyle='#1c2538';x.lineWidth=1;for(let T=T0;T<=T1;T+=10){x.beginPath();x.moveTo(X(T),mt);x.lineTo(X(T),h-mb);x.stroke();txt(x,T+'℃',X(T),h-mb+11,{c:'#5b6880',f:'10px "JetBrains Mono",monospace'});}
+  for(let v=320;v<=360;v+=10){x.beginPath();x.moveTo(ml,Y(v));x.lineTo(w-mr,Y(v));x.stroke();txt(x,String(v),ml-6,Y(v),{a:'right',c:'#5b6880',f:'10px "JetBrains Mono",monospace'});}
+  txt(x,'m/s',ml-6,mt-2,{a:'right',c:'#5b6880',f:'10px "JetBrains Mono",monospace'});
+  x.strokeStyle='#43d6ff';x.lineWidth=2;x.beginPath();x.moveTo(X(T0),Y(airV(T0)));x.lineTo(X(T1),Y(airV(T1)));x.stroke();
+  [[0,331],[15,340],[25,346]].forEach(([T,v])=>{x.fillStyle='#ffd166';x.beginPath();x.arc(X(T),Y(v),3.5,0,7);x.fill();txt(x,T+'℃ '+v,X(T)+5,Y(v)+11,{a:'left',c:'#ffd166',f:'10px "JetBrains Mono",monospace'});});
+  x.fillStyle='#7dffc4';x.beginPath();x.arc(X(P.T),Y(airV(P.T)),6,0,7);x.fill();
+}
+
+// ---- 聲音（Web Audio，可選） ----
+let AC=null, GN=null, oscs=[];
+function audioOn(){
+  try{
+    if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C) return false;AC=new C();GN=AC.createGain();GN.gain.value=0;GN.connect(AC.destination);
+      const o=AC.createOscillator();o.type='triangle';o.frequency.value=880;const g2=AC.createGain();g2.gain.value=0;o.connect(g2);g2.connect(GN);o.start();oscs=[o,g2];}
+    if(AC.state==='suspended') AC.resume();
+    return true;
+  }catch(e){return false;}
+}
+function audioTick(){
+  if(!AC||!oscs.length) return;
+  const on=P.audio&&P.mode==='J'&&P.ring;
+  const ph=simT%1, beep=on&&((ph<0.18)||(ph>0.25&&ph<0.43));
+  try{
+    oscs[0].frequency.setTargetAtTime(ph<0.22?988:784,AC.currentTime,0.005);
+    oscs[1].gain.setTargetAtTime(beep?1:0,AC.currentTime,0.01);
+    const amp=P.air<=0.001?0:Math.pow(10,(dB()-62)/20); // 與分貝計一致
+    GN.gain.setTargetAtTime(on?0.12*amp:0,AC.currentTime,0.05);
+  }catch(e){}
+}
+
+// ---- UI ----
+const TIPS={
+  A:'<b>試試看：</b>按「敲音叉」，看聲音的波前一路往右傳，黃色的分子卻只在原處前後振動。改成 256 Hz 和 512 Hz，比較密部和密部之間的距離（波長）；把介質換成水，同樣的頻率波長變長很多，因為水中的聲速比較快。',
+  J:'<b>試試看：</b>手機響鈴時按「開始抽氣」，罐內空氣越來越少，鈴聲越來越小，但手機螢幕還是一樣亮。再打開氣閥讓空氣進去，鈴聲又變大了。可以按「播放鈴聲聲音」用耳朵聽聽看（請先調低音量）。',
+  S:'<b>試試看：</b>按「敲一下」，四種介質的聲音同時出發，看誰先到終點。再把氣溫調到 0 ℃ 和 35 ℃，比較空氣中的聲速與到達時間；把距離改成 1 km，記住空氣中大約要 3 秒。'
+};
+const EXPL={
+  A:'<p>音叉的叉臂向外推時，把旁邊的空氣擠在一起形成<b>密部</b>；叉臂往回時，空氣變稀疏形成<b>疏部</b>。這樣疏密相間的變化一層層往外傳，就是<b>聲波</b>。</p><p>空氣分子振動的方向和聲波前進的方向<b>平行</b>，所以空氣中的聲波是<b>縱波</b>（疏密波）。相鄰兩個密部（或兩個疏部）的距離就是<b>波長</b>，λ = v ÷ f。</p>',
+  J:'<p>罐內空氣變少，能把手機振動傳出來的介質變少，聲音就變小；如果是真空，<b>聲音無法傳播</b>。所以太空中太空人要靠無線電（電磁波）通話。</p><p>抽氣時仍看得到手機螢幕發光，表示<b>光可以在真空中傳播</b>，不需要介質，這點和聲音不同。</p>',
+  S:'<p>聲音靠介質中粒子一個推一個把振動傳出去。一般而言，聲速在<b>固體 &gt; 液體 &gt; 氣體</b>；同一種介質，溫度不同聲速也不同。</p><p>空氣中，氣溫每升高 1 ℃，聲速約增加 <b>0.6 m/s</b>：0 ℃ 約 331 m/s、15 ℃ 約 340 m/s、25 ℃ 約 346 m/s。由 <b>距離 = 聲速 × 時間</b> 可以算出聲音傳多遠或要多久。</p>'
+};
+const FM={
+  A:'<b>波長 = 聲速 ÷ 頻率</b>　<span class="m">λ = v ÷ f</span>',
+  J:'<b>聲音的傳播需要介質</b>　<span class="m">真空 → 聽不到</span>',
+  S:'<b>空氣中的聲速</b>　<span class="m">v ≈ 331 + 0.6 T</span>（m/s，T：℃）<br><b>傳播時間</b>　<span class="m">t = d ÷ v</span>'
+};
+const HLAB={A:'黃色分子的位移－時間圖（前後振動）',J:'罐內空氣與聽到的聲音大小（示意）',S:'空氣中的聲速與氣溫（v ≈ 331 + 0.6 T）'};
+const CVT={A:'音叉推動空氣（空氣柱長 3 m）',J:'保鮮罐抽氣實驗（探索活動）',S:'聲音在不同介質中的賽跑'};
+function ui(){
+  document.querySelectorAll('.modebar button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===P.mode)));
+  ['A','J','S'].forEach(m=>{$('ctl'+m).hidden=P.mode!==m;$('set'+m).hidden=P.mode!==m;});
+  $('tip').innerHTML=TIPS[P.mode];$('explain').innerHTML=EXPL[P.mode];$('fm').innerHTML=FM[P.mode];$('hLab').textContent=HLAB[P.mode];$('cvT').textContent=CVT[P.mode];
+  document.querySelectorAll('#forks button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.f===P.f)));
+  document.querySelectorAll('#medA button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.i===P.medA)));
+  $('bRunA').textContent=P.runA?'暫停':'播放';$('bBand').setAttribute('aria-pressed',String(P.band));
+  $('bPump').textContent=P.pumping>0?'停止抽氣':'開始抽氣';$('bVent').textContent=P.pumping<0?'關上氣閥':'打開氣閥放空氣進去';
+  $('bRing').setAttribute('aria-pressed',String(P.ring));$('bAudio').setAttribute('aria-pressed',String(P.audio));$('bAudio').textContent=P.audio?'關閉鈴聲聲音':'播放鈴聲聲音';
+  $('vAmp').textContent=['','小','','中','','大'][Math.round((P.amp-1)*2)+1]||fmt(P.amp,1);
+  $('vD').textContent=P.d+' m';$('vTemp').textContent=P.T+' ℃';
+  tableS();
+}
+function tableS(){
+  $('tbS').innerHTML=MED.map((m,i)=>{const v=medV(i,P.T);return `<tr><td style="font-family:inherit;color:${m.c}">${m.n}${i===0?'（'+P.T+' ℃）':''}</td><td style="font-family:inherit">${m.s}</td><td>${fmt(v,1)}</td><td>${fmt(P.d/v,3)} s</td></tr>`;}).join('');
+}
+function tableJ(){
+  const rows=[1,0.5,0.1,0.01,0].map(a=>`<tr class="${Math.abs(P.air-a)<0.005||(a===0&&P.air<0.005)?'on':''}"><td>${Math.round(a*100)} %</td><td style="font-family:inherit">${levelWord(a)}</td><td style="font-family:inherit">${P.ring?'亮':'暗'}</td></tr>`).join('');
+  if($('tbJ').dataset.h!==rows){$('tbJ').innerHTML=rows;$('tbJ').dataset.h=rows;}
+}
+function stats(){
+  let h='',n='';
+  if(P.mode==='A'){const v=vA(),lam=v/P.f;
+    h=`<div>音叉頻率 f<b class="a">${P.f} Hz</b></div><div>週期 T = 1／f<b>${fmt(1000/P.f,2)} ms</b></div><div>聲速 v（${MED[P.medA].n}）<b class="w">${fmt(v,1)} m/s</b></div><div>波長 λ = v ÷ f<b class="c">${fmt(lam,3)} m</b></div><div>3 m 內的波數<b class="p">${fmt(LTUBE/lam,1)} 個</b></div><div>傳 3 m 所需時間<b>${fmt(LTUBE/v*1000,2)} ms</b></div>`;
+    n=`畫面時間放慢約 ${Math.round(P.f/DISP_HZ)} 倍・分子振動放大顯示`;}
+  else if(P.mode==='J'){h=`<div>罐內空氣<b class="c">${Math.round(P.air*100)} %</b></div><div>聽到的鈴聲<b class="a">${levelWord(P.air)}</b></div><div>聲音大小（示意）<b class="w">${fmt(dB(),0)} dB</b></div><div>手機螢幕<b>${P.ring?'亮著（光能穿過真空）':'沒有響鈴'}</b></div>`;
+    n=P.pumping>0?'抽氣中…':(P.pumping<0?'空氣進入罐內…':'');}
+  else {const va=airV(P.T);h=`<div>空氣（${P.T} ℃）<b class="c">${fmt(va,1)} m/s</b></div><div>鐵的聲速是空氣的<b class="p">${fmt(5130/va,1)} 倍</b></div><div>經過時間<b class="w">${fmt(Math.min(tS,P.d/va),3)} s</b></div><div>空氣傳 ${P.d} m<b class="a">${fmt(P.d/va,3)} s</b></div><div>水傳 ${P.d} m<b>${fmt(P.d/1493,3)} s</b></div><div>鐵傳 ${P.d} m<b>${fmt(P.d/5130,3)} s</b></div>`;
+    n=`畫面時間放慢：空氣約 6 秒跑完全程`;}
+  if($('stat').dataset.h!==h){$('stat').innerHTML=h;$('stat').dataset.h=h;}
+  $('cvN').textContent=n;
+  $('vAir').textContent=Math.round(P.air*100)+' %';
+  if(document.activeElement!==$('slAir')) $('slAir').value=Math.round(P.air*100);
+}
+
+// 按鈕
+document.querySelectorAll('.modebar button').forEach(b=>b.onclick=()=>{P.mode=b.dataset.m;P.pumping=0;ui();});
+$('forks').innerHTML=FORKS.map(f=>`<button type="button" data-f="${f}">${f} Hz</button>`).join('');
+$('forks').querySelectorAll('button').forEach(b=>b.onclick=()=>{P.f=+b.dataset.f;tauA=0;struck=true;ui();});
+$('medA').innerHTML=MED.map((m,i)=>`<button type="button" data-i="${i}">${m.n}（${i===0?'346':m.v} m/s）</button>`).join('');
+$('medA').querySelectorAll('button').forEach(b=>b.onclick=()=>{P.medA=+b.dataset.i;tauA=0;struck=true;ui();});
+$('slAmp').oninput=e=>{P.amp=+e.target.value;ui();};
+$('bStrike').onclick=()=>{tauA=0;struck=true;P.runA=true;ui();};
+$('bRunA').onclick=()=>{P.runA=!P.runA;ui();};
+$('bBand').onclick=()=>{P.band=!P.band;ui();};
+$('bPump').onclick=()=>{P.pumping=P.pumping>0?0:1;ui();};
+$('bVent').onclick=()=>{P.pumping=P.pumping<0?0:-1;ui();};
+$('bRing').onclick=()=>{P.ring=!P.ring;ui();};
+$('bAudio').onclick=()=>{if(!P.audio){if(!audioOn()){$('bAudio').textContent='這個瀏覽器不能播放';return;}}P.audio=!P.audio;ui();};
+$('slAir').oninput=e=>{P.air=+e.target.value/100;P.pumping=0;ui();};
+$('slD').oninput=e=>{P.d=+e.target.value;tS=0;runS=false;ui();};
+$('slTemp').oninput=e=>{P.T=+e.target.value;ui();};
+$('bGo').onclick=()=>{tS=0;runS=true;};
+$('bRstS').onclick=()=>{tS=0;runS=false;};
+
+// ---- 算算看 ----
+let EX=null;
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function newEx(first){
+  const kind=first?0:Math.floor(Math.random()*3);
+  if(kind===0){const T=first?15:pick([0,10,15,20,25,30]),t=first?3:pick([2,2.5,3,4,5,6]);const v=airV(T),ans=v*t;
+    EX={ans,u:'m',q:`氣溫 ${T} ℃ 時，看到閃電後 <b style="color:var(--acc)">${t}</b> 秒才聽到雷聲。閃電發生的地方離你大約多遠？（光傳播的時間很短，可以忽略）`,
+      s:`氣溫 ${T} ℃ 的聲速 v = 331 + 0.6 × ${T} = ${fmt(v,1)} m/s；距離 = 聲速 × 時間 = ${fmt(v,1)} × ${t} = <b>${fmt(ans,1)} m</b>。`,l:'距離 ='};}
+  else if(kind===1){const L=pick([510,1020,1530,2052]),T=25;const va=airV(T),tA=L/va,tF=L/5130,ans=tA-tF;
+    EX={ans,u:'s',q:`一條長 <b style="color:var(--acc)">${L}</b> m 的鐵管，在一端敲一下，另一端的人先後聽到兩次聲音（經由鐵管與經由空氣）。氣溫 25 ℃（空氣 346 m/s、鐵 5130 m/s），兩次聲音相隔幾秒？`,
+      s:`經空氣：${L} ÷ 346 = ${fmt(tA,3)} s；經鐵管：${L} ÷ 5130 = ${fmt(tF,3)} s；相隔 ${fmt(tA,3)} − ${fmt(tF,3)} ≈ <b>${fmt(ans,2)} s</b>。先聽到的是經由鐵管傳來的聲音。`,l:'相隔 ='};}
+  else {const T=pick([0,5,15,20,30,35]),ans=airV(T);
+    EX={ans,u:'m/s',q:`氣溫 <b style="color:var(--acc)">${T}</b> ℃ 時，空氣中的聲速大約是多少？（0 ℃ 時 331 m/s，每升高 1 ℃ 約增加 0.6 m/s）`,
+      s:`v = 331 + 0.6 × ${T} = <b>${fmt(ans,1)} m/s</b>。`,l:'聲速 ='};}
+  $('exQ').innerHTML=EX.q;$('exU').textContent=EX.u;$('exL').textContent=EX.l;$('in1').value='';$('r1').textContent='';$('r1').className='r';
+  $('sol').innerHTML=EX.s;$('sol').classList.remove('show');
+}
+function checkEx(){
+  const s=$('in1').value.trim(),r=$('r1');if(!s){r.textContent='';return;}
+  const v=parseFloat(s);const ok=isFinite(v)&&Math.abs(v-EX.ans)<=Math.max(0.011,Math.abs(EX.ans)*0.02);
+  r.className='r '+(ok?'ok':'bad');r.textContent=ok?'正確':'再算算看（可以看解答）';
+}
+$('bNew').onclick=()=>newEx(false);$('bChk').onclick=checkEx;$('bSol').onclick=()=>$('sol').classList.toggle('show');
+$('in1').addEventListener('keydown',e=>{if(e.key==='Enter')checkEx();});
+
+// ---- 想一想 ----
+const QZ=[
+  {q:'空氣中的聲波是哪一種波？',o:['橫波','縱波（疏密波）','不是波'],a:1,ok:'對！空氣分子振動方向和聲波前進方向平行，形成疏密相間的縱波。',no:'看模式 ①：黃色分子是前後振動還是上下振動？'},
+  {q:'聲音傳到耳朵時，音叉旁邊的空氣分子會？',o:['一路跑到耳朵','只在原處前後振動','停在原地不動'],a:1,ok:'對！傳過去的是振動（能量），不是空氣本身。',no:'追蹤模式 ① 的黃色分子，它有沒有跑到耳朵？'},
+  {q:'在沒有空氣的太空中，兩位太空人不用無線電面對面大喊，聽得到嗎？',o:['聽得到','聽不到','只聽得到高音'],a:1,ok:'對！真空中沒有介質，聲音無法傳播。',no:'看模式 ② 抽到 0 % 時的鈴聲。'},
+  {q:'保鮮罐抽氣時鈴聲變小，但仍然看得到手機螢幕發光，這表示？',o:['光的傳播需要更多空氣','光可以在真空中傳播','手機壞了'],a:1,ok:'對！光不需要介質，聲音需要介質。',no:'抽氣只減少罐內空氣，螢幕的光有沒有變暗？'},
+  {q:'25 ℃ 時，聲音在哪一種介質中傳得最快？',o:['空氣','水','鐵'],a:2,ok:'對！鐵約 5130 m/s，一般而言固體 > 液體 > 氣體。',no:'看模式 ③ 誰先到終點。'},
+  {q:'氣溫 35 ℃ 時，空氣中的聲速約為？',o:['331 m/s','340 m/s','352 m/s'],a:2,ok:'對！331 + 0.6 × 35 = 352 m/s。',no:'v ≈ 331 + 0.6 T，把 T = 35 代進去。'},
+  {q:'氣溫 15 ℃ 時看到閃電，3 秒後聽到雷聲，閃電大約在多遠的地方？',o:['113 m','340 m','1020 m'],a:2,ok:'對！15 ℃ 聲速約 340 m/s，340 × 3 = 1020 m。',no:'距離 = 聲速 × 時間。'}
+];
+$('quiz').innerHTML=QZ.map((z,i)=>`<div class="q"><p>${i+1}. ${z.q}</p><div class="seg">${z.o.map((o,j)=>`<button type="button" data-q="${i}" data-o="${j}">${o}</button>`).join('')}</div><div class="fb" id="fb${i}"></div></div>`).join('');
+$('quiz').querySelectorAll('button').forEach(b=>b.onclick=()=>{const i=+b.dataset.q,j=+b.dataset.o,z=QZ[i],ok=j===z.a;
+  b.parentElement.querySelectorAll('button').forEach(x=>x.classList.remove('ok','bad'));b.classList.add(ok?'ok':'bad');
+  const fb=$('fb'+i);fb.className='fb '+(ok?'ok':'bad');fb.textContent=ok?z.ok:z.no;});
+
+// ---- 主迴圈 ----
+newEx(true);ui();
+let last=performance.now();
+function frame(now){
+  const dt=Math.min(0.05,(now-last)/1000);last=now;simT+=dt;
+  if(P.mode==='A'){if(P.runA) tauA+=dt*DISP_HZ/P.f;drawA();drawHA();}
+  else if(P.mode==='J'){
+    if(P.pumping>0){P.air*=Math.exp(-dt/2.2);if(P.air<0.004){P.air=0;P.pumping=0;ui();}}
+    else if(P.pumping<0){P.air=Math.min(1,P.air+dt*0.35);if(P.air>=1){P.pumping=0;ui();}}
+    if(P.ring){ringT+=dt;if(ringT>0.35){ringT=0;rings.push({r:4});}}
+    rings.forEach(r=>r.r+=dt*90);rings=rings.filter(r=>r.r<600);
+    drawJ(dt);drawHJ();tableJ();
+  }else{
+    const total=P.d/airV(P.T);if(runS){tS+=dt*total/6;if(tS>=P.d/airV(-20)) runS=false;}
+    drawS();drawHS();
+  }
+  audioTick();stats();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+window.__sim={P,airV,medV,get tauA(){return tauA;},get tS(){return tS;},dB,get EX(){return EX;},newEx,checkEx,sAt};
+})();
+</script>
+</body>
+</html>
