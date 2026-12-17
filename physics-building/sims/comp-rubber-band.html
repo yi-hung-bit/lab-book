@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>拉力帶楊氏模量實驗模擬</title>
+<meta name="claude:search" content="一個互動的物理實驗模擬頁，示範如何用鐵架台、夾具和砝碼拉伸乳膠拉力帶，量測其楊氏模量與泊松比。使用者可調整樣品尺寸、砝碼質量與遲滯程度，看到帶子被拉長變窄，並記錄模擬數據、自動擬合 neo-Hookean 模型。類似高中物理實驗課的虛擬實驗台與數據分析工具。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121416);--ink:light-dark(#1b1f22,#eceae6);--mute:light-dark(#5d6468,#a3a9ad);--panel:light-dark(#f1efea,#1c1f22);--line:light-dark(#d9d6cf,#33383c);--steel:light-dark(#2b343b,#2b343b);--band:#d6453a;--mark:#f2b705;--fit:light-dark(#1e6fd9,#5aa2ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+h2{font-size:24px;line-height:1.2;margin:0 0 12px}
+button,select,input{font:inherit;font-size:16px}
+button{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button.pri{background:var(--band);border-color:var(--band);color:#fff;font-weight:700}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--fit);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--steel);color:#fff}
+header .wrap{padding-top:22px;padding-bottom:20px}
+header h1{font-size:clamp(30px,5vw,46px);line-height:1.08;margin:0 0 6px;font-weight:900}
+header p{margin:0;color:#c9d0d4;max-width:68ch}
+</style>
+<header><div class="wrap">
+<h1>拉力帶楊氏模量實驗</h1>
+<p>把拉力帶剪成窄條，垂直吊起來掛砝碼，量兩條標線的間距和帶寬，就能求出 G、Y 和泊松比。下方的實驗台可以先模擬一輪。</p>
+</div></header>
+
+<style>
+.lab{display:grid;gap:22px;padding:22px 0}
+@media(min-width:860px){.lab{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.rigbox{background:var(--panel);border-radius:14px;padding:10px}
+#rig{width:100%;height:auto;display:block;max-height:640px}
+#rig .st{fill:#59636b}#rig .cl{fill:#8b6b45}#rig .bd{fill:var(--band)}#rig .mk{stroke:var(--mark);stroke-width:3}
+#rig .br{fill:none;stroke:var(--ink);stroke-width:1.2}#rig .lb{fill:var(--ink);font-size:13px;font-weight:700}
+#rig .rl{fill:light-dark(#fffdf5,#2a2a24);stroke:var(--mute)}#rig .tk{stroke:var(--mute)}#rig .tt{fill:var(--mute);font-size:10px}
+#rig .wt{fill:#3d454b}#rig .wl{fill:#fff;font-size:12px;font-weight:700}#rig .hk{stroke:#59636b;stroke-width:3;fill:none}
+.ctl{display:grid;gap:14px;align-content:start}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+label input,label select{min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+input[type=range]{min-height:32px;padding:0;border:0;accent-color:var(--band)}
+.big{background:var(--panel);border-radius:12px;padding:14px}
+.big label{font-size:15px;color:var(--ink);font-weight:700}
+.read{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.read div{background:var(--panel);border-radius:10px;padding:8px 10px}
+.read b{display:block;font-size:20px;line-height:1.2}.read span{font-size:13px;color:var(--mute)}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.warn{font-size:14px;color:var(--band);margin:0}
+.note{font-size:13px;color:var(--mute);margin:0}
+</style>
+<main class="wrap">
+<section class="lab">
+ <div class="rigbox"><svg id="rig" viewBox="0 0 360 560" role="img" aria-label="鐵架台吊掛拉力帶的實驗裝置示意"></svg></div>
+ <div class="ctl">
+  <label>樣品
+   <select id="preset">
+    <option value="strip">剪條樣品（寬 2 cm，厚 0.35 mm）</option>
+    <option value="flat">整條扁帶（寬 15 cm，厚 0.35 mm）</option>
+    <option value="loop">環狀厚帶（寬 4 cm，厚 4.5 mm）</option>
+    <option value="custom">自訂</option>
+   </select></label>
+  <div class="row">
+   <label>原寬 w₀ (cm)<input id="w0" type="number" step="0.1" min="0.1"></label>
+   <label>原厚 t₀ (mm)<input id="t0" type="number" step="0.01" min="0.01"></label>
+   <label>標線距 L₀ (cm)<input id="l0" type="number" step="0.5" min="1"></label>
+   <label>剪變模量 G (MPa)<input id="G" type="number" step="0.05" min="0.01"></label>
+  </div>
+  <div class="big">
+   <label for="m">砝碼質量 <span id="mv"></span></label>
+   <input id="m" type="range" min="0" step="0.001" value="0">
+  </div>
+  <div class="read">
+   <div><span>拉伸比 λ</span><b id="rl">1.00</b></div>
+   <div><span>標線距 L</span><b id="rL">–</b></div>
+   <div><span>帶寬 w</span><b id="rw">–</b></div>
+   <div><span>拉力 F</span><b id="rF">–</b></div>
+   <div><span>名義應力 F/S₀</span><b id="rP">–</b></div>
+   <div><span>階段</span><b id="rph">加載</b></div>
+  </div>
+  <div class="btns">
+   <button class="pri" id="rec">記錄一筆</button>
+   <button id="auto">自動跑一組加載與卸載</button>
+   <button id="reset">重來</button>
+  </div>
+  <p class="warn" id="warn"></p>
+  <div class="row">
+   <label>遲滯程度 <span id="hv"></span><input id="h" type="range" min="0" max="0.4" step="0.01"></label>
+   <label>讀尺誤差 <span id="ev"></span><input id="err" type="range" min="0" max="3" step="0.1"></label>
+  </div>
+  <p class="note">模擬用 neo-Hookean 模型：F/S₀ = G(λ − 1/λ²)，寬度依不可壓縮條件縮為 w₀/√λ。數據是模擬產生的，不是實測值。</p>
+ </div>
+</section>
+
+<style>
+.ana{display:grid;gap:22px;padding:8px 0 26px;border-top:1px solid var(--line)}
+@media(min-width:860px){.ana{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}}
+#chart{width:100%;display:block}
+#chart .gr{stroke:var(--line)}#chart .tk{fill:var(--mute);font-size:12px}#chart .ax{fill:var(--ink);font-size:13px}
+#chart .th{fill:none;stroke:var(--mute);stroke-dasharray:5 4;stroke-width:1.5}#chart .ft{fill:none;stroke:var(--fit);stroke-width:2.5}
+#chart .pl{fill:var(--band)}#chart .pu{fill:var(--bg);stroke:var(--band);stroke-width:2}#chart .cur{stroke:var(--mark);stroke-width:2}
+.key{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mute);margin:6px 0 0}
+.key i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:5px}
+.res{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-content:start}
+.res div{border-top:3px solid var(--ink);padding-top:6px}
+.res b{display:block;font-size:26px;line-height:1.15;font-weight:900}
+.res span{font-size:13px;color:var(--mute)}
+.res .hi{border-color:var(--band)}.res .hi b{color:var(--band)}
+</style>
+<section class="ana">
+ <div>
+  <h2>拉力和拉伸比的關係</h2>
+  <svg id="chart" height="300" role="img" aria-label="拉力對拉伸比的圖"></svg>
+  <p class="key"><span><i style="background:var(--band)"></i>實心點是加載、空心點是卸載</span><span><i style="background:var(--fit)"></i>用加載數據擬合的曲線</span><span><i style="background:var(--mute)"></i>理論曲線（虛線）</span></p>
+ </div>
+ <div>
+  <h2>分析結果</h2>
+  <div class="res">
+   <div class="hi"><b id="oG">–</b><span>擬合出的 G</span></div>
+   <div class="hi"><b id="oY">–</b><span>Y = 3G</span></div>
+   <div><b id="oYs">–</b><span>小應變的 Y（λ &lt; 1.2）</span></div>
+   <div><b id="oS">–</b><span>泊松比 σ（由寬度算）</span></div>
+   <div><b id="oE">–</b><span>每拉一次損失的能量比例</span></div>
+   <div><b id="oN">0</b><span>數據筆數</span></div>
+  </div>
+ </div>
+</section>
+
+<style>
+.tbl{padding:8px 0 26px;border-top:1px solid var(--line)}
+.tbl .head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:7px 8px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}th{font-size:13px;color:var(--mute);font-weight:500}
+.scroll{max-height:360px;overflow:auto}
+</style>
+<section class="tbl">
+ <div class="head"><h2>數據表</h2><div class="btns"><button id="copy">複製 CSV</button><button id="clr">清除數據</button></div></div>
+ <div class="scroll"><table><thead><tr><th>階段</th><th>m (kg)</th><th>F (N)</th><th>L (cm)</th><th>λ</th><th>w (cm)</th></tr></thead><tbody id="tb"></tbody></table></div>
+ <p class="note" id="cmsg"></p>
+</section>
+
+<style>
+.setup{padding:8px 0 30px;border-top:1px solid var(--line);display:grid;gap:22px}
+@media(min-width:860px){.setup{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}}
+.setup ol{margin:0;padding-left:1.4em}.setup li{margin-bottom:10px;max-width:68ch}
+.setup ul{margin:0;padding-left:1.2em}
+.safe{background:var(--panel);border-left:4px solid var(--band);padding:12px 14px;border-radius:0 10px 10px 0;margin-top:16px}
+footer{background:var(--steel);color:#c9d0d4;font-size:14px}footer .wrap{padding:18px}
+</style>
+<section class="setup">
+ <div>
+  <h2>實際架設步驟</h2>
+  <ol>
+   <li><b>做樣品</b>：從拉力帶剪一條寬 2 cm、長約 20 cm 的帶子。用螺旋測微器在三個位置量厚度 t₀ 取平均，再量寬度 w₀。在中段用細油性筆畫兩條標線，相距 L₀ = 10 cm。</li>
+   <li><b>上夾具</b>：用兩片木條或壓克力片夾住帶子上端，再用長尾夾鎖緊，掛在鐵架台的橫桿上。帶子要繞過夾片或折一層再夾，才不會滑脫。</li>
+   <li><b>下夾具</b>：用同樣方式夾住下端，下面掛 S 鉤和砝碼盤。砝碼不夠的話，可以改掛裝水的寶特瓶，先用電子秤秤重。</li>
+   <li><b>架尺</b>：把直尺垂直固定在帶子正後方，記下兩條標線的讀數，相減就是 L。也可以在固定位置架手機，每一步拍一張照，之後用影像追蹤工具讀出標線間距和帶寬。</li>
+   <li><b>預拉</b>：正式量之前，先用手把帶子拉到大約 3 倍長，反覆 3～5 次。</li>
+   <li><b>加載</b>：每次加一個砝碼，等 10 秒讓蠕變穩定，再讀 L 和 w。一路加到 λ ≈ 3。</li>
+   <li><b>卸載</b>：一個一個取下砝碼，同樣等 10 秒再讀數。加載和卸載的兩條曲線不會重合。</li>
+  </ol>
+  <div class="safe"><b>安全</b>：拉伸時戴護目鏡，砝碼正下方不要放腳。不要拉超過原長的 3～4 倍。每次開始前檢查帶子邊緣有沒有裂口，有裂口就換一條。</div>
+ </div>
+ <div>
+  <h2>器材</h2>
+  <ul>
+   <li>鐵架台、橫桿、十字夾</li>
+   <li>木條或壓克力片 4 片、長尾夾 4 個</li>
+   <li>S 鉤、砝碼盤、砝碼約 1 kg（剪條樣品用）</li>
+   <li>螺旋測微器、直尺或捲尺、細油性筆</li>
+   <li>手機和固定架（選用，拍照讀數）</li>
+  </ul>
+  <h2 style="margin-top:18px">對應課本</h2>
+  <ul>
+   <li>p.207 式 5.6：楊氏模量</li>
+   <li>p.208 式 5.8：泊松比；表 5-1</li>
+   <li>p.208～209 式 5.12：σ = 0.5 時 Y = 3G</li>
+   <li>p.246 習題 5-2：ΔV/V = ε(1−2σ)</li>
+  </ul>
+ </div>
+</section>
+</main>
+<footer><div class="wrap">新概念物理教程・力學 第五章 連續體力學 延伸實驗</div></footer>
+
+<script>
+{
+const g=9.8,$=i=>document.getElementById(i);
+const PRE={strip:{w0:2,t0:0.35,l0:10,G:0.45},flat:{w0:15,t0:0.35,l0:10,G:0.45},loop:{w0:4,t0:4.5,l0:10,G:0.45}};
+let S={preset:'strip',w0:2,t0:0.35,l0:10,G:0.45,h:0.2,err:1,m:0,mmax:0,data:[]};
+let running=false;
+const A0=()=>S.w0*1e-2*S.t0*1e-3;
+const f=l=>l-1/(l*l);
+const fx=(v,d)=>Number(v).toFixed(d);
+const sig=v=>Number(Number(v).toPrecision(3)).toString();
+function Pm(l,ph,lmx){const b=S.G*1e6*f(l);if(ph!=='unload'||lmx<=1.0001)return b;const r=(l-1)/(lmx-1);return b*(1-S.h*(1-r*r));}
+function lamOf(F,ph,lmx){if(F<=0)return 1;let a=1,b=ph==='unload'?lmx:20;for(let i=0;i<60;i++){const c=(a+b)/2;if(Pm(c,ph,lmx)*A0()<F)a=c;else b=c;}return (a+b)/2;}
+function current(){const F=S.m*g;if(S.m>=S.mmax-1e-12)return {F,ph:'load',lam:lamOf(F,'load',0),lmx:0};const lmx=lamOf(S.mmax*g,'load',0);return {F,ph:'unload',lam:lamOf(F,'unload',lmx),lmx};}
+function mtop(){return S.G*1e6*A0()*f(3)/g;}
+function rn(){let u=0;while(!u)u=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*Math.random());}
+function nice(x){const e=10**Math.floor(Math.log10(x)),n=x/e;return (n<=1?1:n<=2?2:n<=5?5:10)*e;}
+
+function setMax(){const mx=Number(mtop().toPrecision(2))*1.05;const el=$('m');el.max=mx;el.step=mx/300;el.value=S.m;
+ $('warn').textContent=mx>3?`拉到 3 倍長大約要掛 ${sig(mx)} kg，用砝碼吊掛不實際。建議剪成 2 cm 寬的窄條，或改用行李秤、力感測器水平拉。`:'';}
+
+function rig(c){
+ const k=360/((S.l0+6)*3.4),top=58,cx=185;
+ const Lpx=(S.l0+6)*c.lam*k,ww=64/Math.sqrt(c.lam);
+ const y1=top+3*c.lam*k,y2=top+(3+S.l0)*c.lam*k,yb=top+Lpx;
+ const mt=+$('m').max||1,hb=16+40*Math.min(1,S.m/mt);
+ let s=`<rect x="20" y="528" width="220" height="14" rx="3" class="st"/><rect x="46" y="20" width="8" height="510" class="st"/><rect x="46" y="30" width="${cx-6}" height="7" class="st"/>`;
+ s+=`<rect x="${cx-ww/2}" y="${top}" width="${ww}" height="${Lpx}" rx="2" class="bd"/>`;
+ s+=`<rect x="${cx-44}" y="${top-18}" width="88" height="20" rx="3" class="cl"/>`;
+ [y1,y2].forEach(y=>{s+=`<line x1="${cx-ww/2-10}" x2="${cx+ww/2+10}" y1="${y}" y2="${y}" class="mk"/>`;});
+ s+=`<path d="M${cx-ww/2-16} ${y1}h-6V${y2}h6" class="br"/><text x="${cx-ww/2-28}" y="${(y1+y2)/2+5}" text-anchor="end" class="lb">L = ${fx(S.l0*c.lam,1)} cm</text>`;
+ s+=`<text x="${cx+ww/2+16}" y="${(y1+y2)/2+5}" class="lb">w = ${fx(S.w0/Math.sqrt(c.lam),2)} cm</text>`;
+ s+=`<rect x="${cx-44}" y="${yb-2}" width="88" height="20" rx="3" class="cl"/>`;
+ s+=`<path d="M${cx} ${yb+18}v10a6 6 0 1 0 6 6" class="hk"/>`;
+ if(S.m>0)s+=`<rect x="${cx-32}" y="${yb+40}" width="64" height="${hb}" rx="4" class="wt"/><text x="${cx}" y="${yb+40+hb/2+4}" text-anchor="middle" class="wl">${sig(S.m)} kg</text>`;
+ const rx=318;s+=`<rect x="${rx}" y="${top}" width="26" height="${520-top}" class="rl"/>`;
+ for(let i=0;top+i*k<=520;i++){const y=top+i*k,M=i%5===0;s+=`<line x1="${rx}" x2="${rx+(M?12:6)}" y1="${y}" y2="${y}" class="tk"/>`;if(M&&i)s+=`<text x="${rx+14}" y="${y+4}" class="tt">${i}</text>`;}
+ $('rig').innerHTML=s;
+}
+
+function analyze(){
+ const pts=S.data.map(d=>({ph:d.ph,lam:d.L/S.l0,P:d.F/A0(),w:d.w,L:d.L,F:d.F}));
+ const ld=pts.filter(p=>p.ph==='load'&&p.lam>1.01);
+ let o={n:S.data.length};
+ if(ld.length>=2){let a=0,b=0;ld.forEach(p=>{a+=p.P*f(p.lam);b+=f(p.lam)**2;});o.G=a/b;}
+ const sm=pts.filter(p=>p.ph==='load'&&p.lam>1.005&&p.lam<1.2);
+ if(sm.length>=1){let a=0,b=0;sm.forEach(p=>{const e=p.lam-1;a+=p.P*e;b+=e*e;});o.Ys=a/b;}
+ const ps=pts.filter(p=>p.lam>1.1&&p.w>0);
+ if(ps.length>=2)o.sig=ps.reduce((t,p)=>t-Math.log(p.w/S.w0)/Math.log(p.lam),0)/ps.length;
+ const tr=arr=>{arr.sort((a,b)=>a.L-b.L);let W=0;for(let i=1;i<arr.length;i++)W+=(arr[i].L-arr[i-1].L)/100*(arr[i].F+arr[i-1].F)/2;return W;};
+ const L1=pts.filter(p=>p.ph==='load'),U1=pts.filter(p=>p.ph==='unload');
+ if(L1.length>=3&&U1.length>=3){const z=L1.filter(p=>p.F===0);const Wl=tr(L1.slice()),Wu=tr(U1.concat(z));if(Wl>0)o.loss=(Wl-Wu)/Wl;}
+ return o;
+}
+
+function chart(c,o){
+ const svg=$('chart'),W=svg.clientWidth||600,H=300,m={l:52,r:14,t:14,b:44};
+ const lams=S.data.map(d=>d.L/S.l0),xmax=Math.max(3.1,c.lam,...lams)+0.1;
+ const Fm=l=>S.G*1e6*A0()*f(l);
+ const st=nice(Math.max(Fm(xmax),...S.data.map(d=>d.F),1e-3)*1.05/5),ymax=Math.ceil(Math.max(Fm(xmax),...S.data.map(d=>d.F),1e-3)*1.05/st)*st;
+ const X=l=>m.l+(l-1)/(xmax-1)*(W-m.l-m.r),Y=F=>H-m.b-F/ymax*(H-m.t-m.b);
+ let s=`<defs><clipPath id="cp"><rect x="${m.l}" y="${m.t}" width="${W-m.l-m.r}" height="${H-m.t-m.b}"/></clipPath></defs>`;
+ for(let v=0;v<=ymax+1e-9;v+=st)s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" class="gr"/><text x="${m.l-6}" y="${Y(v)+4}" text-anchor="end" class="tk">${sig(v)}</text>`;
+ for(let l=1;l<=xmax+1e-9;l+=0.5)s+=`<line x1="${X(l)}" x2="${X(l)}" y1="${m.t}" y2="${H-m.b}" class="gr"/><text x="${X(l)}" y="${H-m.b+17}" text-anchor="middle" class="tk">${l.toFixed(1)}</text>`;
+ const path=(fn,a,b)=>{let p='';for(let i=0;i<=80;i++){const l=a+(b-a)*i/80;p+=(i?'L':'M')+X(l).toFixed(1)+' '+Y(fn(l)).toFixed(1);}return p;};
+ s+=`<g clip-path="url(#cp)"><path d="${path(Fm,1,xmax)}" class="th"/>`;
+ if(S.mmax>0){const lmx=lamOf(S.mmax*g,'load',0);s+=`<path d="${path(l=>Pm(l,'unload',lmx)*A0(),1,lmx)}" class="th"/>`;}
+ if(o.G)s+=`<path d="${path(l=>o.G*A0()*f(l),1,xmax)}" class="ft"/>`;
+ s+=`<line x1="${X(c.lam)}" x2="${X(c.lam)}" y1="${m.t}" y2="${H-m.b}" class="cur"/>`;
+ S.data.forEach(d=>{s+=`<circle cx="${X(d.L/S.l0)}" cy="${Y(d.F)}" r="4.5" class="${d.ph==='load'?'pl':'pu'}"/>`;});
+ s+=`</g><text x="${(m.l+W-m.r)/2}" y="${H-6}" text-anchor="middle" class="ax">拉伸比 λ = L / L₀</text><text x="14" y="${(m.t+H-m.b)/2}" text-anchor="middle" class="ax" transform="rotate(-90 14 ${(m.t+H-m.b)/2})">拉力 F (N)</text>`;
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.innerHTML=s;
+}
+
+function update(){
+ const c=current();
+ $('mv').textContent=`${sig(S.m)} kg`;$('hv').textContent=Math.round(S.h*100)+'%';$('ev').textContent=`±${fx(S.err,1)} mm`;
+ $('rl').textContent=fx(c.lam,2);$('rL').textContent=fx(S.l0*c.lam,1)+' cm';$('rw').textContent=fx(S.w0/Math.sqrt(c.lam),2)+' cm';
+ $('rF').textContent=sig(c.F)+' N';$('rP').textContent=sig(c.F/A0()/1000)+' kPa';$('rph').textContent=c.ph==='load'?'加載':'卸載';
+ rig(c);const o=analyze();chart(c,o);
+ $('oG').textContent=o.G?sig(o.G/1e6)+' MPa':'–';$('oY').textContent=o.G?sig(3*o.G/1e6)+' MPa':'–';
+ $('oYs').textContent=o.Ys?sig(o.Ys/1e6)+' MPa':'–';$('oS').textContent=o.sig!=null?fx(o.sig,2):'–';
+ $('oE').textContent=o.loss!=null?Math.round(o.loss*100)+'%':'–';$('oN').textContent=o.n;
+ $('tb').innerHTML=S.data.map(d=>`<tr><td>${d.ph==='load'?'加載':'卸載'}</td><td>${fx(d.m,3)}</td><td>${fx(d.F,2)}</td><td>${fx(d.L,2)}</td><td>${fx(d.L/S.l0,3)}</td><td>${fx(d.w,2)}</td></tr>`).join('');
+}
+
+function record(){const c=current();S.data.push({ph:c.ph,m:S.m,F:c.F,L:+(S.l0*c.lam+S.err/10*rn()).toFixed(2),w:+(S.w0/Math.sqrt(c.lam)+S.err/20*rn()).toFixed(2)});update();}
+function resetRun(){S.m=0;S.mmax=0;S.data=[];setMax();update();}
+function sync(){$('preset').value=S.preset;['w0','t0','l0','G','h','err'].forEach(k=>$(k).value=S[k]);}
+function lock(b){['rec','auto','reset','clr','preset','w0','t0','l0','G','m'].forEach(i=>$(i).disabled=b);}
+
+$('preset').addEventListener('change',e=>{S.preset=e.target.value;if(PRE[S.preset])Object.assign(S,PRE[S.preset]);sync();resetRun();});
+['w0','t0','l0','G'].forEach(k=>$(k).addEventListener('change',e=>{const v=+e.target.value;if(!(v>0)){e.target.value=S[k];return;}S[k]=v;S.preset='custom';$('preset').value='custom';resetRun();}));
+['h','err'].forEach(k=>$(k).addEventListener('input',e=>{S[k]=+e.target.value;update();}));
+$('m').addEventListener('input',e=>{S.m=+e.target.value;if(S.m>S.mmax)S.mmax=S.m;update();});
+$('rec').addEventListener('click',record);
+$('reset').addEventListener('click',resetRun);
+$('clr').addEventListener('click',()=>{S.data=[];update();});
+$('auto').addEventListener('click',()=>{
+ if(running)return;running=true;lock(true);S.data=[];S.mmax=0;
+ const top=+$('m').max*0.95,seq=[];for(let i=0;i<=8;i++)seq.push(top*i/8);for(let i=7;i>=0;i--)seq.push(top*i/8);
+ let k=0;const t=setInterval(()=>{S.m=seq[k];if(S.m>S.mmax)S.mmax=S.m;$('m').value=S.m;record();k++;if(k>=seq.length){clearInterval(t);running=false;lock(false);}},320);
+});
+$('copy').addEventListener('click',async()=>{
+ const csv='階段,m(kg),F(N),L(cm),lambda,w(cm)\n'+S.data.map(d=>[d.ph==='load'?'加載':'卸載',fx(d.m,3),fx(d.F,2),fx(d.L,2),fx(d.L/S.l0,3),fx(d.w,2)].join(',')).join('\n');
+ try{await navigator.clipboard.writeText(csv);$('cmsg').textContent='已複製，可以貼到試算表。';}catch(e){$('cmsg').textContent='瀏覽器不允許複製，請直接選取表格內容。';}
+});
+const ro=new ResizeObserver(()=>update());
+
+function start(d){if(d&&typeof d.w0==='number')S=Object.assign(S,d);sync();setMax();update();ro.observe($('chart'));window.claude?.hot?.snapshot?.(()=>S);}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
