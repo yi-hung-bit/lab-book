@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>電梯視重與加速車廂中的單擺</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070a12;--bg2:#0c111d;--panel:#111726;--panel2:#161d2e;--line:#222c42;--txt:#e8edf6;--muted:#8492aa;--dim:#5b6880;--acc:#43d6ff;--phos:#7dffc4;--amber:#ffcf6b;--red:#ff7a7a;--pink:#ff5ca8;--org:#ff9f43;--vio:#b48cff}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--txt);font-family:"Noto Sans TC",system-ui,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
+body{padding:clamp(12px,2.2vw,28px);background:radial-gradient(900px 500px at 80% -10%,rgba(67,214,255,.08),transparent 60%),var(--bg)}
+.wrap{max-width:1180px;margin:0 auto}
+.eyebrow{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.2em;color:var(--acc);margin-bottom:6px}
+h1{font-size:clamp(22px,3.2vw,34px);line-height:1.25}
+h2{font-size:18px;margin:26px 0 0;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+h2 small{font-size:13px;color:var(--muted);font-weight:400}
+.lede{color:var(--muted);max-width:82ch;margin-top:6px;font-size:15px}
+.lede strong{color:var(--txt);font-weight:500}
+.grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;margin-top:12px;align-items:start}
+@media(max-width:880px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:16px;overflow:hidden;min-width:0}
+.pad{padding:14px 16px}
+.head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;padding:12px 16px 4px}
+.head .t{font-family:"JetBrains Mono","Noto Sans TC",monospace;font-size:12px;letter-spacing:.12em;color:var(--dim)}
+.head .n{font-size:12.5px;color:var(--muted)}
+.box{margin:6px 14px 14px;border-radius:10px;overflow:hidden;border:1px solid #1b2336;background:#04060b}
+canvas{display:block;width:100%;touch-action:manipulation}
+#cvLift{height:400px}#cvLG{height:220px}#cvWt{height:230px}#cvCar{height:340px}#cvBus{height:200px}
+@media(max-width:560px){#cvLift{height:330px}#cvLG{height:190px}#cvWt{height:250px}#cvCar{height:290px}#cvBus{height:180px}}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+button,select{font-family:inherit;font-size:13px;font-weight:500;border:1px solid var(--line);background:var(--panel2);color:var(--txt);padding:7px 10px;border-radius:9px}
+button{cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:disabled{opacity:.4;cursor:default}
+button.primary{background:var(--acc);border-color:var(--acc);color:#04121a;font-weight:700}
+button.warn{border-color:rgba(255,122,122,.6);color:var(--red)}
+.seg button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#04121a;font-weight:700}
+.lab{font-size:12.5px;color:var(--dim);margin:12px 0 6px;letter-spacing:.08em}
+.ctl{margin-top:10px}
+.ctl .r{display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:5px;gap:8px}
+.ctl .r span{font-family:"JetBrains Mono",monospace;color:var(--acc);text-align:right}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:4px;outline:none;background:linear-gradient(90deg,#334155,#64748b)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid #0c1322;cursor:pointer}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid #0c1322;cursor:pointer}
+.chk{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:13.5px;color:var(--muted);margin-top:10px}
+.chk label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.chk input{accent-color:var(--acc);width:16px;height:16px}
+.read{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.read div{background:#0a0f1a;border:1px solid var(--line);border-radius:10px;padding:7px 10px;min-width:0}
+.read small{display:block;font-size:11.5px;color:var(--dim)}
+.read b{font-family:"JetBrains Mono",monospace;font-size:14px;font-weight:700;word-break:break-word}
+.read .wide{grid-column:1/-1}
+.cN b{color:var(--pink)}.cW b{color:var(--acc)}.cT b{color:var(--vio)}.cA b{color:var(--amber)}.cF b{color:var(--red)}.cV b{color:var(--phos)}
+.note{margin-top:12px;padding:11px 13px;background:#0a0f1a;border:1px solid var(--line);border-radius:11px;font-size:13.5px;color:var(--muted)}
+.note b{color:var(--amber);font-weight:500}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;color:var(--muted);padding:0 16px 10px}
+.legend i{display:inline-block;width:14px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.verdict{margin-top:10px;font-size:14px;font-weight:500;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:#0a0f1a;color:var(--phos)}
+.verdict.hv{color:var(--amber);border-color:rgba(255,207,107,.45)}.verdict.lt{color:var(--acc);border-color:rgba(67,214,255,.45)}.verdict.zero{color:var(--red);border-color:rgba(255,122,122,.5)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.eq{font-family:"JetBrains Mono","Noto Sans TC",monospace;font-size:13.5px;color:var(--txt);background:#04060b;border:1px solid #1b2336;border-radius:8px;padding:8px 10px;margin-top:8px;line-height:1.75;overflow-wrap:anywhere}
+.eq .hl{color:var(--phos)}
+.places{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+@media(max-width:560px){.places{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.places button{padding:8px 6px;text-align:center}
+.places button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#04121a;font-weight:700}
+.quiz{margin-top:10px;padding:12px 14px;background:#0a0f1a;border:1px solid var(--line);border-radius:12px}
+.quiz p{font-size:14px;color:var(--muted)}
+.quiz p b{color:var(--txt);font-weight:500}
+.quiz .ans{margin-top:8px;font-size:14px;min-height:1.6em}
+.quiz .ok{color:var(--phos)}.quiz .bad{color:var(--red)}
+footer{margin-top:22px;color:var(--dim);font-size:12.5px;line-height:1.75;max-width:92ch}
+footer b{color:var(--muted);font-weight:500}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">選修物理一 4-3　牛頓第二運動定律的應用・慣性坐標系</div>
+  <h1>電梯視重與加速車廂中的單擺</h1>
+  <p class="lede">站在電梯裡的磅秤上，磅秤讀到的是它推你的<strong>正向力 N</strong>，不是你的重量 mg。取向上為正，N − mg = ma，所以 <strong>N = m(g + a)</strong>：加速度向上時讀數變大、向下時變小，纜繩斷裂自由落下時讀數是 0。同樣的道理用在水平加速的車廂：懸掛的小球偏離鉛直 θ 角，由 <strong>a = g tan θ</strong> 就能從車內量出車子的加速度。</p>
+
+  <h2>① 電梯裡的磅秤 <small>範例 4-6　60 kg、向上 2 m/s²、g = 10 m/s² → N = 720 N = 72 kgw</small></h2>
+  <div class="grid">
+    <section class="card">
+      <div class="head"><span class="t">電梯井・磅秤・讀數</span><span class="n" id="liftN"></span></div>
+      <div class="box"><canvas id="cvLift" aria-label="電梯在電梯井中上下移動，車廂內的人站在磅秤上，旁邊顯示受力與讀數"></canvas></div>
+      <div class="legend"><span><i style="background:#43d6ff"></i>重力 mg</span><span><i style="background:#ff5ca8"></i>磅秤的正向力 N</span><span><i style="background:#ffcf6b"></i>加速度 a</span><span><i style="background:#7dffc4"></i>速度 v</span></div>
+      <div class="head" style="padding-top:0"><span class="t">讀數（kgw）與速度隨時間</span><span class="n">最近 16 s</span></div>
+      <div class="box"><canvas id="cvLG" aria-label="磅秤讀數與速度對時間的圖"></canvas></div>
+    </section>
+    <section class="card">
+      <div class="pad">
+        <div class="lab" style="margin-top:0">電梯怎麼動</div>
+        <div class="seg" id="tripSeg">
+          <button type="button" data-k="up">上樓一趟</button>
+          <button type="button" data-k="down">下樓一趟</button>
+          <button type="button" data-k="hold">固定加速度</button>
+          <button type="button" class="warn" data-k="snap">纜繩斷裂</button>
+        </div>
+        <div class="row"><button type="button" class="primary" id="lGo">開始</button><button type="button" id="lReset">回到 5 樓停好</button></div>
+        <div class="ctl"><div class="r">人的質量 m<span id="mV"></span></div><input type="range" id="m" min="20" max="120" step="1" value="60"></div>
+        <div class="ctl"><div class="r">加速度大小 |a|（上樓／下樓）<span id="AV"></span></div><input type="range" id="A" min="0.5" max="5" step="0.1" value="2"></div>
+        <div class="ctl"><div class="r">固定加速度 a（向上為正）<span id="aHV"></span></div><input type="range" id="aH" min="-10" max="10" step="0.1" value="2"></div>
+        <div class="chk"><label><input type="checkbox" id="g10" checked>g = 10 m/s²（不勾為 9.8）</label><label><input type="checkbox" id="showF" checked>畫出受力</label></div>
+        <div class="lab">範例與練習</div>
+        <div class="seg" id="exSeg">
+          <button type="button" data-e="ex46">範例 4-6（72 kgw）</button>
+          <button type="button" data-e="q11">章末 11（80 kg 讀 120 kgw）</button>
+        </div>
+        <div class="read" id="liftRead"></div>
+        <div class="verdict" id="liftV"></div>
+        <div class="note" id="liftNote"></div>
+      </div>
+    </section>
+  </div>
+
+  <h2>② 質量不變、重量會變 <small>圖 4-7　太空 0、月球 10 kgw、地球 60 kgw</small></h2>
+  <div class="grid">
+    <section class="card">
+      <div class="head"><span class="t">同一個人站在磅秤上</span><span class="n" id="wtN"></span></div>
+      <div class="box"><canvas id="cvWt" aria-label="同一個人在太空、月球、地球與自由落下的電梯中站在磅秤上的讀數"></canvas></div>
+    </section>
+    <section class="card">
+      <div class="pad">
+        <div class="lab" style="margin-top:0">換個地方</div>
+        <div class="places" id="plSeg">
+          <button type="button" data-p="space">在太空</button>
+          <button type="button" data-p="moon">在月球</button>
+          <button type="button" data-p="earth" aria-pressed="true">回地球</button>
+          <button type="button" data-p="fall">纜繩斷裂</button>
+        </div>
+        <div class="read" id="wtRead"></div>
+        <div class="note">質量 m 是物體本身的性質，量它的慣性，到哪裡都一樣；重量 W = mg 是受到的重力，月球的重力加速度約只有地球的 1/6，所以 60 kg 的千小姐在月球上磅秤只讀 10 kgw。遠離星球的太空中幾乎不受重力，讀數是 0；在地球上搭電梯而纜繩斷裂時，人和磅秤一起以 g 落下，磅秤不必推人，<b>視重</b>也是 0，但重力 mg 一點也沒少。等臂天平比較的是兩邊的 mg，g 消去，所以在月球上仍可量質量（圖 4-8）。</div>
+      </div>
+    </section>
+  </div>
+
+  <h2>③ 加速車廂中的單擺 <small>範例 4-8　a = g tan θ、T = mg／cos θ</small></h2>
+  <div class="grid">
+    <section class="card">
+      <div class="head"><span class="t" id="carT">車廂與懸掛的小球</span><span class="n" id="carN"></span></div>
+      <div class="box"><canvas id="cvCar" aria-label="水平加速的車廂中以細線懸掛的小球偏離鉛直，顯示張力、重力與假想力"></canvas></div>
+      <div class="legend"><span><i style="background:#43d6ff"></i>重力 mg</span><span><i style="background:#b48cff"></i>張力 T 與分量</span><span><i style="background:#ffcf6b"></i>加速度 a</span><span><i style="background:#ff7a7a"></i>假想力 −ma（只在車上看）</span></div>
+    </section>
+    <section class="card">
+      <div class="pad">
+        <div class="lab" style="margin-top:0">由誰來看</div>
+        <div class="seg" id="obsSeg">
+          <button type="button" data-o="ground" aria-pressed="true">地面觀察者（慣性坐標系）</button>
+          <button type="button" data-o="car">車上觀察者（非慣性坐標系）</button>
+        </div>
+        <div class="ctl"><div class="r">車子的加速度 a（向右為正）<span id="caV"></span></div><input type="range" id="ca" min="-8" max="8" step="0.1" value="3"></div>
+        <div class="ctl"><div class="r">小球質量 m<span id="cmV"></span></div><input type="range" id="cm" min="0.1" max="2" step="0.05" value="0.5"></div>
+        <div class="ctl"><div class="r">或：拖曳設定偏角 θ（反推 a）<span id="cthV"></span></div><input type="range" id="cth" min="-60" max="60" step="0.5" value="16.7"></div>
+        <div class="chk"><label><input type="checkbox" id="cg10" checked>g = 10 m/s²</label><label><input type="checkbox" id="swing">擺動到平衡（有阻尼）</label></div>
+        <div class="row"><button type="button" id="cStop">車子停下、速度歸零</button><button type="button" id="cEx">範例：θ = 37°</button></div>
+        <div class="read" id="carRead"></div>
+        <div class="eq" id="carEq"></div>
+        <div class="note" id="carNote"></div>
+      </div>
+    </section>
+  </div>
+
+  <h2>④ 看吊環判斷加速度 <small>仿章末進階 4 公車吊環五圖</small></h2>
+  <div class="grid">
+    <section class="card">
+      <div class="head"><span class="t">公車裡的吊環</span><span class="n" id="busN"></span></div>
+      <div class="box"><canvas id="cvBus" aria-label="向右行進的公車中吊環的樣子"></canvas></div>
+    </section>
+    <section class="card">
+      <div class="pad">
+        <div class="quiz">
+          <p id="busQ"></p>
+          <div class="seg" id="busSeg" style="margin-top:8px">
+            <button type="button" data-b="f">加速度向前</button>
+            <button type="button" data-b="0">加速度為零</button>
+            <button type="button" data-b="b">加速度向後</button>
+          </div>
+          <div class="ans" id="busA"></div>
+          <div class="row"><button type="button" class="primary" id="busNext">換一題</button><span id="busScore" style="font-size:13px;color:var(--muted)"></span></div>
+        </div>
+        <div class="note">吊環只告訴你<b>加速度</b>的方向，看不出速度：向前加速與倒車時煞車，加速度都向前，吊環都往後偏；靜止與等速前進，吊環都鉛直。偏角越大，加速度越大，但不可能偏到水平（那需要無限大的加速度）。</div>
+      </div>
+    </section>
+  </div>
+
+  <footer><b>教學提示：</b>① 磅秤、彈簧秤讀的是「接觸力」，稱為視重；重力 mg 在電梯裡並沒有改變。只看<b>加速度</b>方向判斷：加速上升與減速下降，a 都向上，讀數變大；減速上升與加速下降，a 都向下，讀數變小。② 讓學生先預測「電梯等速上升時讀數比靜止大嗎？」再按「上樓一趟」對照讀數圖：只有加速與減速的兩段讀數改變。③ 章末 11：80 kg、讀數 120 kgw，(1200 − 800) N ÷ 80 kg = 5 m/s² 向上，可能是加速上升，也可能是減速下降。④ 範例 4-8 在地面看，張力的水平分量 T sin θ 提供 ma；在車上看，小球靜止，要多加一個與加速度反向的假想力 ma 才能平衡——牛頓定律只在慣性坐標系成立（圖 4-9）。拖曳 θ 時 a = g tan θ 會跟著變，θ = 45° 時 a = g。<br>來源：選修物理一 Ch04 4-3 p.106–113 圖 4-7、圖 4-8、圖 4-9、範例 4-6、範例 4-8；章末習題 11 p.123、進階 4 p.124。</footer>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const C={N:"#ff5ca8",W:"#43d6ff",T:"#b48cff",a:"#ffcf6b",v:"#7dffc4",f:"#ff7a7a"};
+const fmt=(v,d=2)=>{const r=Number(v.toFixed(d));return (Object.is(r,-0)?0:r).toString();};
+const mn=(v,d=2)=>fmt(v,d).replace(/^-/,"−");
+const rad=d=>d*Math.PI/180, deg=r=>r*180/Math.PI;
+function setup(cv){const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;cv.width=Math.max(1,Math.round(r.width*d));cv.height=Math.max(1,Math.round(r.height*d));const c=cv.getContext("2d");c.setTransform(d,0,0,d,0,0);return {c,w:r.width,h:r.height};}
+function arrow(c,x1,y1,x2,y2,col,lw=3,dash=null,head=11){const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy);if(L<1.5)return;c.save();c.strokeStyle=col;c.fillStyle=col;c.lineWidth=lw;c.lineCap="round";if(dash)c.setLineDash(dash);const ux=dx/L,uy=dy/L,h=Math.min(head,L*.45);c.beginPath();c.moveTo(x1,y1);c.lineTo(x2-ux*h*.8,y2-uy*h*.8);c.stroke();c.setLineDash([]);c.beginPath();c.moveTo(x2,y2);c.lineTo(x2-ux*h-uy*h*.5,y2-uy*h+ux*h*.5);c.lineTo(x2-ux*h+uy*h*.5,y2-uy*h-ux*h*.5);c.closePath();c.fill();c.restore();}
+function label(c,t,x,y,col,sz=13,al="center"){c.save();c.font=`700 ${sz}px "Noto Sans TC","JetBrains Mono",sans-serif`;c.fillStyle=col;c.textAlign=al;c.textBaseline="middle";c.fillText(t,x,y);c.restore();}
+function press(seg,attr,val){seg.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset[attr]===String(val))));}
+const bg=(c,w,h)=>{c.fillStyle="#04060b";c.fillRect(0,0,w,h);};
+function person(c,x,yFeet,s,arms){ // 簡單的人形，腳底在 yFeet
+  c.save();c.translate(x,yFeet);c.scale(s,s);c.lineCap="round";
+  c.strokeStyle="#c98a5c";c.lineWidth=5;c.beginPath();c.moveTo(-6,0);c.lineTo(-4,-30);c.moveTo(6,0);c.lineTo(4,-30);c.stroke();
+  c.fillStyle="#e8edf6";c.beginPath();c.roundRect?c.roundRect(-10,-58,20,30,5):c.rect(-10,-58,20,30);c.fill();
+  c.strokeStyle="#e8edf6";c.lineWidth=4.5;c.beginPath();
+  if(arms==="up"){c.moveTo(-9,-54);c.lineTo(-20,-74);c.moveTo(9,-54);c.lineTo(20,-74);}else{c.moveTo(-9,-54);c.lineTo(-14,-32);c.moveTo(9,-54);c.lineTo(14,-32);}
+  c.stroke();c.fillStyle="#f0caa5";c.beginPath();c.arc(0,-68,9,0,7);c.fill();c.fillStyle="#3a2a1c";c.beginPath();c.arc(0,-71,9,Math.PI,0);c.fill();c.restore();}
+
+/* ================= ① 電梯 ================= */
+const SHAFT=40, FLOOR_H=4;            // 電梯井 40 m，每層 4 m（1F 在 0 m）
+const L={y:16,v:0,a:0,t:0,run:false,mode:"up",phase:"rest",hist:[],snapped:false,msg:""};
+let plan=null;
+const gL=()=>$("g10").checked?10:9.8;
+function makePlan(dir){ // 加速 → 等速 → 減速，距離 = 3 層樓
+  const A=+$("A").value,D=dir*12,vmax=Math.min(4,Math.sqrt(A*Math.abs(D)));
+  const ta=vmax/A,da=.5*A*ta*ta,tc=Math.max(0,(Math.abs(D)-2*da)/vmax);
+  return {dir,A,ta,tc,t0:1,end:1+ta+tc+ta};
+}
+function aOfPlan(p,t){if(t<p.t0)return 0;const s=t-p.t0;if(s<p.ta)return p.dir*p.A;if(s<p.ta+p.tc)return 0;if(s<2*p.ta+p.tc)return -p.dir*p.A;return 0;}
+function phaseName(a,v){
+  if(L.snapped&&L.mode==="snap"&&L.run) return "纜繩斷裂・自由落下";
+  const up=v>1e-3,dn=v<-1e-3;
+  if(Math.abs(a)<1e-6) return up?"等速上升":dn?"等速下降":"靜止";
+  if(a>0) return up?"加速上升":dn?"減速下降":"由靜止向上加速";
+  return up?"減速上升":dn?"加速下降":"由靜止向下加速";
+}
+function liftStep(dt){
+  if(!L.run) return;
+  const g=gL();let a=0;
+  if(L.mode==="up"||L.mode==="down"){a=aOfPlan(plan,L.t);if(L.t>plan.end+1){L.run=false;$("lGo").textContent="再跑一次";}}
+  else if(L.mode==="hold") a=+$("aH").value;
+  else if(L.mode==="snap") a=-g;
+  L.a=a;L.v+=a*dt;L.y+=L.v*dt;L.t+=dt;
+  if(L.y<=0){L.y=0;L.msg=L.mode==="snap"?"撞到井底的緩衝器停下。真實電梯有安全鉗會夾住導軌，不會一路落到底。":"到達井底，停下。";L.v=0;L.a=0;L.run=false;$("lGo").textContent="開始";}
+  if(L.y>=SHAFT-3){L.y=SHAFT-3;L.v=0;L.a=0;L.run=false;L.msg="到達頂樓，停下。";$("lGo").textContent="開始";}
+  L.hist.push([L.t,L.a,L.v]);if(L.hist.length>2000)L.hist.shift();
+}
+function liftRead(){
+  const m=+$("m").value,g=gL(),N=Math.max(0,m*(g+L.a));return {m,g,N,kgw:N/g};
+}
+function drawLift(){
+  const S=setup($("cvLift")),c=S.c,w=S.w,h=S.h;bg(c,w,h);
+  const R=liftRead();
+  const shaftX=Math.min(70,w*.16),shaftW=Math.min(150,w*.34),top=18,bot=h-18,pxm=(bot-top)/SHAFT;
+  // 電梯井與樓層
+  c.fillStyle="#0b111d";c.fillRect(shaftX,top,shaftW,bot-top);c.strokeStyle="#2a3346";c.lineWidth=2;c.strokeRect(shaftX,top,shaftW,bot-top);
+  for(let k=0;k*FLOOR_H<=SHAFT-3;k++){const y=bot-k*FLOOR_H*pxm;c.strokeStyle="#1b2336";c.lineWidth=1;c.beginPath();c.moveTo(shaftX-10,y);c.lineTo(shaftX,y);c.stroke();label(c,(k+1)+"F",shaftX-14,y-8,"#5b6880",10.5,"right");}
+  const carH=Math.max(3*pxm,Math.min(84,(bot-top)*.2)),carY=bot-L.y*pxm;   // 車廂底部（高度略放大以便看清楚）
+  // 纜繩
+  c.strokeStyle=L.snapped?"#5b6880":"#c9ccd1";c.lineWidth=1.6;c.beginPath();
+  if(L.snapped){c.moveTo(shaftX+shaftW/2,top);c.lineTo(shaftX+shaftW/2+6,top+40);c.moveTo(shaftX+shaftW/2,carY-carH);c.lineTo(shaftX+shaftW/2-5,carY-carH-26);}
+  else{c.moveTo(shaftX+shaftW/2,top);c.lineTo(shaftX+shaftW/2,carY-carH);}c.stroke();
+  // 車廂
+  c.fillStyle="#1a2335";c.strokeStyle="#8492aa";c.lineWidth=2;c.fillRect(shaftX+8,carY-carH,shaftW-16,carH);c.strokeRect(shaftX+8,carY-carH,shaftW-16,carH);
+  const sx=shaftX+shaftW/2,scH=Math.max(5,carH*.07);
+  c.fillStyle="#5b6880";c.fillRect(sx-carH*.22,carY-scH-2,carH*.44,scH);
+  person(c,sx,carY-scH-2,carH/105,L.mode==="snap"&&L.run?"up":"");
+  // 加速度、速度箭頭（在車廂右邊）
+  const ax=shaftX+shaftW+16;
+  if(Math.abs(L.a)>1e-6) arrow(c,ax,carY-carH/2,ax,carY-carH/2-L.a*7,C.a,3,null,9);
+  label(c,"a",ax,carY-carH/2+(L.a>0?14:-14),C.a,12);
+  if(Math.abs(L.v)>1e-3) arrow(c,ax+20,carY-carH/2,ax+20,carY-carH/2-L.v*12,C.v,3,null,9);
+  label(c,"v",ax+20,carY-carH/2+(L.v>0?14:-14),C.v,12);
+  // 右側：受力圖與磅秤錶盤
+  const px=Math.max(ax+64,w*.62),py=h*.42;
+  if($("showF").checked){
+    const sc=Math.min(1.05,(h*.3)/(R.m*R.g*2));
+    c.fillStyle="#e8edf6";c.beginPath();c.arc(px,py,9,0,7);c.fill();
+    arrow(c,px,py,px,py+R.m*R.g*sc,C.W,3.5);label(c,"mg",px+14,py+R.m*R.g*sc-4,C.W,12,"left");
+    if(R.N>.5){arrow(c,px,py,px,py-R.N*sc,C.N,3.5);label(c,"N",px+14,py-R.N*sc+4,C.N,12,"left");}
+    label(c,"人的受力",px,top+6,"#8492aa",11.5);
+  }
+  // 錶盤
+  const dr=Math.min(52,w*.11),dx=px,dy=h-dr-26;
+  c.fillStyle="#0a0f1a";c.strokeStyle="#2a3346";c.lineWidth=2;c.beginPath();c.arc(dx,dy,dr,0,7);c.fill();c.stroke();
+  const maxK=Math.max(120,Math.ceil(R.m*2/20)*20),ang=k=>Math.PI*.75+Math.PI*1.5*Math.min(1,k/maxK);
+  for(let k=0;k<=maxK;k+=maxK/6){const a=ang(k);c.strokeStyle="#5b6880";c.lineWidth=1.5;c.beginPath();c.moveTo(dx+Math.cos(a)*dr*.78,dy+Math.sin(a)*dr*.78);c.lineTo(dx+Math.cos(a)*dr*.92,dy+Math.sin(a)*dr*.92);c.stroke();}
+  {const a=ang(R.m);c.strokeStyle="rgba(67,214,255,.5)";c.lineWidth=2;c.beginPath();c.moveTo(dx+Math.cos(a)*dr*.6,dy+Math.sin(a)*dr*.6);c.lineTo(dx+Math.cos(a)*dr*.95,dy+Math.sin(a)*dr*.95);c.stroke();}
+  {const a=ang(R.kgw);c.strokeStyle="#ff5ca8";c.lineWidth=3;c.beginPath();c.moveTo(dx,dy);c.lineTo(dx+Math.cos(a)*dr*.82,dy+Math.sin(a)*dr*.82);c.stroke();}
+  label(c,fmt(R.kgw,1)+" kgw",dx,dy+dr*.42,"#ff5ca8",13);label(c,"磅秤",dx,dy-dr*.4,"#5b6880",11);
+  label(c,`t = ${fmt(L.t,1)} s`,shaftX+6,top+12,"#8492aa",11.5,"left");label(c,`高度 ${fmt(L.y,1)} m`,shaftX+6,top+28,"#8492aa",11.5,"left");
+  $("liftN").textContent=`g = ${R.g} m/s²`;
+}
+function drawLG(){
+  const S=setup($("cvLG")),c=S.c,w=S.w,h=S.h;bg(c,w,h);
+  const m=+$("m").value,g=gL(),Lp=44,Rp=40,T=14,B=26,span=16;
+  const t1=Math.max(span,L.t),t0=t1-span,X=t=>Lp+(w-Lp-Rp)*(t-t0)/span;
+  const kMax=Math.max(m*1.6,Math.ceil(m*2*1.05/20)*20);
+  const Y=k=>T+(h-T-B)*(1-k/kMax),vM=Math.max(5,...L.hist.map(p=>Math.abs(p[2])).concat([0]));
+  const vMax=Math.ceil(vM/5)*5,Yv=v=>T+(h-T-B)*(.5-v/(2*vMax));
+  c.strokeStyle="#1b2336";c.lineWidth=1;for(let k=0;k<=kMax;k+=20){c.beginPath();c.moveTo(Lp,Y(k));c.lineTo(w-Rp,Y(k));c.stroke();label(c,String(k),Lp-6,Y(k),"#ff5ca8",10.5,"right");}
+  for(let t=Math.ceil(t0/2)*2;t<=t1;t+=2){label(c,String(t),X(t),h-B+12,"#5b6880",10.5);}
+  label(c,"t (s)",w-Rp+18,h-B+12,"#5b6880",10.5);
+  c.save();c.setLineDash([4,4]);c.strokeStyle="rgba(67,214,255,.6)";c.beginPath();c.moveTo(Lp,Y(m));c.lineTo(w-Rp,Y(m));c.stroke();c.restore();
+  label(c,"mg",w-Rp+4,Y(m),"#43d6ff",10.5,"left");
+  label(c,"讀數 kgw",Lp+4,T-2,"#ff5ca8",10.5,"left");label(c,`v (m/s) ±${vMax}`,w-Rp-4,T-2,"#7dffc4",10.5,"right");
+  const pts=L.hist.filter(p=>p[0]>=t0);
+  c.strokeStyle="#7dffc4";c.lineWidth=1.8;c.beginPath();pts.forEach((p,k)=>k?c.lineTo(X(p[0]),Yv(p[2])):c.moveTo(X(p[0]),Yv(p[2])));c.stroke();
+  c.strokeStyle="#ff5ca8";c.lineWidth=2.4;c.beginPath();pts.forEach((p,k)=>{const kk=Math.max(0,m*(g+p[1]))/g;k?c.lineTo(X(p[0]),Y(kk)):c.moveTo(X(p[0]),Y(kk));});c.stroke();
+}
+function liftPanel(){
+  const R=liftRead(),g=R.g;
+  $("mV").textContent=R.m+" kg";$("AV").textContent=fmt(+$("A").value,1)+" m/s²";$("aHV").textContent=mn(+$("aH").value,1)+" m/s²";
+  const ph=phaseName(L.a,L.v);
+  $("liftRead").innerHTML=`<div class="cA"><small>加速度 a（向上為正）</small><b>${mn(L.a,2)} m/s²</b></div><div class="cV"><small>速度 v</small><b>${mn(L.v,2)} m/s</b></div>
+  <div class="cW"><small>重力 mg（不變）</small><b>${fmt(R.m*g,0)} N = ${R.m} kgw</b></div><div class="cN"><small>磅秤讀數 N = m(g + a)</small><b>${fmt(R.N,0)} N = ${fmt(R.kgw,1)} kgw</b></div>
+  <div class="wide"><small>運動狀態</small><b>${ph}</b></div>`;
+  const v=$("liftV");const d=R.kgw-R.m;
+  if(R.N<.5){v.className="verdict zero";v.textContent="讀數 0：完全失重，人和磅秤一起以 g 落下，磅秤不必推人。";}
+  else if(Math.abs(d)<.05){v.className="verdict";v.textContent="讀數 = 體重：a = 0（靜止或等速），N = mg。";}
+  else if(d>0){v.className="verdict hv";v.textContent=`覺得變重（超重）：加速度向上，讀數多 ${fmt(d,1)} kgw。`;}
+  else{v.className="verdict lt";v.textContent=`覺得變輕（失重）：加速度向下，讀數少 ${fmt(-d,1)} kgw。`;}
+  $("liftNote").innerHTML=(L.msg?`<b>${L.msg}</b><br>`:"")+`取向上為正：N − mg = ma → N = m(g + a) = ${R.m} × (${g} ${L.a<0?"−":"+"} ${fmt(Math.abs(L.a),2)}) = ${fmt(R.N,0)} N。讀數只和<b>加速度</b>有關，和速度的大小、方向無關。`;
+}
+$("tripSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;L.mode=b.dataset.k;press($("tripSeg"),"k",L.mode);L.msg="";L.run=false;$("lGo").textContent="開始";
+  if(L.mode==="snap"){L.snapped=true;L.t=0;L.hist=[];if(L.y<8)L.y=28;L.v=0;L.run=true;$("lGo").textContent="暫停";}else{L.snapped=false;}
+  allLift();});
+$("lGo").addEventListener("click",()=>{
+  if(L.run){L.run=false;$("lGo").textContent="繼續";return;}
+  if(L.mode==="up"||L.mode==="down"){const dir=L.mode==="up"?1:-1;if((dir>0&&L.y>SHAFT-3-12.5)||(dir<0&&L.y<12.5))L.y=dir>0?4:28;L.v=0;L.t=0;L.hist=[];plan=makePlan(dir);}
+  if(L.mode==="snap"&&L.y<=0){L.y=28;L.v=0;L.t=0;L.hist=[];}
+  if(L.mode==="hold"&&$("lGo").textContent!=="繼續"){L.t=0;L.hist=[];}
+  L.msg="";L.run=true;$("lGo").textContent="暫停";});
+$("lReset").addEventListener("click",()=>{L.y=16;L.v=0;L.a=0;L.t=0;L.hist=[];L.run=false;L.snapped=false;L.msg="";if(L.mode==="snap"){L.mode="up";press($("tripSeg"),"k","up");}$("lGo").textContent="開始";allLift();});
+$("exSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;press($("exSeg"),"e",b.dataset.e);$("g10").checked=true;
+  if(b.dataset.e==="ex46"){$("m").value=60;$("A").value=2;$("aH").value=2;L.msg="範例 4-6：N = m(g + a) = 60 × (10 + 2) = 720 N = 72 kgw。";}
+  else{$("m").value=80;$("aH").value=5;L.msg="章末 11：120 kgw = 1200 N，1200 − 800 = 80a → a = 5 m/s² 向上（加速上升或減速下降都可能）。";}
+  L.mode="hold";L.snapped=false;press($("tripSeg"),"k","hold");L.y=12;L.v=0;L.t=0;L.hist=[];L.run=true;$("lGo").textContent="暫停";const keep=L.msg;allLift();L.msg=keep;});
+["m","A","aH","g10","showF"].forEach(id=>$(id).addEventListener("input",()=>{if(id==="aH"&&L.mode!=="hold"){L.mode="hold";L.snapped=false;press($("tripSeg"),"k","hold");}allLift();}));
+function allLift(){if(!L.run&&Math.abs(L.v)<1e-9)L.a=0;drawLift();drawLG();liftPanel();}
+
+/* ================= ② 質量與重量 ================= */
+let place="earth";
+const PL={space:{n:"在太空",g:0,t:"遠離星球，幾乎不受引力"},moon:{n:"在月球",g:10/6,t:"月球重力約地球的 1/6"},earth:{n:"回地球",g:10,t:"g = 10 m/s²"},fall:{n:"纜繩斷裂",g:10,t:"電梯以 g 自由落下"}};
+function drawWt(){
+  const S=setup($("cvWt")),c=S.c,w=S.w,h=S.h;bg(c,w,h);
+  const p=PL[place],m=60,read=place==="fall"?0:m*p.g/10;
+  // 背景
+  if(place==="space"){for(let i=0;i<60;i++){c.fillStyle="rgba(255,255,255,"+(.2+((i*37)%10)/20)+")";c.fillRect((i*97)%w,(i*53)%h,1.5,1.5);}}
+  else if(place==="moon"){c.fillStyle="#3b3f46";c.beginPath();c.ellipse(w/2,h+h*.9,w*.9,h*1.2,0,0,7);c.fill();[[.3,.93],[.62,.9],[.8,.95]].forEach(([x,y])=>{c.fillStyle="#2d3036";c.beginPath();c.ellipse(w*x,h*y,18,5,0,0,7);c.fill();});}
+  else if(place==="earth"){c.fillStyle="#1e3a24";c.fillRect(0,h*.86,w,h*.14);}
+  else{c.strokeStyle="#8492aa";c.lineWidth=2;c.strokeRect(w/2-70,24,140,h-40);c.fillStyle="#1a2335";c.fillRect(w/2-69,25,138,h-42);}
+  const fx=w/2,fy=place==="space"?h*.68:place==="fall"?h-22:h*.86;
+  const float=place==="space"?Math.sin(performance.now()/700)*6-10:0;
+  c.fillStyle="#5b6880";c.fillRect(fx-28,fy-8,56,8);
+  person(c,fx,fy-8+float,1.1,place==="fall"||place==="space"?"up":"");
+  // 讀數牌
+  c.fillStyle="#0a0f1a";c.strokeStyle="#ff5ca8";c.lineWidth=2;const bw=96,bx=fx+70>w-bw-6?fx-70-bw:fx+70;c.fillRect(bx,fy-40,bw,30);c.strokeRect(bx,fy-40,bw,30);
+  label(c,fmt(read,0)+" kgw",bx+bw/2,fy-25,"#ff5ca8",15);
+  label(c,p.n,14,16,"#ffcf6b",14,"left");label(c,p.t,14,36,"#8492aa",12,"left");
+  if(place==="fall"){arrow(c,w/2+90,60,w/2+90,110,C.a,3);label(c,"a = g",w/2+90,124,C.a,12);}
+  $("wtN").textContent="千小姐 m = 60 kg";
+  const W=m*p.g;
+  $("wtRead").innerHTML=`<div class="cW"><small>質量 m</small><b>60 kg</b></div><div class="cA"><small>當地重力加速度</small><b>${place==="space"?"≈ 0":fmt(p.g,2)+" m/s²"}</b></div>
+  <div class="cW"><small>重量 W = mg</small><b>${place==="space"?"≈ 0":fmt(W,0)+" N"}</b></div><div class="cN"><small>磅秤讀數（視重）</small><b>${fmt(read,0)} kgw</b></div>`;
+}
+$("plSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;place=b.dataset.p;press($("plSeg"),"p",place);drawWt();});
+
+/* ================= ③ 加速車廂中的單擺 ================= */
+const P={obs:"ground",phi:rad(16.7),om:0,v:0,x:0};
+const gC=()=>$("cg10").checked?10:9.8;
+function carEq(){const a=+$("ca").value,g=gC();return {a,g,th:Math.atan2(a,g),m:+$("cm").value};}
+function carStep(dt){
+  const {a,g,th}=carEq();
+  P.v+=a*dt;if(Math.abs(P.v)>60)P.v=Math.sign(P.v)*60;P.x+=P.v*dt;
+  if($("swing").checked){const ge=Math.hypot(a,g),Lr=1.0;const k=ge/Lr;P.om+=(-k*Math.sin(P.phi-th)-1.2*P.om)*dt;P.phi+=P.om*dt;}
+  else{P.phi=th;P.om=0;}
+}
+function drawCar(){
+  const S=setup($("cvCar")),c=S.c,w=S.w,h=S.h;bg(c,w,h);
+  const {a,g,th,m}=carEq(),T=m*Math.hypot(a,g),ground=P.obs==="ground";
+  const roadY=h-40,cw=Math.min(w*.66,380),chh=Math.min(h*.6,190);
+  // 地面標記：地面看時車往前移（循環），車上看時地面往後退
+  const tile=80,pxm=12;
+  let carX;if(ground){carX=w/2-cw/2+(((P.x*pxm)%(w*.5))+w*.5)%(w*.5)-w*.25;}else carX=w/2-cw/2;
+  const off=ground?0:-(P.x*pxm);
+  c.fillStyle="#1b2230";c.fillRect(0,roadY,w,h-roadY);
+  for(let k=-2;k<w/tile+2;k++){const xx=((k*tile+off)%(tile*Math.ceil(w/tile+3))+tile*Math.ceil(w/tile+3))%(tile*Math.ceil(w/tile+3))-tile;c.fillStyle="#5b6880";c.fillRect(xx,roadY+14,36,4);}
+  // 樹（參考物）
+  for(let k=0;k<4;k++){const xx=((k*w/4+off*.999)%(w+60)+w+60)%(w+60)-30;c.fillStyle="#2e4a2a";c.beginPath();c.arc(xx,roadY-60,16,0,7);c.fill();c.fillStyle="#3b2b1e";c.fillRect(xx-3,roadY-46,6,46);}
+  // 車廂
+  const top=roadY-chh-14;
+  c.fillStyle="#9aa3a8";c.strokeStyle="#c9ccd1";c.lineWidth=2;c.beginPath();c.roundRect?c.roundRect(carX,top,cw,chh,14):c.rect(carX,top,cw,chh);c.fill();c.stroke();
+  c.fillStyle="#2a3346";c.fillRect(carX+10,top+10,cw-20,chh-30);
+  [carX+cw*.2,carX+cw*.8].forEach(xx=>{c.fillStyle="#111";c.beginPath();c.arc(xx,roadY-8,16,0,7);c.fill();c.fillStyle="#8492aa";c.beginPath();c.arc(xx,roadY-8,6,0,7);c.fill();});
+  // 懸點與擺
+  const hx=carX+cw/2,hy=top+12,Lp=chh*.58;
+  const bx=hx-Lp*Math.sin(P.phi),by=hy+Lp*Math.cos(P.phi);
+  c.save();c.setLineDash([4,4]);c.strokeStyle="#5b6880";c.lineWidth=1.2;c.beginPath();c.moveTo(hx,hy);c.lineTo(hx,hy+Lp+16);c.stroke();c.restore();
+  c.strokeStyle="#e8edf6";c.lineWidth=1.8;c.beginPath();c.moveTo(hx,hy);c.lineTo(bx,by);c.stroke();
+  c.fillStyle="#3b82f6";c.beginPath();c.arc(bx,by,9,0,7);c.fill();
+  if(Math.abs(P.phi)>rad(1)){c.strokeStyle="#ffcf6b";c.lineWidth=1.4;c.beginPath();const a0=Math.PI/2,a1=Math.PI/2+P.phi;c.arc(hx,hy,30,Math.min(a0,a1),Math.max(a0,a1));c.stroke();label(c,"θ",hx-36*Math.sin(P.phi/2),hy+36*Math.cos(P.phi/2)+4,"#ffcf6b",12);}
+  // 受力（以平衡態大小畫）
+  const sc=Math.min(5.5,(chh*.42)/Math.max(T,m*g)/1);
+  const Tx=-T*Math.sin(P.phi),Ty=T*Math.cos(P.phi);  // 指向懸點：水平分量 = T sin(φ)（往 +x 時 φ>0 球在左，張力向右上）
+  arrow(c,bx,by,bx,by+m*g*sc,C.W,3);label(c,"mg",bx+12,by+m*g*sc-2,C.W,11.5,"left");
+  arrow(c,bx,by,bx+(hx-bx)/Lp*T*sc,by+(hy-by)/Lp*T*sc,C.T,3);label(c,"T",bx+(hx-bx)/Lp*(T*sc+12),by+(hy-by)/Lp*(T*sc+12),C.T,12);
+  if(Math.abs(P.phi)>rad(1)){arrow(c,bx,by,bx+T*Math.sin(P.phi)*sc,by,C.T,2,[4,4],8);arrow(c,bx,by,bx,by-T*Math.cos(P.phi)*sc,C.T,2,[4,4],8);}
+  if(!ground&&Math.abs(a)>.01){arrow(c,bx,by,bx-m*a*sc,by,C.f,3);label(c,"−ma",Math.max(22,Math.min(w-22,bx-m*a*sc+(a>0?-16:16))),by-10,C.f,11.5);}
+  if(ground&&Math.abs(a)>.01){arrow(c,bx,by-30,bx+m*a*sc,by-30,C.a,2.5,null,8);label(c,"ma（合力）",bx+m*a*sc+(a>0?6:-6),by-42,C.a,11,a>0?"left":"right");}
+  // 車加速度
+  if(Math.abs(a)>.01){const ax=carX+cw/2,ay=top-14;arrow(c,ax,ay,ax+Math.sign(a)*(26+Math.abs(a)*6),ay,C.a,3,null,9);label(c,"a",ax+Math.sign(a)*(36+Math.abs(a)*6),ay-10,C.a,12);}
+  label(c,ground?"地面上看：車子帶著小球一起加速":"車上看：小球靜止不動",10,16,"#8492aa",12,"left");
+  label(c,`v = ${mn(P.v,1)} m/s`,w-10,16,"#7dffc4",12,"right");
+  $("carT").textContent=ground?"地面觀察者・慣性坐標系":"車上觀察者・非慣性坐標系";
+  $("carN").textContent=`g = ${g} m/s²`;
+}
+function carPanel(){
+  const {a,g,th,m}=carEq(),T=m*g/Math.cos(th);
+  $("caV").textContent=mn(a,2)+" m/s²";$("cmV").textContent=fmt(m,2)+" kg";$("cthV").textContent=mn(deg(th),1)+"°";
+  $("carRead").innerHTML=`<div class="cA"><small>平衡偏角 θ（tan θ = a／g）</small><b>${mn(deg(th),1)}°（${a>0?"向後偏":a<0?"向前偏":"鉛直"}）</b></div><div class="cA"><small>a = g tan θ</small><b>${mn(a,2)} m/s²</b></div>
+  <div class="cT"><small>張力 T = mg／cos θ</small><b>${fmt(T,2)} N</b></div><div class="cW"><small>重力 mg</small><b>${fmt(m*g,2)} N</b></div>
+  <div class="cT"><small>T sin θ（水平）</small><b>${fmt(Math.abs(T*Math.sin(th)),2)} N</b></div><div class="cT"><small>T cos θ（鉛直）</small><b>${fmt(T*Math.cos(th),2)} N</b></div>`;
+  const ground=P.obs==="ground";
+  $("carEq").innerHTML=ground?`地面（慣性坐標系）：小球和車有相同的加速度 a<br>x：T sin θ = ma　①<br>y：T cos θ − mg = 0　②<br>① ÷ ② → tan θ = a／g → a = <span class="hl">g tan θ = ${mn(a,2)} m/s²</span><br>② → T = <span class="hl">mg／cos θ = ${fmt(T,2)} N</span>`
+    :`車上（非慣性坐標系）：小球靜止，但只有 T 與 mg 合力不為零 → 要加假想力 −ma 才平衡<br>x：T sin θ − ma = 0<br>y：T cos θ − mg = 0<br>結果和地面上看一樣：a = g tan θ、T = mg／cos θ，但「假想力」找不到施力者。`;
+  $("carNote").innerHTML=`小球偏向與加速度<b>相反</b>的一側：車向右加速，小球往左偏（像被往後推）；煞車時（a 向左）小球往前偏。速度 v 不影響 θ：等速行駛時不論多快，細線都鉛直。${$("swing").checked?"勾選「擺動到平衡」時，改變加速度後小球會先來回擺，阻尼讓它停在平衡偏角。":""}`;
+}
+$("obsSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;P.obs=b.dataset.o;press($("obsSeg"),"o",P.obs);allCar();});
+$("ca").addEventListener("input",()=>{const {th}=carEq();$("cth").value=fmt(deg(th),1);allCar();});
+$("cth").addEventListener("input",()=>{const g=gC(),a=Math.max(-8,Math.min(8,g*Math.tan(rad(+$("cth").value))));$("ca").value=a;allCar();});
+["cm","cg10","swing"].forEach(id=>$(id).addEventListener("input",()=>{const g=gC();if(id==="cg10"){$("cth").value=fmt(deg(Math.atan2(+$("ca").value,g)),1);}allCar();}));
+$("cStop").addEventListener("click",()=>{P.v=0;$("ca").value=0;$("cth").value=0;allCar();});
+$("cEx").addEventListener("click",()=>{$("cg10").checked=true;$("cth").value=37;$("ca").value=10*Math.tan(rad(37));allCar();});
+function allCar(){drawCar();carPanel();}
+
+/* ================= ④ 公車吊環 ================= */
+const BUS=[
+  {s:"停在站牌，靜止",a:0},{s:"以 40 km/h 等速前進",a:0},{s:"綠燈起步，向前加速",a:2.5},{s:"向前行駛中踩煞車",a:-3},{s:"向前行駛中猛踩煞車",a:-6},
+  {s:"倒車時愈退愈快",a:-2.5},{s:"倒車時煞車",a:2.5},{s:"高速公路上加速超車",a:1.5}];
+let bq=null,bScore=[0,0],bAnswered=false,bLast=-1;
+function busNew(){let i;do{i=Math.floor(Math.random()*BUS.length);}while(i===bLast);bLast=i;bq=BUS[i];bAnswered=false;
+  $("busA").innerHTML="";$("busQ").innerHTML=`公車向右是「前方」。吊環的樣子如左圖（橘色箭頭是行進方向）。<b>公車的加速度朝哪裡？</b>`;drawBus();}
+function drawBus(){
+  const S=setup($("cvBus")),c=S.c,w=S.w,h=S.h;bg(c,w,h);if(!bq)return;
+  const bw=Math.min(w*.8,360),bh=Math.min(h*.6,110),bx=w/2-bw/2,by=h-30-bh;
+  c.fillStyle="#1b2230";c.fillRect(0,h-22,w,22);
+  c.fillStyle="#8fbf4f";c.strokeStyle="#c9ccd1";c.lineWidth=2;c.beginPath();c.roundRect?c.roundRect(bx,by,bw,bh,12):c.rect(bx,by,bw,bh);c.fill();c.stroke();
+  c.fillStyle="#c9ccd1";c.fillRect(bx+8,by+8,bw-16,bh*.62);
+  [bx+bw*.18,bx+bw*.82].forEach(xx=>{c.fillStyle="#111";c.beginPath();c.arc(xx,by+bh,14,0,7);c.fill();});
+  const vx=bq.s.includes("倒車")?-1:bq.s.includes("靜止")?0:1;
+  if(vx){arrow(c,w/2-40*vx,by-14,w/2+40*vx,by-14,"#ff9f43",3,null,10);label(c,vx>0?"行進方向":"行進方向（倒車）",w/2,by-30,"#ff9f43",11.5);}
+  else label(c,"靜止",w/2,by-18,"#ff9f43",12);
+  const th=Math.atan2(bq.a,10),hx=w/2,hy=by+10,Lr=bh*.45;
+  c.save();c.setLineDash([3,4]);c.strokeStyle="#5b6880";c.beginPath();c.moveTo(hx,hy);c.lineTo(hx,hy+Lr+10);c.stroke();c.restore();
+  c.strokeStyle="#111";c.lineWidth=2;c.beginPath();c.moveTo(hx,hy);c.lineTo(hx-Lr*Math.sin(th),hy+Lr*Math.cos(th));c.stroke();
+  c.fillStyle="#2b64b8";c.beginPath();c.arc(hx-Lr*Math.sin(th),hy+Lr*Math.cos(th),7,0,7);c.fill();
+  $("busN").textContent=bAnswered?bq.s:"情境藏起來了";
+}
+$("busSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||!bq||bAnswered)return;
+  const ans=bq.a>0?"f":bq.a<0?"b":"0",ok=b.dataset.b===ans;bAnswered=true;bScore[1]++;if(ok)bScore[0]++;
+  const th=deg(Math.atan2(Math.abs(bq.a),10));
+  $("busA").innerHTML=`<span class="${ok?"ok":"bad"}">${ok?"答對了！":"再想想。"}</span>情境：<b>${bq.s}</b>，a ${bq.a>0?"向前":bq.a<0?"向後":"= 0"}${bq.a?`，大小 ${fmt(Math.abs(bq.a),1)} m/s²，吊環偏 ${fmt(th,1)}°（tan θ = a／g）`:"，吊環鉛直"}。`;
+  $("busScore").textContent=`答對 ${bScore[0]}／${bScore[1]}`;drawBus();});
+$("busNext").addEventListener("click",busNew);
+
+/* ================= loop ================= */
+let last=performance.now();
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(L.run){liftStep(dt);drawLift();drawLG();liftPanel();}
+  carStep(dt);drawCar();
+  if(place==="space")drawWt();
+  requestAnimationFrame(loop);}
+function all(){allLift();drawWt();allCar();busNew();}
+press($("tripSeg"),"k","up");
+all();requestAnimationFrame(loop);
+let rt;window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{allLift();drawWt();allCar();drawBus();},80);});
+</script>
+</body>
+</html>
