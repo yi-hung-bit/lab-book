@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>回聲與聲納測海深</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070a12;--bg2:#0c111d;--panel:#111726;--panel2:#161d2e;--line:#222c42;--txt:#e8edf6;--muted:#8492aa;--dim:#5b6880;--acc:#ffd166;--phos:#7dffc4;--cyan:#43d6ff;--red:#ff7a7a;--pink:#ff8fd0}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html,body{background:var(--bg);color:var(--txt);font-family:"Noto Sans TC",system-ui,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
+body{padding:clamp(12px,2.2vw,28px);background:radial-gradient(900px 500px at 80% -10%,rgba(67,214,255,.07),transparent 60%),var(--bg)}
+.wrap{max-width:1180px;margin:0 auto}
+.eyebrow{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.3em;color:var(--acc);text-transform:uppercase;margin-bottom:6px}
+h1{font-size:clamp(23px,3.3vw,36px);line-height:1.2}
+.lede{color:var(--muted);max-width:78ch;margin-top:6px;font-size:15px}
+.lede b{color:var(--acc);font-weight:500}
+.modebar{display:flex;flex-wrap:wrap;margin-top:16px;border:1px solid var(--line);border-radius:12px;overflow:hidden;width:max-content;max-width:100%}
+.modebar button{border:0;border-radius:0;padding:9px 16px;background:var(--panel2);font-size:14px}
+.modebar button[aria-pressed="true"]{background:var(--acc);color:#231a02;font-weight:700}
+.card{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:16px;overflow:hidden;min-width:0;margin-top:14px}
+.pad{padding:14px 16px}
+.head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;padding:12px 16px 4px}
+.head .t{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.16em;color:var(--dim);text-transform:uppercase}
+.head .n{font-size:12.5px;color:var(--muted)}
+.box{margin:6px 14px 12px;border-radius:10px;overflow:hidden;border:1px solid #1b2336;background:#04060b}
+canvas{display:block;width:100%;touch-action:pan-y}
+#cv{height:340px}
+@media(max-width:560px){#cv{height:280px}}
+#cvH{height:200px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.lab{font-size:13px;color:var(--muted);margin:10px 0 6px}
+.lab:first-child{margin-top:0}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+button{font-family:inherit;font-size:13px;font-weight:500;border:1px solid var(--line);background:var(--panel2);color:var(--txt);padding:7px 12px;border-radius:9px;cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:disabled{opacity:.4;cursor:default}
+button.primary{background:var(--acc);border-color:var(--acc);color:#231a02;font-weight:700}
+.seg button[aria-pressed="true"]{border-color:var(--acc);color:var(--acc)}
+.sl{display:flex;align-items:center;gap:10px;margin-top:2px}
+.sl span{font-size:13.5px;min-width:52px}
+.sl input[type=range]{flex:1;accent-color:var(--acc);min-width:0}
+.sl b{font-family:"JetBrains Mono",monospace;font-size:13px;color:var(--muted);min-width:92px;text-align:right}
+.stat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 14px;margin-top:6px}
+@media(max-width:420px){.stat{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stat div{font-size:12.5px;color:var(--muted)}
+.stat b{display:block;font-family:"JetBrains Mono",monospace;font-size:16px;color:var(--phos);font-weight:700}
+.stat b.w{color:#fff}.stat b.c{color:var(--cyan)}.stat b.a{color:var(--acc)}.stat b.p{color:var(--pink)}.stat b.r{color:var(--red)}
+.note{margin-top:12px;padding:12px 14px;background:#0a0f1a;border:1px solid var(--line);border-radius:11px;font-size:13.5px;color:var(--muted)}
+.note b{color:var(--acc);font-weight:500}
+.note p+p{margin-top:6px}
+.formula{margin-top:10px;padding:10px 12px;border:1px solid #3a3220;background:#15120a;border-radius:10px;font-size:14.5px;text-align:center}
+.formula b{color:var(--acc)}
+.formula .m{font-family:"JetBrains Mono",monospace;color:var(--phos)}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
+th,td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:center}
+th{color:var(--muted);font-weight:500;font-size:12.5px}
+td{font-family:"JetBrains Mono",monospace}
+tr.on td{color:#231a02;background:var(--acc);font-weight:700}
+.tbl{max-width:100%;overflow-x:auto;max-height:260px;overflow-y:auto}
+.opts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:6px}
+@media(max-width:520px){.opts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.opts button{padding:4px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.opts canvas{height:58px;border-radius:6px}
+.opts button.ok{border-color:#1f9f75;background:#071a14}
+.opts button.bad{border-color:#7a2a2a;background:#1a0808}
+.q{border-top:1px dashed var(--line);padding:10px 0}
+.q:first-child{border-top:0;padding-top:0}
+.q p{font-size:14px;margin-bottom:6px}
+.fb{margin-top:6px;font-size:13.5px;min-height:1.6em;color:var(--muted)}
+.fb.ok{color:#bff5dc}.fb.bad{color:#ffc9c9}
+.q button.ok{border-color:#1f6f55;background:#071a14}
+.q button.bad{border-color:#7a2a2a;background:#1a0808}
+.ex{font-size:14.5px}
+.ex .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+.ex input{width:110px;font-family:"JetBrains Mono",monospace;font-size:14px;background:#04060b;border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:5px 8px}
+.ex .u{color:var(--muted);font-size:13px}
+.ex .r{font-size:13px;min-width:0}
+.ex .r.ok{color:#bff5dc}.ex .r.bad{color:#ffc9c9}
+.sol{margin-top:10px;font-size:13.5px;color:var(--muted);display:none}
+.sol.show{display:block}
+.sol b{color:var(--acc);font-weight:500}
+footer{margin-top:18px;color:var(--dim);font-size:12.5px;line-height:1.7;max-width:84ch}
+footer b{color:var(--muted);font-weight:500}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">2上 3-3 · 聲波的反射</div>
+  <h1>回聲與聲納測海深</h1>
+  <p class="lede">前進的聲波遇到障礙物後會返回原介質，稱為<b>聲波的反射</b>，反射回來的聲音稱為<b>回聲</b>。聲音從發出到聽見回聲，走的是<b>來回</b>的路程，所以 距離 = ½ × 聲速 × 時間。船上的<b>聲納</b>向海底發射<b>超聲波</b>（頻率超過 20,000 Hz、人耳聽不到），由回聲時間就能量出海底深度。</p>
+
+  <div class="modebar" role="group" aria-label="選擇模式">
+    <button type="button" data-m="A" aria-pressed="true">① 對山壁喊叫</button>
+    <button type="button" data-m="B" aria-pressed="false">② 聲納測海深</button>
+    <button type="button" data-m="C" aria-pressed="false">③ 聽覺範圍與超聲波</button>
+  </div>
+
+  <section class="card">
+    <div class="head"><span class="t" id="cvT"></span><span class="n" id="cvN"></span></div>
+    <div class="box"><canvas id="cv" aria-label="回聲與聲納的動畫"></canvas></div>
+    <div class="pad" style="padding-top:0">
+      <div class="seg" id="ctlA">
+        <button type="button" class="primary" id="bShout">喊一聲！</button>
+        <button type="button" id="bSlowA" aria-pressed="true">慢動作</button>
+      </div>
+      <div class="seg" id="ctlB" hidden>
+        <button type="button" class="primary" id="bPing">在這裡發射一次</button>
+        <button type="button" id="bAuto">自動測量整條航線</button>
+        <button type="button" id="bClear">清除紀錄</button>
+        <button type="button" id="bHide" aria-pressed="false">隱藏海底（只看回聲時間）</button>
+      </div>
+      <div class="seg" id="ctlC" hidden>
+        <button type="button" class="primary" id="bTone" aria-pressed="false">播放這個頻率</button>
+      </div>
+      <div class="stat" style="margin-top:12px" id="stat"></div>
+    </div>
+  </section>
+
+  <div class="grid">
+    <section class="card"><div class="pad">
+      <div id="setA">
+        <div class="lab">人和山壁的距離</div>
+        <div class="sl"><span>距離 d</span><input type="range" id="slD" min="10" max="1000" step="5" value="170" aria-label="距離"><b id="vD"></b></div>
+        <div class="lab">空氣的溫度（聲速 v ≈ 331 + 0.6 T）</div>
+        <div class="sl"><span>氣溫</span><input type="range" id="slT" min="0" max="35" step="1" value="15" aria-label="氣溫"><b id="vT"></b></div>
+        <div class="lab">或用碼錶反過來量距離：聽到回聲的時間</div>
+        <div class="sl"><span>時間 t</span><input type="range" id="slTa" min="0.1" max="6" step="0.1" value="1" aria-label="回聲時間"><b id="vTa"></b></div>
+        <div class="seg" style="margin-top:6px"><button type="button" id="bUseT">用這個時間算出距離並擺好山壁</button></div>
+      </div>
+      <div id="setB" hidden>
+        <div class="lab">海底地形</div>
+        <div class="seg" id="profs"></div>
+        <div class="lab">海水中的聲速</div>
+        <div class="sl"><span>聲速 v</span><input type="range" id="slV" min="1450" max="1550" step="10" value="1500" aria-label="海水聲速"><b id="vV"></b></div>
+        <div class="lab">航線上的測量點數</div>
+        <div class="sl"><span>點數</span><input type="range" id="slN" min="5" max="30" step="1" value="12" aria-label="測量點數"><b id="vN"></b></div>
+        <div class="lab">船的位置（拖曳畫面上的船也可以）</div>
+        <div class="sl"><span>位置</span><input type="range" id="slX" min="0" max="1" step="0.001" value="0.08" aria-label="船的位置"><b id="vX"></b></div>
+        <div id="ex2" hidden>
+          <div class="lab">例 2 型：船沿直線等距測 5 點，回聲時間依序為 1、5、1、5、1 秒。哪一個最可能是這段海底的形狀？</div>
+          <div class="opts" id="opts"></div>
+          <div class="fb" id="fb2"></div>
+        </div>
+      </div>
+      <div id="setC" hidden>
+        <div class="lab">聲音的頻率（對數刻度）</div>
+        <div class="sl"><span>頻率 f</span><input type="range" id="slF" min="1" max="5.2" step="0.01" value="3" aria-label="頻率"><b id="vF"></b></div>
+        <div class="seg" style="margin-top:6px" id="fPre"></div>
+        <div class="lab">各種動物的聽覺範圍（圖 3-14）</div>
+        <div class="tbl"><table><thead><tr><th>動物</th><th>聽覺範圍 (Hz)</th><th>聽得到嗎？</th></tr></thead><tbody id="tbC"></tbody></table></div>
+      </div>
+      <div class="note" id="tip"></div>
+    </div></section>
+    <section class="card"><div class="pad">
+      <div id="hBox">
+        <div class="lab" id="hLab"></div>
+        <div class="box" style="margin:0 0 8px"><canvas id="cvH" aria-label="輔助圖"></canvas></div>
+      </div>
+      <div id="tbBox" hidden>
+        <div class="lab">測量紀錄</div>
+        <div class="tbl"><table><thead><tr><th>測量點</th><th>回聲時間 t (s)</th><th>深度 = ½ × v × t (m)</th></tr></thead><tbody id="tbB"></tbody></table></div>
+      </div>
+      <div class="formula" id="fm"></div>
+      <div class="note" id="explain"></div>
+    </div></section>
+  </div>
+
+  <section class="card"><div class="pad ex">
+    <div class="lab">算算看：回聲的距離與時間（可換題）</div>
+    <p id="exQ"></p>
+    <div class="row"><span id="exL">答案 =</span><input id="in1" inputmode="decimal" aria-label="答案"><span class="u" id="exU"></span><span class="r" id="r1"></span></div>
+    <div class="row"><button type="button" class="primary" id="bChk">對答案</button><button type="button" id="bSol">看解答</button><button type="button" id="bNew">換一題</button></div>
+    <div class="sol" id="sol"></div>
+  </div></section>
+
+  <section class="card"><div class="pad">
+    <div class="lab">想一想（點選答案）</div>
+    <div id="quiz"></div>
+  </div></section>
+
+  <footer>
+    <b>模型說明：</b>模式 ① 空氣中的聲速用 v ≈ 331 + 0.6 T（T 為攝氏溫度）估算，15 ℃ 約 340 m/s；畫面上的波前是從人發出的圓弧，碰到山壁後以「山壁後方的對稱點」為中心反射回來，時間可放慢。人耳通常要在原聲之後約 0.1 秒以上才分辨得出回聲（補充，課本未列），因此離山壁太近時回聲會和原聲混在一起。模式 ② 海水中的聲速取 1500 m/s（約略值，會隨水溫、鹽度與深度稍微改變，可調整），海底深度與水平距離沒有按同一比例畫，船與動畫時間都已加快；聲納實際上發射的是超聲波，這裡只畫出聲波的波前。模式 ③ 的聽覺範圍取自課本圖 3-14；播放聲音時，喇叭與耳機通常無法播出 20,000 Hz 以上的聲音，所以超聲波只能「看」不能「聽」。<br>
+    <b>來源：</b>國中自然 2 上 第 3 章 3-3 聲波的反射（p.85–88 圖 3-12、圖 3-14～3-17、例 2）。
+  </footer>
+</div>
+
+<script>
+(()=>{
+"use strict";
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const fmt=(v,d=2)=>{const s=(Math.round(v*Math.pow(10,d))/Math.pow(10,d)).toFixed(d);return s.indexOf('.')>=0?(s.replace(/0+$/,'').replace(/\.$/,'')):s;};
+const comma=v=>Math.round(v).toString().replace(/\B(?=(\d{3})+(?!\d))/g,',');
+function fit(c){const d=Math.min(2,devicePixelRatio||1);const w=c.clientWidth,h=c.clientHeight;if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d);}const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);return {x,w,h};}
+function txt(x,s,X,Y,o={}){x.font=o.f||'12px "Noto Sans TC",sans-serif';x.fillStyle=o.c||'#c9d1dc';x.textAlign=o.a||'center';x.textBaseline=o.b||'middle';x.fillText(s,X,Y);}
+function arrow(x,x1,y1,x2,y2,col,w=2,head=7){x.strokeStyle=col;x.fillStyle=col;x.lineWidth=w;x.beginPath();x.moveTo(x1,y1);x.lineTo(x2,y2);x.stroke();const a=Math.atan2(y2-y1,x2-x1);x.beginPath();x.moveTo(x2,y2);x.lineTo(x2-head*Math.cos(a-.45),y2-head*Math.sin(a-.45));x.lineTo(x2-head*Math.cos(a+.45),y2-head*Math.sin(a+.45));x.closePath();x.fill();}
+function rr(x,a,b,w,h,r){x.beginPath();if(x.roundRect)x.roundRect(a,b,w,h,r);else x.rect(a,b,w,h);}
+
+const airV=T=>331+0.6*T;
+const P={mode:'A',d:170,T:15,ta:1,slowA:true,v:1500,n:12,sx:0.08,prof:'trench',hide:false,f:1000,tone:false};
+
+/* ===== 模式 ① 回聲 ===== */
+let shoutT=-1;            // 喊叫後經過的「實際」秒數；<0 表示還沒喊
+let heardA=false;
+function slowFactor(){const T2=2*P.d/airV(P.T);return P.slowA?Math.max(1,3/T2):1;}
+
+/* ===== 模式 ② 聲納 ===== */
+const ROUTE=10000;        // 航線長度 (m)
+const PROF={
+  trench:{n:'海溝',pts:[[0,1200],[0.25,1500],[0.42,3200],[0.5,4300],[0.58,3300],[0.75,1600],[1,1300]]},
+  seamount:{n:'海底山',pts:[[0,3800],[0.3,3700],[0.42,2200],[0.5,600],[0.58,2100],[0.7,3600],[1,3900]]},
+  shelf:{n:'大陸棚到深海',pts:[[0,150],[0.3,200],[0.4,900],[0.55,2800],[0.7,3600],[1,3800]]},
+  wreck:{n:'平坦海底＋沉船',pts:[[0,2000],[1,2000]],wreck:0.62},
+  ex2:{n:'例 2 型（5 點）',pts:[[0,1400],[0.1,750],[0.3,3750],[0.5,750],[0.7,3750],[0.9,750],[1,1400]]}
+};
+function depthAt(fr){
+  const p=PROF[P.prof].pts;fr=clamp(fr,0,1);
+  let D=p[p.length-1][1];
+  for(let i=0;i<p.length-1;i++){if(fr>=p[i][0]&&fr<=p[i+1][0]){const u=(fr-p[i][0])/(p[i+1][0]-p[i][0]);const s=(1-Math.cos(Math.PI*u))/2;D=p[i][1]+(p[i+1][1]-p[i][1])*s;break;}}
+  const w=PROF[P.prof].wreck;if(w!=null&&Math.abs(fr-w)<0.035)D-=180*Math.cos((fr-w)/0.035*Math.PI/2);
+  return D;
+}
+const isEx2=()=>P.prof==='ex2';
+const nPts=()=>isEx2()?5:P.n;
+const stFr=i=>isEx2()?(0.1+0.2*i):(0.03+0.94*i/(nPts()-1));
+let recs=[];               // {i,fr,t,D}
+let ping=null;             // {fr,D,t0(真實秒),phase}
+let auto=null;             // {i}
+let shipFr=P.sx, shipTarget=null;
+let ex2Answered=false;
+const SPEED_B=4;           // 聲納動畫加快倍數
+
+/* ===== 模式 ③ 聽覺 ===== */
+const ANI=[
+  {n:'人',lo:20,hi:20000,c:'#ff8fd0'},
+  {n:'狗',lo:50,hi:50000,c:'#7dffc4'},
+  {n:'貓',lo:100,hi:65000,c:'#ff8fd0'},
+  {n:'海豚',lo:2000,hi:100000,c:'#7dffc4'},
+  {n:'蝙蝠',lo:1000,hi:120000,c:'#ff8fd0'}
+];
+let actx=null,osc=null,gain=null;
+
+/* ===== 畫面：模式 ① ===== */
+function drawA(){
+  const {x,w,h}=fit($('cv'));const v=airV(P.T);
+  const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#0b1730');g.addColorStop(1,'#060a14');x.fillStyle=g;x.fillRect(0,0,w,h);
+  const gy=h-46, px=46, cx=w-70;               // 地面、人、山壁位置
+  const sc=(cx-px)/P.d;                          // px / m
+  // 遠山
+  x.fillStyle='#101c33';x.beginPath();x.moveTo(0,gy);for(let i=0;i<=8;i++){x.lineTo(i*w/8,gy-50-30*Math.sin(i*1.7));}x.lineTo(w,gy);x.closePath();x.fill();
+  // 地面
+  x.fillStyle='#16233a';x.fillRect(0,gy,w,h-gy);
+  // 山壁
+  x.fillStyle='#4a5468';x.beginPath();x.moveTo(cx,gy);x.lineTo(cx,30);x.lineTo(cx+18,22);x.lineTo(w,26);x.lineTo(w,gy);x.closePath();x.fill();
+  x.strokeStyle='#6d7a93';x.lineWidth=2;x.beginPath();x.moveTo(cx,gy);x.lineTo(cx,30);x.stroke();
+  txt(x,'山壁',cx+30,gy-14,{c:'#cfd6e4'});
+  // 人
+  const hy=gy-40;
+  x.fillStyle='#ffb36b';x.beginPath();x.arc(px,hy-14,9,0,7);x.fill();
+  x.strokeStyle='#ffb36b';x.lineWidth=3;x.beginPath();x.moveTo(px,hy-5);x.lineTo(px,hy+22);x.moveTo(px,hy+22);x.lineTo(px-7,gy);x.moveTo(px,hy+22);x.lineTo(px+7,gy);x.moveTo(px,hy+4);x.lineTo(px+12,hy-8);x.stroke();
+  // 距離標示
+  x.setLineDash([4,4]);x.strokeStyle='#5b6880';x.lineWidth=1;x.beginPath();x.moveTo(px,gy+16);x.lineTo(cx,gy+16);x.stroke();x.setLineDash([]);
+  txt(x,'d = '+fmt(P.d,0)+' m',(px+cx)/2,gy+28,{c:'#ffd166',f:'600 13px "JetBrains Mono",monospace'});
+  // 波前
+  if(shoutT>=0){
+    const r=v*shoutT;                // 已傳播的距離 (m)
+    const mouthY=hy-12;
+    x.save();x.beginPath();x.rect(0,0,cx,gy);x.clip();
+    for(let k=0;k<4;k++){
+      const rk=r-k*Math.max(6,P.d*0.035);if(rk<=0)continue;
+      const a=1-k*0.22;
+      // 去程：圓心在人
+      if(rk<P.d){x.strokeStyle=`rgba(255,209,102,${a})`;x.lineWidth=3;x.beginPath();x.arc(px,mouthY,rk*sc,-0.55,0.55);x.stroke();}
+      // 回程：圓心在山壁後方對稱點
+      if(rk>P.d&&rk<2*P.d+P.d*0.2){const cxi=px+2*P.d*sc;x.strokeStyle=`rgba(67,214,255,${a})`;x.lineWidth=3;x.beginPath();x.arc(cxi,mouthY,rk*sc,Math.PI-0.55,Math.PI+0.55);x.stroke();}
+    }
+    x.restore();
+    if(r<P.d)txt(x,'喊叫聲 →',px+Math.min(r,P.d)*sc,mouthY-50,{c:'#ffd166'});
+    else if(r<2*P.d)txt(x,'← 回聲',px+(2*P.d-r)*sc,mouthY-50,{c:'#43d6ff'});
+  }
+  if(heardA){txt(x,'聽到回聲！',px+10,hy-48,{c:'#43d6ff',a:'left',f:'700 14px "Noto Sans TC",sans-serif'});}
+}
+function drawAH(){
+  const {x,w,h}=fit($('cvH'));x.clearRect(0,0,w,h);
+  // 時間軸：喊叫、回聲
+  const v=airV(P.T),T2=2*P.d/v;const L=34,R=w-16;const tMax=Math.max(1,Math.ceil(T2*1.25));
+  const X=t=>L+(R-L)*t/tMax;
+  const y1=46;
+  x.strokeStyle='#3a4760';x.lineWidth=1;x.beginPath();x.moveTo(L,y1);x.lineTo(R,y1);x.stroke();
+  for(let t=0;t<=tMax;t+=tMax>6?2:tMax>3?1:0.5){x.beginPath();x.moveTo(X(t),y1-4);x.lineTo(X(t),y1+4);x.stroke();txt(x,fmt(t,1),X(t),y1+14,{c:'#8492aa',f:'11px "JetBrains Mono",monospace'});}
+  txt(x,'時間 (s)',R,y1+28,{a:'right',c:'#8492aa',f:'11px "Noto Sans TC",sans-serif'});
+  x.fillStyle='#ffd166';x.beginPath();x.arc(X(0),y1,6,0,7);x.fill();txt(x,'喊叫',X(0),y1-16,{c:'#ffd166'});
+  x.fillStyle='#43d6ff';x.beginPath();x.arc(X(T2),y1,6,0,7);x.fill();txt(x,'回聲 '+fmt(T2,2)+' s',X(T2),y1-16,{c:'#43d6ff'});
+  if(T2<0.1){x.fillStyle='rgba(255,122,122,.18)';x.fillRect(X(0),y1-8,X(0.1)-X(0),16);}
+  if(shoutT>=0){const ct=Math.min(shoutT,tMax);x.strokeStyle='#fff';x.beginPath();x.moveTo(X(ct),y1-10);x.lineTo(X(ct),y1+10);x.stroke();}
+  // 距離–時間圖 t = 2d/v
+  const top=84,bot=h-22;const dMax=1000,tM=2*dMax/airV(0)*1.02;
+  const XX=d=>L+(R-L)*d/dMax, YY=t=>bot-(bot-top)*t/tM;
+  x.strokeStyle='#3a4760';x.beginPath();x.moveTo(L,top);x.lineTo(L,bot);x.lineTo(R,bot);x.stroke();
+  txt(x,'d (m)',R,bot+12,{a:'right',c:'#8492aa',f:'11px "Noto Sans TC",sans-serif'});
+  txt(x,'t (s)',L+4,top-6,{a:'left',c:'#8492aa',f:'11px "Noto Sans TC",sans-serif'});
+  for(let d=0;d<=1000;d+=250)txt(x,d,XX(d),bot+12,{c:'#5b6880',f:'10px "JetBrains Mono",monospace'});
+  for(let t=0;t<=6;t+=2)txt(x,t,L-10,YY(t),{c:'#5b6880',f:'10px "JetBrains Mono",monospace'});
+  x.strokeStyle='#43d6ff';x.lineWidth=2;x.beginPath();x.moveTo(XX(0),YY(0));x.lineTo(XX(dMax),YY(2*dMax/v));x.stroke();
+  x.fillStyle='#ffd166';x.beginPath();x.arc(XX(P.d),YY(T2),5,0,7);x.fill();
+  txt(x,'t = 2d ÷ v',XX(dMax)-4,YY(2*dMax/v)+14,{a:'right',c:'#43d6ff'});
+}
+
+/* ===== 畫面：模式 ② ===== */
+let geoB=null;
+function drawB(){
+  const {x,w,h}=fit($('cv'));
+  const sea=58, bot=h-14, L=14, R=w-14;
+  const Dmax=4600;
+  const X=fr=>L+(R-L)*fr, Y=D=>sea+(bot-sea)*D/Dmax;
+  geoB={X,Y,L,R,sea};
+  // 天空、海
+  x.fillStyle='#0b1730';x.fillRect(0,0,w,sea);
+  const g=x.createLinearGradient(0,sea,0,bot);g.addColorStop(0,'#0e3a5c');g.addColorStop(1,'#04101e');x.fillStyle=g;x.fillRect(0,sea,w,h-sea);
+  // 深度刻度
+  for(let D=1000;D<Dmax;D+=1000){x.strokeStyle='rgba(255,255,255,.06)';x.beginPath();x.moveTo(L,Y(D));x.lineTo(R,Y(D));x.stroke();txt(x,comma(D)+' m',R-2,Y(D)-7,{a:'right',c:'rgba(200,215,235,.45)',f:'10px "JetBrains Mono",monospace'});}
+  // 海底
+  if(!P.hide||ex2Answered&&isEx2()){
+    x.fillStyle='#6b4a32';x.beginPath();x.moveTo(L,h);
+    for(let i=0;i<=200;i++){const fr=i/200;x.lineTo(X(fr),Y(depthAt(fr)));}
+    x.lineTo(R,h);x.closePath();x.fill();
+    x.strokeStyle='#c9946a';x.lineWidth=2;x.beginPath();for(let i=0;i<=200;i++){const fr=i/200;const yy=Y(depthAt(fr));i?x.lineTo(X(fr),yy):x.moveTo(X(fr),yy);}x.stroke();
+    const wk=PROF[P.prof].wreck;if(wk!=null){txt(x,'沉船',X(wk),Y(depthAt(wk))-12,{c:'#ffd166'});}
+  }else{
+    txt(x,'海底已隱藏：只能靠回聲時間推算',(L+R)/2,bot-14,{c:'rgba(255,209,102,.7)'});
+  }
+  // 測量點與紀錄
+  for(let i=0;i<nPts();i++){const fr=stFr(i);x.fillStyle='rgba(255,255,255,.35)';x.fillRect(X(fr)-1,sea-4,2,8);if(isEx2())txt(x,String(i+1),X(fr),sea+12,{c:'#cfd6e4',f:'11px "JetBrains Mono",monospace'});}
+  recs.forEach(r=>{x.fillStyle='#ffd166';x.beginPath();x.arc(X(r.fr),Y(r.D),4.5,0,7);x.fill();});
+  if(recs.length>1){const s=[...recs].sort((a,b)=>a.fr-b.fr);x.strokeStyle='rgba(255,209,102,.6)';x.setLineDash([5,4]);x.lineWidth=1.5;x.beginPath();s.forEach((r,i)=>i?x.lineTo(X(r.fr),Y(r.D)):x.moveTo(X(r.fr),Y(r.D)));x.stroke();x.setLineDash([]);}
+  // 聲波
+  if(ping){
+    const v=P.v;const tt=ping.tt;   // 模擬秒
+    const r=v*tt;                   // 傳播距離 m
+    const cx=X(ping.fr);
+    const scY=(bot-sea)/Dmax;
+    x.save();x.beginPath();x.rect(0,sea,w,h-sea);x.clip();
+    for(let k=0;k<5;k++){
+      const rk=r-k*90;if(rk<=0)continue;const a=1-k*0.18;
+      if(rk<ping.D){x.strokeStyle=`rgba(255,209,102,${a})`;x.lineWidth=2.5;x.beginPath();x.ellipse(cx,sea,Math.max(4,rk*scY*0.6),rk*scY,0,0.25*Math.PI,0.75*Math.PI);x.stroke();}
+      else if(rk<2*ping.D+200){const back=2*ping.D-rk;x.strokeStyle=`rgba(67,214,255,${a})`;x.lineWidth=2.5;x.beginPath();x.ellipse(cx,Y(ping.D)-(rk-ping.D)*scY*0+0,Math.max(4,(rk-ping.D)*scY*0.6),(rk-ping.D)*scY,0,1.2*Math.PI,1.8*Math.PI);x.stroke();if(back<0){}}
+    }
+    x.restore();
+    txt(x,'t = '+fmt(Math.min(tt,2*ping.D/v),2)+' s',cx+10,sea+26,{a:'left',c:'#fff',f:'600 12px "JetBrains Mono",monospace'});
+  }
+  // 船
+  const sx=X(shipFr);
+  x.fillStyle='#e8edf6';x.beginPath();x.moveTo(sx-26,sea-10);x.lineTo(sx+26,sea-10);x.lineTo(sx+18,sea+2);x.lineTo(sx-18,sea+2);x.closePath();x.fill();
+  x.fillStyle='#cfd6e4';x.fillRect(sx-10,sea-22,18,12);x.fillStyle='#ff7a7a';x.fillRect(sx+2,sea-30,4,8);
+  x.fillStyle='#43d6ff';x.beginPath();x.arc(sx,sea+3,3,0,7);x.fill();
+  txt(x,'聲納',sx,sea-38,{c:'#8492aa',f:'11px "Noto Sans TC",sans-serif'});
+  // 海面
+  x.strokeStyle='#5fb7e6';x.lineWidth=1.5;x.beginPath();for(let xx=0;xx<=w;xx+=6){const yy=sea+1.5*Math.sin(xx*0.12+performance.now()/500);xx?x.lineTo(xx,yy):x.moveTo(xx,yy);}x.stroke();
+}
+function drawBH(){
+  const {x,w,h}=fit($('cvH'));x.clearRect(0,0,w,h);
+  const L=46,R=w-12,top=16,bot=h-28;const tMax=Math.ceil(2*4600/P.v);
+  const X=fr=>L+(R-L)*fr, Y=t=>top+(bot-top)*t/tMax;
+  x.strokeStyle='#3a4760';x.lineWidth=1;x.beginPath();x.moveTo(L,top);x.lineTo(L,bot);x.lineTo(R,bot);x.stroke();
+  for(let t=0;t<=tMax;t++){x.strokeStyle='rgba(255,255,255,.05)';x.beginPath();x.moveTo(L,Y(t));x.lineTo(R,Y(t));x.stroke();txt(x,t+' s',L-6,Y(t),{a:'right',c:'#5b6880',f:'10px "JetBrains Mono",monospace'});}
+  txt(x,'回聲時間（往下越久 = 越深）',L+4,bot+16,{a:'left',c:'#8492aa',f:'11px "Noto Sans TC",sans-serif'});
+  txt(x,'航線 →',R,bot+16,{a:'right',c:'#8492aa',f:'11px "Noto Sans TC",sans-serif'});
+  const s=[...recs].sort((a,b)=>a.fr-b.fr);
+  if(s.length>1){x.strokeStyle='#ffd166';x.lineWidth=2;x.beginPath();s.forEach((r,i)=>i?x.lineTo(X(r.fr),Y(r.t)):x.moveTo(X(r.fr),Y(r.t)));x.stroke();}
+  s.forEach(r=>{x.fillStyle='#ffd166';x.beginPath();x.arc(X(r.fr),Y(r.t),4,0,7);x.fill();});
+  if(!s.length)txt(x,'按「發射」或「自動測量」，回聲時間會畫在這裡',(L+R)/2,(top+bot)/2,{c:'#5b6880'});
+}
+
+/* ===== 畫面：模式 ③ ===== */
+const LG0=1,LG1=5.3;
+function drawC(){
+  const {x,w,h}=fit($('cv'));x.fillStyle='#04060b';x.fillRect(0,0,w,h);
+  const L=Math.min(70,w*0.16),R=w-16,top=26,bot=h-40;
+  const X=f=>L+(R-L)*(Math.log10(f)-LG0)/(LG1-LG0);
+  // 超聲波區、次聲波區
+  x.fillStyle='rgba(67,214,255,.08)';x.fillRect(X(20000),top-10,R-X(20000),bot-top+10);
+  txt(x,'超聲波（> 20,000 Hz）',(X(20000)+R)/2,top-4,{c:'#43d6ff',f:'11px "Noto Sans TC",sans-serif'});
+  x.fillStyle='rgba(255,143,208,.06)';x.fillRect(L,top-10,X(20)-L,bot-top+10);
+  for(let e=1;e<=5;e++){const xx=X(Math.pow(10,e));x.strokeStyle='rgba(255,255,255,.12)';x.setLineDash([3,4]);x.beginPath();x.moveTo(xx,top);x.lineTo(xx,bot);x.stroke();x.setLineDash([]);txt(x,'10'+['','¹','²','³','⁴','⁵'][e],xx,bot+14,{c:'#8492aa',f:'12px "JetBrains Mono",monospace'});}
+  txt(x,'Hz',R,bot+30,{a:'right',c:'#8492aa'});
+  const bh=Math.min(26,(bot-top)/ANI.length-8);
+  ANI.slice().reverse().forEach((a,k)=>{
+    const y=top+8+k*((bot-top-8)/ANI.length);
+    const on=P.f>=a.lo&&P.f<=a.hi;
+    x.fillStyle=on?a.c:'rgba(132,146,170,.35)';rr(x,X(a.lo),y,X(a.hi)-X(a.lo),bh,bh/2);x.fill();
+    txt(x,a.n,L-8,y+bh/2,{a:'right',c:on?'#fff':'#8492aa',f:'600 13px "Noto Sans TC",sans-serif'});
+    const lab=comma(a.lo)+'–'+comma(a.hi)+' Hz';
+    x.font='600 11px "JetBrains Mono",monospace';const tw=x.measureText(lab).width;
+    if(X(a.hi)-X(a.lo)>tw+12)txt(x,lab,X(a.hi)-8,y+bh/2,{a:'right',c:on?'#04060b':'#cfd6e4',f:'600 11px "JetBrains Mono",monospace'});
+  });
+  const fx=X(P.f);x.strokeStyle='#ffd166';x.lineWidth=2.5;x.beginPath();x.moveTo(fx,top-12);x.lineTo(fx,bot+2);x.stroke();
+  const lbl=comma(P.f)+' Hz';x.font='700 12px "JetBrains Mono",monospace';const tw=x.measureText(lbl).width+12;
+  const bx=clamp(fx-tw/2,2,w-tw-2);x.fillStyle='#ffd166';rr(x,bx,bot+18,tw,18,6);x.fill();txt(x,lbl,bx+tw/2,bot+27,{c:'#231a02',f:'700 12px "JetBrains Mono",monospace'});
+}
+
+/* ===== 讀數與說明 ===== */
+function stat(arr){$('stat').innerHTML=arr.map(([k,v,c])=>`<div>${k}<b class="${c||''}">${v}</b></div>`).join('');}
+function update(){
+  const m=P.mode;
+  ['A','B','C'].forEach(k=>{$('ctl'+k).hidden=m!==k;$('set'+k).hidden=m!==k;});
+  document.querySelectorAll('.modebar button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));
+  $('hBox').hidden=m==='C';$('tbBox').hidden=m!=='B';
+  if(m==='A'){
+    const v=airV(P.T),T2=2*P.d/v;
+    $('vD').textContent=fmt(P.d,0)+' m';$('vT').textContent=P.T+' ℃';$('vTa').textContent=fmt(P.ta,1)+' s';
+    $('cvT').textContent='對著山壁喊叫（圖 3-12）';$('cvN').textContent=P.slowA&&slowFactor()>1?'慢動作 ×'+fmt(slowFactor(),1):'實際速度';
+    stat([['聲速 v',fmt(v,1)+' m/s','c'],['來回路程 2d',fmt(2*P.d,0)+' m','w'],['聽到回聲的時間',fmt(T2,2)+' s','a'],['碼錶',shoutT<0?'—':fmt(Math.min(shoutT,T2),2)+' s',''],['由時間算距離 ½vt',fmt(v*T2/2,0)+' m','p'],['回聲分得清嗎？',T2>=0.1?'分得清':'和原聲混在一起',T2>=0.1?'':'r']]);
+    $('hLab').textContent='上：喊叫與回聲的時間　下：距離與回聲時間的關係';
+    $('fm').innerHTML='距離 = <b>½</b> × 聲速 × 時間　<span class="m">d = ½ × '+fmt(v,1)+' × '+fmt(T2,2)+' = '+fmt(P.d,0)+' m</span>';
+    $('tip').innerHTML='<p>先按<b>喊一聲</b>：黃色波前往山壁前進，碰到山壁後變成藍色的回聲往回走。把山壁拉遠，回聲時間變長；把氣溫調高，聲速變快、回聲提早回來。</p><p>也可以反過來：用碼錶量到的時間 t，按下按鈕由 d = ½ × v × t 算出距離。</p>';
+    $('explain').innerHTML='<p>聲音走到山壁再回到耳朵，共走了 <b>2d</b>，所以 t = 2d ÷ v，反過來 d = ½ × v × t。距離加倍，回聲時間也加倍（下圖是一條通過原點的直線）。</p><p>補充：耳朵要在原聲之後約 0.1 秒以上才分得出回聲，15 ℃ 時對應 d 約 17 m；在密閉的小房間裡，牆壁反射的回聲太快回來，就和說話聲疊在一起，聽起來嗡嗡的（課本 p.85）。</p>';
+  }else if(m==='B'){
+    $('vV').textContent=P.v+' m/s';$('vN').textContent=isEx2()?'5（例 2）':String(P.n);$('slN').disabled=isEx2();
+    $('vX').textContent=fmt(shipFr*ROUTE/1000,2)+' km';
+    $('ex2').hidden=!isEx2();
+    $('cvT').textContent='聲納探測海底深度（圖 3-17）';$('cvN').textContent='動畫加快 ×'+SPEED_B+'・深度與水平距離不同比例';
+    const D=depthAt(shipFr),t=2*D/P.v;const last=recs.length?recs[recs.length-1]:null;
+    stat([['海水聲速 v',P.v+' m/s','c'],['已測點數',recs.length+' / '+nPts(),'w'],['上一次回聲時間',last?fmt(last.t,2)+' s':'—','a'],['上一次算出深度',last?comma(last.D)+' m':'—','p'],['最深（已測）',recs.length?comma(Math.max(...recs.map(r=>r.D)))+' m':'—',''],['最淺（已測）',recs.length?comma(Math.min(...recs.map(r=>r.D)))+' m':'—','']]);
+    $('hLab').textContent='回聲時間沿航線的變化（形狀就是海底的形狀）';
+    $('tbB').innerHTML=[...recs].sort((a,b)=>a.fr-b.fr).map(r=>`<tr${last&&r===last?' class="on"':''}><td>${r.i+1}</td><td>${fmt(r.t,2)}</td><td>½ × ${P.v} × ${fmt(r.t,2)} = ${comma(r.D)}</td></tr>`).join('')||'<tr><td colspan="3" style="color:#5b6880;font-family:inherit">還沒有紀錄</td></tr>';
+    $('fm').innerHTML='海底深度 = <b>½</b> × 聲速 × 時間'+(last?'　<span class="m">= ½ × '+P.v+' × '+fmt(last.t,2)+' = '+comma(last.D)+' m</span>':'');
+    $('tip').innerHTML='<p>船上的聲納向正下方發出超聲波（黃），碰到海底反射回來（藍）被接收器收到。按<b>自動測量整條航線</b>，每個點的深度會畫成黃點，連起來就是海底地形。</p><p>試試<b>隱藏海底</b>：只看右邊的回聲時間圖，猜猜海底長什麼樣子，再打開來對答案。</p>';
+    $('explain').innerHTML='<p>回聲時間<b>越長，海越深</b>；把回聲時間沿著航線畫出來（往下畫），形狀就和海底一樣。</p><p>漁船也用聲納找魚群，潛水艇、海底沉船的位置也能這樣測出來；蝙蝠和海豚則是用自己的超聲波辨識周遭物體的方位與遠近。</p>';
+  }else{
+    $('vF').textContent=comma(P.f)+' Hz';
+    $('cvT').textContent='人與其他動物的聽覺頻率範圍（圖 3-14）';$('cvN').textContent='橫軸為對數刻度：每格是 10 倍';
+    const who=ANI.filter(a=>P.f>=a.lo&&P.f<=a.hi).map(a=>a.n);
+    const kind=P.f>20000?'超聲波':P.f<20?'低於人耳範圍':'人耳聽得到';
+    stat([['頻率',comma(P.f)+' Hz','a'],['對人來說',kind,P.f>20000?'c':P.f<20?'p':''],['聽得到的動物',who.length?who.join('、'):'都聽不到','w']]);
+    $('tbC').innerHTML=ANI.map(a=>{const on=P.f>=a.lo&&P.f<=a.hi;return `<tr${on?' class="on"':''}><td style="font-family:inherit">${a.n}</td><td>${comma(a.lo)}～${comma(a.hi)}</td><td style="font-family:inherit">${on?'聽得到':'聽不到'}</td></tr>`;}).join('');
+    $('fm').innerHTML='人耳聽得到 <b>20～20,000 Hz</b>，超過 <b>20,000 Hz</b> 的聲波稱為<b>超聲波（超音波）</b>';
+    $('tip').innerHTML='<p>拖曳頻率，看哪些動物聽得到。按<b>播放這個頻率</b>可以實際聽聽看（音量會先調小）；頻率越高聲音越尖。大部分喇叭播不出 20,000 Hz 以上的聲音，人也聽不到。</p>';
+    $('explain').innerHTML='<p>超聲波的應用：<b>超聲波清洗機</b>利用高頻率振動清洗物品表面（圖 3-15）；醫院的<b>超聲波掃描儀</b>把超聲波導入人體，在各種組織的交界處反射，依反射的強弱與距離畫出體內影像（圖 3-16）；船上的<b>聲納</b>測量海深與魚群。</p>';
+    $('bTone').textContent=P.tone?'停止播放':'播放這個頻率';$('bTone').setAttribute('aria-pressed',P.tone);
+  }
+}
+
+/* ===== 互動 ===== */
+document.querySelectorAll('.modebar button').forEach(b=>b.addEventListener('click',()=>{P.mode=b.dataset.m;if(P.mode!=='C')stopTone();update();drawAll();}));
+$('bShout').onclick=()=>{shoutT=0;heardA=false;update();};
+$('bSlowA').onclick=()=>{P.slowA=!P.slowA;$('bSlowA').setAttribute('aria-pressed',P.slowA);update();};
+$('slD').oninput=e=>{P.d=+e.target.value;shoutT=-1;heardA=false;update();drawAll();};
+$('slT').oninput=e=>{P.T=+e.target.value;shoutT=-1;heardA=false;update();drawAll();};
+$('slTa').oninput=e=>{P.ta=+e.target.value;update();};
+$('bUseT').onclick=()=>{const d=clamp(Math.round(airV(P.T)*P.ta/2/5)*5,10,1000);P.d=d;$('slD').value=d;shoutT=-1;heardA=false;update();drawAll();};
+
+const profBox=$('profs');
+Object.keys(PROF).forEach(k=>{const b=document.createElement('button');b.type='button';b.textContent=PROF[k].n;b.dataset.k=k;b.setAttribute('aria-pressed',k===P.prof);b.onclick=()=>{P.prof=k;recs=[];ping=null;auto=null;ex2Answered=false;$('fb2').textContent='';$('fb2').className='fb';profBox.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.k===k));if(k==='ex2'){P.hide=true;$('bHide').setAttribute('aria-pressed','true');}buildOpts();update();drawAll();};profBox.appendChild(b);});
+$('slV').oninput=e=>{P.v=+e.target.value;recs.forEach(r=>{r.D=Math.round(P.v*r.t/2);});update();drawAll();};
+$('slN').oninput=e=>{P.n=+e.target.value;recs=[];update();drawAll();};
+$('slX').oninput=e=>{if(auto||ping)return;shipFr=+e.target.value;update();drawAll();};
+function nearestStation(fr){let bi=0,bd=9;for(let i=0;i<nPts();i++){const d=Math.abs(stFr(i)-fr);if(d<bd){bd=d;bi=i;}}return bd<0.02?bi:-1;}
+function startPing(){if(ping)return;const D=depthAt(shipFr);ping={fr:shipFr,D,tt:0,st:nearestStation(shipFr)};}
+$('bPing').onclick=()=>{if(auto)return;startPing();};
+$('bAuto').onclick=()=>{if(auto){auto=null;$('bAuto').textContent='自動測量整條航線';return;}recs=[];ping=null;auto={i:0};shipTarget=stFr(0);$('bAuto').textContent='停止自動測量';update();};
+$('bClear').onclick=()=>{recs=[];update();drawAll();};
+$('bHide').onclick=()=>{P.hide=!P.hide;$('bHide').setAttribute('aria-pressed',P.hide);drawAll();};
+// 拖曳船
+(()=>{const cv=$('cv');let drag=false;
+  const pos=e=>{const r=cv.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top};};
+  cv.addEventListener('pointerdown',e=>{if(P.mode!=='B'||!geoB||auto||ping)return;const p=pos(e);if(p.y<geoB.sea+20){drag=true;cv.setPointerCapture(e.pointerId);}});
+  cv.addEventListener('pointermove',e=>{if(!drag)return;const p=pos(e);shipFr=clamp((p.x-geoB.L)/(geoB.R-geoB.L),0,1);$('slX').value=shipFr;update();});
+  cv.addEventListener('pointerup',()=>{drag=false;});cv.addEventListener('pointercancel',()=>{drag=false;});
+})();
+
+// 例 2 選項（自己畫的四種海底形狀）
+const OPT=[{k:'A',ok:false},{k:'B',ok:false},{k:'C',ok:false},{k:'D',ok:true}];
+// 在選項的 5 個測量點（fr = 0.1,0.3,0.5,0.7,0.9 → 畫面 0~1）檢查：D 在 1、3、5 點淺，2、4 點深
+function buildOpts(){
+  const box=$('opts');box.innerHTML='';
+  OPT.forEach(o=>{const b=document.createElement('button');b.type='button';const c=document.createElement('canvas');b.appendChild(c);const s=document.createElement('span');s.textContent='('+o.k+')';b.appendChild(s);box.appendChild(b);
+    b.onclick=()=>{if(ex2Answered)return;box.querySelectorAll('button').forEach((bb,j)=>{if(OPT[j].ok)bb.classList.add('ok');});if(!o.ok)b.classList.add('bad');ex2Answered=true;
+      $('fb2').className='fb '+(o.ok?'ok':'bad');$('fb2').innerHTML=(o.ok?'答對了！':'再想想：')+'回聲時間 1 s 的點（第 1、3、5 點）深度 = ½ × '+P.v+' × 1 = '+comma(P.v/2)+' m，比較淺；5 s 的點（第 2、4 點）深度 = ½ × '+P.v+' × 5 = '+comma(P.v*2.5)+' m，比較深。所以海底在 1、3、5 點高起、2、4 點凹下，是 ('+OPT.find(q=>q.ok).k+')。海底已顯示。';drawAll();};
+  });
+  requestAnimationFrame(drawOpts);
+}
+function drawOpts(){
+  const cs=$('opts').querySelectorAll('canvas');
+  cs.forEach((c,j)=>{const {x,w,h}=fit(c);x.fillStyle='#0e3a5c';x.fillRect(0,0,w,h);x.fillStyle='#c9946a';x.beginPath();x.moveTo(0,h);for(let i=0;i<=60;i++){const fr=i/60;x.lineTo(fr*w,4+(h-8)*OPT[j].f(fr));}x.lineTo(w,h);x.closePath();x.fill();
+    for(let i=0;i<5;i++){x.fillStyle='rgba(255,255,255,.6)';x.fillRect((0.1+0.2*i)*w-0.5,0,1,4);}});
+}
+// 讓選項 D 與例 2 的海底（點 1、3、5 淺）一致：OPT 的形狀在 fr=0.1,0.5,0.9 為高（值小），0.3,0.7 為深
+OPT[3].f=fr=>0.12+0.8*(0.5-0.5*Math.cos((fr-0.1)*Math.PI*5));
+OPT[2].f=fr=>0.12+0.8*(0.5+0.5*Math.cos((fr-0.1)*Math.PI*5));
+OPT[0].f=fr=>0.15+0.75*(0.5-0.5*Math.cos((fr-0.1)*Math.PI*2.5));
+OPT[1].f=fr=>0.2+0.6*fr;
+
+// 播放聲音
+function stopTone(){if(osc){try{osc.stop();}catch(e){}osc.disconnect();osc=null;}P.tone=false;}
+function setTone(){if(!osc)return;const ny=actx.sampleRate/2;osc.frequency.setValueAtTime(Math.min(P.f,ny-10),actx.currentTime);gain.gain.setTargetAtTime(P.f>=ny-10?0:0.06,actx.currentTime,0.02);}
+$('bTone').onclick=()=>{if(P.tone){stopTone();update();return;}
+  try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume&&actx.resume();osc=actx.createOscillator();gain=gain||actx.createGain();gain.connect(actx.destination);gain.gain.value=0.0;osc.type='sine';osc.connect(gain);osc.start();P.tone=true;setTone();}catch(e){P.tone=false;}update();};
+$('slF').oninput=e=>{P.f=Math.round(Math.pow(10,+e.target.value));setTone();update();drawAll();};
+[[20,'20 Hz'],[440,'440 Hz'],[20000,'20,000 Hz'],[40000,'40,000 Hz'],[80000,'80,000 Hz']].forEach(([f,n])=>{const b=document.createElement('button');b.type='button';b.textContent=n;b.onclick=()=>{P.f=f;$('slF').value=Math.log10(f);setTone();update();drawAll();};$('fPre').appendChild(b);});
+
+/* ===== 算算看 ===== */
+let EX=null;
+function newEx(){
+  const k=Math.floor(Math.random()*4);
+  if(k===0){const t=[0.5,1,1.5,2,2.4,3,4][Math.floor(Math.random()*7)];EX={q:`小明對著遠處的山壁大喊一聲，經過 ${t} 秒後聽到回聲。若當時聲速為 340 m/s，小明和山壁相距多少公尺？`,a:340*t/2,u:'m',s:`聲音來回走了 340 × ${t} = ${fmt(340*t,1)} m，距離 = ½ × 340 × ${t} = <b>${fmt(340*t/2,1)} m</b>。`};}
+  else if(k===1){const t=[0.8,1.2,2,2.6,3.4,4,5.2][Math.floor(Math.random()*7)];EX={q:`船上的聲納向海底發射超聲波，經過 ${t} 秒收到回聲。若超聲波在海水中的速率為 1500 m/s，海底深度約為多少公尺？`,a:1500*t/2,u:'m',s:`海底深度 = ½ × 聲速 × 時間 = ½ × 1500 × ${t} = <b>${fmt(1500*t/2,1)} m</b>。`};}
+  else if(k===2){const D=[300,750,1200,1800,2250,3000,3600][Math.floor(Math.random()*7)];EX={q:`某處海深 ${D} m，聲納發射的超聲波在海水中的速率為 1500 m/s，要經過多少秒才能收到回聲？`,a:2*D/1500,u:'s',s:`來回路程 = 2 × ${D} = ${2*D} m，時間 = ${2*D} ÷ 1500 = <b>${fmt(2*D/1500,2)} s</b>。`};}
+  else{const d=[85,170,255,340,510,680][Math.floor(Math.random()*6)];EX={q:`小華站在距離山壁 ${d} m 處拍手，聲速為 340 m/s，經過多少秒會聽到回聲？`,a:2*d/340,u:'s',s:`t = 2d ÷ v = 2 × ${d} ÷ 340 = <b>${fmt(2*d/340,2)} s</b>。`};}
+  $('exQ').textContent=EX.q;$('exU').textContent=EX.u;$('in1').value='';$('r1').textContent='';$('r1').className='r';$('sol').className='sol';$('sol').innerHTML=EX.s;
+}
+$('bChk').onclick=()=>{const v=parseFloat($('in1').value);if(isNaN(v)){$('r1').textContent='請輸入數字';$('r1').className='r bad';return;}const ok=Math.abs(v-EX.a)<=Math.max(0.011,Math.abs(EX.a)*0.01);$('r1').textContent=ok?'答對了！':'再算算看';$('r1').className='r '+(ok?'ok':'bad');};
+$('bSol').onclick=()=>$('sol').classList.toggle('show');
+$('bNew').onclick=newEx;
+
+/* ===== 想一想 ===== */
+const QZ=[
+  {q:'用回聲算距離時，為什麼要乘以 ½？',o:['聲音在空氣中會變慢一半','聲音從發出到回來，走了來回兩倍的距離','回聲的音量只剩一半'],a:1,e:'聲音去程與回程各走一次距離 d，總路程是 2d，所以 d = ½ × v × t。'},
+  {q:'聲納在甲、乙兩處測得的回聲時間分別為 2 秒和 4 秒，哪裡的海比較深？',o:['甲','乙','一樣深'],a:1,e:'回聲時間越長，表示聲波來回走得越遠，海越深；乙處深度是甲處的 2 倍。'},
+  {q:'太空人在月球上對著山壁大喊，聽得到回聲嗎？',o:['聽得到，而且更快','聽不到，因為月球上幾乎沒有空氣傳播聲音','聽得到，但比較小聲'],a:1,e:'聲音需要介質才能傳播，月球表面幾乎是真空，所以喊叫聲傳不出去，也就沒有回聲。'},
+  {q:'人耳聽不到超聲波，是因為超聲波的什麼太大？',o:['振幅','頻率','波速'],a:1,e:'人耳約可聽到 20～20,000 Hz，超過 20,000 Hz 的聲波稱為超聲波。'},
+  {q:'頻率 80,000 Hz 的聲音，下列哪些動物聽得到？（依圖 3-14）',o:['人和狗','貓和狗','海豚和蝙蝠'],a:2,e:'海豚 2,000～100,000 Hz、蝙蝠 1,000～120,000 Hz 都包含 80,000 Hz；貓最高約 65,000 Hz。'},
+  {q:'在空曠的大教室或密閉的空房間裡說話，聽起來嗡嗡的、不清楚，主要原因是？',o:['牆壁反射的聲音和原來的聲音混在一起','空氣太乾燥','聲速變慢了'],a:0,e:'聲波在牆壁之間多次反射，回聲很快回來而與原聲重疊；音樂廳會用特殊的牆面與天花板設計來控制反射（圖 3-13）。'}
+];
+function buildQuiz(){$('quiz').innerHTML=QZ.map((q,i)=>`<div class="q"><p>${i+1}. ${q.q}</p><div class="seg">${q.o.map((o,j)=>`<button type="button" data-q="${i}" data-j="${j}">${o}</button>`).join('')}</div><div class="fb" id="qf${i}"></div></div>`).join('');
+  $('quiz').querySelectorAll('button').forEach(b=>b.onclick=()=>{const i=+b.dataset.q,j=+b.dataset.j,q=QZ[i];b.parentNode.querySelectorAll('button').forEach(x=>x.classList.remove('ok','bad'));b.classList.add(j===q.a?'ok':'bad');const f=$('qf'+i);f.className='fb '+(j===q.a?'ok':'bad');f.textContent=(j===q.a?'對！':'不對喔。')+q.e;});}
+
+/* ===== 主迴圈 ===== */
+function drawAll(){if(P.mode==='A'){drawA();drawAH();}else if(P.mode==='B'){drawB();drawBH();}else drawC();}
+let last=performance.now();
+function loop(now){
+  const dt=Math.min(0.05,(now-last)/1000);last=now;
+  if(P.mode==='A'&&shoutT>=0){
+    const T2=2*P.d/airV(P.T);const before=shoutT;shoutT+=dt/slowFactor();
+    if(before<T2&&shoutT>=T2){heardA=true;update();}
+    if(shoutT>T2*1.15+0.4){shoutT=T2*1.15+0.4;}
+    $('stat').children[3]&&($('stat').children[3].querySelector('b').textContent=fmt(Math.min(shoutT,T2),2)+' s');
+  }
+  if(P.mode==='B'){
+    if(shipTarget!=null){const d=shipTarget-shipFr;const st=Math.sign(d)*Math.min(Math.abs(d),dt*0.5);shipFr+=st;if(Math.abs(shipTarget-shipFr)<1e-4){shipFr=shipTarget;shipTarget=null;if(auto)startPing();}$('slX').value=shipFr;}
+    if(ping){ping.tt+=dt*SPEED_B;const T2=2*ping.D/P.v;
+      if(ping.tt>=T2&&!ping.done){ping.done=true;const t=Math.round(T2*100)/100;const i=ping.st>=0?ping.st:recs.length;recs=recs.filter(r=>Math.abs(r.fr-ping.fr)>1e-6);recs.push({i,fr:ping.fr,t,D:Math.round(P.v*t/2)});update();}
+      if(ping.tt>=T2+0.5){ping=null;if(auto){auto.i++;if(auto.i<nPts())shipTarget=stFr(auto.i);else{auto=null;$('bAuto').textContent='自動測量整條航線';}}}}
+  }
+  drawAll();requestAnimationFrame(loop);
+}
+addEventListener('resize',()=>{drawAll();if(isEx2())drawOpts();});
+buildOpts();buildQuiz();newEx();update();requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
