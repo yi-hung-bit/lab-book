@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>音調、響度與音色</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070a12;--bg2:#0c111d;--panel:#111726;--panel2:#161d2e;--line:#222c42;--txt:#e8edf6;--muted:#8492aa;--dim:#5b6880;--acc:#ffd166;--phos:#7dffc4;--cyan:#43d6ff;--red:#ff7a7a;--pink:#ff8fd0}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html,body{background:var(--bg);color:var(--txt);font-family:"Noto Sans TC",system-ui,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
+body{padding:clamp(12px,2.2vw,28px);background:radial-gradient(900px 500px at 80% -10%,rgba(67,214,255,.07),transparent 60%),var(--bg)}
+.wrap{max-width:1180px;margin:0 auto}
+.eyebrow{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.3em;color:var(--acc);text-transform:uppercase;margin-bottom:6px}
+h1{font-size:clamp(23px,3.3vw,36px);line-height:1.2}
+.lede{color:var(--muted);max-width:78ch;margin-top:6px;font-size:15px}
+.lede b{color:var(--acc);font-weight:500}
+.modebar{display:flex;flex-wrap:wrap;margin-top:16px;border:1px solid var(--line);border-radius:12px;overflow:hidden;width:max-content;max-width:100%}
+.modebar button{border:0;border-radius:0;padding:9px 16px;background:var(--panel2);font-size:14px}
+.modebar button[aria-pressed="true"]{background:var(--acc);color:#231a02;font-weight:700}
+.card{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:16px;overflow:hidden;min-width:0;margin-top:14px}
+.pad{padding:14px 16px}
+.head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;padding:12px 16px 4px}
+.head .t{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.16em;color:var(--dim);text-transform:uppercase}
+.head .n{font-size:12.5px;color:var(--muted)}
+.box{margin:6px 14px 12px;border-radius:10px;overflow:hidden;border:1px solid #1b2336;background:#04060b}
+canvas{display:block;width:100%;touch-action:pan-y}
+#cv{height:290px}
+#cvS{height:270px}
+@media(max-width:560px){#cv{height:250px}#cvS{height:230px}}
+#cvH{height:170px}
+.sl .wide{min-width:74px}
+.pairs{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px}
+@media(max-width:560px){.pairs{grid-template-columns:1fr}.modebar{display:grid;grid-template-columns:1fr 1fr;width:100%}}
+select{font-family:inherit;font-size:13px;background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:6px 8px;max-width:100%}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.lab{font-size:13px;color:var(--muted);margin:10px 0 6px}
+.lab:first-child{margin-top:0}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+button{font-family:inherit;font-size:13px;font-weight:500;border:1px solid var(--line);background:var(--panel2);color:var(--txt);padding:7px 12px;border-radius:9px;cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:disabled{opacity:.4;cursor:default}
+button.primary{background:var(--acc);border-color:var(--acc);color:#231a02;font-weight:700}
+.seg button[aria-pressed="true"]{border-color:var(--acc);color:var(--acc)}
+.sl{display:flex;align-items:center;gap:10px;margin-top:2px}
+.sl span{font-size:13.5px;min-width:52px}
+.sl input[type=range]{flex:1;accent-color:var(--acc);min-width:0}
+.sl b{font-family:"JetBrains Mono",monospace;font-size:13px;color:var(--muted);min-width:84px;text-align:right}
+.stat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 14px;margin-top:6px}
+@media(max-width:420px){.stat{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stat div{font-size:12.5px;color:var(--muted)}
+.stat b{display:block;font-family:"JetBrains Mono",monospace;font-size:16px;color:var(--phos);font-weight:700}
+.stat b.w{color:#fff}.stat b.c{color:var(--cyan)}.stat b.a{color:var(--acc)}.stat b.p{color:var(--pink)}.stat b.r{color:var(--red)}
+.note{margin-top:12px;padding:12px 14px;background:#0a0f1a;border:1px solid var(--line);border-radius:11px;font-size:13.5px;color:var(--muted)}
+.note b{color:var(--acc);font-weight:500}
+.note p+p{margin-top:6px}
+.formula{margin-top:10px;padding:10px 12px;border:1px solid #3a3220;background:#15120a;border-radius:10px;font-size:14.5px;text-align:center}
+.formula b{color:var(--acc)}
+.formula .m{font-family:"JetBrains Mono",monospace;color:var(--phos)}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
+th,td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:center}
+th{color:var(--muted);font-weight:500;font-size:12.5px}
+td{font-family:"JetBrains Mono",monospace}
+tr.on td{color:#231a02;background:var(--acc);font-weight:700}
+.tbl{max-width:100%;overflow-x:auto}
+.q{border-top:1px dashed var(--line);padding:10px 0}
+.q:first-child{border-top:0;padding-top:0}
+.q p{font-size:14px;margin-bottom:6px}
+.fb{margin-top:6px;font-size:13.5px;min-height:1.6em;color:var(--muted)}
+.fb.ok{color:#bff5dc}.fb.bad{color:#ffc9c9}
+.q button.ok{border-color:#1f6f55;background:#071a14}
+.q button.bad{border-color:#7a2a2a;background:#1a0808}
+.ex{font-size:14.5px}
+.ex .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+.ex input{width:110px;font-family:"JetBrains Mono",monospace;font-size:14px;background:#04060b;border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:5px 8px}
+.ex .u{color:var(--muted);font-size:13px}
+.ex .r{font-size:13px;min-width:0}
+.ex .r.ok{color:#bff5dc}.ex .r.bad{color:#ffc9c9}
+.sol{margin-top:10px;font-size:13.5px;color:var(--muted);display:none}
+.sol.show{display:block}
+.sol b{color:var(--acc);font-weight:500}
+footer{margin-top:18px;color:var(--dim);font-size:12.5px;line-height:1.7;max-width:84ch}
+footer b{color:var(--muted);font-weight:500}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">2上 3-4 · 多變的聲音</div>
+  <h1>音調、響度與音色</h1>
+  <p class="lede">聲音的高低叫<b>音調</b>，由發音體振動的<b>頻率</b>決定；聲音的大小叫<b>響度</b>，聲波的<b>振幅</b>愈大、響度愈大；不同發音體有自己獨特的<b>音色</b>，由聲波的<b>波形</b>決定。用示波器把聲音畫出來，一次只改一個條件，看看波形哪裡變了。</p>
+
+  <div class="modebar" role="group" aria-label="選擇模式">
+    <button type="button" data-m="A">① 音調與頻率</button>
+    <button type="button" data-m="B">② 響度與分貝</button>
+    <button type="button" data-m="C">③ 音色與波形</button>
+    <button type="button" data-m="D">④ 看波形猜聲音</button>
+  </div>
+
+  <section class="card" id="cardV">
+    <div class="head"><span class="t" id="cvT"></span><span class="n" id="cvN"></span></div>
+    <div class="box"><canvas id="cv" aria-label="發音體的動畫"></canvas></div>
+    <div class="pad" style="padding-top:0" id="devPad"><div class="seg" id="devs"></div></div>
+  </section>
+
+  <section class="card">
+    <div class="head"><span class="t">示波器</span><span class="n" id="scN"></span></div>
+    <div class="box"><canvas id="cvS" aria-label="示波器上甲、乙兩個聲音的波形"></canvas></div>
+    <div class="pad" style="padding-top:0">
+      <div class="seg">
+        <button type="button" class="primary" id="bPlayA">▶ 聽甲</button>
+        <button type="button" id="bPlayB">▶ 聽乙</button>
+        <button type="button" id="bSave">把甲記到乙，再改條件比較</button>
+        <button type="button" id="bRun">暫停動畫</button>
+      </div>
+      <div class="formula" id="cmp" style="text-align:left"></div>
+      <div class="stat" id="stat" style="margin-top:12px"></div>
+    </div>
+  </section>
+
+  <div class="grid">
+    <section class="card"><div class="pad">
+      <div id="setA"></div>
+      <div id="setB" hidden>
+        <div class="lab">甲的聲音（課本圖 3-23，也可以拖曳）</div>
+        <div class="seg" id="srcA"></div>
+        <div class="sl" style="margin-top:8px"><span>甲</span><input type="range" id="slA" min="0" max="140" step="1" aria-label="甲的分貝"><b id="vA"></b></div>
+        <div class="lab">乙的聲音</div>
+        <div class="seg" id="srcB"></div>
+        <div class="sl" style="margin-top:8px"><span>乙</span><input type="range" id="slB" min="0" max="140" step="1" aria-label="乙的分貝"><b id="vB"></b></div>
+      </div>
+      <div id="setC" hidden>
+        <div class="lab">甲的樂器</div><div class="seg" id="insA"></div>
+        <div class="lab">乙的樂器</div><div class="seg" id="insB"></div>
+        <div class="lab">共同的頻率（甲、乙一樣）</div>
+        <div class="sl"><span>頻率</span><input type="range" id="slF" min="260" max="880" step="10" value="440" aria-label="共同頻率"><b id="vF"></b></div>
+        <div id="mixBox"><div class="lab">自己混：各種頻率的聲音各加多少</div><div id="mix"></div></div>
+      </div>
+      <div id="setD" hidden>
+        <div class="lab">比較示波器上的甲和乙（兩者的格子大小相同）</div>
+        <div id="gq"></div>
+        <div class="q ex"><p>4. 橫軸每格 1 毫秒（0.001 秒）。先讀出甲的週期，再算出甲的頻率是多少？</p>
+          <div class="row"><span>頻率 =</span><input id="in1" inputmode="decimal" aria-label="甲的頻率"><span class="u">Hz</span><span class="r" id="r1"></span></div>
+          <div class="sol" id="sol"></div></div>
+        <div class="seg"><button type="button" class="primary" id="bChk">對頻率答案</button><button type="button" id="bSol">看解答</button><button type="button" id="bNew">換一題</button></div>
+      </div>
+      <div class="note" id="tip"></div>
+    </div></section>
+    <section class="card"><div class="pad">
+      <div class="lab" id="hLab"></div>
+      <div class="box" style="margin:0 0 8px"><canvas id="cvH" aria-label="輔助圖"></canvas></div>
+      <div class="formula" id="fm"></div>
+      <div class="note" id="explain"></div>
+    </div></section>
+  </div>
+
+  <section class="card"><div class="pad">
+    <div class="lab">想一想（點選答案）</div>
+    <div id="quiz"></div>
+  </div></section>
+
+  <footer>
+    <b>模型說明：</b>動畫把振動放慢並放大，示波器畫的是剛發聲時的波形。鋼尺以厚 1 mm、長 30 cm、一端固定計算；弦以三種粗細的鋼弦計算，「拉緊程度」1.0 倍約等於吉他平常調好音的拉力；直笛的空氣柱長是「有效長度」，指法為示意；試管長 15 cm，吹氣時振動的是水面上方的空氣柱（聲速取 346 m/s），敲擊時振動的是試管和水，敲擊的頻率為示意值。模式 ② 的分貝數取自課本圖 3-23 的位置，實際大小會隨距離改變；播放時只呈現兩個聲音的「相對」大小，不會放出真正的分貝數。模式 ③ 的波形由課本圖 3-22 描出，再拆成不同頻率的聲音；真實樂器的波形會隨音高與演奏方式改變。這裡的響度只以振幅比較，人耳的感覺還會受頻率影響。<br>
+    <b>來源：</b>國中自然 2 上 第 3 章 3-4 多變的聲音（p.89–95 WARM UP、實驗 3-1、圖 3-18～3-23）。
+  </footer>
+</div>
+<script>
+(()=>{
+"use strict";
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const fmt=(v,d=2)=>{const s=v.toFixed(d);return s.indexOf('.')>=0?s.replace(/0+$/,'').replace(/\.$/,''):s;};
+const F='"Noto Sans TC",sans-serif', M='"JetBrains Mono",monospace';
+function fit(c){const d=Math.min(2,devicePixelRatio||1);const w=c.clientWidth,h=c.clientHeight;if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d);}const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);return {x,w,h};}
+function txt(x,s,X,Y,o={}){x.font=o.f||'12px '+F;x.fillStyle=o.c||'#c9d1dc';x.textAlign=o.a||'center';x.textBaseline='middle';x.fillText(s,X,Y);}
+function line(x,a,b,c,d,col,w=1){x.strokeStyle=col;x.lineWidth=w;x.beginPath();x.moveTo(a,b);x.lineTo(c,d);x.stroke();}
+function rr(x,a,b,w,h,r){x.beginPath();if(x.roundRect)x.roundRect(a,b,w,h,r);else x.rect(a,b,w,h);}
+function dim(x,a,b,y,s,col){line(x,a,y,b,y,col,1.5);line(x,a,y-5,a,y+5,col,1.5);line(x,b,y-5,b,y+5,col,1.5);txt(x,s,(a+b)/2,y-11,{c:col,f:'600 12px '+F});}
+
+// ---- 波形：[[cos, sin] 第 1、2、3… 倍頻率]，由課本圖 3-22 描出後拆解，最大值約為 1 ----
+const WAVE={
+  '直笛':[[-.468,-.338],[.249,.428],[-.004,.111],[-.067,-.11],[-.037,.042],[.041,-.001],[.01,.002],[-.016,-.003]],
+  '小提琴':[[-.06,-.377],[.003,-.016],[.014,.08],[-.175,.243],[-.186,-.116],[.039,.049],[.059,.064],[.059,-.039],[.021,.039],[-.007,-.003],[.01,-.022],[.001,-.016]],
+  '長笛':[[-.147,-.518],[.128,.403],[-.029,.078],[.094,-.066],[-.022,.071],[-.049,-.018],[.025,.008],[-.015,-.009],[.015,-.021],[-.011,.008]],
+  '單簧管':[[-.17,-.798],[.16,.037],[.121,-.132],[.007,.034],[.036,-.004],[.031,.007],[.018,.04],[.026,.055],[-.022,-.008],[-.011,-.018],[-.012,.014],[-.015,.001]],
+  '音叉':[[0,1]],
+  '撥弦':[[0,.62],[0,.36],[0,.2],[0,.1],[0,.05]],
+  '自己混':[[0,1]]
+};
+const INS=['直笛','小提琴','長笛','單簧管','音叉','自己混'];
+const COL={'直笛':'#ffd166','小提琴':'#ff8fd0','長笛':'#43d6ff','單簧管':'#ffb36b','音叉':'#7dffc4','自己混':'#c9b6ff'};
+const CA='#ffd166', CB='#43d6ff';
+const mixV=[1,.6,0,.3,0,0];
+function setMix(){let w=mixV.map(v=>[0,v]);let pk=0;for(let i=0;i<400;i++)pk=Math.max(pk,Math.abs(val(w,i/400)));if(pk<1e-6)pk=1;WAVE['自己混']=w.map(a=>[0,a[1]/pk]);}
+function val(w,ph){let s=0;for(let n=0;n<w.length;n++){const t=2*Math.PI*(n+1)*ph;s+=w[n][0]*Math.cos(t)+w[n][1]*Math.sin(t);}return s;}
+setMix();
+
+// ---- 發音體的頻率 (Hz) ----
+const VS=346;
+const rulerF=L=>1.8751*1.8751/(2*Math.PI)*Math.sqrt(2.0e11/(12*7850))*0.001/((L/100)*(L/100));      // L: 伸出長度 cm
+const STR=[{n:'細弦',d:.25},{n:'中弦',d:.36},{n:'粗弦',d:.51}];                                         // 直徑 mm
+const stringF=(L,i,k)=>{const mu=7850*Math.PI*Math.pow(STR[i].d/1000,2)/4;return Math.sqrt(72*k/mu)/(2*L/100);};
+const REC=[['Do',523,7],['Re',587,6],['Mi',659,5],['Fa',698,4],['Sol',784,3],['La',880,2],['Si',988,1]];  // 音名、頻率、按住正面孔數
+const recL=i=>VS/(2*REC[i][1])*100;                                                                      // 有效空氣柱長 cm
+const TUBE=15, tubeBlow=h=>VS/(4*(TUBE-h+.5)/100), tubeTap=h=>2400/Math.sqrt(1+1.2*h/TUBE);
+
+// ---- 狀態 ----
+const P={mode:'A',dev:'ruler',run:true,force:3,ruler:6,sL:45,sW:1,sT:1,rec:4,wat:6,act:'blow',
+  a:70,b:60,ia:'直笛',ib:'小提琴',f:440};
+const DEV={
+  ruler:{n:'鋼尺',win:.1,slow:60,wave:'音叉'}, string:{n:'弦線（吉他、橡皮筋）',win:.02,slow:220,wave:'撥弦'},
+  rec:{n:'直笛',win:.01,slow:500,wave:'直笛'}, tube:{n:'試管',win:.005,slow:900,wave:'音叉'}};
+let saved=null, G=null, simT=0;
+function curA(){
+  const d=P.dev;let f,l,s;
+  if(d==='ruler'){f=rulerF(P.ruler);l='伸出 '+fmt(P.ruler,1)+' cm';}
+  else if(d==='string'){f=stringF(P.sL,P.sW,P.sT);l=STR[P.sW].n+' '+P.sL+' cm、拉緊 '+fmt(P.sT,1)+' 倍';}
+  else if(d==='rec'){f=REC[P.rec][1];l='空氣柱 '+fmt(recL(P.rec),1)+' cm（'+REC[P.rec][0]+'）';}
+  else {f=P.act==='blow'?tubeBlow(P.wat):tubeTap(P.wat);l=(P.act==='blow'?'吹氣':'敲擊')+'・水深 '+fmt(P.wat,1)+' cm';}
+  return {f,amp:P.force/5,wave:DEV[d].wave,l,act:d==='tube'?P.act:'',wat:P.wat};
+}
+function preset(){const k=Object.assign({},P);
+  if(P.dev==='ruler')P.ruler=15;else if(P.dev==='string'){P.sL=65;P.sW=1;P.sT=1;}else if(P.dev==='rec')P.rec=0;else{P.wat=2;P.act='blow';}
+  P.force=3;const s=curA();Object.assign(P,k);saved=s;}
+function pair(){
+  if(P.mode==='A') return [curA(),saved,DEV[P.dev].win];
+  if(P.mode==='B'){const m=Math.max(P.a,P.b);return [{f:440,amp:Math.pow(10,(P.a-m)/20),wave:'音叉',l:P.a+' dB'},{f:440,amp:Math.pow(10,(P.b-m)/20),wave:'音叉',l:P.b+' dB'},.01];}
+  if(P.mode==='C') return [{f:P.f,amp:.9,wave:P.ia,l:P.ia},{f:P.f,amp:.9,wave:P.ib,l:P.ib},.01];
+  return [G.a,G.b,.01];
+}
+
+// ---- 示波器 ----
+function drawScope(){
+  const {x,w,h}=fit($('cvS'));const [A,B,win]=pair();const ml=12,mr=12,top=6,lh=(h-24)/2,W=w-ml-mr;
+  [[A,CA,'甲'],[B,CB,'乙']].forEach(([s,col,nm],k)=>{
+    const y0=top+lh*k+4,H=lh-8,mid=y0+H/2;
+    x.fillStyle='#070c15';x.fillRect(ml,y0,W,H);
+    for(let i=0;i<=10;i++) line(x,ml+W*i/10,y0,ml+W*i/10,y0+H,'#18223a');
+    for(let i=0;i<=4;i++) line(x,ml,y0+H*i/4,ml+W,y0+H*i/4,i===2?'#33415f':'#18223a');
+    if(s){x.save();x.beginPath();x.rect(ml,y0,W,H);x.clip();
+      const N=Math.max(1200,Math.round(W*2)),wv=WAVE[s.wave];x.strokeStyle=col;x.lineWidth=2;x.lineJoin='round';x.beginPath();
+      for(let i=0;i<=N;i++){const v=val(wv,(i/N*win*s.f)%1)*s.amp;const X=ml+W*i/N,Y=mid-v*(H/2-5);i?x.lineTo(X,Y):x.moveTo(X,Y);}x.stroke();x.restore();}
+    const lb=nm+(s&&s.l?'　'+s.l:'');x.font='600 12px '+F;const tw=x.measureText(lb).width;x.fillStyle='rgba(4,6,11,.78)';x.fillRect(ml+3,y0+3,tw+10,18);
+    txt(x,lb,ml+8,y0+12,{a:'left',c:col,f:'600 12px '+F});
+  });
+  const ms=win*100;txt(x,'每格 '+fmt(ms,2)+' 毫秒（全寬 '+fmt(win*1000,1)+' 毫秒）',w-mr,h-9,{a:'right',c:'#8492aa',f:'11px '+F});
+  txt(x,'時間 →',ml,h-9,{a:'left',c:'#8492aa',f:'11px '+F});
+}
+
+// ---- 發音體動畫 ----
+function drawRuler(x,w,h,A){
+  const ty=h*.46,tx=w*.40,s=(w*.96-tx)/15.5,L=P.ruler*s;
+  x.fillStyle='#2a2118';x.fillRect(0,ty+4,tx,h*.1);x.fillStyle='#3a2e20';x.fillRect(0,ty+4,tx,5);x.fillStyle='#1c1610';x.fillRect(tx*.2,ty+h*.1+4,16,h);
+  const amp=h*.27*(P.force/5)*Math.pow(P.ruler/15,.6),ph=2*Math.PI*A.f/DEV.ruler.slow*simT;
+  const sh=u=>u*u*(6-4*u+u*u)/3;
+  const curve=(k,col,lw)=>{x.strokeStyle=col;x.lineWidth=lw;x.beginPath();for(let i=0;i<=40;i++){const u=i/40;const X=tx+L*u,Y=ty-k*amp*sh(u);i?x.lineTo(X,Y):x.moveTo(X,Y);}x.stroke();};
+  curve(1,'rgba(255,209,102,.25)',2);curve(-1,'rgba(255,209,102,.25)',2);
+  const back=Math.min((30-P.ruler)*s,tx-4);line(x,tx-back,ty,tx,ty,'#b9c4d6',5);curve(Math.sin(ph),'#dfe7f3',5);
+  // 固定
+  rr(x,tx-46,ty-20,40,20,6);x.fillStyle='#e8c09a';x.fill();txt(x,'壓住固定',tx-28,ty-32,{c:'#8492aa',f:'11.5px '+F});
+  const dy=h*.87;dim(x,tx,tx+L,dy,'伸出桌面 '+fmt(P.ruler,1)+' cm（全長的 '+fmt(P.ruler/30*100,0)+' %）','#7dffc4');
+  line(x,tx,ty+8,tx,dy-6,'#23304a');line(x,tx+L,ty+amp+6,tx+L,dy-6,'#23304a');
+  return '鋼尺伸出桌面的部分在振動・畫面放慢 '+DEV.ruler.slow+' 倍';
+}
+function drawString(x,w,h,A){
+  const x0=w*.07,x1=w*.91,s=(x1-x0)/65,y=h*.45,L=P.sL*s,fx=x0+L;
+  rr(x,x0,y-34,x1-x0,68,6);x.fillStyle='#2b1d12';x.fill();
+  for(let n=0;n<=13;n++){const p=x0+(x1-x0)*Math.pow(2,-n/12);line(x,p,y-34,p,y+34,'#6d5a44',n?1.5:4);}
+  rr(x,x0-12,y-40,12,80,3);x.fillStyle='#a5794a';x.fill();
+  const lw=1.5+P.sW*1.8,amp=26*(P.force/5),ph=2*Math.PI*A.f/DEV.string.slow*simT;
+  const cur=(k,c,l)=>{x.strokeStyle=c;x.lineWidth=l;x.beginPath();for(let i=0;i<=60;i++){const u=i/60;const X=x0+L*u,Y=y-k*amp*Math.sin(Math.PI*u);i?x.lineTo(X,Y):x.moveTo(X,Y);}x.stroke();};
+  cur(1,'rgba(255,209,102,.3)',1);cur(-1,'rgba(255,209,102,.3)',1);line(x,fx,y,x1+16,y,'#8f9bb0',lw);cur(Math.sin(ph),'#fff1cf',lw);
+  if(P.sL<65){x.fillStyle='#e8c09a';x.beginPath();x.ellipse(fx,y,9,14,0,0,7);x.fill();txt(x,'手指按住',clamp(fx,60,w-60),y-50,{c:'#e8c09a',f:'11.5px '+F});}
+  x.save();x.translate(x1+18,y);x.rotate(P.sT*2.2);x.fillStyle='#ffd166';x.fillRect(-9,-4,18,8);x.restore();txt(x,'弦鈕',x1+16,y-24,{c:'#8492aa',f:'11.5px '+F});
+  dim(x,x0,fx,h*.86,'會振動的弦長 '+P.sL+' cm','#7dffc4');
+  return '弦在兩端之間來回振動・畫面放慢 '+DEV.string.slow+' 倍';
+}
+function drawRec(x,w,h,A){
+  const x0=w*.1,x1=w*.95,y=h*.42,r=Math.min(24,h*.09),full=34.5,s=(x1-x0)/full,L=recL(P.rec)*s;
+  x.fillStyle='#e9ecd8';rr(x,x0,y-r,x1-x0,2*r,8);x.fill();x.beginPath();x.moveTo(x0+4,y-r);x.lineTo(x0-w*.07,y-r*.4);x.lineTo(x0-w*.07,y+r*.4);x.lineTo(x0+4,y+r);x.fill();
+  x.fillStyle='#1b2232';x.fillRect(x0+8,y-r*.45,14,r*.5);
+  // 振動的空氣柱
+  const ph=2*Math.PI*A.f/DEV.rec.slow*simT,amp=s*.8*(P.force/5);
+  rr(x,x0+4,y-r+3,L-4,2*r-6,6);x.fillStyle='rgba(214,60,110,.55)';x.fill();
+  x.fillStyle='#fff';const n=Math.round(L/8);for(let i=1;i<n;i++)for(let j=-1;j<=1;j++){const u=i/n;x.fillRect(x0+L*u+Math.cos(Math.PI*u)*Math.sin(ph)*amp-1,y+j*r*.5-1,2.2,2.2);}
+  // 正面七孔：位置取每個音的空氣柱末端附近
+  const cov=REC[P.rec][2];
+  for(let k=1;k<=7;k++){const end=recL(7-k)-2.2;const X=x0+end*s;x.beginPath();x.arc(X,y-r-9,5,0,7);x.fillStyle=k<=cov?'#e8c09a':'#04060b';x.fill();x.strokeStyle='#e8c09a';x.lineWidth=1.5;x.stroke();}
+  txt(x,'● 按住　○ 放開',x1,y-r-30,{a:'right',c:'#e8c09a',f:'11.5px '+F});txt(x,'吹氣 →',Math.max(26,x0-w*.04),y-r-16,{c:'#8492aa',f:'11.5px '+F});
+  dim(x,x0,x0+L,h*.82,'振動的空氣柱長約 '+fmt(recL(P.rec),1)+' cm','#7dffc4');
+  return '管內的空氣來回振動・畫面放慢 '+DEV.rec.slow+' 倍';
+}
+function drawTube(x,w,h,A){
+  const H=h*.70,yt=h*.17,s=H/TUBE,tw=Math.max(30,Math.min(46,w*.07));
+  const one=(cx,o,nm,col,live)=>{const wy=yt+H-o.wat*s,ph=2*Math.PI*o.f/DEV.tube.slow*simT,am=o.amp;
+    const tap=o.act==='tap',sh=live&&tap?Math.sin(ph)*3*am:0;
+    x.save();x.translate(sh,0);
+    rr(x,cx-tw/2,wy,tw,yt+H-wy,[0,0,tw/2,tw/2]);x.fillStyle='rgba(67,160,255,.45)';x.fill();
+    if(!tap){x.fillStyle='rgba(214,60,110,.28)';x.fillRect(cx-tw/2+2,yt,tw-4,wy-yt);}
+    x.fillStyle='#e8edf6';const n=Math.max(3,Math.round((wy-yt)/9));for(let i=0;i<n;i++)for(let j=-1;j<=1;j++){const u=i/n;const d=live&&!tap?Math.cos(Math.PI/2*u)*Math.sin(ph)*6*am:0;const Y=yt+u*(wy-yt)+d;if(Y>yt-8)x.fillRect(cx+j*tw*.27-1,Y,2,2);}
+    x.strokeStyle=tap&&live?'#fff':'#9fb3cc';x.lineWidth=2;x.beginPath();x.moveTo(cx-tw/2,yt-4);x.lineTo(cx-tw/2,yt+H-tw/2);x.arc(cx,yt+H-tw/2,tw/2,Math.PI,0,true);x.lineTo(cx+tw/2,yt-4);x.stroke();x.restore();
+    txt(x,nm,cx,h-10,{c:col,f:'700 13px '+F});
+    if(tap){const sw=live?Math.max(0,Math.sin(simT*3))*8:0;x.save();x.translate(cx+tw/2+6+sw,yt+H*.55);x.rotate(-.35);x.fillStyle='#c99b62';x.fillRect(0,-3,w*.12,6);x.restore();txt(x,'木筷輕敲',cx+tw/2+w*.07,yt+H*.55+22,{c:'#c99b62',f:'11.5px '+F});}
+    else txt(x,'吹氣 →',cx-tw/2-28,yt-10,{c:'#8492aa',f:'11.5px '+F});
+    line(x,cx-tw/2-10,yt,cx-tw/2-10,wy,'#ff8fb4',2);line(x,cx-tw/2-10,wy,cx-tw/2-10,yt+H,'#5cb0ff',2);
+    txt(x,'空氣 '+fmt(TUBE-o.wat,1)+' cm',cx-tw/2-16,(yt+wy)/2+4,{a:'right',c:'#ff8fb4',f:'11.5px '+F});txt(x,'水 '+fmt(o.wat,1)+' cm',cx-tw/2-16,(wy+yt+H)/2,{a:'right',c:'#5cb0ff',f:'11.5px '+F});
+  };
+  one(w*.32,A,'甲（現在）',CA,true);if(saved&&saved.wat!==undefined)one(w*.76,saved,'乙（記下的）',CB,false);
+  return (P.act==='blow'?'水面上方的空氣柱在振動':'試管和水一起振動')+'・畫面放慢 '+DEV.tube.slow+' 倍';
+}
+const DBS=[[140,'飛機起降'],[130,'柴油打樁機'],[120,'搖滾樂隊'],[110,'賽車'],[100,'大貨車行駛'],[90,'開汽水'],[70,'正常交談'],[60,'辦公室內'],[40,'寧靜郊外']];
+const zone=d=>d>=110?['引起耳痛、聽力受損','#ff7a7a']:d>=70?['長期處在其中易煩躁、影響健康','#ffb36b']:d>=50?['會干擾學習','#ffd166']:d>0?['安靜','#7dffc4']:['剛好聽得到的最小聲音','#7dffc4'];
+function drawDB(x,w,h){
+  const ml=20,mr=20,X=d=>ml+d/140*(w-ml-mr),y=h*.52,H=26;
+  [[0,50,'#7dffc4','安靜'],[50,70,'#ffd166','干擾學習'],[70,110,'#ffb36b','長期易煩躁'],[110,140,'#ff7a7a','耳痛、聽力受損']].forEach(([a,b,c,t],i)=>{x.globalAlpha=.75;x.fillStyle=c;x.fillRect(X(a),y,X(b)-X(a)-1,H);x.globalAlpha=1;
+    if(w<520&&i===3)t='耳痛';txt(x,t,(X(a)+X(b))/2,y+H/2,{c:'#14110a',f:'700 '+(w<520?10.5:12.5)+'px '+F});});
+  for(let d=0;d<=140;d+=w<520?20:10){line(x,X(d),y+H,X(d),y+H+5,'#5b6880');txt(x,String(d),X(d),y+H+14,{c:'#8492aa',f:'11px '+M});}
+  txt(x,'分貝（dB）',w-mr,y+H+30,{a:'right',c:'#8492aa',f:'11.5px '+F});
+  const mk=(d,c,n,up)=>{const px=X(d),near=DBS.find(q=>q[0]===d),t=n+' '+d+' dB'+(near?'　'+near[1]:'');x.font='700 13px '+F;const tw=x.measureText(t).width;const tx=clamp(px,ml+tw/2,w-mr-tw/2),ty=up?y-52:y+H+58;
+    line(x,px,up?y-38:y+H+22,px,up?y-2:y+H+44,c,2);x.fillStyle=c;x.beginPath();if(up){x.moveTo(px,y);x.lineTo(px-6,y-10);x.lineTo(px+6,y-10);}else{x.moveTo(px,y+H);x.lineTo(px-6,y+H+10);x.lineTo(px+6,y+H+10);}x.fill();txt(x,t,tx,ty,{c,f:'700 13px '+F});};
+  mk(P.a,CA,'甲',true);mk(P.b,CB,'乙',false);
+  txt(x,'生活中聲音的響度',ml,18,{a:'left',c:'#8492aa',f:'12px '+F});
+  return '拖曳下方滑桿，或直接點聲音來源';
+}
+function drawLanes(x,w,h){
+  const n=5,lh=(h-8)/n,lx=w<520?58:84;
+  INS.slice(0,5).forEach((nm,k)=>{const y=4+lh*k,mid=y+lh/2,on=nm===P.ia?CA:nm===P.ib?CB:null;
+    rr(x,6,y+2,w-12,lh-4,7);x.fillStyle=on?'rgba(255,255,255,.07)':'#0a0f1a';x.fill();if(on){x.strokeStyle=on;x.lineWidth=1.5;x.stroke();}
+    txt(x,nm,16,mid,{a:'left',c:COL[nm],f:'600 '+(w<520?12:14)+'px '+F});line(x,lx,mid,w-16,mid,'#22304a');
+    x.strokeStyle=COL[nm];x.lineWidth=1.8;x.beginPath();const N=700;for(let i=0;i<=N;i++){const X=lx+(w-16-lx)*i/N,Y=mid-val(WAVE[nm],(i/N*4)%1)*(lh/2-6);i?x.lineTo(X,Y):x.moveTo(X,Y);}x.stroke();});
+  return '相同頻率時各樂器的波形，各畫 4 個週期（仿圖 3-22）';
+}
+function drawMain(){
+  const {x,w,h}=fit($('cv'));let n='';
+  if(P.mode==='A'){const A=curA();n={ruler:drawRuler,string:drawString,rec:drawRec,tube:drawTube}[P.dev](x,w,h,A);}
+  else if(P.mode==='B')n=drawDB(x,w,h);else if(P.mode==='C')n=drawLanes(x,w,h);
+  if($('cvN').textContent!==n)$('cvN').textContent=n;
+}
+
+// ---- 輔助圖 ----
+function drawHelp(){
+  const {x,w,h}=fit($('cvH'));
+  if(P.mode==='A'){
+    let fn,a,b,cur,un;
+    if(P.dev==='ruler'){fn=rulerF;a=6;b=15;cur=P.ruler;un='伸出長度 (cm)';}
+    else if(P.dev==='string'){fn=L=>stringF(L,P.sW,P.sT);a=30;b=65;cur=P.sL;un='弦長 (cm)';}
+    else if(P.dev==='rec'){fn=L=>VS/(2*L/100);a=17;b=34;cur=recL(P.rec);un='空氣柱長 (cm)';}
+    else {fn=P.act==='blow'?tubeBlow:tubeTap;a=1;b=12;cur=P.wat;un='水深 (cm)';}
+    let mx=0;for(let i=0;i<=20;i++)mx=Math.max(mx,fn(a+(b-a)*i/20));mx*=1.1;
+    const ml=48,mr=14,mt=16,mb=30,X=v=>ml+(v-a)/(b-a)*(w-ml-mr),Y=v=>h-mb-v/mx*(h-mt-mb);
+    const st=[10,20,50,100,200,500,1000].find(q=>mx/q<=5);for(let v=0;v<=mx;v+=st){line(x,ml,Y(v),w-mr,Y(v),'#1c2538');txt(x,String(v),ml-6,Y(v),{a:'right',c:'#8492aa',f:'10.5px '+M});}
+    const sx=b-a>20?5:b-a>12?3:b-a>10?2:1;for(let v=Math.ceil(a);v<=b;v+=sx)txt(x,String(v),X(v),h-mb+11,{c:'#8492aa',f:'10.5px '+M});
+    txt(x,un,w-mr,h-6,{a:'right',c:'#8492aa',f:'11px '+F});txt(x,'頻率 (Hz)',ml-40,7,{a:'left',c:'#8492aa',f:'11px '+F});
+    x.strokeStyle='#7dffc4';x.lineWidth=2;x.beginPath();for(let i=0;i<=100;i++){const v=a+(b-a)*i/100;i?x.lineTo(X(v),Y(fn(v))):x.moveTo(X(v),Y(fn(v)));}x.stroke();
+    x.fillStyle=CA;x.beginPath();x.arc(X(cur),Y(fn(cur)),6,0,7);x.fill();
+  }else if(P.mode==='B'){
+    const ml=14,d=Math.abs(P.a-P.b),y=h*.5,s=(w-ml*2)/140,lo=Math.min(P.a,P.b),n=Math.floor(d/10);
+    txt(x,n?`差 ${d} 分貝，裡面有 ${n} 個「10 分貝」，每個都讓強度變 10 倍`:(d?`差 ${d} 分貝，不到 10 分貝`:'甲、乙的分貝數相同'),w/2,24,{f:(w<420?'11px ':'13px ')+F,c:'#e8edf6'});
+    line(x,ml,y,w-ml,y,'#33415f',2);for(let k=0;k<=14;k++)line(x,ml+k*10*s,y-5,ml+k*10*s,y+5,'#33415f',1);
+    for(let k=0;k<n;k++){const a=ml+(lo+k*10)*s,b=a+10*s;x.strokeStyle='#7dffc4';x.lineWidth=2;x.beginPath();x.moveTo(a,y-8);x.quadraticCurveTo((a+b)/2,y-34,b,y-8);x.stroke();if(s*10>22)txt(x,'×10',(a+b)/2,y-32,{c:'#7dffc4',f:'600 10.5px '+M});}
+    [[P.a,CA,'甲'],[P.b,CB,'乙']].forEach(([v,c,t],i)=>{x.fillStyle=c;x.beginPath();x.arc(ml+v*s,y,6,0,7);x.fill();txt(x,t+' '+v,clamp(ml+v*s,ml+14,w-ml-14),y+20+i*17,{c,f:'700 12px '+F});});
+    txt(x,'0 dB',ml,h-12,{a:'left',c:'#8492aa',f:'11px '+M});txt(x,'140 dB',w-ml,h-12,{a:'right',c:'#8492aa',f:'11px '+M});
+  }else if(P.mode==='C'){
+    const ml=34,mr=10,mt=24,mb=32,K=8,bw=(w-ml-mr)/K;
+    const am=n=>WAVE[n].map(a=>Math.hypot(a[0],a[1])),A=am(P.ia),B=am(P.ib),mA=Math.max(...A,1e-9),mB=Math.max(...B,1e-9);
+    line(x,ml,h-mb,w-mr,h-mb,'#33415f');
+    for(let k=0;k<K;k++){[[A,mA,CA],[B,mB,CB]].forEach(([q,m,c],i)=>{const v=(q[k]||0)/m,H=v*(h-mt-mb);x.fillStyle=c;x.fillRect(ml+bw*k+bw*(.16+.36*i),h-mb-H,bw*.32,H);});
+      txt(x,String(P.f*(k+1)),ml+bw*(k+.5),h-mb+11,{c:'#8492aa',f:(w<420?'9.5px ':'10.5px ')+M});}
+    txt(x,'多寡',6,mt-12,{a:'left',c:'#8492aa',f:'11px '+F});txt(x,'頻率 (Hz)',w-mr,h-7,{a:'right',c:'#8492aa',f:'11px '+F});
+    txt(x,'■ 甲 '+P.ia,w-mr-96,10,{a:'right',c:CA,f:'600 12px '+F});txt(x,'■ 乙 '+P.ib,w-mr,10,{a:'right',c:CB,f:'600 12px '+F});
+  }else{
+    const c3=w/3,draw=(k,t,s,a,b)=>{const X0=c3*k+8,W=c3-16;txt(x,t,c3*(k+.5),16,{c:'#ffd166',f:'700 13px '+F});txt(x,s,c3*(k+.5),34,{c:'#8492aa',f:'11.5px '+F});
+      [[a,CA],[b,CB]].forEach(([o,c],i)=>{const m=h*(.46+.32*i);x.strokeStyle=c;x.lineWidth=2;x.beginPath();for(let j=0;j<=200;j++){const X=X0+W*j/200,Y=m-val(WAVE[o.w],(j/200*o.n)%1)*o.a*h*.11;j?x.lineTo(X,Y):x.moveTo(X,Y);}x.stroke();});};
+    draw(0,'音調不同','疏密不同',{w:'音叉',n:5,a:.9},{w:'音叉',n:2.5,a:.9});draw(1,'響度不同','高低不同',{w:'音叉',n:3,a:1},{w:'音叉',n:3,a:.4});draw(2,'音色不同','形狀不同',{w:'直笛',n:3,a:.95},{w:'單簧管',n:3,a:.95});
+  }
+}
+
+// ---- 聲音 ----
+let AC=null,node=null;
+function play(s,btn){
+  try{const C=window.AudioContext||window.webkitAudioContext;if(!C)throw 0;if(!AC)AC=new C();if(AC.state==='suspended')AC.resume();
+    if(node){try{node.stop();}catch(e){}}
+    const w=WAVE[s.wave],re=new Float32Array(w.length+1),im=new Float32Array(w.length+1);w.forEach((a,i)=>{re[i+1]=a[0];im[i+1]=a[1];});
+    const o=AC.createOscillator(),g=AC.createGain();o.setPeriodicWave(AC.createPeriodicWave(re,im,{disableNormalization:true}));o.frequency.value=s.f;
+    const t=AC.currentTime,v=.22*s.amp,pl=P.mode==='A'&&(P.dev==='ruler'||P.dev==='string'||s.act==='tap');
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.02);if(pl)g.gain.setTargetAtTime(0,t+.05,s.act==='tap'?.15:.4);else{g.gain.setValueAtTime(v,t+1.3);g.gain.linearRampToValueAtTime(0,t+1.5);}
+    o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+1.6);node=o;
+  }catch(e){btn.textContent='這個瀏覽器不能播放';}
+}
+
+// ---- 介面 ----
+const sl=(id,l,a,b,s,v,out)=>`<div class="sl"><span>${l}</span><input type="range" id="${id}" min="${a}" max="${b}" step="${s}" value="${v}" aria-label="${l}"><b id="o_${id}">${out}</b></div>`;
+const bt=(k,v,t,on)=>`<button type="button" data-${k}="${v}" aria-pressed="${on}">${t}</button>`;
+const FN=['','很小','小','中','大','很大'];
+function buildA(){
+  let h='';
+  if(P.dev==='ruler')h=`<div class="lab">鋼尺伸出桌面的長度（鋼尺全長 30 cm）</div><div class="seg">${bt('r',6,'1/5')}${bt('r',10,'1/3')}${bt('r',15,'1/2')}</div>`+sl('pR','伸出',6,15,.5,P.ruler,'');
+  else if(P.dev==='string')h=`<div class="lab">弦的粗細（長短、鬆緊相同時比較）</div><div class="seg">${STR.map((q,i)=>bt('w',i,q.n)).join('')}</div><div class="lab">弦的長短與鬆緊</div>`+sl('pL','弦長',30,65,1,P.sL,'')+sl('pT','拉緊',.6,1.4,.1,P.sT,'');
+  else if(P.dev==='rec')h=`<div class="lab">由下往上放開笛孔（空氣柱愈來愈短）</div><div class="seg">${REC.map((q,i)=>bt('n',i,q[0]+(i?'':'（全按）'))).join('')}</div>`;
+  else h=`<div class="lab">發聲方式</div><div class="seg">${bt('t','blow','對管口吹氣')}${bt('t','tap','用木筷敲擊')}</div><div class="lab">試管裡的水量</div>`+sl('pW','水深',1,12,.5,P.wat,'');
+  h+=`<div class="lab">${P.dev==='rec'||(P.dev==='tube'&&P.act==='blow')?'吹氣':P.dev==='tube'?'敲擊':'撥動'}的力量</div>`+sl('pF','力量',1,5,1,P.force,'');
+  $('setA').innerHTML=h;
+  const on=(id,k)=>{const e=$(id);if(e)e.oninput=()=>{P[k]=+e.value;ui();};};
+  on('pR','ruler');on('pL','sL');on('pT','sT');on('pW','wat');on('pF','force');
+  $('setA').querySelectorAll('button').forEach(b=>b.onclick=()=>{const d=b.dataset;
+    if(d.r)P.ruler=+d.r;if(d.w)P.sW=+d.w;if(d.n)P.rec=+d.n;if(d.t){P.act=d.t;buildA();}ui();});
+}
+function syncA(){
+  const o=(i,t,v)=>{const e=$('o_'+i);if(e){e.textContent=t;$(i).value=v;}};
+  o('pR',fmt(P.ruler,1)+' cm',P.ruler);o('pL',P.sL+' cm',P.sL);o('pT',fmt(P.sT,1)+' 倍',P.sT);o('pW',fmt(P.wat,1)+' cm',P.wat);o('pF',FN[P.force],P.force);
+  $('setA').querySelectorAll('button').forEach(b=>{const d=b.dataset;b.setAttribute('aria-pressed',String(d.r?+d.r===P.ruler:d.w?+d.w===P.sW:d.n?+d.n===P.rec:d.t===P.act));});
+}
+const T={
+ A:{t:'發音體怎麼振動',tip:{
+  ruler:'<b>試試看：</b>先用相同的力，把伸出長度依序改成 1/5、1/3、1/2，聽聽音調怎麼變；再固定長度只改力量，看示波器上是「疏密」變了還是「高低」變了。鋼尺伸出較長時聲音很低，手機喇叭可能放不出來，戴耳機較清楚。',
+  string:'<b>試試看：</b>一次只改一個條件：粗細、長短、鬆緊。每次改之前先按「把甲記到乙」，就能比較改變前後的波形。橡皮筋盒子（實驗 3-1）移動間隔片，改變的是哪一個條件？',
+  rec:'<b>試試看：</b>從「全按」開始，由下往上一個一個放開笛孔，看紅色空氣柱變短，波形變密、音調變高。再加大吹氣力量，頻率有沒有變？',
+  tube:'<b>試試看：</b>改變水量，比較吹氣時和敲擊時的音調。水愈多，吹氣的音調愈高，敲擊的音調卻愈低，想想看兩種情況是誰在振動？'},
+  ex:{ruler:'<p>鋼尺伸出桌面的部分愈<b>短</b>，振動得愈快、頻率愈高，<b>音調愈高</b>。用大力撥，鋼尺擺動的幅度變大，振幅變大、<b>響度變大</b>，但頻率幾乎不變。</p>',
+  string:'<p>弦線愈<b>細</b>、愈<b>緊</b>、愈<b>短</b>，每秒振動的次數愈多，<b>音調愈高</b>（圖 3-18）。吉他按壓指板是改變弦長，轉動弦鈕是改變鬆緊。</p>',
+  rec:'<p>直笛是管內的<b>空氣柱</b>在振動。按住所有笛孔時空氣柱較長，音調較低；只按住上方的笛孔時空氣柱較短，<b>音調較高</b>（圖 3-19）。</p>',
+  tube:'<p><b>吹氣</b>時是水面上方的<b>空氣柱</b>在振動：水愈多，空氣柱愈短，音調愈高。</p><p><b>敲擊</b>時是<b>試管和水</b>在振動：水愈多愈不容易振動，振動變慢，音調愈低。用不同力量敲，只改變響度。</p>'},
+  fm:'<b>音調</b>由<b>頻率</b>決定　<span class="m">頻率愈高 → 音調愈高</span>'},
+ B:{t:'生活中的響度（圖 3-23）',tip:'<b>試試看：</b>讓甲、乙差 10 分貝、20 分貝，按「聽甲」「聽乙」比較。再選「搖滾樂隊」和「正常交談」，看看強度差多少倍。示波器以較大的聲音為滿格，另一個差太多時幾乎變成一條直線。',
+  ex:'<p>響度的單位是<b>分貝（dB）</b>。聽力正常的人能聽見的最小音量訂為 <b>0 分貝</b>，0 分貝不是「沒有聲音」。每增加 10 分貝，聲音強度變成 <b>10 倍</b>；增加 20 分貝，變成 100 倍。</p><p>50 分貝以上會干擾學習；長期處在 70 分貝以上容易煩躁、緊張；<b>110 分貝</b>以上會引起耳痛，造成聽力受損。隔音牆內的吸音材料可以降低噪音。</p>',
+  fm:'<b>響度</b>由<b>振幅</b>決定　<span class="m">每多 10 分貝 → 強度 × 10</span>',h:'分貝差與強度倍數'},
+ C:{t:'不同樂器的波形（圖 3-22）',tip:'<b>試試看：</b>甲選直笛、乙選音叉，聽聽看差別，再改變共同的頻率：波形變密了，形狀卻不變。選「自己混」，把各種頻率的聲音加在一起，看能不能混出像樂器的波形。',
+  ex:'<p>甲、乙頻率相同，所以<b>音調相同</b>，但波形不同，<b>音色不同</b>。樂器的聲音是由多種不同頻率的聲音混合而成，每種樂器混合的方式不同。</p><p><b>音叉</b>只發出單一頻率，波形單純穩定，所以常當作調音的工具。接電話時不看對方也能認出是誰，也是靠音色。</p>',
+  fm:'<b>音色</b>由<b>波形</b>決定　<span class="m">波形不同 → 音色不同</span>',h:'甲、乙各由哪些頻率混合而成'},
+ D:{tip:'<b>判斷方法：</b>同樣的時間內，波的數目愈多，頻率愈高；波愈高，振幅愈大；最後看每一個波的形狀像不像。答完可以按「聽甲」「聽乙」驗證。',
+  ex:'<p>看波形圖時分三步：<b>疏密</b>看音調、<b>高低</b>看響度、<b>形狀</b>看音色。三件事互不影響，可以只改其中一件。</p><p>週期是完成一個波所花的時間，<b>頻率 = 1 ÷ 週期</b>，週期的單位要先換成秒。</p>',
+  fm:'<span class="m">疏密 → 音調　高低 → 響度　形狀 → 音色</span>',h:'三種差別長什麼樣子'}};
+const times=d=>{const v=Math.pow(10,d/10);return d%10===0?(v>=1e4?`10<sup>${d/10}</sup>`:String(v)):(v<100?fmt(v,1):v<1e4?String(Math.round(v)):fmt(v/Math.pow(10,Math.floor(d/10)),1)+' × 10<sup>'+Math.floor(d/10)+'</sup>');};
+function compare(){
+  const [a,b]=pair();
+  if(P.mode==='D')return '看圖判斷：<b>疏密</b>、<b>高低</b>、<b>形狀</b>哪些相同、哪些不同？';
+  if(P.mode==='B'){const d=P.a-P.b;return d===0?'甲、乙分貝數相同，<b>響度相同</b>。':`<b>${d>0?'甲':'乙'}的響度較大</b>，多 ${Math.abs(d)} 分貝，聲音強度約是另一個的 <span class="m">${times(Math.abs(d))}</span> 倍。`;}
+  const r=a.f/b.f,q=a.amp/b.amp,o=[];
+  o.push(Math.abs(r-1)<.005?'音調：<span class="m">相同</span>（頻率相同）':`音調：<b>${r>1?'甲':'乙'}較高</b>（頻率是另一個的 <span class="m">${fmt(r>1?r:1/r,2)}</span> 倍）`);
+  o.push(Math.abs(q-1)<.005?'響度：<span class="m">相同</span>（振幅相同）':`響度：<b>${q>1?'甲':'乙'}較大</b>（振幅較大）`);
+  o.push(a.wave===b.wave&&(a.act||'')===(b.act||'')?'音色：<span class="m">相同</span>（波形相同）':a.wave===b.wave?'音色：不同（發聲的東西不同，此處波形簡化）':'音色：<b>不同</b>（波形不同）');
+  return o.join('<br>');
+}
+function stats(){
+  const [a,b]=pair();const c=(l,v,k='')=>`<div>${l}<b class="${k}">${v}</b></div>`;
+  const ff=f=>fmt(f,f<100?1:0)+' Hz';let h='';
+  if(P.mode==='A')h=c('甲的頻率',ff(a.f),'a')+c('甲的週期',fmt(1000/a.f,2)+' 毫秒')+c('甲的力量',FN[P.force],'w')+c('乙的頻率',ff(b.f),'c')+c('乙的週期',fmt(1000/b.f,2)+' 毫秒')+c('人耳範圍','20～20,000 Hz','w');
+  else if(P.mode==='B')h=c('甲',P.a+' dB','a')+c('乙',P.b+' dB','c')+c('相差',Math.abs(P.a-P.b)+' dB','w')+`<div>甲的影響<b style="color:${zone(P.a)[1]};font-family:inherit;font-size:14px">${zone(P.a)[0]}</b></div><div>乙的影響<b style="color:${zone(P.b)[1]};font-family:inherit;font-size:14px">${zone(P.b)[0]}</b></div>`+c('強度倍數',times(Math.abs(P.a-P.b))+' 倍');
+  else if(P.mode==='C')h=c('共同頻率',P.f+' Hz')+c('甲',P.ia,'a')+c('乙',P.ib,'c');
+  $('stat').innerHTML=h;
+}
+function ui(){
+  document.querySelectorAll('.modebar button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===P.mode)));
+  ['A','B','C','D'].forEach(m=>$('set'+m).hidden=m!==P.mode);
+  $('cardV').hidden=P.mode==='D';$('devPad').hidden=P.mode!=='A';$('bSave').hidden=P.mode!=='A';$('bRun').hidden=P.mode!=='A';
+  const t=T[P.mode];$('cvT').textContent=t.t||'';$('tip').innerHTML=P.mode==='A'?t.tip[P.dev]:t.tip;$('explain').innerHTML=P.mode==='A'?t.ex[P.dev]:t.ex;$('fm').innerHTML=t.fm;
+  $('hLab').textContent=t.h||({ruler:'伸出長度與頻率',string:'弦長與頻率（這條弦、這個鬆緊）',rec:'空氣柱長與頻率',tube:P.act==='blow'?'水深與吹氣的頻率':'水深與敲擊的頻率（示意）'})[P.dev];
+  $('scN').textContent=P.mode==='B'?'較大的聲音畫成滿格':P.mode==='A'?'黃：甲（現在）　藍：乙（記下的）':'黃：甲　藍：乙';
+  $('bRun').textContent=P.run?'暫停動畫':'繼續動畫';
+  document.querySelectorAll('#devs button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.d===P.dev)));
+  syncA();
+  $('slA').value=P.a;$('slB').value=P.b;$('vA').textContent=P.a+' dB';$('vB').textContent=P.b+' dB';
+  document.querySelectorAll('#srcA button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.v===P.a)));document.querySelectorAll('#srcB button').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.v===P.b)));
+  document.querySelectorAll('#insA button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===P.ia)));document.querySelectorAll('#insB button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===P.ib)));
+  $('vF').textContent=P.f+' Hz';$('mixBox').hidden=P.ia!=='自己混'&&P.ib!=='自己混';
+  mixV.forEach((v,i)=>{const e=$('o_mx'+i);if(e)e.textContent=Math.round(v*100)+' %';const q=$('mxl'+i);if(q)q.textContent=P.f*(i+1)+' Hz';});
+  $('cmp').innerHTML=compare();stats();drawMain();drawScope();drawHelp();
+}
+document.querySelectorAll('.modebar button').forEach(b=>b.onclick=()=>{P.mode=b.dataset.m;ui();});
+$('devs').innerHTML=Object.keys(DEV).map(k=>bt('d',k,DEV[k].n)).join('');
+$('devs').querySelectorAll('button').forEach(b=>b.onclick=()=>{P.dev=b.dataset.d;preset();buildA();ui();});
+['A','B'].forEach(k=>{const lo=k.toLowerCase();
+  $('src'+k).innerHTML=DBS.slice().reverse().map(q=>bt('v',q[0],q[1])).join('');$('src'+k).querySelectorAll('button').forEach(b=>b.onclick=()=>{P[lo]=+b.dataset.v;ui();});
+  $('sl'+k).oninput=e=>{P[lo]=+e.target.value;ui();};
+  $('ins'+k).innerHTML=INS.map(n=>bt('v',n,n)).join('');$('ins'+k).querySelectorAll('button').forEach(b=>b.onclick=()=>{P['i'+lo]=b.dataset.v;ui();});
+  $('bPlay'+k).onclick=e=>play(pair()[k==='A'?0:1],e.target);});
+$('slF').oninput=e=>{P.f=+e.target.value;ui();};
+$('mix').innerHTML=mixV.map((v,i)=>`<div class="sl"><span class="wide" id="mxl${i}"></span><input type="range" id="mx${i}" min="0" max="1" step="0.05" value="${v}" aria-label="第 ${i+1} 種頻率的多寡"><b id="o_mx${i}"></b></div>`).join('');
+mixV.forEach((v,i)=>$('mx'+i).oninput=e=>{mixV[i]=+e.target.value;setMix();ui();});
+$('bSave').onclick=()=>{saved=curA();ui();};$('bRun').onclick=()=>{P.run=!P.run;ui();};
+
+// ---- ④ 題目 ----
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function newG(first){
+  const fs=[200,250,400,500],as=[.35,.65,.95],ws=['直笛','小提琴','長笛','單簧管','音叉'];
+  const a={f:first?250:pick(fs),amp:first?.95:pick(as),wave:first?'音叉':pick(ws)},b=Object.assign({},a);
+  const ch=first?[1,0,0]:[Math.random()<.55,Math.random()<.55,Math.random()<.5];if(!first&&!ch[0]&&!ch[1]&&!ch[2])ch[Math.floor(Math.random()*3)]=true;
+  if(ch[0])b.f=first?500:pick(fs.filter(v=>v!==a.f));if(ch[1])b.amp=pick(as.filter(v=>v!==a.amp));if(ch[2])b.wave=pick(ws.filter(v=>v!==a.wave));
+  G={a,b};const s=(p,q)=>p===q?2:p>q?0:1;
+  const Q=[['1. 哪一個聲音的音調較高？',['甲','乙','一樣高'],s(a.f,b.f),['相同時間內波的數目較多，頻率較高。','相同時間內波的數目一樣，頻率相同。'],'數一數同樣寬度裡各有幾個波。'],
+   ['2. 哪一個聲音的響度較大？',['甲','乙','一樣大'],s(a.amp,b.amp),['波的高度較高，振幅較大。','波的高度一樣，振幅相同。'],'看波峰離中間橫線多高，不要看疏密。'],
+   ['3. 甲、乙的音色一樣嗎？',['一樣','不一樣'],a.wave===b.wave?0:1,[`甲是${a.wave}、乙是${b.wave}。`,`甲是${a.wave}、乙是${b.wave}。`],'只看「一個波」的形狀，把疏密和高低的差別先忽略。']];
+  $('gq').innerHTML=Q.map((z,i)=>`<div class="q"><p>${z[0]}</p><div class="seg">${z[1].map((o,j)=>`<button type="button" data-i="${i}" data-j="${j}">${o}</button>`).join('')}</div><div class="fb"></div></div>`).join('');
+  $('gq').querySelectorAll('button').forEach(e=>e.onclick=()=>{const i=+e.dataset.i,ok=+e.dataset.j===Q[i][2],fb=e.parentElement.nextElementSibling;
+    e.parentElement.querySelectorAll('button').forEach(q=>q.classList.remove('ok','bad'));e.classList.add(ok?'ok':'bad');fb.className='fb '+(ok?'ok':'bad');fb.textContent=ok?'對！'+Q[i][3][Q[i][2]===2?1:0]:Q[i][4];});
+  G.ans=Q.map(z=>z[2]);const Tm=1000/a.f;
+  $('sol').innerHTML=`甲一個波占 ${fmt(Tm,1)} 格，週期 = ${fmt(Tm,1)} 毫秒 = ${fmt(Tm/1000,4)} 秒；頻率 = 1 ÷ ${fmt(Tm/1000,4)} = <b>${a.f} Hz</b>。`;
+  $('sol').classList.remove('show');$('in1').value='';$('r1').textContent='';
+}
+function chk(){const s=$('in1').value.trim(),r=$('r1');if(!s){r.textContent='';return;}const v=parseFloat(s),ok=Math.abs(v-G.a.f)<=G.a.f*.05;r.className='r '+(ok?'ok':'bad');r.textContent=ok?'正確':Math.abs(v-G.a.f/1000)<.05?'週期要先換成秒':'再數一次一個波占幾格';}
+$('bNew').onclick=()=>{newG(false);ui();};$('bChk').onclick=chk;$('bSol').onclick=()=>$('sol').classList.toggle('show');$('in1').addEventListener('keydown',e=>{if(e.key==='Enter')chk();});
+
+// ---- 想一想 ----
+const QZ=[
+ ['用大小相同的力撥動鋼尺，伸出桌面的長度由全長的 1/2 改成 1/5，聲音會？',['音調變高','音調變低','只有響度變大'],0,'對！伸出部分變短，振動變快，頻率變高。','到模式 ① 的鋼尺，按 1/2 再按 1/5 比較。'],
+ ['同一條吉他弦，用更大的力撥，最主要改變的是？',['音調','響度','音色'],1,'對！振動幅度變大，響度變大；頻率幾乎不變。','只改力量，看示波器是疏密變了還是高低變了。'],
+ ['想讓吉他的某一條弦音調變高，可以怎麼做？',['把弦放鬆','換成較粗的弦','手指按壓指板讓弦變短'],2,'對！弦愈細、愈緊、愈短，音調愈高。','到模式 ① 的弦線，一次改一個條件試試。'],
+ ['對著兩支試管吹氣，水較多的那支音調較高，是因為？',['水振動得比較快','水面上方的空氣柱較短','試管比較重'],1,'對！吹氣時振動的是空氣柱，愈短音調愈高。','吹氣時是誰在振動？看模式 ① 試管裡的小點。'],
+ ['甲聲音 80 分貝、乙聲音 60 分貝，甲的聲音強度是乙的幾倍？',['20 倍','100 倍','約 1.3 倍'],1,'對！差 20 分貝，10 × 10 = 100 倍。','每多 10 分貝強度變 10 倍，20 分貝有兩個 10 分貝。'],
+ ['直笛和小提琴演奏同一個音，我們仍能分辨出來，是因為兩者的什麼不同？',['頻率','振幅','波形'],2,'對！波形不同，音色不同。','同一個音表示頻率相同，看模式 ③ 的波形。'],
+ ['為什麼音叉適合當調音的工具？',['聲音最大','只發出單一頻率，波形單純穩定','音調最高'],1,'對！音叉的波形單純，頻率固定。','看模式 ③ 音叉的波形和頻率組成。']];
+$('quiz').innerHTML=QZ.map((z,i)=>`<div class="q"><p>${i+1}. ${z[0]}</p><div class="seg">${z[1].map((o,j)=>`<button type="button" data-q="${i}" data-o="${j}">${o}</button>`).join('')}</div><div class="fb"></div></div>`).join('');
+$('quiz').querySelectorAll('button').forEach(b=>b.onclick=()=>{const z=QZ[+b.dataset.q],ok=+b.dataset.o===z[2],fb=b.parentElement.nextElementSibling;
+  b.parentElement.querySelectorAll('button').forEach(q=>q.classList.remove('ok','bad'));b.classList.add(ok?'ok':'bad');fb.className='fb '+(ok?'ok':'bad');fb.textContent=ok?z[3]:z[4];});
+
+preset();newG(true);buildA();ui();
+addEventListener('resize',()=>{drawMain();drawScope();drawHelp();});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{drawMain();drawScope();drawHelp();});
+let last=performance.now();
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(P.mode==='A'&&P.run){simT+=dt;drawMain();}requestAnimationFrame(frame);}
+requestAnimationFrame(frame);
+window.__sim={P,rulerF,stringF,tubeBlow,tubeTap,recL,REC,WAVE,val,ui,times,get G(){return G;},pair};
+})();
+</script>
+</body>
+</html>

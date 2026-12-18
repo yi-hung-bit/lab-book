@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>洗牌與熵</title>
+<meta name="claude:search" content="洗牌與熵的互動物理模擬：用 Gilbert–Shannon–Reeds 模型模擬鴿尾洗牌，看一副牌從有序變亂，並以總變異距離與排列熵說明為什麼大約要洗七次。可切換牌數、比較完美洗牌（可逆、會回到原序）與隨機切牌，跑多次試驗看原頂牌位置分布。綠色牌桌風格的課堂教具，連到統計力學與熱力學第二定律。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;
+--felt:#0e4a38;--felt2:#0a3a2c;--feltInk:#eef6f0;--feltMute:#a9cbb9;
+--bg:light-dark(#ffffff,#111513);--ink:light-dark(#16201b,#e9efeb);--mute:light-dark(#5a6660,#9eaca5);
+--line:light-dark(#e2e7e4,#26302b);--panel:light-dark(#f3f6f4,#1a201d);
+--red:light-dark(#c81e33,#ff5d6c);--gold:#f4d35e;--L:#f4d35e;--R:#7fd1ff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+html{scroll-padding-top:72px}
+h1,h2,h3{line-height:1.15;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,3vw,32px)}
+.scroll{overflow-x:auto}
+button,select,input{font:inherit}
+button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid transparent;cursor:pointer;font-weight:500}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+/* felt band */
+.felt{background:radial-gradient(120% 90% at 50% 0%,#14614a 0%,var(--felt) 45%,var(--felt2) 100%);color:var(--feltInk);padding:28px 0 26px}
+.felt h1{font-size:clamp(30px,4.6vw,50px);font-weight:900;letter-spacing:.01em}
+.felt .lead{color:var(--feltMute);margin:10px 0 0;max-width:60ch;font-size:17px}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:22px;margin-top:22px}
+@media(max-width:900px){.stage{grid-template-columns:minmax(0,1fr)}}
+.table{background:rgba(0,0,0,.18);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:16px}
+#deck{position:relative;width:100%}
+.card{position:absolute;left:0;top:0;border-radius:6px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35);overflow:hidden;transition:transform .35s cubic-bezier(.3,.7,.3,1);will-change:transform;font-weight:700;color:#1b1b1b}
+.card .lab{position:absolute;left:4px;top:2px;line-height:1.05;font-size:var(--fs,13px);text-align:center}
+.card .lab.r{color:#c81e33}
+.card .band{position:absolute;left:0;right:0;bottom:0;height:46%}
+.ctrls{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;align-items:center}
+.ctrls label{font-size:14px;color:var(--feltMute)}
+.ctrls select{min-height:44px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:#0b3328;color:var(--feltInk);padding:0 10px;font-size:16px}
+.b1{background:var(--gold);color:#1d1a0b}
+.b2{background:rgba(255,255,255,.1);color:var(--feltInk);border-color:rgba(255,255,255,.25)}
+.b2[aria-pressed=true]{background:rgba(127,209,255,.25);border-color:var(--R)}
+button:disabled{opacity:.45;cursor:default}
+.drops{margin-top:14px}
+.drops .cap{font-size:13px;color:var(--feltMute);display:flex;flex-wrap:wrap;gap:4px 14px;justify-content:space-between}
+#wave{display:flex;align-items:center;height:56px;gap:1px;margin-top:4px}
+#wave i{flex:1 1 0;display:block;height:44%;border-radius:2px}
+#wave i.L{background:var(--L);align-self:flex-start;margin-top:4px}
+#wave i.R{background:var(--R);align-self:flex-end;margin-bottom:4px}
+.key{display:inline-flex;align-items:center;gap:6px}.key b{width:10px;height:10px;border-radius:2px;display:inline-block}
+.side{display:grid;gap:12px;align-content:start}
+.stat{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.st{background:rgba(0,0,0,.2);border-radius:12px;padding:10px 12px}
+.st span{display:block;font-size:13px;color:var(--feltMute)}
+.st b{font-size:28px;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums}
+.st.wide{grid-column:1/-1}
+.st small{display:block;font-size:13px;color:var(--feltMute)}
+#back{color:var(--gold)}
+.plot{background:rgba(0,0,0,.2);border-radius:12px;padding:10px 12px}
+.plot span{font-size:13px;color:var(--feltMute)}
+#scat{width:100%;aspect-ratio:1;display:block;margin-top:4px}
+/* sections */
+nav.sec{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav.sec .wrap{display:flex;gap:4px;overflow-x:auto}
+nav.sec a{flex:none;padding:12px 12px;color:var(--mute);text-decoration:none;font-size:15px;white-space:nowrap}
+nav.sec a:hover{color:var(--ink)}
+@media(max-width:900px){nav.sec{position:static}}
+section{padding:44px 0;border-bottom:1px solid var(--line)}
+section h2{font-size:clamp(24px,3vw,34px);font-weight:900}
+section .sub{color:var(--mute);margin:8px 0 22px;max-width:70ch}
+.two{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:32px;align-items:start}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+.rows{display:grid;gap:6px}
+.row{display:grid;grid-template-columns:2.4em minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:center;font-size:14px;border-radius:8px;padding:3px 6px}
+.row.hd{color:var(--mute);font-size:13px}
+.row.on{background:var(--panel);outline:2px solid var(--red)}
+.bar{position:relative;height:22px;background:var(--panel);border-radius:5px;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;display:block}
+.bar.tv i{background:var(--red)}
+.bar.h i{background:#1f8a64}
+.bar em{position:absolute;right:6px;top:0;font-style:normal;font-size:13px;line-height:22px;font-variant-numeric:tabular-nums;color:var(--ink)}
+.note{background:var(--panel);border-radius:14px;padding:18px 20px}
+.note p{margin:0 0 10px}.note p:last-child{margin:0}
+.big{font-size:clamp(30px,4vw,44px);font-weight:900;color:var(--red);line-height:1.1}
+.mc{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:14px}
+.mc input[type=range]{width:220px;accent-color:var(--red);height:44px}
+.mc button{background:var(--red);color:#fff}
+#hist{display:flex;align-items:flex-end;gap:1px;height:200px;border-bottom:1px solid var(--line)}
+#hist i{flex:1 1 0;background:#1f8a64;display:block;border-radius:2px 2px 0 0;min-height:1px}
+#hist i:first-child{background:var(--red)}
+.axis{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:4px}
+.mstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:16px}
+.mstats div{background:var(--panel);border-radius:12px;padding:10px 14px}
+.mstats span{display:block;font-size:13px;color:var(--mute)}
+.mstats b{font-size:24px;font-variant-numeric:tabular-nums}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:start;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{color:var(--mute);font-weight:500;font-size:14px}
+td b{color:var(--red)}
+.qs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;counter-reset:q}
+.qs div{background:var(--panel);border-radius:14px;padding:14px 16px}
+.qs h3{font-size:16px;margin-bottom:6px}
+details{margin-top:12px;background:var(--panel);border-radius:12px;padding:12px 16px}
+summary{cursor:pointer;font-weight:700;min-height:28px}
+ul{padding-left:1.2em;margin:8px 0}
+li{margin:4px 0}
+footer{padding:26px 0 40px;color:var(--mute);font-size:14px}
+@media(prefers-reduced-motion:reduce){.card{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="felt">
+<div class="wrap">
+<h1>洗牌與熵：一副牌要洗幾次才算亂？</h1>
+<p class="lead">鴿尾洗牌每洗一次，最多只能加進 n 位元的亂度；52 張牌的所有排法需要 225.6 位元。所以 52 張牌大約要洗 7 次，才真正接近隨機。</p>
+
+<div class="stage">
+ <div class="table">
+  <div id="deck" aria-label="牌堆，左邊是最上面的牌"></div>
+  <div class="ctrls">
+   <label for="n">牌數</label>
+   <select id="n"><option value="10">10 張</option><option value="26">26 張</option><option value="52" selected>52 張</option></select>
+   <label for="type">洗法</label>
+   <select id="type">
+    <option value="gsr">鴿尾洗牌（隨機）</option>
+    <option value="out">完美洗牌・外洗</option>
+    <option value="in">完美洗牌・內洗</option>
+    <option value="cut">只切牌一次</option>
+   </select>
+  </div>
+  <div class="ctrls">
+   <button class="b1" id="one">洗一次</button>
+   <button class="b2" id="seven">連洗 7 次</button>
+   <button class="b2" id="undo">上一步</button>
+   <button class="b2" id="reset">重置</button>
+   <button class="b2" id="snd" aria-pressed="false">落牌聲：關</button>
+  </div>
+  <div class="drops">
+   <div class="cap"><span>最近一次的落牌順序：每張牌來自左手或右手</span><span><span class="key"><b style="background:var(--L)"></b>左手（上半疊）</span>　<span class="key"><b style="background:var(--R)"></b>右手（下半疊）</span></span></div>
+   <div id="wave" aria-hidden="true"></div>
+  </div>
+ </div>
+ <div class="side">
+  <div class="stat">
+   <div class="st"><span>已洗次數 k</span><b id="k">0</b></div>
+   <div class="st"><span>上升序列數</span><b id="rs">1</b></div>
+   <div class="st wide"><span>理論：與完全隨機的距離</span><b id="tv">1.000</b><small id="tvn">1 = 一眼就看得出沒洗亂，0 = 完全隨機</small></div>
+   <div class="st wide"><span>理論：這副牌狀態的熵</span><b id="hh">0 位元</b><small id="hn">最大 225.6 位元</small></div>
+   <div class="st wide"><span>和原本順序比較</span><b id="back">原序</b></div>
+  </div>
+  <div class="plot"><span>排列圖：橫軸是現在位置，縱軸是原本位置</span><svg id="scat" viewBox="-3 -3 106 106" role="img" aria-label="排列散佈圖"></svg></div>
+ </div>
+</div>
+</div>
+</header>
+
+<nav class="sec" aria-label="段落"><div class="wrap">
+<a href="#seven-shuffles">為什麼是 7 次</a><a href="#sound">從聲音猜牌</a><a href="#trials">多次試驗</a><a href="#perfect">完美洗牌與可逆</a><a href="#teacher">教師說明</a><a href="#questions">學生提問</a>
+</div></nav>
+
+<main>
+<section id="seven-shuffles"><div class="wrap">
+<h2>熵很快就滿了，但距離隨機還差一段</h2>
+<p class="sub" id="sevensub">用 Bayer 與 Diaconis 的精確公式算出鴿尾洗牌 k 次後的兩個量。紅框是牌堆上目前的洗牌次數。</p>
+<div class="two">
+ <div>
+  <div class="rows" id="rows"></div>
+ </div>
+ <div class="note">
+  <p class="big" id="minK">至少 4.3 次</p>
+  <p id="minKtxt">一次鴿尾洗牌由「每張牌來自左手或右手」決定，最多 2<sup>52</sup> 種結果，也就是最多加 52 位元的熵。52! 種排法需要 log₂52! ≈ 225.6 位元，所以至少要洗 225.6 ÷ 52 ≈ 4.3 次。</p>
+  <p><b>熵</b>（綠色）是排法分布的資訊熵 H = −Σ p log₂ p，前幾次幾乎每次正好加 n 位元，到第 5 次已達最大值的 96%。</p>
+  <p><b>距離隨機</b>（紅色）是總變異距離：最會作弊的人能比「純猜」多贏的機率。第 5 次還有 0.92，第 7 次降到 0.33，之後每多洗一次減半。剩下那幾位元的熵雖少，卻足以讓人看出破綻（例如上升序列太少）。</p>
+ </div>
+</div>
+</div></section>
+
+<section id="sound"><div class="wrap">
+<h2>聽得到落牌聲，熵就沒有增加</h2>
+<p class="sub">影片裡的人錄下鴿尾洗牌，用每張牌落下的聲音推估洗完的順序。這正好說明熵是「我們缺少的資訊」。</p>
+<div class="two">
+ <div class="note">
+  <p>每次鴿尾洗牌唯一的隨機性，就是上方那條左手／右手的序列：一張牌一個二選一。打開「落牌聲」再洗一次，左手的牌在左耳、右手的牌在右耳響起。</p>
+  <p>旁觀者如果把這串聲音完整記下來，就能把排列一路推回去：對他而言，牌堆的熵仍然是 0。只有沒聽到的人，牌堆才是亂的。</p>
+  <p>這和統計力學的想法一致：熵量的是「巨觀上看不出、但微觀上可能的狀態」有多少。資訊被丟掉（聲音沒錄下、細節不可追蹤），熵才會增加。</p>
+ </div>
+ <div>
+  <h3 style="font-size:18px;margin-bottom:8px">課堂上可以這樣做</h3>
+  <ul>
+   <li>讓一組學生閉眼聽洗牌，另一組錄音並慢放數「啪」聲，比較誰能猜中最上面幾張。</li>
+   <li>只洗 1 次時，原頂牌一定還在前半；請學生用上方的上升序列數找出切牌位置。</li>
+   <li>連洗 3 次之後，聲音資訊大約有 3n 位元，還不到 log₂n!，所以錄音也只能「部分推估」。</li>
+  </ul>
+ </div>
+</div>
+</div></section>
+
+<section id="trials"><div class="wrap">
+<h2>多次試驗：原本最上面那張牌跑到哪裡？</h2>
+<p class="sub">用 3000 副牌各洗 k 次，統計原頂牌（紅色那欄是第 1 個位置）落在每個位置的次數。洗夠了，每個位置應該一樣多。</p>
+<div class="mc">
+ <label for="mk">洗牌次數 k = <b id="mkv">1</b></label>
+ <input type="range" id="mk" min="0" max="12" value="1">
+ <button id="run">重新跑 3000 次</button>
+</div>
+<div id="hist" role="img" aria-label="原頂牌位置分布直方圖"></div>
+<div class="axis"><span>第 1 張（最上面）</span><span id="axn">第 52 張</span></div>
+<div class="mstats">
+ <div><span>這個位置分布的熵</span><b id="mh">0</b></div>
+ <div><span>最大可能值 log₂n</span><b id="mhm">5.70</b></div>
+ <div><span>平均位置</span><b id="mavg">1</b></div>
+</div>
+<details><summary>看出什麼？</summary>
+<p>只看單一張牌，大約 4 到 5 次就幾乎均勻了；但整副牌要到 7 次左右才接近隨機。單一觀測量「看起來亂」，不代表整個系統已經平衡，這和氣體只量一個溫度計的情況很像。</p>
+</details>
+</div></section>
+
+<section id="perfect"><div class="wrap">
+<h2>完美洗牌會回到原序：可逆的過程不增加熵</h2>
+<p class="sub">完美洗牌把牌剛好分兩半，一張一張交錯，沒有任何隨機。外洗讓頂牌留在最上面，內洗讓頂牌換到第二張。</p>
+<div class="two">
+ <div>
+  <table><thead><tr><th>牌數</th><th>外洗幾次回原序</th><th>內洗幾次回原序</th></tr></thead><tbody id="ptab"></tbody></table>
+  <p style="color:var(--mute);font-size:14px">外洗回原序的次數是 2 對 n−1 的乘法階，內洗是 2 對 n+1 的乘法階。在上方牌堆選「完美洗牌・外洗」按 8 次，就能看到 52 張回到原序。</p>
+ </div>
+ <div class="note">
+  <p>完美洗牌是確定的：知道現在的排列，就知道下一步，也能倒推回去。所有狀態沿著固定的循環走，熵永遠是 0，像沒有摩擦的力學系統一樣可逆（劉維爾定理）。</p>
+  <p>鴿尾洗牌加入了我們沒追蹤的隨機性，可能的排列迅速擴散到 52! 種，再也回不去。這就是熱力學第二定律的統計說法：系統自然走向「微觀狀態最多」的巨觀狀態。</p>
+  <p>「只切牌一次」則提醒：亂度有上限。不管切幾次都只是轉動，最多 n 種結果，熵最多 log₂n，永遠洗不亂。</p>
+ </div>
+</div>
+</div></section>
+
+<section id="teacher"><div class="wrap">
+<h2>教師說明</h2>
+<div class="two" style="margin-top:18px">
+ <div>
+  <h3 style="font-size:18px">模型</h3>
+  <ul>
+   <li><b>鴿尾洗牌（GSR 模型）：</b>切牌位置服從二項分布 B(n, ½)；落牌時，左右兩疊各剩 a、b 張，下一張來自左手的機率是 a/(a+b)。這是 Gilbert、Shannon、Reeds 提出的模型，實際洗牌的統計和它很接近。</li>
+   <li><b>精確公式：</b>洗 k 次後，具有 r 個上升序列的某一排列，機率是 C(2<sup>k</sup>+n−r, n) / 2<sup>kn</sup>。具有 r 個上升序列的排列數是歐拉數。頁面上的距離與熵都用它精確算出，不是抽樣。</li>
+   <li><b>上升序列：</b>原本相鄰的牌 i、i+1，若 i+1 在現在的牌堆中排在 i 後面，就屬同一序列。洗一次最多 2 個，洗 k 次最多 2<sup>k</sup> 個；隨機牌堆平均約 (n+1)/2 個。</li>
+  </ul>
+ </div>
+ <div>
+  <h3 style="font-size:18px">建議流程（約一節課）</h3>
+  <ul>
+   <li>5 分鐘：播放錄音推估洗牌的影片，問「錄音為什麼能猜中？」</li>
+   <li>10 分鐘：用 10 張牌一步一步洗，看排列圖從對角線散開，數上升序列。</li>
+   <li>15 分鐘：切到 52 張，比較熵與距離兩條長條，推出「至少 4.3 次、實際約 7 次」。</li>
+   <li>10 分鐘：完美洗牌 8 次回原序，對比可逆與不可逆，連到第二定律。</li>
+   <li>10 分鐘：多次試驗與學生提問。</li>
+  </ul>
+ </div>
+</div>
+</div></section>
+
+<section id="questions"><div class="wrap">
+<h2>學生提問</h2>
+<div class="qs" style="margin-top:18px">
+ <div><h3>1. 估算</h3>10 張牌有幾種排法？需要幾位元？用「每次最多加 n 位元」估算最少要洗幾次，再用上面的長條檢查。</div>
+ <div><h3>2. 上升序列</h3>只洗一次後，上升序列數最多是多少？為什麼？洗兩次呢？</div>
+ <div><h3>3. 資訊與熵</h3>同一副牌，對錄了音的人和沒錄音的人，熵一樣嗎？熵是牌的性質，還是我們知識的性質？</div>
+ <div><h3>4. 可逆性</h3>完美外洗 52 張要 8 次回原序，內洗卻要 52 次。換成 26 張各要幾次？用上方牌堆驗證。</div>
+ <div><h3>5. 類比</h3>把「牌」換成「氣體分子」、「洗牌」換成「碰撞」，哪些量對應溫度、熵、平衡？</div>
+ <div><h3>6. 實驗設計</h3>真人洗牌時常一次落好幾張。這會讓需要的次數變多還是變少？要怎麼用錄音量出來？</div>
+</div>
+</div></section>
+</main>
+<footer><div class="wrap">參考：Bayer &amp; Diaconis (1992), Trailing the dovetail shuffle to its lair. 模擬使用 Gilbert–Shannon–Reeds 鴿尾洗牌模型。</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const SUITS=['♠','♥','♦','♣'],RANKS=['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let n=52,deck=[],hist=[],types=[],busy=false,sound=false,ac=null,lastDrops=[];
+const hue=i=>`hsl(${Math.round(i/(n-1||1)*285)} 72% 52%)`;
+const label=i=>{const s=Math.floor(i/13),r=i%13;return{t:RANKS[r]+'<br>'+SUITS[s],red:s===1||s===2}};
+
+/* ---------- exact theory (Bayer–Diaconis) ---------- */
+const theoryCache={};
+function theory(N){
+ if(theoryCache[N])return theoryCache[N];
+ let A=[1];
+ for(let m=1;m<=N;m++){const B=[];for(let r=1;r<=m;r++){B.push(m===1?1:(r>1?(m-r+1)*A[r-2]:0)+r*(A[r-1]||0))}A=B}
+ let lf=0;for(let i=2;i<=N;i++)lf+=Math.log2(i);
+ const out=[];
+ for(let k=0;k<=14;k++){const q=2**k;let tv=0,H=0;
+  for(let r=1;r<=N;r++){let lp=0,z=false;for(let i=1;i<=N;i++){const t=q-r+i;if(t<=0){z=true;break}lp+=Math.log2(t/(i*q))}
+   const p=z?0:2**lp;tv+=A[r-1]*Math.abs(p-2**-lf);if(p>0)H-=A[r-1]*p*lp}
+  out.push({tv:Math.min(1,tv/2),H:Math.max(0,H)})}
+ return theoryCache[N]={rows:out,max:lf};
+}
+
+/* ---------- shuffles ---------- */
+function gsr(d){
+ const N=d.length;let c=0;for(let i=0;i<N;i++)if(Math.random()<.5)c++;
+ const L=d.slice(0,c),R=d.slice(c),out=[],drops=[];let a=0,b=0;
+ while(out.length<N){const la=L.length-a,rb=R.length-b;
+  if(Math.random()*(la+rb)<la){out.push(L[a++]);drops.push('L')}else{out.push(R[b++]);drops.push('R')}}
+ return{out,cut:c,drops};
+}
+function perfect(d,inShuffle){
+ const h=d.length/2|0,T=d.slice(0,h),B=d.slice(h),out=[],drops=[];
+ const odd=d.length%2;
+ if(!inShuffle){for(let i=0;i<h;i++){out.push(T[i],B[i]);drops.push('L','R')}if(odd){out.push(B[h]);drops.push('R')}}
+ else{for(let i=0;i<h;i++){out.push(B[i],T[i]);drops.push('R','L')}if(odd){out.push(B[h]);drops.push('R')}}
+ return{out,cut:h,drops};
+}
+function cutOnce(d){const c=1+Math.floor(Math.random()*(d.length-1));return{out:d.slice(c).concat(d.slice(0,c)),cut:c,drops:[]}}
+const doShuffle=(t,d)=>t==='gsr'?gsr(d):t==='out'?perfect(d,false):t==='in'?perfect(d,true):cutOnce(d);
+
+function risingSeq(d){const pos=[];d.forEach((v,i)=>pos[v]=i);let r=1;for(let v=0;v<d.length-1;v++)if(pos[v+1]<pos[v])r++;return r}
+
+/* ---------- deck rendering ---------- */
+const deckEl=$('deck');let cards=[],geo={};
+function build(){
+ deckEl.innerHTML='';cards=[];
+ for(let i=0;i<n;i++){const c=document.createElement('div');c.className='card';const l=label(i);
+  c.innerHTML=`<div class="lab${l.red?' r':''}">${l.t}</div><div class="band" style="background:${hue(i)}"></div>`;deckEl.appendChild(c);cards.push(c)}
+ layout(false);
+}
+function measure(){
+ const W=deckEl.clientWidth||600;
+ const cw=n<=10?Math.min(84,(W-8*(n-1))/n):n<=26?Math.min(60,Math.max(34,W/n*1.7)):Math.min(52,Math.max(28,W/n*2.2));
+ const ch=cw*1.42,step=n>1?(W-cw)/(n-1):0,off=Math.max(14,ch*.18);
+ geo={W,cw,ch,step,off};deckEl.style.height=(ch+off*2)+'px';
+ const fs=Math.max(10,Math.min(16,cw*.3));
+ cards.forEach(c=>{c.style.width=cw+'px';c.style.height=ch+'px';c.style.setProperty('--fs',fs+'px')});
+}
+function place(posOf,dy,delays,dx){
+ cards.forEach((c,v)=>{const p=posOf[v];c.style.zIndex=p;
+  c.style.transitionDelay=delays?delays[v]+'ms':'0ms';
+  c.style.transform=`translate(${p*geo.step+(dx?dx[v]:0)}px,${geo.off+(dy?dy[v]:0)}px)`})
+}
+function posMap(d){const p=[];d.forEach((v,i)=>p[v]=i);return p}
+function layout(anim){
+ measure();
+ if(!anim)cards.forEach(c=>c.style.transition='none');
+ place(posMap(deck));
+ if(!anim){deckEl.offsetHeight;cards.forEach(c=>c.style.transition='')}
+}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+
+async function animate(prev,res,type){
+ if(reduce){layout(false);return}
+ const pp=posMap(prev),np=posMap(res.out);
+ const gap=Math.min(40,geo.W*.04);
+ if(type==='cut'){
+  const dy=[],dx=[];prev.forEach((v,i)=>{dy[v]=i<res.cut?-geo.off*.9:geo.off*.9;dx[v]=0});
+  place(pp,dy,null,dx);await sleep(330);
+  place(np);await sleep(380);return;
+ }
+ const dy=[],dx=[];prev.forEach((v,i)=>{const top=i<res.cut;dy[v]=top?-geo.off*.85:geo.off*.85;dx[v]=top?-gap/2:gap/2});
+ place(pp,dy,null,dx);await sleep(330);
+ const per=Math.min(14,520/n),dl=[];res.out.forEach((v,i)=>dl[v]=i*per);
+ place(np,null,dl);
+ await sleep(360+per*n);
+ cards.forEach(c=>c.style.transitionDelay='0ms');
+}
+
+/* ---------- sound: one tick per falling card, panned by hand ---------- */
+function clicks(drops){
+ if(!sound||!drops.length)return;
+ try{
+  ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+  if(ac.state==='suspended')ac.resume();
+  const t0=ac.currentTime+.34+.02,per=Math.min(.014,.52/n);
+  const len=Math.floor(ac.sampleRate*.012),buf=ac.createBuffer(1,len,ac.sampleRate),ch=buf.getChannelData(0);
+  for(let i=0;i<len;i++)ch[i]=(Math.random()*2-1)*Math.exp(-i/(len/5));
+  drops.forEach((d,i)=>{const s=ac.createBufferSource();s.buffer=buf;const g=ac.createGain();g.gain.value=.5;
+   const f=ac.createBiquadFilter();f.type='bandpass';f.frequency.value=d==='L'?2600:1900;
+   let node=g;if(ac.createStereoPanner){const p=ac.createStereoPanner();p.pan.value=d==='L'?-.7:.7;g.connect(p);node=p}
+   s.connect(f);f.connect(g);node.connect(ac.destination);s.start(t0+i*per)});
+ }catch(e){}
+}
+
+/* ---------- stats ---------- */
+function drawWave(){
+ const w=$('wave');
+ if(!lastDrops.length){w.innerHTML='<span style="font-size:13px;color:var(--feltMute)">洗一次就會出現。「只切牌」沒有落牌。</span>';return}
+ w.innerHTML=lastDrops.map(d=>`<i class="${d}"></i>`).join('');
+}
+function drawScatter(){
+ const s=$('scat'),k=100/(n-1||1),r=n<=10?3.2:n<=26?2.3:1.6;
+ let h=`<line x1="0" y1="0" x2="100" y2="100" stroke="rgba(255,255,255,.18)" stroke-width=".6" stroke-dasharray="2 2"/>`;
+ deck.forEach((v,i)=>{h+=`<circle cx="${(i*k).toFixed(2)}" cy="${(v*k).toFixed(2)}" r="${r}" fill="${hue(v)}"/>`});
+ s.innerHTML=h;
+}
+function updateStats(){
+ const k=types.length,th=theory(n);
+ $('k').textContent=k;$('rs').textContent=risingSeq(deck);
+ const allG=types.every(t=>t==='gsr'),allP=types.length&&types.every(t=>t==='out'||t==='in');
+ if(allG&&k<=14){const row=th.rows[k];$('tv').textContent=row.tv.toFixed(3);$('hh').textContent=row.H.toFixed(1)+' 位元';
+  $('tvn').textContent='1 = 一眼就看得出沒洗亂，0 = 完全隨機';$('hn').textContent=`最大 ${th.max.toFixed(1)} 位元（${(row.H/th.max*100).toFixed(1)}%）`}
+ else if(allG){$('tv').textContent='< 0.003';$('hh').textContent=th.max.toFixed(1)+' 位元';$('hn').textContent='已達最大值'}
+ else if(allP){$('tv').textContent='1.000';$('hh').textContent='0 位元';$('tvn').textContent='完美洗牌是確定的，沒有任何隨機';$('hn').textContent='知道步驟就能倒推回原序'}
+ else if(types.every(t=>t==='cut')){$('tv').textContent='—';$('hh').textContent='≤ '+Math.log2(n).toFixed(2)+' 位元';$('tvn').textContent='切牌只是轉動，最多 n 種結果';$('hn').textContent='再怎麼切也洗不亂'}
+ else{$('tv').textContent='—';$('hh').textContent='—';$('tvn').textContent='混用了不同洗法，理論值不適用';$('hn').textContent='按「重置」再用同一種洗法試試'}
+ const same=deck.every((v,i)=>v===i);
+ $('back').textContent=same?(k?`回到原序了！（第 ${k} 次）`:'原序'):'已打亂';
+ $('undo').disabled=!hist.length||busy;$('one').disabled=busy;$('seven').disabled=busy;
+ drawWave();drawScatter();drawRows();
+}
+function drawRows(){
+ const th=theory(n),k=types.every(t=>t==='gsr')?types.length:-1;
+ let h=`<div class="row hd"><span>k</span><span>距離隨機（紅）</span><span>熵／最大值（綠）</span></div>`;
+ th.rows.slice(0,13).forEach((r,i)=>{const hp=r.H/th.max;
+  h+=`<div class="row${i===k?' on':''}"><span>${i}</span><div class="bar tv"><i style="width:${(r.tv*100).toFixed(1)}%"></i><em>${r.tv.toFixed(3)}</em></div><div class="bar h"><i style="width:${(hp*100).toFixed(1)}%"></i><em>${r.H.toFixed(1)}</em></div></div>`});
+ $('rows').innerHTML=h;
+ const mk=th.max/n,first=th.rows.findIndex(r=>r.tv<.5);
+ $('minK').textContent=`至少 ${mk.toFixed(1)} 次，實際約 ${first} 次`;
+ $('minKtxt').innerHTML=`一次鴿尾洗牌由「每張牌來自左手或右手」決定，最多 2<sup>${n}</sup> 種結果，也就是最多加 ${n} 位元的熵。${n}! 種排法需要 log₂${n}! ≈ ${th.max.toFixed(1)} 位元，所以至少要洗 ${th.max.toFixed(1)} ÷ ${n} ≈ ${mk.toFixed(1)} 次。距離隨機要到第 ${first} 次才降到 0.5 以下。`;
+ $('sevensub').textContent=`${n} 張牌，用 Bayer 與 Diaconis 的精確公式算出鴿尾洗牌 k 次後的兩個量。紅框是牌堆上目前的洗牌次數。`;
+}
+
+/* ---------- actions ---------- */
+async function shuffleOnce(){
+ const t=$('type').value;
+ if((t==='out'||t==='in')&&n%2){return}
+ const prev=deck.slice(),res=doShuffle(t,prev);
+ hist.push({deck:prev,types:types.slice(),drops:lastDrops});
+ lastDrops=res.drops;clicks(res.drops);
+ deck=res.out;types.push(t);drawWave();
+ await animate(prev,res,t);
+ updateStats();
+}
+async function run(times){
+ if(busy)return;busy=true;updateStats();
+ for(let i=0;i<times;i++){await shuffleOnce();if(i<times-1)await sleep(reduce?120:220)}
+ busy=false;updateStats();
+}
+function reset(){n=+$('n').value;deck=[...Array(n).keys()];hist=[];types=[];lastDrops=[];build();updateStats();mcRun();drawPerfect()}
+$('one').addEventListener('click',()=>run(1));
+$('seven').addEventListener('click',()=>run(7));
+$('reset').addEventListener('click',()=>{if(!busy)reset()});
+$('n').addEventListener('change',()=>{if(!busy)reset();else $('n').value=n});
+$('undo').addEventListener('click',()=>{if(busy||!hist.length)return;const h=hist.pop();deck=h.deck;types=h.types;lastDrops=h.drops;layout(true);updateStats()});
+$('snd').addEventListener('click',e=>{sound=!sound;e.currentTarget.setAttribute('aria-pressed',sound);e.currentTarget.textContent='落牌聲：'+(sound?'開':'關');
+ if(sound){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(err){}}});
+const ro=new ResizeObserver(()=>{if(!busy)layout(false)});ro.observe(deckEl);
+
+/* ---------- Monte Carlo: where does the original top card go? ---------- */
+function mcRun(){
+ const k=+$('mk').value,T=3000,cnt=new Array(n).fill(0);let sum=0;
+ for(let t=0;t<T;t++){let d=[...Array(n).keys()];for(let j=0;j<k;j++)d=gsr(d).out;const p=d.indexOf(0);cnt[p]++;sum+=p+1}
+ let H=0;cnt.forEach(c=>{if(c){const p=c/T;H-=p*Math.log2(p)}});
+ const mx=Math.max(...cnt);
+ $('hist').innerHTML=cnt.map((c,i)=>`<i style="height:${(c/mx*100).toFixed(1)}%" title="第 ${i+1} 張：${c} 次"></i>`).join('');
+ $('mkv').textContent=k;$('mh').textContent=H.toFixed(2)+' 位元';$('mhm').textContent=Math.log2(n).toFixed(2)+' 位元';
+ $('mavg').textContent=(sum/T).toFixed(1);$('axn').textContent=`第 ${n} 張`;
+}
+$('mk').addEventListener('input',mcRun);$('run').addEventListener('click',mcRun);
+
+/* ---------- perfect-shuffle return counts ---------- */
+function ord(m){if(m<=1)return 1;let x=2%m,k=1;while(x!==1&&k<1000){x=x*2%m;k++}return k}
+function drawPerfect(){
+ $('ptab').innerHTML=[8,10,26,52,54].map(N=>`<tr><td>${N} 張${N===n?'（目前）':''}</td><td>${N===52?'<b>'+ord(N-1)+'</b>':ord(N-1)}</td><td>${ord(N+1)}</td></tr>`).join('');
+}
+$('type').addEventListener('change',()=>{const t=$('type').value;
+ if((t==='out'||t==='in')&&n%2)$('back').textContent='完美洗牌需要偶數張'});
+
+reset();
+}
+</script>
+</body>
+</html>
