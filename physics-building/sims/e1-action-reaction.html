@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>作用力與反作用力</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070a12;--bg2:#0c111d;--panel:#111726;--panel2:#161d2e;--line:#222c42;--txt:#e8edf6;--muted:#8492aa;--dim:#5b6880;--acc:#43d6ff;--phos:#7dffc4;--amber:#ffcf6b;--red:#ff7a7a;--pink:#ff5ca8;--org:#ff9f43;--vio:#b48cff}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--txt);font-family:"Noto Sans TC",system-ui,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
+body{padding:clamp(12px,2.2vw,28px);background:radial-gradient(900px 500px at 80% -10%,rgba(67,214,255,.08),transparent 60%),var(--bg)}
+.wrap{max-width:1180px;margin:0 auto}
+.eyebrow{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.2em;color:var(--acc);margin-bottom:6px}
+h1{font-size:clamp(22px,3.2vw,34px);line-height:1.25}
+h2{font-size:18px;margin:26px 0 0;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+h2 small{font-size:13px;color:var(--muted);font-weight:400}
+.lede{color:var(--muted);max-width:82ch;margin-top:6px;font-size:15px}
+.lede strong{color:var(--txt);font-weight:500}
+.grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;margin-top:12px;align-items:start}
+@media(max-width:880px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:16px;overflow:hidden;min-width:0}
+.pad{padding:14px 16px}
+.head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;padding:12px 16px 4px}
+.head .t{font-family:"JetBrains Mono","Noto Sans TC",monospace;font-size:12px;letter-spacing:.12em;color:var(--dim)}
+.head .n{font-size:12.5px;color:var(--muted)}
+.box{margin:6px 14px 14px;border-radius:10px;overflow:hidden;border:1px solid #1b2336;background:#04060b}
+canvas{display:block;width:100%;touch-action:manipulation}
+#cvPair{height:520px;cursor:pointer}#cvPush{height:230px}#cvGr{height:210px}#cvLife{height:330px}
+@media(max-width:560px){#cvPair{height:500px}#cvPush{height:200px}#cvGr{height:200px}#cvLife{height:280px}}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+button,select{font-family:inherit;font-size:13px;font-weight:500;border:1px solid var(--line);background:var(--panel2);color:var(--txt);padding:7px 10px;border-radius:9px}
+button{cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:disabled{opacity:.4;cursor:default}
+button.primary{background:var(--acc);border-color:var(--acc);color:#04121a;font-weight:700}
+button.warn{border-color:rgba(255,122,122,.6);color:var(--red)}
+.seg button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#04121a;font-weight:700}
+.lab{font-size:12.5px;color:var(--dim);margin:12px 0 6px;letter-spacing:.08em}
+.ctl{margin-top:10px}
+.ctl .r{display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:5px;gap:8px}
+.ctl .r span{font-family:"JetBrains Mono",monospace;color:var(--acc);text-align:right}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:4px;outline:none;background:linear-gradient(90deg,#334155,#64748b)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid #0c1322;cursor:pointer}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid #0c1322;cursor:pointer}
+.chk{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:13.5px;color:var(--muted);margin-top:10px}
+.chk label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.chk input{accent-color:var(--acc);width:16px;height:16px}
+.read{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.read div{background:#0a0f1a;border:1px solid var(--line);border-radius:10px;padding:7px 10px;min-width:0}
+.read small{display:block;font-size:11.5px;color:var(--dim)}
+.read b{font-family:"JetBrains Mono",monospace;font-size:14px;font-weight:700;word-break:break-word}
+.read .wide{grid-column:1/-1}
+.cN b{color:var(--pink)}.cW b{color:var(--acc)}.cT b{color:var(--vio)}.cA b{color:var(--amber)}.cF b{color:var(--red)}.cV b{color:var(--phos)}
+.note{margin-top:12px;padding:11px 13px;background:#0a0f1a;border:1px solid var(--line);border-radius:11px;font-size:13.5px;color:var(--muted)}
+.note b{color:var(--amber);font-weight:500}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;color:var(--muted);padding:0 16px 10px}
+.legend i{display:inline-block;width:14px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.verdict{margin-top:10px;font-size:14px;font-weight:500;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:#0a0f1a;color:var(--phos)}
+.verdict.hv{color:var(--amber);border-color:rgba(255,207,107,.45)}.verdict.lt{color:var(--acc);border-color:rgba(67,214,255,.45)}.verdict.zero{color:var(--red);border-color:rgba(255,122,122,.5)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.eq{font-family:"JetBrains Mono","Noto Sans TC",monospace;font-size:13.5px;color:var(--txt);background:#04060b;border:1px solid #1b2336;border-radius:8px;padding:8px 10px;margin-top:8px;line-height:1.75;overflow-wrap:anywhere}
+.eq .hl{color:var(--phos)}
+.places{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+@media(max-width:560px){.places{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.places button{padding:8px 6px;text-align:center}
+.places button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#04121a;font-weight:700}
+.quiz{margin-top:10px;padding:12px 14px;background:#0a0f1a;border:1px solid var(--line);border-radius:12px}
+.quiz p{font-size:14px;color:var(--muted)}
+.quiz p b{color:var(--txt);font-weight:500}
+.quiz .ans{margin-top:8px;font-size:14px;min-height:1.6em}
+.quiz .ok{color:var(--phos)}.quiz .bad{color:var(--red)}
+footer{margin-top:22px;color:var(--dim);font-size:12.5px;line-height:1.75;max-width:92ch}
+footer b{color:var(--muted);font-weight:500}
+.chips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.chips button{text-align:left;padding:6px 9px;font-size:12.5px;line-height:1.45}
+.chips button b{font-family:"JetBrains Mono",monospace;font-size:14px}
+.chips button[aria-pressed="true"]{border-color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.35)}
+.tb{width:100%;border-collapse:collapse;font-size:13px;margin-top:12px}
+.tb th,.tb td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.tb th{color:var(--muted);font-weight:500;background:#0a0f1a}
+.opts{display:flex;flex-direction:column;gap:6px;margin-top:8px}.opts button{text-align:left}
+.opts button.right{border-color:var(--phos);color:var(--phos);opacity:1}.opts button.wrong{border-color:var(--red);color:var(--red);opacity:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">選修物理一 4-4　牛頓第三運動定律</div>
+  <h1>作用力與反作用力</h1>
+  <p class="lede">力是兩個物體間的交互作用，一定成對出現：甲施力於乙，乙就<strong>同時</strong>施力於甲，量值相同、方向相反。這兩個力作用在<strong>不同物體</strong>上，所以不會互相抵消。找反作用力只要一招：把<strong>施力者與受力者互換</strong>。</p>
+
+  <h2>① 配對：哪兩個力是作用力與反作用力？ <small>範例 4-9、圖 4-11、章末 13–14</small></h2>
+  <div class="grid">
+    <section class="card">
+      <div class="head"><span class="t">上：實際情形　下：把每個物體分開畫受力</span><span class="n" id="pairN"></span></div>
+      <div class="box"><canvas id="cvPair" aria-label="各物體分開畫的受力圖，點選或拖曳兩個力的箭頭來配對"></canvas></div>
+      <div class="legend"><span><i style="background:#43d6ff"></i>萬有引力</span><span><i style="background:#b48cff"></i>繩的張力</span><span><i style="background:#ff5ca8"></i>正向力</span><span><i style="background:#ff7a7a"></i>摩擦力</span><span><i style="background:#7dffc4"></i>已配對（作用－反作用）</span><span><i style="background:#ffcf6b"></i>平衡力</span></div>
+    </section>
+    <section class="card"><div class="pad">
+      <div class="lab" style="margin-top:0">情境</div>
+      <div class="seg" id="scSeg">
+        <button type="button" data-s="ball">懸掛的金屬球（範例 4-9）</button>
+        <button type="button" data-s="book">桌上的書（圖 4-11）</button>
+        <button type="button" data-s="rope">用繩拉不動的木塊（章末 13）</button>
+      </div>
+      <div class="lab">只看誰受的力</div>
+      <div class="seg" id="onSeg"></div>
+      <div id="pairCtl"></div>
+      <div class="lab">點兩個力（或在圖上由一個箭頭拖到另一個）</div>
+      <div class="chips" id="chips"></div>
+      <div class="verdict" id="pairV"></div>
+      <div class="row"><button type="button" class="primary" id="showAll">顯示全部配對</button><button type="button" id="clearP">清除</button></div>
+      <div class="note" id="pairNote"></div>
+    </div></section>
+  </div>
+  <table class="tb"><tr><th></th><th>相同的地方</th><th>不同的地方</th></tr>
+    <tr><td>作用力－反作用力</td><td rowspan="2">量值相等、方向相反、作用在同一直線上</td><td>作用在<b>不同</b>物體上，不能抵消；性質相同（重力配重力、正向力配正向力），同時產生、同時消失</td></tr>
+    <tr><td>兩力平衡</td><td>作用在<b>同一</b>物體上，合力為零；兩力的性質可以不同</td></tr></table>
+
+  <h2>② 互推：力一樣大，運動不一樣 <small>範例 4-10　60 kg 的人推 18 kg 的推車</small></h2>
+  <div class="grid">
+    <section class="card">
+      <div class="head"><span class="t">光滑水平面</span><span class="n" id="pushN"></span></div>
+      <div class="box"><canvas id="cvPush" aria-label="光滑地面上左方的人推右方的推車，兩者往相反方向運動"></canvas></div>
+      <div class="head" style="padding-top:0"><span class="t">受力與速度隨時間（向右為正）</span></div>
+      <div class="box"><canvas id="cvGr" aria-label="兩物體受力與速度對時間的圖"></canvas></div>
+      <div class="legend"><span><i style="background:#ff9f43"></i>左方物體</span><span><i style="background:#43d6ff"></i>右方物體</span></div>
+    </section>
+    <section class="card"><div class="pad">
+      <div class="seg" id="psSeg">
+        <button type="button" data-p="ex">範例 4-10</button>
+        <button type="button" data-p="adv">章末進階 12–13</button>
+        <button type="button" data-p="eq">兩人質量相同</button>
+      </div>
+      <div class="ctl"><div class="r"><label for="m1">左方（人）質量 m₁</label><span id="m1V"></span></div><input type="range" id="m1" min="5" max="300" step="1"></div>
+      <div class="ctl"><div class="r"><label for="m2">右方（推車）質量 m₂</label><span id="m2V"></span></div><input type="range" id="m2" min="5" max="300" step="1"></div>
+      <div class="ctl"><div class="r"><label for="dt">推的時間 Δt</label><span id="dtV"></span></div><input type="range" id="dt" min="0.2" max="4" step="0.1"></div>
+      <div class="ctl"><div class="r"><label for="v2">分離時右方的速率 v₂</label><span id="v2V"></span></div><input type="range" id="v2" min="0.5" max="20" step="0.5"></div>
+      <div class="chk"><label><input type="checkbox" id="grip">左方的人鞋底有足夠摩擦，站穩不滑</label></div>
+      <div class="row"><button type="button" class="primary" id="pGo">開始推</button><button type="button" id="pReset">重來</button></div>
+      <div class="read" id="pushRead"></div>
+      <div class="eq" id="pushEq"></div>
+      <div class="note" id="pushNote"></div>
+    </div></section>
+  </div>
+
+  <h2>③ 往前走，要先往後推 <small>圖 4-12　走路、火箭、飛鳥、踢球</small></h2>
+  <div class="grid">
+    <section class="card">
+      <div class="head"><span class="t" id="lifeT"></span><span class="n" id="lifeN"></span></div>
+      <div class="box"><canvas id="cvLife" aria-label="生活中作用力與反作用力的例子"></canvas></div>
+      <div class="legend"><span><i style="background:#ff9f43"></i>作用力（施給外界的）</span><span><i style="background:#7dffc4"></i>反作用力（讓自己動的）</span><span><i style="background:#43d6ff"></i>重力</span></div>
+    </section>
+    <section class="card"><div class="pad">
+      <div class="seg" id="lfSeg">
+        <button type="button" data-l="walk">走路</button><button type="button" data-l="rocket">火箭升空</button><button type="button" data-l="bird">鳥類飛行</button><button type="button" data-l="kick">踢足球</button>
+      </div>
+      <div class="ctl"><div class="r"><label for="l1" id="l1L"></label><span id="l1V"></span></div><input type="range" id="l1"></div>
+      <div class="ctl"><div class="r"><label for="l2" id="l2L"></label><span id="l2V"></span></div><input type="range" id="l2"></div>
+      <div class="chk" id="lChkW"><label><input type="checkbox" id="lChk"><span id="lChkT"></span></label></div>
+      <div class="read" id="lifeRead"></div>
+      <div class="verdict" id="lifeV"></div>
+      <div class="note" id="lifeNote"></div>
+    </div></section>
+  </div>
+
+  <h2>④ 判斷練習 <small>章末習題 12–16、想一想</small></h2>
+  <section class="card" style="margin-top:12px"><div class="pad"><div class="quiz">
+    <p id="qT"></p><div class="opts" id="qO"></div><div class="ans" id="qA"></div>
+    <div class="row"><button type="button" class="primary" id="qN">下一題</button><span id="qS" style="font-size:13px;color:var(--muted)"></span></div>
+  </div></div></section>
+
+  <footer><b>教學提示：</b>① 先讓學生回答「書本重力的反作用力是什麼？」，多數人會選桌子給書的正向力 N₁；在圖上把 W₁ 和 N₁ 連起來，看到它們都作用在書上，所以是平衡力。再用「把施力者與受力者互換」找到 −W₁（書吸引地球）。② 圖 4-11(2) 中桌子受三個力，量值關係是 N₂ = W₂ + N₁，三力一起平衡；把書的質量調大，N₂ 會跟著變大。③ 範例 4-9 懸線質量可忽略，所以 T₁、T₂、T₃ 量值都等於 mg，但 T₁ 與 T₂ 都是懸線施的力，不是一對；T₂ 的反作用力是天花板拉懸線的力（勾選可顯示）。④ 互推時用「力一樣大、加速度與質量成反比」解釋乒乓球與排球相撞：乒乓球彈得遠是因為質量小，不是受力大。⑤ 範例 4-10 推 2 秒時推車已前進 5 m，現實中手臂沒那麼長，圖中用一根可伸長的推桿表示持續的推力。<br>來源：選修物理一 Ch04 4-4 p.116–120 圖 4-11、圖 4-12、範例 4-9、範例 4-10；章末習題 12–16 p.123–124、進階 12、13 p.126。</footer>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const K={g:"#43d6ff",t:"#b48cff",n:"#ff5ca8",f:"#ff7a7a"},KN={g:"萬有引力",t:"張力",n:"正向力",f:"摩擦力"};
+const fmt=(v,d=2)=>{const r=Number(v.toFixed(d));return (Object.is(r,-0)?0:r).toString();};
+const mn=(v,d=2)=>fmt(v,d).replace(/^-/,"−");
+function setup(cv){const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1,W=Math.max(1,Math.round(r.width*d)),H=Math.max(1,Math.round(r.height*d));if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;}const c=cv.getContext("2d");c.setTransform(d,0,0,d,0,0);c.fillStyle="#04060b";c.fillRect(0,0,r.width,r.height);return {c,w:r.width,h:r.height};}
+function arrow(c,x1,y1,x2,y2,col,lw=3,dash=null,head=11){const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy);if(L<1.5)return;c.save();c.strokeStyle=col;c.fillStyle=col;c.lineWidth=lw;c.lineCap="round";if(dash)c.setLineDash(dash);const ux=dx/L,uy=dy/L,h=Math.min(head,L*.45);c.beginPath();c.moveTo(x1,y1);c.lineTo(x2-ux*h*.8,y2-uy*h*.8);c.stroke();c.setLineDash([]);c.beginPath();c.moveTo(x2,y2);c.lineTo(x2-ux*h-uy*h*.5,y2-uy*h+ux*h*.5);c.lineTo(x2-ux*h+uy*h*.5,y2-uy*h-ux*h*.5);c.closePath();c.fill();c.restore();}
+function label(c,t,x,y,col,sz=13,al="center"){c.save();c.font=`700 ${sz}px "Noto Sans TC","JetBrains Mono",sans-serif`;c.fillStyle=col;c.textAlign=al;c.textBaseline="middle";c.fillText(t,x,y);c.restore();}
+function rr(c,x,y,w,h,r,f,s){c.beginPath();c.roundRect?c.roundRect(x,y,w,h,r):c.rect(x,y,w,h);if(f){c.fillStyle=f;c.fill();}if(s){c.strokeStyle=s;c.lineWidth=1.5;c.stroke();}}
+function press(seg,attr,val){seg.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset[attr]===String(val))));}
+function person(c,x,y,s,o={}){c.save();c.translate(x,y);c.scale(s*(o.flip?-1:1),s);c.lineCap="round";const k=o.step||0;
+  c.strokeStyle="#5b7fb0";c.lineWidth=6;c.beginPath();c.moveTo(0,-32);c.lineTo(-6-10*k,-1);c.moveTo(0,-32);c.lineTo(6+10*k,-1);c.stroke();
+  rr(c,-9,-60,18,32,6,o.col||"#ff9f43");c.strokeStyle="#f0caa5";c.lineWidth=5;c.beginPath();c.moveTo(0,-54);if(o.push)c.lineTo(24,-44);else c.lineTo(10*k+6,-34);c.stroke();
+  c.fillStyle="#f0caa5";c.beginPath();c.arc(0,-70,9.5,0,7);c.fill();c.fillStyle="#3a2a1c";c.beginPath();c.arc(0,-73,9.5,Math.PI,0);c.fill();c.restore();}
+function earth(c,x,y,r){c.fillStyle="#2f7fb8";c.beginPath();c.arc(x,y,r,0,7);c.fill();c.fillStyle="#6fa857";c.beginPath();c.ellipse(x-r*.3,y-r*.15,r*.36,r*.5,.4,0,7);c.fill();c.beginPath();c.ellipse(x+r*.42,y+r*.28,r*.28,r*.34,-.5,0,7);c.fill();}
+
+/* ================= ① 配對 ================= */
+const G=10;
+const A={s:"ball",sel:null,found:new Set(),bal:new Set(),on:"all",msg:null,extra:false,drag:null,p:{ball:2,book:1,table:8,pull:10}};
+// dir：鉛直情境 −1 上、+1 下；水平情境 −1 左、+1 右
+function scene(){const p=A.p;
+  if(A.s==="ball"){const W=p.ball*G,F=[
+    {id:"W₁",by:"地球",on:"金屬球",k:"g",d:1,F:W},{id:"W₂",by:"金屬球",on:"地球",k:"g",d:-1,F:W},
+    {id:"T₁",by:"懸線",on:"金屬球",k:"t",d:-1,F:W},{id:"T₂",by:"懸線",on:"天花板",k:"t",d:1,F:W},{id:"T₃",by:"金屬球",on:"懸線",k:"t",d:1,F:W}];
+    if(A.extra)F.push({id:"T₂′",by:"天花板",on:"懸線",k:"t",d:-1,F:W});
+    return {ax:"y",bodies:["天花板","懸線","金屬球","地球"],F,full:A.extra?["懸線","金屬球"]:["金屬球"]};}
+  if(A.s==="book"){const a=p.book*G,b=p.table*G;return {ax:"y",bodies:["書本","桌子","地球"],full:["書本","桌子","地球"],F:[
+    {id:"N₁",by:"桌子",on:"書本",k:"n",d:-1,F:a},{id:"W₁",by:"地球",on:"書本",k:"g",d:1,F:a},
+    {id:"N₂",by:"地球",on:"桌子",k:"n",d:-1,F:a+b},{id:"−N₁",by:"書本",on:"桌子",k:"n",d:1,F:a},{id:"W₂",by:"地球",on:"桌子",k:"g",d:1,F:b},
+    {id:"−W₁",by:"書本",on:"地球",k:"g",d:-1,F:a},{id:"−W₂",by:"桌子",on:"地球",k:"g",d:-1,F:b},{id:"−N₂",by:"桌子",on:"地球",k:"n",d:1,F:a+b}]};}
+  const f=p.pull;return {ax:"x",bodies:["木塊","繩子","手","地面"],full:["木塊","繩子"],F:[
+    {id:"F₁",by:"手",on:"繩子",k:"t",d:1,F:f},{id:"F₂",by:"繩子",on:"木塊",k:"t",d:1,F:f},{id:"F₃",by:"木塊",on:"地面",k:"f",d:1,F:f},
+    {id:"F₄",by:"繩子",on:"手",k:"t",d:-1,F:f},{id:"F₅",by:"地面",on:"木塊",k:"f",d:-1,F:f},{id:"F₆",by:"木塊",on:"繩子",k:"t",d:-1,F:f}]};}
+const key=(a,b)=>[a,b].sort().join("|");
+const isPair=(a,b)=>a.by===b.on&&a.on===b.by&&a.k===b.k;
+const pairsOf=S=>{const r=[];S.F.forEach((a,i)=>S.F.slice(i+1).forEach(b=>{if(isPair(a,b))r.push(key(a.id,b.id));}));return r;};
+const say=f=>`${f.id}（${f.by}施於${f.on}的${KN[f.k]}）`;
+function judge(a,b){const S=scene();
+  if(isPair(a,b))return {t:"pair",m:`✓ 作用力與反作用力：${say(a)}與 ${say(b)}。施力者與受力者剛好互換，量值都是 ${fmt(a.F,1)} N、方向相反，作用在不同物體上。`};
+  if(a.on===b.on){const all=S.F.filter(f=>f.on===a.on);
+    if(a.d===b.d)return {t:"no",m:`✗ 兩個力都作用在${a.on}上，而且方向相同，不是一對。`};
+    if(all.length===2&&S.full.includes(a.on))return {t:"bal",m:`這是平衡力，不是作用力與反作用力：${a.id} 與 ${b.id} 都作用在${a.on}上，量值相等、方向相反，合力為零，所以${a.on}靜止。`};
+    const up=all.filter(f=>f.d<0),dn=all.filter(f=>f.d>0);
+    return {t:"no",m:`✗ 兩個力都作用在${a.on}上，所以不是作用力與反作用力。${a.on}受三個力，要一起算才平衡：${up.map(f=>f.id.replace("−","")).join(" + ")} = ${dn.map(f=>f.id.replace("−","")).join(" + ")}（${up.map(f=>fmt(f.F,1)).join(" + ")} = ${dn.map(f=>fmt(f.F,1)).join(" + ")} N）。`};}
+  if(a.by===b.on&&a.on===b.by)return {t:"no",m:`✗ 施力者與受力者互換了，但一個是${KN[a.k]}、一個是${KN[b.k]}。反作用力的性質一定和作用力相同。`};
+  const want=f=>`${f.id} 的反作用力是「${f.on}施於${f.by}」的力`;
+  return {t:"no",m:`✗ 不是一對。${want(a)}；${want(b)}${a.F===b.F?"。量值相等不代表就是一對":""}。`};}
+function pick(id){const S=scene(),f=S.F.find(x=>x.id===id);if(!f)return;
+  if(!A.sel){A.sel=id;A.msg={t:"sel",m:`已選 ${say(f)}。把施力者與受力者互換：反作用力應該是「${f.on}施於${f.by}的${KN[f.k]}」。請再選一個力。`};}
+  else if(A.sel===id){A.sel=null;A.msg=null;}
+  else{const a=S.F.find(x=>x.id===A.sel),r=judge(a,f);if(r.t==="pair")A.found.add(key(a.id,id));if(r.t==="bal")A.bal.add(key(a.id,id));A.sel=null;A.msg=r;}
+  drawPair();pairPanel();}
+let geo=[];
+function drawPic(c,w,h){ // 上方實際情形
+  const x=w/2;
+  if(A.s==="ball"){const r=10+A.p.ball*1.6;rr(c,x-70,12,140,10,2,"#8492aa");c.strokeStyle="#e8edf6";c.lineWidth=1.6;c.beginPath();c.moveTo(x,22);c.lineTo(x,h*.55-r);c.stroke();
+    c.fillStyle="#b98a4e";c.beginPath();c.arc(x,h*.55,r,0,7);c.fill();c.save();c.beginPath();c.rect(0,0,w,h);c.clip();earth(c,x,h+w*.42,w*.42+22);c.restore();
+    label(c,"天花板",x+78,17,"#8492aa",11.5,"left");label(c,"懸線",x+10,h*.28,"#8492aa",11.5,"left");label(c,`金屬球 ${fmt(A.p.ball,1)} kg`,x+r+10,h*.55,"#8492aa",11.5,"left");label(c,"地球",x,h-9,"#04060b",12);}
+  else if(A.s==="book"){const g=h-26,t=g-56;c.save();c.beginPath();c.rect(0,0,w,h);c.clip();earth(c,x,g+w*.6,w*.6);c.restore();
+    rr(c,x-62,t,124,9,2,"#a5713f");rr(c,x-52,t+9,10,48,1,"#8a5a30");rr(c,x+42,t+9,10,48,1,"#8a5a30");const bh=7+A.p.book*2.2;rr(c,x-24,t-bh,48,bh,2,"#c9ccd1","#5b4a8a");
+    label(c,`書本 ${fmt(A.p.book,1)} kg`,x+32,t-bh/2-4,"#8492aa",11.5,"left");label(c,`桌子 ${fmt(A.p.table,1)} kg`,x+70,t+16,"#8492aa",11.5,"left");label(c,"地球",x,h-10,"#04060b",12);}
+  else{const g=h-32;c.fillStyle="#5b6880";c.fillRect(20,g,w-40,10);rr(c,x-110,g-52,62,52,3,"#b07a45","#7a5228");label(c,"木塊",x-79,g-26,"#241505",12.5);
+    c.strokeStyle="#e8edf6";c.lineWidth=2.5;c.beginPath();c.moveTo(x-48,g-28);c.lineTo(x+62,g-28);c.stroke();label(c,"繩子",x+6,g-42,"#8492aa",11.5);
+    c.fillStyle="#f0caa5";c.beginPath();c.arc(x+68,g-28,12,0,7);c.fill();c.fillRect(x+74,g-36,26,16);rr(c,x+98,g-40,26,24,3,"#2b64b8");label(c,"手",x+68,g-52,"#8492aa",11.5);label(c,"靜止",x-79,g-64,"#ffcf6b",12);label(c,"粗糙水平地面",x,g+20,"#8492aa",11.5);}
+}
+function icon(c,b,x,y){
+  if(b==="天花板")rr(c,x-30,y-7,60,14,2,"#8492aa");else if(b==="金屬球"){c.fillStyle="#b98a4e";c.beginPath();c.arc(x,y,17,0,7);c.fill();}
+  else if(b==="懸線"){rr(c,x-3,y-18,6,36,3,"#e8edf6");}else if(b==="地球")earth(c,x,y,20);
+  else if(b==="書本")rr(c,x-24,y-7,48,14,3,"#c9ccd1","#5b4a8a");else if(b==="桌子"){rr(c,x-28,y-12,56,8,2,"#a5713f");rr(c,x-24,y-4,7,18,1,"#8a5a30");rr(c,x+17,y-4,7,18,1,"#8a5a30");}
+  else if(b==="木塊")rr(c,x-22,y-15,44,30,3,"#b07a45","#7a5228");else if(b==="繩子")rr(c,x-22,y-3,44,6,3,"#e8edf6");
+  else if(b==="手"){c.fillStyle="#f0caa5";c.beginPath();c.arc(x-6,y,11,0,7);c.fill();c.fillRect(x-2,y-7,22,14);}else rr(c,x-30,y-6,60,12,2,"#5b6880");}
+function drawPair(){
+  const {c,w,h}=setup($("cvPair")),S=scene(),top=170;geo=[];
+  c.save();c.beginPath();c.rect(0,0,w,top);c.clip();drawPic(c,w,top);c.restore();
+  c.strokeStyle="#1b2336";c.lineWidth=1;c.beginPath();c.moveTo(0,top);c.lineTo(w,top);c.stroke();
+  const n=S.bodies.length,mx=Math.max(...S.F.map(f=>f.F)),H=h-top;
+  S.bodies.forEach((b,i)=>{const dim=A.on!=="all"&&A.on!==b;c.save();c.globalAlpha=dim?.18:1;
+    let bx,by;
+    if(S.ax==="y"){const cw=w/n;bx=cw*(i+.5);by=top+H*.53;if(i){c.strokeStyle="#141c2c";c.beginPath();c.moveTo(cw*i,top+8);c.lineTo(cw*i,h-8);c.stroke();}label(c,b,bx,top+16,"#e8edf6",13);}
+    else{const rh=H/n;bx=w/2+10;by=top+rh*(i+.5);if(i){c.strokeStyle="#141c2c";c.beginPath();c.moveTo(8,top+rh*i);c.lineTo(w-8,top+rh*i);c.stroke();}label(c,b,10,by,"#e8edf6",13,"left");}
+    icon(c,b,bx,by);
+    [-1,1].forEach(d=>{const fs=S.F.filter(f=>f.on===b&&f.d===d),sp=S.ax==="y"?Math.min(44,w/n*.4):0;
+      fs.forEach((f,j)=>{const off=(j-(fs.length-1)/2)*sp,col=K[f.k];let x1,y1,x2,y2,lx,ly;
+        if(S.ax==="y"){const L=Math.max(24,f.F/mx*(H*.5-66));x1=x2=bx+off;y1=by+d*20;y2=y1+d*L;lx=x1;ly=y2+d*12;}
+        else{const L=Math.max(24,w*.1+f.F/30*w*.14);y1=y2=by;x1=bx+d*28;x2=x1+d*L;lx=x2+d*16;ly=by;}
+        if(A.sel===f.id){c.save();c.strokeStyle="rgba(255,255,255,.55)";c.lineWidth=13;c.lineCap="round";c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();c.restore();}
+        arrow(c,x1,y1,x2,y2,col,4.5,null,13);label(c,f.id,lx,ly,A.sel===f.id?"#fff":col,14);
+        geo.push({id:f.id,x1,y1,x2,y2,mx:(x1+x2)/2,my:(y1+y2)/2,lx,ly,dim});});});
+    c.restore();});
+  const link=(k,col,dash)=>{const [a,b]=k.split("|").map(i=>geo.find(g=>g.id===i));if(!a||!b||A.on!=="all")return;c.save();c.strokeStyle=col;c.lineWidth=2;c.setLineDash(dash);c.beginPath();c.moveTo(a.mx,a.my);
+    if(S.ax==="y")c.quadraticCurveTo((a.mx+b.mx)/2,(a.my+b.my)/2-26,b.mx,b.my);else c.quadraticCurveTo(Math.max(a.mx,b.mx)+30,(a.my+b.my)/2,b.mx,b.my);c.stroke();c.setLineDash([]);[a,b].forEach(q=>{c.fillStyle=col;c.beginPath();c.arc(q.mx,q.my,4.5,0,7);c.fill();});c.restore();};
+  A.bal.forEach(k=>link(k,"#ffcf6b",[3,4]));A.found.forEach(k=>link(k,"#7dffc4",[7,4]));
+  if(A.drag&&A.drag.moved){const g=geo.find(q=>q.id===A.drag.id);if(g){c.save();c.setLineDash([5,5]);c.strokeStyle="#fff";c.lineWidth=2;c.beginPath();c.moveTo(g.mx,g.my);c.lineTo(A.drag.x,A.drag.y);c.stroke();c.restore();}}
+  const all=pairsOf(S);$("pairN").textContent=`已找到 ${all.filter(k=>A.found.has(k)).length}／${all.length} 對`;
+}
+function hitF(x,y){let best=null,bd=20;geo.forEach(g=>{if(g.dim)return;const dx=g.x2-g.x1,dy=g.y2-g.y1,t=Math.max(0,Math.min(1,((x-g.x1)*dx+(y-g.y1)*dy)/(dx*dx+dy*dy))),d=Math.min(Math.hypot(x-g.x1-t*dx,y-g.y1-t*dy),Math.hypot(x-g.lx,y-g.ly));if(d<bd){bd=d;best=g.id;}});return best;}
+const cvP=$("cvPair"),posP=e=>{const r=cvP.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top];};
+cvP.addEventListener("touchstart",e=>{const t=e.touches[0];if(hitF(...posP(t)))e.preventDefault();},{passive:false});
+cvP.addEventListener("pointerdown",e=>{const [x,y]=posP(e),id=hitF(x,y);if(!id)return;A.drag={id,x,y,x0:x,y0:y,moved:false};try{cvP.setPointerCapture(e.pointerId);}catch(_){}});
+cvP.addEventListener("pointermove",e=>{if(!A.drag)return;const [x,y]=posP(e);A.drag.x=x;A.drag.y=y;if(Math.hypot(x-A.drag.x0,y-A.drag.y0)>10)A.drag.moved=true;drawPair();});
+cvP.addEventListener("pointerup",e=>{if(!A.drag)return;const d=A.drag;A.drag=null;if(!d.moved){pick(d.id);return;}const id=hitF(...posP(e));if(id&&id!==d.id){A.sel=d.id;pick(id);}else drawPair();});
+cvP.addEventListener("pointercancel",()=>{A.drag=null;drawPair();});
+const CT={ball:[["ball","金屬球質量 m",.5,6,.5,"kg"]],book:[["book","書本質量",.5,5,.5,"kg"],["table","桌子質量",2,12,.5,"kg"]],rope:[["pull","手拉繩的力",2,30,1,"N"]]};
+function buildPair(){const S=scene();
+  press($("scSeg"),"s",A.s);
+  $("onSeg").innerHTML=["all",...S.bodies].map(b=>`<button type="button" data-o="${b}" aria-pressed="${A.on===b}">${b==="all"?"全部":b}</button>`).join("");
+  $("pairCtl").innerHTML=CT[A.s].map(([k,n,a,b,s,u])=>`<div class="ctl"><div class="r"><label for="pc-${k}">${n}</label><span id="pv-${k}">${A.p[k]} ${u}</span></div><input type="range" id="pc-${k}" min="${a}" max="${b}" step="${s}" value="${A.p[k]}"></div>`).join("")+(A.s==="ball"?`<div class="chk"><label><input type="checkbox" id="extra" ${A.extra?"checked":""}>補上天花板施於懸線的力 T₂′</label></div>`:"");
+  CT[A.s].forEach(([k,,,,,u])=>$("pc-"+k).addEventListener("input",e=>{A.p[k]=+e.target.value;$("pv-"+k).textContent=A.p[k]+" "+u;A.msg=null;A.sel=null;drawPair();pairPanel();}));
+  if(A.s==="ball")$("extra").addEventListener("change",e=>{A.extra=e.target.checked;A.sel=null;A.msg=null;drawPair();pairPanel();});
+  drawPair();pairPanel();}
+function pairPanel(){const S=scene();
+  $("chips").innerHTML=S.F.map(f=>`<button type="button" data-f="${f.id}" aria-pressed="${A.sel===f.id}"><b style="color:${K[f.k]}">${f.id}</b>　${fmt(f.F,1)} N<br>${f.by} → ${f.on}</button>`).join("");
+  const v=$("pairV"),m=A.msg,cls={pair:"",bal:" hv",no:" zero",sel:" lt"};v.className="verdict"+(m?cls[m.t]:" lt");v.textContent=m?m.m:"箭頭從「施力者 → 受力者」讀。先點一個力開始配對。";
+  let t;if(A.on==="all")t={ball:"金屬球靜止：T₁ = W₁ = mg（平衡力）。而 T₁ 的反作用力 T₃ 在懸線上，W₁ 的反作用力 W₂ 在<b>地球</b>上。",book:"書的重力 W₁ 的反作用力不是桌面的 N₁，而是書對地球的引力 <b>−W₁</b>。這個例子共有 4 對作用力與反作用力。",rope:"手、繩、木塊、地面一個拉一個，每個接觸的地方都有一對力。木塊靜止，靠的是 F₂ 與 F₅ 平衡。"}[A.s]+"（g 取 10 m/s²）";
+  else{const fs=S.F.filter(f=>f.on===A.on),net=fs.reduce((q,f)=>q+f.d*f.F,0);t=`<b>${A.on}</b>受的力：${fs.map(f=>`${f.id}（${f.by}給的${KN[f.k]}，${S.ax==="y"?(f.d<0?"向上":"向下"):(f.d<0?"向左":"向右")} ${fmt(f.F,1)} N）`).join("、")}。`+(S.full.includes(A.on)?`合力 = ${fmt(Math.abs(net),1)} N，靜止。`:`圖中只畫出與本題有關的力，${A.on}還受到其他力。`);}
+  $("pairNote").innerHTML=t;}
+$("chips").addEventListener("click",e=>{const b=e.target.closest("button");if(b)pick(b.dataset.f);});
+$("scSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;A.s=b.dataset.s;A.sel=null;A.msg=null;A.on="all";A.found.clear();A.bal.clear();buildPair();});
+$("onSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;A.on=b.dataset.o;press($("onSeg"),"o",A.on);A.sel=null;drawPair();pairPanel();});
+$("showAll").addEventListener("click",()=>{const S=scene(),ps=pairsOf(S);ps.forEach(k=>A.found.add(k));A.sel=null;A.on="all";press($("onSeg"),"o","all");A.msg={t:"pair",m:`作用力與反作用力共 ${ps.length} 對：${ps.map(k=>k.replace("|"," 與 ")).join("、")}。`};drawPair();pairPanel();});
+$("clearP").addEventListener("click",()=>{A.found.clear();A.bal.clear();A.sel=null;A.msg=null;drawPair();pairPanel();});
+
+/* ================= ② 互推 ================= */
+const PU={t:0,run:false,n1:"人",n2:"推車",kind:"ex"};
+const TAIL=1; // 分離後再看 1 s
+function pv(){const m1=+$("m1").value,m2=+$("m2").value,dt=+$("dt").value,v2=+$("v2").value,F=m2*v2/dt,grip=$("grip").checked;return {m1,m2,dt,v2,F,grip,a2:F/m2,a1:grip?0:F/m1,v1:grip?0:F*dt/m1};}
+const posAt=(a,v,dt,t)=>t<=dt?.5*a*t*t:.5*a*dt*dt+v*(t-dt);
+function drawPush(){const {c,w,h}=setup($("cvPush")),q=pv(),T=q.dt+TAIL,d1=posAt(q.a1,q.v1,q.dt,T),d2=posAt(q.a2,q.v2,q.dt,T);
+  const gap=62,mL=Math.max(44,w*.08),mR=48,sc=(w-mL-mR-gap)/(d1+d2),x0=mL+d1*sc,gy=h-46,t=PU.t;
+  const s1=posAt(q.a1,q.v1,q.dt,t),s2=posAt(q.a2,q.v2,q.dt,t),X1=x0-s1*sc,X2=x0+gap+s2*sc;
+  c.fillStyle=q.grip?"#2a3346":"#12324a";c.fillRect(0,gy,w,h-gy);c.strokeStyle="#43d6ff55";c.lineWidth=1.5;c.beginPath();c.moveTo(0,gy);c.lineTo(w,gy);c.stroke();
+  const st=[.5,1,2,5,10,20].find(s=>s*sc>=34)||20;for(let m=-Math.floor((x0)/sc/st)*st;x0+m*sc<w-14;m+=st){const x=x0+m*sc;c.fillStyle="#5b6880";c.fillRect(x-.5,gy,1,6);label(c,mn(m,1),x,gy+16,"#8492aa",10.5);}label(c,"位置 (m)",w-6,gy+34,"#5b6880",10.5,"right");
+  c.save();c.strokeStyle="#5b6880";c.setLineDash([3,4]);c.lineWidth=1;[x0,x0+gap].forEach(x=>{c.beginPath();c.moveTo(x,gy-92);c.lineTo(x,gy);c.stroke();});c.restore();
+  const on=t<q.dt;
+  person(c,X1,gy,.95,{push:true});
+  if(PU.kind==="adv"||PU.kind==="eq")person(c,X2,gy,PU.kind==="adv"?.55:.95,{push:true,flip:true,col:"#43d6ff"});
+  else{rr(c,X2-14,gy-17,44,7,2,"#43d6ff");[X2-6,X2+22].forEach(x=>{c.fillStyle="#c9ccd1";c.beginPath();c.arc(x,gy-5,5,0,7);c.fill();});c.strokeStyle="#43d6ff";c.lineWidth=3;c.beginPath();c.moveTo(X2-12,gy-14);c.lineTo(X2-20,gy-44);c.stroke();}
+  const hy=PU.kind==="adv"?gy-24:gy-42,xa=X1+22,xb=X2-(PU.kind==="adv"?13:22);
+  if(on&&xb>xa){c.strokeStyle="#8492aa";c.lineWidth=3;c.beginPath();c.moveTo(xa,gy-42);c.lineTo(xb,hy);c.stroke();}
+  const ya=gy-98;
+  if(on){const L=40;arrow(c,X1,ya,Math.max(4,X1-L),ya,"#ff9f43",4);label(c,`${fmt(q.F,1)} N`,Math.max(30,X1-8),ya-14,"#ff9f43",12);arrow(c,X2,ya,Math.min(w-4,X2+L),ya,"#43d6ff",4);label(c,`${fmt(q.F,1)} N`,Math.min(w-30,X2+12),ya-14,"#43d6ff",12);
+    if(q.grip){arrow(c,X1-8,gy+5,X1+28,gy+5,"#ff7a7a",3.5);label(c,"摩擦力",X1+34,gy+30,"#ff7a7a",11,"left");}}
+  else{label(c,`${fmt(q.v1,2)} m/s`,Math.max(34,X1),ya-2,"#ff9f43",12);if(q.v1>0)arrow(c,X1+14,ya+12,X1-18,ya+12,"#ff9f43",2.5,null,8);label(c,`${fmt(q.v2,2)} m/s`,Math.min(w-34,X2+4),ya-2,"#43d6ff",12);arrow(c,X2-14,ya+12,X2+22,ya+12,"#43d6ff",2.5,null,8);}
+  label(c,`t = ${fmt(t,2)} s　${on?(t>0||PU.run?"推的過程":"準備推"):"已分離，等速前進"}`,10,16,"#8492aa",12,"left");
+  $("pushN").textContent=q.grip?"人站穩（鞋底有摩擦）":"水平方向沒有其他外力";}
+function drawGr(){const {c,w,h}=setup($("cvGr")),q=pv(),T=q.dt+TAIL,g=14,pw=(w-g*3)/2;
+  const plot=(x0,ttl,unit,f1,f2,M)=>{const x=t=>x0+34+(pw-40)*t/T,y=v=>26+(h-52)*(.5-v/(2*M));
+    c.strokeStyle="#2a3346";c.lineWidth=1;c.beginPath();c.moveTo(x(0),22);c.lineTo(x(0),h-24);c.moveTo(x(0),y(0));c.lineTo(x(T),y(0));c.stroke();
+    [M/1.15,-M/1.15].forEach(v=>label(c,mn(v,v>=100||v<=-100?0:1),x(0)-4,y(v),"#5b6880",10,"right"));label(c,"0",x(0)-4,y(0),"#5b6880",10,"right");
+    label(c,`${ttl}（${unit}）`,x0+4,11,"#8492aa",11.5,"left");label(c,`Δt = ${fmt(q.dt,1)} s`,x(q.dt),h-12,"#8492aa",10.5);
+    c.save();c.setLineDash([3,4]);c.strokeStyle="#5b6880";c.beginPath();c.moveTo(x(q.dt),22);c.lineTo(x(q.dt),h-22);c.stroke();c.restore();
+    [[f1,"#ff9f43"],[f2,"#43d6ff"]].forEach(([f,col])=>{[[.25,T],[1,Math.min(T,PU.t)]].forEach(([al,te])=>{c.globalAlpha=al;c.strokeStyle=col;c.lineWidth=2.4;c.beginPath();const n=200;for(let i=0;i<=n;i++){const t=te*i/n;i?c.lineTo(x(t),y(f(t))):c.moveTo(x(t),y(f(t)));}c.stroke();});c.globalAlpha=1;});};
+  plot(g,"互推的力","N",t=>t<q.dt?-q.F:0,t=>t<q.dt?q.F:0,q.F*1.15);
+  plot(g*2+pw,"速度","m/s",t=>-q.a1*Math.min(t,q.dt),t=>q.a2*Math.min(t,q.dt),Math.max(q.v1,q.v2)*1.15);}
+function pushPanel(){const q=pv();$("m1V").textContent=q.m1+" kg";$("m2V").textContent=q.m2+" kg";$("dtV").textContent=fmt(q.dt,1)+" s";$("v2V").textContent=fmt(q.v2,1)+" m/s";
+  $("pushRead").innerHTML=`<div class="cA"><small>左方受的力（向左）</small><b>${fmt(q.F,1)} N</b></div><div class="cW"><small>右方受的力（向右）</small><b>${fmt(q.F,1)} N</b></div>
+  <div class="cA"><small>左方加速度</small><b>${fmt(q.a1,3)} m/s²</b></div><div class="cW"><small>右方加速度</small><b>${fmt(q.a2,3)} m/s²</b></div>
+  <div class="cA"><small>分離後左方速率 v₁</small><b>${fmt(q.v1,2)} m/s</b></div><div class="cW"><small>分離後右方速率 v₂</small><b>${fmt(q.v2,2)} m/s</b></div>`;
+  $("pushEq").innerHTML=`F右 = m₂Δv₂／Δt = ${q.m2} × ${fmt(q.v2,1)} ÷ ${fmt(q.dt,1)} = <span class="hl">${fmt(q.F,1)} N</span><br>第三定律 → F左 = ${fmt(q.F,1)} N<br>`+(q.grip?`左方：右方給的反作用力 ${fmt(q.F,1)} N 向左，地面摩擦力 ${fmt(q.F,1)} N 向右 → 合力 0，不動`:`${fmt(q.F,1)} = m₁v₁／Δt = ${q.m1} × v₁ ÷ ${fmt(q.dt,1)} → v₁ = <span class="hl">${fmt(q.v1,2)} m/s</span>`);
+  $("pushNote").innerHTML=q.grip?"人沒有後退，不是因為沒受到反作用力，而是地面給鞋底向前的<b>摩擦力</b>剛好抵住。比較看看：取消勾選，人就會往後滑。":`兩邊受力一定一樣大，加速度和質量成反比：a₂／a₁ = m₁／m₂ = ${fmt(q.m1/q.m2,2)}。${q.m1===q.m2?"質量相同，兩邊以相同速率分開。":`質量${q.m1>q.m2?"小的右方":"小的左方"}速度變化比較大，不是因為受力比較大。`}`;}
+function pushAll(){drawPush();drawGr();pushPanel();}
+function pReset(run){PU.t=0;PU.run=!!run;$("pGo").textContent=run?"暫停":"開始推";pushAll();}
+function setPush(k){PU.kind=k;const v={ex:[60,18,2,5],adv:[200,10,2,20],eq:[60,60,1,2]}[k];["m1","m2","dt","v2"].forEach((i,j)=>$(i).value=v[j]);$("grip").checked=false;press($("psSeg"),"p",k);
+  const L={ex:["人","推車"],adv:["劍齒虎","樹獺"],eq:["甲","乙"]}[k];document.querySelector('label[for="m1"]').textContent=`左方（${L[0]}）質量 m₁`;document.querySelector('label[for="m2"]').textContent=`右方（${L[1]}）質量 m₂`;pReset();}
+$("psSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(b)setPush(b.dataset.p);});
+["m1","m2","dt","v2","grip"].forEach(i=>$(i).addEventListener("input",()=>{press($("psSeg"),"p","");pReset();}));
+$("pGo").addEventListener("click",()=>{const T=pv().dt+TAIL;if(PU.run){PU.run=false;$("pGo").textContent="繼續";}else{if(PU.t>=T)PU.t=0;PU.run=true;$("pGo").textContent="暫停";}pushAll();});
+$("pReset").addEventListener("click",()=>pReset());
+
+/* ================= ③ 生活例子 ================= */
+const LF={k:"walk",v:0,x:0,ph:0};
+const LD={
+ walk:{t:"鞋底與地面",n:"人 60 kg",c:[["鞋底向後推地面的力（想用的力）",20,200,10,120,"N"],["鞋底與地面的摩擦係數 μ",0,.8,.05,.6,""]],chk:null,
+  f:(a,b)=>{const max=b*600,F=Math.min(a,max);return {act:F,a:F/60,slip:a>max+1e-9,max};},
+  r:(q)=>[["鞋底施於地面（向後）",fmt(q.act,0)+" N"],["地面施於鞋底（向前）",fmt(q.act,0)+" N"],["最大摩擦力 μmg",fmt(q.max,0)+" N"],["人的加速度 F／m",fmt(q.a,2)+" m/s²"]],
+  v:q=>q.act<1?["zero","完全光滑：鞋底推不到地面，地面也不給力，走不動。"]:q.slip?["hv",`打滑了：地面最多只能給 ${fmt(q.max,0)} N，推得再用力也沒用。`]:["","地面向前的摩擦力把人往前推。"],
+  note:"讓你前進的是<b>地面給鞋底的摩擦力</b>。它的反作用力向後作用在地球上，但地球質量太大，幾乎不受影響。跑步起跑時，助跑器提供可以向後蹬的斜面，用正向力代替容易打滑的摩擦力。（打滑時動摩擦與最大靜摩擦視為相同。）"},
+ rocket:{t:"火箭與噴出的氣體",n:"火箭 1000 kg",c:[["氣體噴出的速率 u",500,4000,100,2500,"m/s"],["每秒噴出的氣體質量",1,20,1,8,"kg/s"]],chk:"在太空中（真空、遠離星球）",
+  f:(a,b,k)=>{const F=a*b,W=k?0:10000;return {act:F,W,a:(k||F>W)?(F-W)/1000:0,stay:!k&&F<=W,k};},
+  r:q=>[["火箭施於氣體（向後）",fmt(q.act,0)+" N"],["氣體施於火箭（向前）",fmt(q.act,0)+" N"],["火箭重量 mg",q.k?"≈ 0":"10000 N"],["火箭的加速度",fmt(q.a,2)+" m/s²"]],
+  v:q=>q.stay?["zero","推力不大於重量，火箭離不開地面。"]:q.k?["","真空中照樣加速：推火箭的是噴出的氣體，不是外面的空氣。"]:["","推力大於重量，火箭加速上升。"],
+  note:"每秒噴出質量 Δm、速率由 0 變成 u，氣體受力 F = Δm·u／Δt，火箭受到一樣大的<b>反作用力</b>。火箭自己帶燃料與氧化劑，所以在真空也能加速。這裡把火箭質量當作固定，真實火箭會越飛越輕。"},
+ bird:{t:"翅膀與空氣",n:"鳥 1 kg",c:[["翅膀向下推空氣的平均力",0,20,.5,12,"N"],["鳥的質量",.5,1.5,.1,1,"kg"]],chk:"如果沒有空氣",
+  f:(a,b,k)=>{const F=k?0:a,W=b*10;return {act:F,W,m:b,a:(F-W)/b};},
+  r:q=>[["翅膀施於空氣（向下）",fmt(q.act,1)+" N"],["空氣施於翅膀（向上）",fmt(q.act,1)+" N"],["鳥的重量 mg",fmt(q.W,1)+" N"],["鳥的加速度（向上為正）",mn(q.a,2)+" m/s²"]],
+  v:q=>q.act===0?["zero","沒有推空氣，就沒有向上的反作用力，鳥以 g 落下。"]:Math.abs(q.a)<.01?["","空氣向上的力等於重量，鳥停在空中（或等速飛行）。"]:q.a>0?["","空氣向上的力大於重量，鳥向上加速。"]:["hv","空氣向上的力小於重量，鳥向下加速。"],
+  note:"翅膀把空氣往下拍，空氣把翅膀往上推。企鵝划水、人游泳、船槳、螺旋槳都是<b>往後推介質，介質往前推自己</b>。"},
+ kick:{t:"膝蓋與足球",n:"足球 0.45 kg",c:[["足球離開膝蓋的速率",2,25,1,10,"m/s"],["接觸時間",.005,.05,.005,.01,"s"]],chk:null,
+  f:(a,b)=>{const F=.45*a/b;return {act:F,a:F/.45,a2:F/10,v:a,dt:b};},
+  r:q=>[["膝蓋施於足球（向前）",fmt(q.act,0)+" N"],["足球施於膝蓋（向後）",fmt(q.act,0)+" N"],["足球的加速度",fmt(q.a,0)+" m/s²"],["這個力使腿（約 10 kg）產生的加速度",fmt(q.a2,1)+" m/s²"]],
+  v:()=>["","兩邊受力一樣大；足球質量小，速度變化大得多。"],
+  note:"F = mΔv／Δt，球由靜止被頂出（不計接觸時的重力）。拳擊時也一樣：拳套與臉頰受力<b>大小相同</b>，但受力的部位不同，結果大不相同。"}};
+function lq(){const d=LD[LF.k];return d.f(+$("l1").value,+$("l2").value,d.chk&&$("lChk").checked);}
+function setLife(k){LF.k=k;LF.v=0;LF.x=0;LF.ph=0;const d=LD[k];press($("lfSeg"),"l",k);$("lifeT").textContent=d.t;$("lifeN").textContent=d.n;
+  d.c.forEach((c,i)=>{const e=$("l"+(i+1));e.min=c[1];e.max=c[2];e.step=c[3];e.value=c[4];$("l"+(i+1)+"L").textContent=c[0];});$("lChk").checked=false;$("lChkW").style.display=d.chk?"":"none";$("lChkT").textContent=d.chk||"";lifePanel();drawLife();}
+function lifePanel(){const d=LD[LF.k],q=lq();d.c.forEach((c,i)=>{$("l"+(i+1)+"V").textContent=fmt(+$("l"+(i+1)).value,3)+(c[5]?" "+c[5]:"");});
+  $("lifeRead").innerHTML=d.r(q).map((r,i)=>`<div class="${["cA","cV","cW","cT"][i]}"><small>${r[0]}</small><b>${r[1]}</b></div>`).join("");const v=d.v(q);$("lifeV").className="verdict "+v[0];$("lifeV").textContent=v[1];$("lifeNote").innerHTML=d.note;}
+const mod=(a,n)=>((a%n)+n)%n;
+function lifeStep(dt){const q=lq();LF.ph+=dt;
+  if(LF.k==="kick"){LF.ph%=2.4;return;}
+  LF.v+=q.a*dt;LF.x+=LF.v*dt*(LF.k==="rocket"?6:40);
+  if(LF.k==="walk"&&(LF.v>3))LF.v=3;if(LF.k==="walk"&&q.act<1)LF.v=0;
+  if(LF.k==="rocket"){if(q.stay){LF.v=0;LF.x=0;}if(LF.v>40)LF.v=40;}
+  if(LF.k==="bird"){const M=1.6;LF.v=Math.max(-M*2,Math.min(M*2,LF.v));}}
+function drawLife(){const {c,w,h}=setup($("cvLife")),q=lq(),O="#ff9f43",R="#7dffc4",gy=h-60;
+  if(LF.k==="walk"){c.fillStyle=q.max<1?"#12324a":"#3a3226";c.fillRect(0,gy,w,60);for(let i=-1;i<w/50+1;i++){c.fillStyle="#5b6880";c.fillRect(i*50-mod(LF.x,50),gy+44,22,3);}
+    const st=q.act<1?0:Math.abs(Math.sin(LF.ph*4)),x=w*.45,s=Math.min(1.9,h/190);person(c,x,gy,s,{step:q.act<1?.3:.3+.7*st});
+    const fx=x-(6+10*(.3+.7*st))*s,L=q.act/200*w*.3;if(q.act>=1){arrow(c,fx,gy+10,fx-Math.max(20,L),gy+10,O,4);label(c,"鞋底推地面",Math.max(44,fx-L/2-12),gy+28,O,12);arrow(c,fx,gy-7,fx+Math.max(20,L),gy-7,R,4);label(c,"地面推鞋底",Math.min(w-44,fx+L+44),gy-9,R,12);}
+    label(c,`v = ${fmt(LF.v,1)} m/s${LF.v>=3?"（走路速率上限）":""}`,10,16,"#8492aa",12,"left");if(q.slip)label(c,q.act<1?"光滑地面":"打滑",w-10,16,"#ff7a7a",13,"right");}
+  else if(LF.k==="rocket"){const sp=q.k;for(let i=0;i<46;i++){const y=mod(i*61+LF.x*(.6+(i%3)*.3),h);c.fillStyle=sp?`rgba(255,255,255,${.25+(i%5)*.12})`:"rgba(160,190,220,.28)";sp?c.fillRect((i*97)%w,y,1.8,1.8):(i<14&&(c.beginPath(),c.ellipse((i*97)%w,y,26,6,0,0,7),c.fill()));}
+    const x=w*.5,y=h*.46,g0=y+74+LF.x*.8;if(!sp&&g0<h){c.fillStyle="#2c3a2a";c.fillRect(0,g0,w,h-g0);}
+    for(let i=0;i<26;i++){const a=mod(i*.37+LF.ph*3,1);c.fillStyle=`rgba(255,${150+(i%4)*25},80,${.75*(1-a)})`;c.beginPath();c.arc(x+(mod(i*.618+.2*Math.floor(i*.37+LF.ph*3),1)*2-1)*(5+a*18),Math.min(y+64+a*(34+q.act/80000*110),sp?h:Math.max(g0,y+66)),3+a*5,0,7);c.fill();}
+    c.fillStyle="#e8edf6";c.beginPath();c.moveTo(x,y-64);c.quadraticCurveTo(x+18,y-36,x+15,y+46);c.lineTo(x-15,y+46);c.quadraticCurveTo(x-18,y-36,x,y-64);c.fill();c.fillStyle="#c2652a";c.beginPath();c.moveTo(x-15,y+22);c.lineTo(x-30,y+54);c.lineTo(x-15,y+46);c.moveTo(x+15,y+22);c.lineTo(x+30,y+54);c.lineTo(x+15,y+46);c.fill();c.fillStyle="#2b64b8";c.beginPath();c.arc(x,y-18,6,0,7);c.fill();c.fillStyle="#5b6880";c.fillRect(x-9,y+46,18,10);
+    const U=h*.3/40000,L=Math.min(h*.34,Math.max(16,q.act*U));arrow(c,x+52,y+40,x+52,y+40-L,R,4);label(c,"氣體推火箭",x+62,y+40-L*.6,R,12,"left");arrow(c,x+52,y+58,x+52,y+58+L,O,4);label(c,"火箭推氣體",x+62,y+58+L*.6,O,12,"left");if(!sp){arrow(c,x-52,y,x-52,y+10000*U,K.g,4);label(c,"mg",x-64,y+8,K.g,12,"right");}
+    label(c,`v = ${fmt(LF.v,1)} m/s${LF.v>=40?"（動畫到此等速）":""}`,10,16,"#8492aa",12,"left");}
+  else if(LF.k==="bird"){const no=$("lChk").checked;if(!no)for(let i=0;i<9;i++){c.fillStyle="rgba(160,190,220,.25)";c.beginPath();c.ellipse(mod(i*131-LF.ph*30,w+60)-30,mod(i*71+LF.x*.5,h),30,7,0,0,7);c.fill();}
+    else label(c,"真空",w-10,16,"#ff7a7a",13,"right");
+    const x=w*.48,y=h*.45,fl=Math.sin(LF.ph*7),s=Math.min(1.2,w/380);c.save();c.translate(x,y);c.scale(s,s);c.fillStyle="#e8edf6";c.beginPath();c.ellipse(0,0,38,12,-.1,0,7);c.fill();c.beginPath();c.arc(38,-8,9,0,7);c.fill();c.fillStyle="#ff9f43";c.beginPath();c.moveTo(46,-9);c.lineTo(57,-5);c.lineTo(46,-4);c.fill();c.fillStyle="#111";c.beginPath();c.arc(41,-10,1.6,0,7);c.fill();c.fillStyle="#c9ccd1";c.beginPath();c.moveTo(-36,2);c.lineTo(-58,-6);c.lineTo(-54,8);c.fill();c.fillStyle="#aab4c4";c.beginPath();c.moveTo(-16,-4);c.quadraticCurveTo(-30,-34*fl-8,-46,-52*fl);c.quadraticCurveTo(-4,-30*fl-4,16,-4);c.fill();c.restore();
+    const U=h*.3/20,W=q.W*U,F=q.act*U,tx=x+72*s;if(q.act>0){arrow(c,tx,y-4,tx,y-4-F,R,4);label(c,"空氣推翅膀",Math.min(w-40,tx+10),y-F-16,R,12);arrow(c,tx,y+6,tx,y+6+F,O,4);label(c,"翅膀推空氣",Math.min(w-40,tx+10),y+F+20,O,12);}arrow(c,x,y+12,x,y+12+W,K.g,4);label(c,"mg",x-8,y+8+W,K.g,12,"right");
+    label(c,`鉛直加速度 ${mn(q.a,1)} m/s²`,10,16,"#8492aa",12,"left");}
+  else{c.fillStyle="#1f3a24";c.fillRect(0,gy,w,60);const x=w*.3,t=LF.ph,kx=x+42,ky=gy-76,hit=.7,up=Math.min(1,t/hit),s=1.5;
+    c.lineCap="round";c.strokeStyle="#f0caa5";c.lineWidth=13;c.beginPath();c.moveTo(x-6,gy-82);c.lineTo(x-10,gy-4);c.stroke();const kk=[x-4+(kx-x-4)*up,gy-44+(ky-gy+44)*up];c.strokeStyle="#2b64b8";c.lineWidth=17;c.beginPath();c.moveTo(x-4,gy-86);c.lineTo(kk[0],kk[1]);c.stroke();c.strokeStyle="#f0caa5";c.lineWidth=12;c.beginPath();c.moveTo(kk[0],kk[1]);c.lineTo(kk[0]-6,kk[1]+52);c.stroke();
+    rr(c,x-20,gy-144,32,64,10,"#2b5cb8");c.fillStyle="#f0caa5";c.beginPath();c.arc(x-3,gy-160,14,0,7);c.fill();c.fillStyle="#3a2a1c";c.beginPath();c.arc(x-3,gy-164,14,Math.PI,0);c.fill();
+    const bx0=kx+21,by0=ky-19,con=t>=hit&&t<hit+.75,ta=Math.max(0,t-hit-.75),D=1/Math.SQRT2,V=q.v*26;let bx=bx0+V*D*ta,by=by0-V*D*ta+.5*200*ta*ta;if(t<hit)by=by0-(hit-t)*70;
+    if(by<gy+10){c.fillStyle="#e8edf6";c.beginPath();c.arc(bx,by,17,0,7);c.fill();c.fillStyle="#1c2228";c.beginPath();for(let i=0;i<5;i++){const a=i*Math.PI*.4+ta*6;c.lineTo(bx+7*Math.cos(a),by+7*Math.sin(a));}c.fill();}
+    if(con){const L=h*.2;arrow(c,bx0,by0,bx0+L*D,by0-L*D,O,4.5);label(c,"膝蓋推球",Math.min(w-34,bx0+L*D+34),by0-L*D-8,O,12);arrow(c,kx-4,ky+4,kx-4-L*D,ky+4+L*D,R,4.5);label(c,"球推膝蓋",kx+22,ky+L*D-4,R,12,"left");}
+    label(c,con?`接觸中（慢動作，實際只有 ${fmt(q.dt,3)} s）`:t<hit?"抬膝迎球":"球飛出去了",10,16,"#8492aa",12,"left");}
+}
+$("lfSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(b)setLife(b.dataset.l);});
+["l1","l2","lChk"].forEach(i=>$(i).addEventListener("input",()=>{LF.v=0;if(LF.k==="rocket")LF.x=0;lifePanel();drawLife();}));
+
+/* ================= ④ 練習 ================= */
+const QS=[
+ ["章末 12(A)：作用力和反作用力會同時作用於同一物體上。",["正確","錯誤"],1,"兩力作用在不同物體上，所以不能抵消。"],
+ ["章末 12(B)：書本放在桌面上，書本重量的反作用力是桌子支撐書本的力。",["正確","錯誤"],1,"重量是地球對書的引力，反作用力是書對地球的引力。桌子支撐書的力和重量都作用在書上，是平衡力。"],
+ ["章末 12(C)：狗搖尾巴時，尾巴也會搖狗。",["正確","錯誤"],0,"狗的身體施力於尾巴，尾巴也施同樣大的力於身體；身體質量大，所以晃動不明顯。"],
+ ["章末 12(D)：火箭能在太空中加速的主因，是利用向後排氣時所受的反作用力。",["正確","錯誤"],0,"火箭向後推氣體，氣體向前推火箭，不需要外面的空氣。"],
+ ["章末 12(E)：兩人互推時，積極出力者所受的推力比另一消極抵抗者所受的推力大。",["正確","錯誤"],1,"不論誰主動，兩人受到的推力永遠量值相同。"],
+ ["章末 13：手拉繩、繩拉物體，物體仍靜止。「物體拉繩的力」F₆ 的反作用力是哪一個？",["F₁ 手拉繩","F₂ 繩拉物體","F₃ 物體摩擦地面","F₄ 繩拉手","F₅ 地面摩擦物體"],1,"把施力者與受力者互換：物體拉繩 ↔ 繩拉物體。"],
+ ["章末 14：承上題，能使物體在水平方向靜止的是哪一組力？",["F₂ 和 F₃","F₅ 和 F₆","F₂ 和 F₅","F₅ 和 F₃","F₂ 和 F₆"],2,"要找都作用在物體上的力：繩拉物體 F₂ 與地面摩擦物體 F₅，兩力平衡。F₅ 和 F₃、F₂ 和 F₆ 則各是一對作用力與反作用力。"],
+ ["章末 15：150 kg 的電動摩托車高速撞上 300 kg 的重型機車，兩者所受撞擊力的比值 F電／F重 是多少？",["1","2","4","1/2","1/4"],0,"撞擊力是一對作用力與反作用力，量值相等。"],
+ ["章末 16：承上題，因撞擊力造成的加速度比值 a電／a重 是多少？",["1","2","4","1/2","1/4"],1,"力相同時 a = F／m 與質量成反比：300／150 = 2。"],
+ ["想一想：男主角用頭去撞壞人的頭，誰的頭受到的撞擊力比較大？",["男主角","壞人","一樣大"],2,"兩人的頭互相施力，量值相同。"],
+ ["乒乓球和排球相撞，乒乓球被彈得很遠，是因為乒乓球受到的力比較大嗎？",["是","不是"],1,"兩球受力一樣大；乒乓球質量小，加速度大，速度變化才比較明顯。"]];
+const Q={i:0,ok:0,n:0,done:false};
+function showQ(){const q=QS[Q.i];Q.done=false;$("qT").innerHTML=`<b>${Q.i+1}／${QS.length}　${q[0]}</b>`;$("qO").innerHTML=q[1].map((o,i)=>`<button type="button" data-i="${i}">${o}</button>`).join("");$("qA").textContent="";}
+$("qO").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||Q.done)return;Q.done=true;const q=QS[Q.i],k=+b.dataset.i,ok=k===q[2];Q.n++;if(ok)Q.ok++;$("qO").querySelectorAll("button").forEach((x,i)=>{x.disabled=true;if(i===q[2])x.classList.add("right");else if(i===k)x.classList.add("wrong");});$("qA").innerHTML=`<span class="${ok?"ok":"bad"}">${ok?"答對了！":"再想想。"}</span>${q[3]}`;$("qS").textContent=`答對 ${Q.ok}／${Q.n}`;});
+$("qN").addEventListener("click",()=>{Q.i=(Q.i+1)%QS.length;showQ();});
+
+/* ================= loop ================= */
+let last=performance.now();
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(PU.run){PU.t+=dt;const T=pv().dt+TAIL;if(PU.t>=T){PU.t=T;PU.run=false;$("pGo").textContent="再推一次";}drawPush();drawGr();}
+  lifeStep(dt);drawLife();requestAnimationFrame(loop);}
+buildPair();setPush("ex");setLife("walk");showQ();requestAnimationFrame(loop);
+let rt;window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{drawPair();drawPush();drawGr();drawLife();},80);});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{drawPair();drawPush();drawGr();});
+</script>
+</body>
+</html>
