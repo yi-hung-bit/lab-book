@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>光的直線前進・影子與針孔成像</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070a12;--bg2:#0c111d;--panel:#111726;--panel2:#161d2e;--line:#222c42;--txt:#e8edf6;--muted:#8492aa;--dim:#5b6880;--acc:#ffd166;--phos:#7dffc4;--cyan:#43d6ff;--red:#ff7a7a;--pink:#ff8fd0}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html,body{background:var(--bg);color:var(--txt);font-family:"Noto Sans TC",system-ui,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
+body{padding:clamp(12px,2.2vw,28px);background:radial-gradient(900px 500px at 80% -10%,rgba(67,214,255,.07),transparent 60%),var(--bg)}
+.wrap{max-width:1180px;margin:0 auto}
+.eyebrow{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.3em;color:var(--acc);text-transform:uppercase;margin-bottom:6px}
+h1{font-size:clamp(23px,3.3vw,36px);line-height:1.2}
+.lede{color:var(--muted);max-width:78ch;margin-top:6px;font-size:15px}
+.lede b{color:var(--acc);font-weight:500}
+.modebar{display:flex;flex-wrap:wrap;margin-top:16px;border:1px solid var(--line);border-radius:12px;overflow:hidden;width:max-content;max-width:100%}
+.modebar button{border:0;border-radius:0;padding:9px 16px;background:var(--panel2);font-size:14px}
+.modebar button[aria-pressed="true"]{background:var(--acc);color:#231a02;font-weight:700}
+.card{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:16px;overflow:hidden;min-width:0;margin-top:14px}
+.pad{padding:14px 16px}
+.head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;padding:12px 16px 4px}
+.head .t{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.16em;color:var(--dim);text-transform:uppercase}
+.head .n{font-size:12.5px;color:var(--muted)}
+.box{margin:6px 14px 12px;border-radius:10px;overflow:hidden;border:1px solid #1b2336;background:#04060b}
+canvas{display:block;width:100%;touch-action:pan-y}
+#cv{height:340px}
+@media(max-width:560px){#cv{height:280px}}
+#cvH{height:240px}
+@media(max-width:560px){#cvH{height:200px}.modebar button{padding:8px 11px;font-size:13.5px}}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.lab{font-size:13px;color:var(--muted);margin:10px 0 6px}
+.lab:first-child{margin-top:0}
+#aL,#aB{margin-top:12px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+button{font-family:inherit;font-size:13px;font-weight:500;border:1px solid var(--line);background:var(--panel2);color:var(--txt);padding:7px 12px;border-radius:9px;cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:disabled{opacity:.4;cursor:default}
+button.primary{background:var(--acc);border-color:var(--acc);color:#231a02;font-weight:700}
+.seg button[aria-pressed="true"]{border-color:var(--acc);color:var(--acc)}
+.sl{display:flex;align-items:center;gap:10px;margin-top:2px}
+.sl span{font-size:13.5px;min-width:52px}
+.sl input[type=range]{flex:1;accent-color:var(--acc);min-width:0}
+.sl b{font-family:"JetBrains Mono",monospace;font-size:13px;color:var(--muted);min-width:92px;text-align:right}
+.stat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 14px;margin-top:6px}
+@media(max-width:420px){.stat{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stat div{font-size:12.5px;color:var(--muted)}
+.stat b{display:block;font-family:"JetBrains Mono",monospace;font-size:16px;color:var(--phos);font-weight:700}
+.stat b.w{color:#fff}.stat b.c{color:var(--cyan)}.stat b.a{color:var(--acc)}.stat b.p{color:var(--pink)}.stat b.r{color:var(--red)}
+.note{margin-top:12px;padding:12px 14px;background:#0a0f1a;border:1px solid var(--line);border-radius:11px;font-size:13.5px;color:var(--muted)}
+.note b{color:var(--acc);font-weight:500}
+.note p+p{margin-top:6px}
+.formula{margin-top:10px;padding:10px 12px;border:1px solid #3a3220;background:#15120a;border-radius:10px;font-size:14.5px;text-align:center}
+.formula b{color:var(--acc)}
+.formula .m{font-family:"JetBrains Mono",monospace;color:var(--phos)}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
+th,td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:center}
+th{color:var(--muted);font-weight:500;font-size:12.5px}
+td{font-family:"JetBrains Mono",monospace}
+tr.on td{color:#231a02;background:var(--acc);font-weight:700}
+.tbl{max-width:100%;overflow-x:auto;max-height:260px;overflow-y:auto}
+.opts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:6px}
+@media(max-width:520px){.opts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.opts button{padding:4px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.opts canvas{height:58px;border-radius:6px}
+.opts button.ok{border-color:#1f9f75;background:#071a14}
+.opts button.bad{border-color:#7a2a2a;background:#1a0808}
+.q{border-top:1px dashed var(--line);padding:10px 0}
+.q:first-child{border-top:0;padding-top:0}
+.q p{font-size:14px;margin-bottom:6px}
+.fb{margin-top:6px;font-size:13.5px;min-height:1.6em;color:var(--muted)}
+.fb.ok{color:#bff5dc}.fb.bad{color:#ffc9c9}
+.q button.ok{border-color:#1f6f55;background:#071a14}
+.q button.bad{border-color:#7a2a2a;background:#1a0808}
+.ex{font-size:14.5px}
+.ex .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+.ex input{width:110px;font-family:"JetBrains Mono",monospace;font-size:14px;background:#04060b;border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:5px 8px}
+.ex .u{color:var(--muted);font-size:13px}
+.ex .r{font-size:13px;min-width:0}
+.ex .r.ok{color:#bff5dc}.ex .r.bad{color:#ffc9c9}
+.sol{margin-top:10px;font-size:13.5px;color:var(--muted);display:none}
+.sol.show{display:block}
+.sol b{color:var(--acc);font-weight:500}
+footer{margin-top:18px;color:var(--dim);font-size:12.5px;line-height:1.7;max-width:84ch}
+footer b{color:var(--muted);font-weight:500}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">2上 4-1 · 光的傳播</div>
+  <h1>光的直線前進・影子與針孔成像</h1>
+  <p class="lede">光在真空或<b>均勻介質</b>中以<b>直線前進</b>的方式傳播。遇到不透明的物體會被擋住，後方就形成<b>影子</b>；只讓少數光線穿過小孔，屏幕上就出現上下顛倒、左右相反的<b>實像</b>。這些現象都可以用「畫直線」來解釋。</p>
+
+  <div class="modebar" role="group" aria-label="選擇模式">
+    <button type="button" data-m="A" aria-pressed="false">① 怎麼看見光</button>
+    <button type="button" data-m="B" aria-pressed="false">② 影子</button>
+    <button type="button" data-m="C" aria-pressed="true">③ 針孔成像</button>
+    <button type="button" data-m="D" aria-pressed="false">④ 樹蔭下的亮點</button>
+    <button type="button" data-m="E" aria-pressed="false">⑤ 光速</button>
+  </div>
+
+  <section class="card">
+    <div class="head"><span class="t" id="cvT"></span><span class="n" id="cvN"></span></div>
+    <div class="box"><canvas id="cv" aria-label="光的傳播示意圖"></canvas></div>
+    <div class="pad" style="padding-top:0">
+      <div class="stat" id="stat"></div>
+    </div>
+  </section>
+
+  <div class="grid">
+    <section class="card"><div class="pad">
+      <div id="setA" hidden>
+        <div class="seg" id="aSub"></div>
+        <div id="aL">
+          <div class="lab">左容器：線香煙霧的濃度</div>
+          <div class="sl"><span>煙霧</span><input type="range" id="slSm" min="0" max="100" value="60" aria-label="煙霧濃度"><b id="vSm"></b></div>
+          <div class="lab">右容器：水中加入牛奶的多少</div>
+          <div class="sl"><span>牛奶</span><input type="range" id="slMk" min="0" max="100" value="0" aria-label="牛奶多少"><b id="vMk"></b></div>
+          <div class="seg" style="margin-top:8px"><button type="button" id="bPath" aria-pressed="false">用虛線標出雷射光的路徑</button></div>
+        </div>
+        <div id="aB">
+          <div class="lab">檯燈</div>
+          <div class="seg" id="aLamp"></div>
+          <div class="lab">不透明的擋板放在哪裡？</div>
+          <div class="seg" id="aCard"></div>
+        </div>
+      </div>
+      <div id="setB" hidden>
+        <div class="lab">球與燈的距離（也可以拖曳畫面上的球）</div>
+        <div class="sl"><span>燈→球</span><input type="range" id="slBa" min="20" max="160" step="5" value="60" aria-label="燈到球的距離"><b id="vBa"></b></div>
+        <div class="lab">屏幕與燈的距離</div>
+        <div class="sl"><span>燈→屏幕</span><input type="range" id="slBd" min="100" max="200" step="5" value="180" aria-label="燈到屏幕的距離"><b id="vBd"></b></div>
+        <div class="lab">燈的高低</div>
+        <div class="sl"><span>高低</span><input type="range" id="slBy" min="-15" max="15" step="1" value="0" aria-label="燈的高低"><b id="vBy"></b></div>
+        <div class="lab">發光部分的直徑（0 = 很小的點光源）</div>
+        <div class="sl"><span>燈的大小</span><input type="range" id="slBs" min="0" max="16" step="1" value="0" aria-label="燈的大小"><b id="vBs"></b></div>
+      </div>
+      <div id="setC">
+        <div class="lab">光源</div>
+        <div class="seg" id="cObj"></div>
+        <div class="lab">光源與針孔的距離（也可以拖曳光源）</div>
+        <div class="sl"><span>光源→孔</span><input type="range" id="slU" min="5" max="40" step="1" value="20" aria-label="光源與針孔的距離"><b id="vU"></b></div>
+        <div class="lab">針孔與屏幕的距離（也可以拖曳屏幕）</div>
+        <div class="sl"><span>孔→屏幕</span><input type="range" id="slV" min="5" max="20" step="1" value="10" aria-label="針孔與屏幕的距離"><b id="vV"></b></div>
+        <div class="lab">孔的直徑</div>
+        <div class="sl"><span>孔徑</span><input type="range" id="slH" min="0.5" max="10" step="0.5" value="1" aria-label="孔的直徑"><b id="vH"></b></div>
+        <div class="lab">孔的形狀</div>
+        <div class="seg" id="cShape"></div>
+        <div class="seg" style="margin-top:10px"><button type="button" id="bBlk" aria-pressed="true">顯示被擋住的光線</button><button type="button" class="primary" id="bRec">記錄這一組</button><button type="button" id="bClr">清除</button></div>
+        <div class="tbl"><table><thead><tr><th>光源→孔<br>(cm)</th><th>孔→屏幕<br>(cm)</th><th>像的高度<br>(cm)</th><th>像 ÷ 光源</th></tr></thead><tbody id="tbC"></tbody></table></div>
+      </div>
+      <div id="setD" hidden>
+        <div class="lab">樹葉間隙離地面的高度</div>
+        <div class="sl"><span>高度</span><input type="range" id="slDh" min="0.5" max="10" step="0.5" value="8" aria-label="間隙高度"><b id="vDh"></b></div>
+        <div class="lab">間隙的大小</div>
+        <div class="sl"><span>間隙</span><input type="range" id="slDg" min="0.5" max="6" step="0.5" value="2" aria-label="間隙大小"><b id="vDg"></b></div>
+        <div class="lab">天上的太陽（補充）</div>
+        <div class="seg" id="dSun"></div>
+      </div>
+      <div id="setE" hidden>
+        <div class="seg" id="eSub"></div>
+        <div class="seg" style="margin-top:10px"><button type="button" class="primary" id="bGo">出發！</button></div>
+        <div class="lab">光在不同介質中的傳播速率（表 4-1）</div>
+        <div class="tbl"><table><thead><tr><th>介質</th><th>速率 (m/s)</th><th>和 c 比較</th></tr></thead><tbody id="tbE"></tbody></table></div>
+      </div>
+      <div class="note" id="tip"></div>
+    </div></section>
+    <section class="card"><div class="pad">
+      <div id="hBox">
+        <div class="lab" id="hLab"></div>
+        <div class="box" style="margin:0 0 8px"><canvas id="cvH" aria-label="屏幕上看到的樣子"></canvas></div>
+      </div>
+      <div class="formula" id="fm"></div>
+      <div class="note" id="explain"></div>
+    </div></section>
+  </div>
+
+  <section class="card"><div class="pad ex">
+    <div class="lab">算算看：影子、針孔成像與光速（可換題）</div>
+    <p id="exQ"></p>
+    <div class="row"><span>答案 =</span><input id="in1" inputmode="decimal" aria-label="答案"><span class="u" id="exU"></span><span class="r" id="r1"></span></div>
+    <div class="row"><button type="button" class="primary" id="bChk">對答案</button><button type="button" id="bSol">看解答</button><button type="button" id="bNew">換一題</button></div>
+    <div class="sol" id="sol"></div>
+  </div></section>
+
+  <section class="card"><div class="pad">
+    <div class="lab">想一想（點選答案）</div>
+    <div id="quiz"></div>
+  </div></section>
+
+  <footer>
+    <b>模型說明：</b>所有光線都照「直線前進」計算，沒有考慮光通過極小孔洞時的繞射（課本未列）。② 球的直徑固定 10 cm，影子邊緣的明暗由屏幕上每一點「看得到多少燈面」算出。③ 側視圖的高度畫得比水平距離大，光線仍是直線；屏幕上的像是把光源的每一點經過孔洞投影後疊加，亮度已自動調整，實際上孔越小像越暗。④ 太陽直徑約 139 萬公里、距離約 1.5 億公里，所以太陽的像直徑約是高度的 1/108；為了容易比較，假設陽光垂直照射地面，陽光斜射時亮點會拉長成橢圓。⑤ 動畫時間已放慢或加快；光不會自己繞著地球轉彎，「繞七圈半」是用距離來比喻速率。<br>
+    <b>來源：</b>國中自然 2 上 第 4 章 4-1 光的傳播（p.104–107 WARM UP、圖 4-2～4-5、表 4-1、探索活動 針孔成像）。燈面較大時的影子、孔的大小與形狀、日偏食為補充。
+  </footer>
+</div>
+
+<script>
+(()=>{
+"use strict";
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const fmt=(v,d=2)=>{const s=(Math.round(v*Math.pow(10,d))/Math.pow(10,d)).toFixed(d);return s.indexOf('.')>=0?(s.replace(/0+$/,'').replace(/\.$/,'')):s;};
+function fit(c){const d=Math.min(2,devicePixelRatio||1);const w=c.clientWidth,h=c.clientHeight;if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d);}const x=c.getContext("2d");x.setTransform(d,0,0,d,0,0);return {x,w:Math.max(w,120),h:Math.max(h,120)};}
+const SANS='"Noto Sans TC",sans-serif',MONO='"JetBrains Mono",monospace';
+function txt(x,s,X,Y,o={}){x.font=o.f||'12px '+SANS;x.fillStyle=o.c||'#c9d1dc';x.textAlign=o.a||'center';x.textBaseline=o.b||'middle';x.fillText(s,X,Y);}
+function line(x,a,b,c,d,col,w=1.5,dash){x.strokeStyle=col;x.lineWidth=w;x.setLineDash(dash||[]);x.beginPath();x.moveTo(a,b);x.lineTo(c,d);x.stroke();x.setLineDash([]);}
+function head(x,x1,y1,x2,y2,col,f=.55,s=7){const a=Math.atan2(y2-y1,x2-x1),X=x1+(x2-x1)*f,Y=y1+(y2-y1)*f;x.fillStyle=col;x.beginPath();x.moveTo(X+s*.6*Math.cos(a),Y+s*.6*Math.sin(a));x.lineTo(X-s*Math.cos(a-.45),Y-s*Math.sin(a-.45));x.lineTo(X-s*Math.cos(a+.45),Y-s*Math.sin(a+.45));x.closePath();x.fill();}
+function ray(x,a,b,c,d,col,w=1.8,f=.55){line(x,a,b,c,d,col,w);head(x,a,b,c,d,col,f);}
+function rr(x,a,b,w,h,r){x.beginPath();if(x.roundRect)x.roundRect(a,b,w,h,r);else x.rect(a,b,w,h);}
+function dim(x,a,b,y,s,col){line(x,a,y,b,y,col,1.2);line(x,a,y-4,a,y+4,col,1.2);line(x,b,y-4,b,y+4,col,1.2);txt(x,s,(a+b)/2,y+12,{c:col,f:'600 12px '+MONO});}
+
+const P={mode:'C',aSub:'laser',smoke:60,milk:0,path:false,lamp:true,card:'none',
+  ba:60,bd:180,by:0,bs:0, obj:'led',u:20,v:10,hole:1,shape:'circle',blk:true,
+  dh:8,dg:2,sun:'full', eSub:'media'};
+const BALL=10;                      // 球直徑 cm
+
+/* ===== 孔洞形狀：以「直徑」1 為單位，中心在原點，y 向上 ===== */
+const poly=p=>(X,Y)=>{let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const [a,b]=p[i],[d,e]=p[j];if((b>Y)!==(e>Y)&&X<(d-a)*(Y-b)/(e-b)+a)c=!c;}return c;};
+const SHAPE={
+  circle:{n:'圓形',f:(X,Y)=>X*X+Y*Y<=.25},
+  tri:{n:'三角形',f:poly([[0,.5],[-.46,-.36],[.46,-.36]])},
+  square:{n:'正方形',f:(X,Y)=>Math.abs(X)<=.43&&Math.abs(Y)<=.43},
+  slit:{n:'細長形',f:(X,Y)=>Math.abs(X)<=.5&&Math.abs(Y)<=.16},
+  irr:{n:'不規則',f:poly([[-.5,.1],[-.15,.45],[.05,.15],[.45,.35],[.5,-.2],[.1,-.1],[-.1,-.5],[-.35,-.2]])}
+};
+/* 疊加成像：src(X,Y) 回傳像面 (cm) 上「理想像」的 rgb 或 null；再用孔洞投影的形狀疊加（卷積） */
+function makeKernel(shape,sz,pp){           // sz：孔洞投影的直徑 (cm)
+  const R=Math.max(1,Math.ceil(sz*pp/2+.5)),K=[];let sum=0;const n=4;
+  for(let j=-R;j<=R;j++)for(let i=-R;i<=R;i++){let c=0;for(let a=0;a<n;a++)for(let b=0;b<n;b++){const X=(i+(a+.5)/n-.5)/pp/sz,Y=-(j+(b+.5)/n-.5)/pp/sz;if(SHAPE[shape].f(X,Y))c++;}if(c){K.push([i,j,c]);sum+=c;}}
+  if(!sum)return [[0,0,1]];
+  K.forEach(k=>k[2]/=sum);return K;
+}
+function splat(buf,W,H,pp,cx,cy,src,ext,K){
+  const x0=Math.max(0,Math.floor(cx+ext[0]*pp)),x1=Math.min(W-1,Math.ceil(cx+ext[1]*pp)),y0=Math.max(0,Math.floor(cy-ext[3]*pp)),y1=Math.min(H-1,Math.ceil(cy-ext[2]*pp));
+  for(let j=y0;j<=y1;j++)for(let i=x0;i<=x1;i++){
+    let r=0,g=0,b=0;
+    for(let a=0;a<3;a++)for(let d=0;d<3;d++){const s=src((i+(a+.5)/3-cx)/pp,-(j+(d+.5)/3-cy)/pp);if(s){r+=s[0];g+=s[1];b+=s[2];}}
+    if(!(r||g||b))continue;r/=9;g/=9;b/=9;
+    for(const k of K){const X=i+k[0],Y=j+k[1];if(X<0||Y<0||X>=W||Y>=H)continue;const o=(Y*W+X)*3;buf[o]+=r*k[2];buf[o+1]+=g*k[2];buf[o+2]+=b*k[2];}
+  }
+}
+function toCanvas(buf,W,H,gain,bg){
+  const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),im=x.createImageData(W,H);
+  for(let i=0;i<W*H;i++){const M=Math.max(buf[i*3],buf[i*3+1],buf[i*3+2]),q=1-Math.exp(-gain*M),s=M>1e-9?q/M:0;for(let k=0;k<3;k++)im.data[i*4+k]=clamp(bg[k]*(1-q)+255*s*buf[i*3+k],0,255);im.data[i*4+3]=255;}
+  x.putImageData(im,0,0);return c;
+}
+
+/* ===== ③ 光源：觀察者站在屏幕後方往光源看，X 向右、Y 向上 (cm) ===== */
+const LED=[{X:-1,Y:1.5,c:[1,.16,.12],h:'#ff5a4d',n:'紅'},{X:-1,Y:-1.5,c:[.15,1,.25],h:'#4dff7a',n:'綠'},{X:1.4,Y:0,c:[.2,.45,1],h:'#5a9bff',n:'藍'}];
+const flameW=y=>{const s=(y+2)/4;return s<0||s>1?0:.95*Math.sqrt(s)*Math.pow(1-s,.75)*1.9;};  // 下寬上尖
+const OBJ={
+  led:{n:'紅綠藍 LED',H:3,hn:'紅、綠燈的間距',src:(X,Y)=>{for(const l of LED)if((X-l.X)**2+(Y-l.Y)**2<=.09)return l.c;return null;},top:{Y:1.5,h:'#ff5a4d'},bot:{Y:-1.5,h:'#4dff7a'}},
+  flame:{n:'燭火',H:4,hn:'燭火的高度',src:(X,Y)=>{const w=flameW(Y);if(Math.abs(X)>w)return null;return Y<-1.45?[.25,.4,1]:Y<.5?[1,.8,.3]:[1,.5,.12];},top:{Y:2,h:'#ff9a3d'},bot:{Y:-2,h:'#6d9bff'}},
+  F:{n:'發光的 F',H:4,hn:'F 的高度',src:(X,Y)=>Y>=-2&&Y<=2&&((X>=-1.2&&X<=-.5)||(X>-.5&&X<=1.2&&Y>=1.3)||(X>-.5&&X<=.7&&Y>=-.3&&Y<=.4))?[1,.82,.3]:null,top:{Y:2,h:'#ffd166'},bot:{Y:-2,h:'#43d6ff'}}
+};
+const SCR=5;     // 屏幕半徑 cm
+let recs=[];
+let imgC=null,imgKey='',imgD=null,keyD='';
+function pinholeImage(){
+  const key=[P.obj,P.u,P.v,P.hole,P.shape].join();if(key===imgKey)return imgC;imgKey=key;
+  const N=150,pp=N/(2*SCR),m=P.v/P.u,buf=new Float32Array(N*N*3),o=OBJ[P.obj];
+  const K=makeKernel(P.shape,P.hole/10*(P.u+P.v)/P.u,pp);
+  const e=2.1*m;splat(buf,N,N,pp,N/2,N/2,(X,Y)=>o.src(-X/m,-Y/m),[-e,e,-e,e],K);
+  const rel=Math.pow(P.hole/P.v*10,2);        // 照度 ∝ 孔面積 ÷ 孔到屏幕距離²（孔徑 1 mm、10 cm 為 1）
+  imgC=toCanvas(buf,N,N,2.6*Math.pow(rel,.3),[22,28,44]);return imgC;
+}
+
+/* ===== ① 怎麼看見光 ===== */
+function drawA(){
+  const {x,w,h}=fit($('cv'));x.fillStyle='#05070d';x.fillRect(0,0,w,h);
+  const gy=h-46;x.fillStyle='#141b2c';x.fillRect(0,gy,w,h-gy);
+  if(P.aSub==='laser'){
+    const y=gy-70,bw=Math.min(190,w*.27),bh=130,x1=w*.2,x2=w*.57,wall=w-16;
+    // 容器
+    const smk=P.smoke/100,mk=P.milk/100;
+    x.fillStyle=`rgba(190,200,215,${.02+.12*smk})`;x.fillRect(x1,gy-bh,bw,bh);
+    x.fillStyle=`rgba(${90+120*mk},${130+85*mk},${170+50*mk},${.16+.16*mk})`;x.fillRect(x2,gy-bh+12,bw,bh-12);
+    for(const X of [x1,x2]){x.strokeStyle='#5f7596';x.lineWidth=2;x.strokeRect(X,gy-bh,bw,bh);}
+    // 雷射筆
+    const lx=w*.03,lw=Math.max(26,w*.09);x.fillStyle='#9aa6ba';rr(x,lx,y-7,lw,14,4);x.fill();x.fillStyle='#ff5a4d';x.fillRect(lx+lw-3,y-3,4,6);
+    txt(x,'雷射筆',lx+lw/2,y+22,{c:'#8492aa'});
+    // 光束：只有被微粒散射的部分看得到；I 為剩下的光
+    let I=1;const seg=(a,b,k,vis)=>{const n=60;for(let i=0;i<n;i++){const X=a+(b-a)*i/n;const s=clamp(vis*I,0,1);if(s>.004){x.fillStyle=`rgba(255,70,60,${s})`;x.fillRect(X,y-1.6,(b-a)/n+.6,3.2);x.fillStyle=`rgba(255,70,60,${s*.22})`;x.fillRect(X,y-7,(b-a)/n+.6,14);}I*=Math.exp(-k/n);}};
+    seg(x1,x1+bw,.5*smk,Math.min(1,1.5*smk));
+    seg(x2,x2+bw,1.9*mk*mk,Math.min(1,2.2*mk));
+    if(P.path)line(x,lx+lw,y,wall,y,'rgba(255,209,102,.75)',1.3,[5,5]);
+    // 屏幕亮點
+    x.fillStyle='#39445c';x.fillRect(wall,gy-170,8,170);
+    x.fillStyle=`rgba(255,80,70,${.25+.75*I})`;x.beginPath();x.arc(wall,y,5,0,7);x.fill();
+    // 微粒與散射
+    const t=performance.now()/1000;
+    const pts=(X0,Y0,W,H,n,col)=>{for(let i=0;i<n;i++){const a=(i*.618034)%1,b=(i*.754877)%1;const px=X0+W*((a+.012*t*(i%2?1:-1)+10)%1),py=Y0+H*((b+.01*Math.sin(t+i)+1)%1);const on=Math.abs(py-y)<4;x.fillStyle=on?'#ff9a90':col;x.beginPath();x.arc(px,py,on?1.9:1.2,0,7);x.fill();}};
+    x.save();x.beginPath();x.rect(x1,gy-bh,bw,bh);x.clip();pts(x1,gy-bh,bw,bh,Math.round(140*smk),'rgba(210,218,232,.4)');x.restore();
+    x.save();x.beginPath();x.rect(x2,gy-bh+12,bw,bh-12);x.clip();pts(x2,gy-bh+12,bw,bh-12,Math.round(160*mk),'rgba(255,255,255,.4)');x.restore();
+    // 散射到眼睛
+    const ex=w*.5,ey=30;eye(x,ex,ey,1,Math.PI/2);
+    if(smk>.05)ray(x,x1+bw*.6,y,ex-12,ey+12,`rgba(255,120,110,${.25+.5*smk})`,1.2);
+    if(mk>.05)ray(x,x2+bw*.3,y,ex+12,ey+12,`rgba(255,120,110,${.25+.5*mk})`,1.2);
+    txt(x,w<480?'空氣＋煙霧':'空氣＋線香煙霧',x1+bw/2,gy+16);txt(x,P.milk?'水＋牛奶':'清水',x2+bw/2,gy+16);txt(x,'屏幕',wall-6,gy+16,{c:'#8492aa'});
+  }else{
+    const lx=Math.max(70,w*.16),ly=gy-150,bx=w*.5,by=gy-8,ex=w*.83,ey=gy-160;
+    // 檯燈
+    x.strokeStyle='#8fa0bb';x.lineWidth=5;x.beginPath();x.moveTo(lx-34,gy);x.lineTo(lx-34,ly+30);x.lineTo(lx-8,ly-8);x.stroke();x.fillStyle='#8fa0bb';x.fillRect(lx-58,gy-6,48,6);
+    x.save();x.translate(lx,ly);x.rotate(.62);x.fillStyle='#7d8ca6';x.beginPath();x.moveTo(-14,-10);x.lineTo(14,-22);x.lineTo(14,22);x.lineTo(-14,10);x.closePath();x.fill();x.fillStyle=P.lamp?'#fff2b8':'#3c4558';x.beginPath();x.arc(14,0,10,-1.57,1.57);x.fill();x.restore();
+    const sx=lx+18,sy=ly+12;
+    const toBook=P.lamp&&P.card!=='lb',toEye=toBook&&P.card!=='be';
+    if(P.lamp){const e=P.card==='lb'?.5:1;const ax=sx+(bx-60-sx)*e,ay=sy+(by-sy)*e,cx=sx+(bx+60-sx)*e,cy=sy+(by-sy)*e;x.fillStyle='rgba(255,220,130,.16)';x.beginPath();x.moveTo(sx,sy);x.lineTo(ax,ay);x.lineTo(cx,cy);x.closePath();x.fill();
+      for(const d of [-34,0,34])ray(x,sx,sy,sx+(bx+d-sx)*e,sy+(by-sy)*e,'#ffd166',1.8,.6);
+      ray(x,sx,sy-4,ex-20,ey-4,'rgba(255,209,102,.45)',1.4,.5);}
+    // 書
+    x.fillStyle=toBook?'#f2ead6':'#1a2032';x.strokeStyle=toBook?'#4fb8ad':'#242d44';x.lineWidth=3;x.beginPath();x.moveTo(bx,by+2);x.lineTo(bx-58,by-5);x.lineTo(bx-58,by+5);x.lineTo(bx,by+10);x.lineTo(bx+58,by+5);x.lineTo(bx+58,by-5);x.closePath();x.fill();x.stroke();
+    if(toBook){const e=P.card==='be'?.5:1;for(const d of [-24,8,36])ray(x,bx+d,by-3,bx+d+(ex-14-bx-d)*e,by-3+(ey+10-by+3)*e,'#ff9a5a',1.8,.6);}
+    const plate=(a,b,c,d)=>{const X=(a+c)/2,Y=(b+d)/2,g=Math.atan2(d-b,c-a)+Math.PI/2;x.save();x.translate(X,Y);x.rotate(g);x.fillStyle='#c4574a';x.fillRect(-46,-4,92,8);x.restore();txt(x,'擋板',X,Y-44,{c:'#ff9d92'});};
+    if(P.card==='lb')plate(sx,sy,bx,by);if(P.card==='be')plate(bx+8,by,ex-14,ey+10);
+    eye(x,ex,ey,1.25,Math.PI*.8);
+    txt(x,'檯燈（光源）',lx-8,gy+18);txt(x,'書（不會發光）',bx,gy+18);txt(x,toEye?'看得見書':'看不見書',ex,ey-30,{c:toEye?'#7dffc4':'#ff7a7a',f:'700 14px '+SANS});
+  }
+}
+function eye(x,X,Y,s,dir){x.save();x.translate(X,Y);x.scale(s,s);x.fillStyle='#f4f7fb';x.beginPath();x.moveTo(-16,0);x.quadraticCurveTo(0,-13,16,0);x.quadraticCurveTo(0,13,-16,0);x.fill();x.fillStyle='#3a6ea8';const dx=Math.cos(dir)*4,dy=Math.sin(dir)*2.5;x.beginPath();x.arc(dx,dy,5.5,0,7);x.fill();x.fillStyle='#05070d';x.beginPath();x.arc(dx,dy,2.6,0,7);x.fill();x.restore();}
+
+/* ===== ② 影子 ===== */
+let gB=null;
+function shadow(){const k=P.bd/P.ba,e=P.bs*(P.bd-P.ba)/P.ba;return {k,size:BALL*k,umb:Math.max(0,BALL*k-e),pen:BALL*k+e,cy:P.by*(1-k),over:BALL*k-e<0};}
+// 屏幕上離影子中心 r 處，燈面被球遮住的比例
+function covered(r){const R=BALL/2,q=P.bs/2*(P.bd-P.ba)/P.bd,d=r*P.ba/P.bd;
+  if(q<1e-6)return d<=R?1:0;if(d>=R+q)return 0;if(d<=Math.abs(R-q))return R>=q?1:(R*R)/(q*q);
+  const a=Math.acos((d*d+q*q-R*R)/(2*d*q)),b=Math.acos((d*d+R*R-q*q)/(2*d*R));
+  const A=q*q*(a-Math.sin(2*a)/2)+R*R*(b-Math.sin(2*b)/2);return A/(Math.PI*q*q);}
+function drawB(){
+  const {x,w,h}=fit($('cv'));x.fillStyle='#05070d';x.fillRect(0,0,w,h);
+  const L=34,sx=(w-L-26)/200,cy=(h-30)/2,sy=(h/2-28)/52;
+  const X=c=>L+c*sx,Y=c=>cy-c*sy;gB={X,L,sx};
+  const s=shadow(),xs=X(P.bd),xo=X(P.ba),half=P.bs/2;
+  // 照亮區：燈中心到屏幕
+  x.save();x.beginPath();x.rect(0,0,xs,h-30);x.clip();
+  x.fillStyle='rgba(255,214,120,.10)';x.beginPath();x.moveTo(X(0),Y(P.by));x.lineTo(xs,-400);x.lineTo(xs,h+400);x.closePath();x.fill();
+  // 影區（本影與半影）：以邊緣直線圍成
+  const b=BALL/2,to=(yl,yo)=>yl+(yo-yl)*P.bd/P.ba;
+  const pT=to(P.by-half,b),pB=to(P.by+half,-b),uT=to(P.by+half,b),uB=to(P.by-half,-b);
+  x.fillStyle='rgba(5,8,16,.55)';x.beginPath();x.moveTo(xo,Y(b));x.lineTo(xs,Y(pT));x.lineTo(xs,Y(pB));x.lineTo(xo,Y(-b));x.closePath();x.fill();
+  x.fillStyle='#020308';x.beginPath();x.moveTo(xo,Y(b));
+  if(uT>uB){x.lineTo(xs,Y(uT));x.lineTo(xs,Y(uB));}else{const f=BALL/(P.bs-BALL);x.lineTo(X(P.ba*(1+f)),Y(to2(f)));}
+  x.lineTo(xo,Y(-b));x.closePath();x.fill();
+  function to2(f){return 0-P.by*f;}
+  x.restore();
+  // 邊緣光線
+  const ed=P.bs?[[P.by+half,b],[P.by+half,-b],[P.by-half,b],[P.by-half,-b]]:[[P.by,b],[P.by,-b]];
+  ed.forEach(([yl,yo])=>ray(x,X(0),Y(yl),xs,Y(to(yl,yo)),'rgba(255,209,102,.85)',1.5,.3*P.ba/P.bd+.12));
+  for(const yy of [42,30,-30,-42]){const yo=P.by+(yy-P.by)*P.ba/P.bd;if(Math.abs(yo)>b+.5&&(yy>pT||yy<pB))ray(x,X(0),Y(P.by),xs,Y(yy),'rgba(255,209,102,.28)',1.1,.6);}
+  // 燈
+  x.fillStyle='rgba(255,230,150,.18)';x.beginPath();x.arc(X(0),Y(P.by),18+half*sy*.6,0,7);x.fill();
+  x.fillStyle='#fff2b8';x.beginPath();x.ellipse(X(0),Y(P.by),P.bs?5:4,Math.max(4,half*sy),0,0,7);x.fill();
+  // 球
+  x.fillStyle='#4fb8ad';x.beginPath();x.ellipse(xo,Y(0),Math.max(6,b*sy*.5),b*sy,0,0,7);x.fill();
+  // 屏幕
+  x.fillStyle='#e8d9a8';x.fillRect(xs,Y(50),7,Y(-50)-Y(50));
+  x.fillStyle='#6e6750';const c50=v=>clamp(v,-50,50);x.fillRect(xs,Y(c50(pT)),7,Y(c50(pB))-Y(c50(pT)));
+  if(uT>uB){x.fillStyle='#05070d';x.fillRect(xs,Y(c50(uT)),7,Y(c50(uB))-Y(c50(uT)));}
+  txt(x,'燈',X(0),Y(P.by)+Math.max(22,half*sy+14),{c:'#ffd166'});txt(x,'球 ↔',xo,Y(-b)+12,{c:'#7fe0d6'});txt(x,'屏幕',xs-4,12,{c:'#cfd6e4'});
+  dim(x,X(0),xo,h-32,P.ba+' cm','#7fe0d6');dim(x,X(0),xs,h-14+(-2),'','#ffd166');txt(x,P.bd+' cm',(xo+xs)/2,h-26,{c:'#ffd166',f:'600 12px '+MONO});
+}
+function drawBH(){
+  const {x,w,h}=fit($('cvH'));const s=shadow(),pp=h/100;
+  x.fillStyle='#f0dfa6';x.fillRect(0,0,w,h);
+  const X=w/2,Y=h/2-s.cy*pp,R=s.pen/2*1.0001;
+  const g=x.createRadialGradient(X,Y,0,X,Y,R*pp);const n=60;
+  for(let i=0;i<=n;i++){const c=covered(R*i/n);const q=1-c*.93;g.addColorStop(i/n,`rgb(${240*q|0},${223*q|0},${166*q|0})`);}
+  if(!P.bs){x.fillStyle='rgb(17,16,12)';}else x.fillStyle=g;
+  x.beginPath();x.arc(X,Y,R*pp,0,7);x.fill();
+  line(x,12,h-12,12+20*pp,h-12,'#4a3f1c',2);txt(x,'20 cm',12+10*pp,h-22,{c:'#4a3f1c',f:'600 11px '+MONO});
+  // 球的實際大小
+  x.setLineDash([4,4]);x.strokeStyle='#0f766e';x.lineWidth=1.5;x.beginPath();x.arc(w-12-BALL*pp/2-14,14+BALL*pp/2,BALL*pp/2,0,7);x.stroke();x.setLineDash([]);txt(x,'球',w-12-BALL*pp/2-14,14+BALL*pp/2,{c:'#0f766e',f:'700 12px '+SANS});
+}
+
+/* ===== ③ 針孔成像 ===== */
+let gC=null;
+function drawC(){
+  const {x,w,h}=fit($('cv'));x.fillStyle='#05070d';x.fillRect(0,0,w,h);
+  const sx=(w-44)/60,px=22+40*sx,cy=(h-34)/2+4,sy=(cy-22)/SCR;
+  gC={px,sx};
+  const o=OBJ[P.obj],m=P.v/P.u,xo=px-P.u*sx,xs=px+P.v*sx,Y=c=>cy-c*sy,hd=P.hole/20;
+  // 暗箱（紙杯）
+  x.fillStyle='#0b0f19';x.beginPath();x.moveTo(px,Y(3.6));x.lineTo(xs,Y(SCR));x.lineTo(xs,Y(-SCR));x.lineTo(px,Y(-3.6));x.closePath();x.fill();
+  x.strokeStyle='#6b5a4a';x.lineWidth=3;x.beginPath();x.moveTo(px,Y(3.6));x.lineTo(xs,Y(SCR));x.moveTo(px,Y(-3.6));x.lineTo(xs,Y(-SCR));x.stroke();
+  // 每一點向四面八方發光，被紙板擋住
+  const ends=P.obj==='led'?LED.map(l=>({Y:l.Y,h:l.h})):[o.top,o.bot];
+  if(P.blk)ends.forEach(e=>{x.globalAlpha=.3;for(let k=-3.2;k<=3.3;k+=.8){if(Math.abs(k)<=hd+.25)continue;line(x,xo,Y(e.Y),px-2,Y(k),e.h,1);}for(const a of [2.6,3.14,3.7])line(x,xo,Y(e.Y),xo+18*Math.cos(a),Y(e.Y)+18*Math.sin(a),e.h,1);x.globalAlpha=1;});
+  // 通過小孔的光（光束兩側由孔的上下緣決定）
+  x.save();x.beginPath();x.rect(0,Y(SCR),xs,Y(-SCR)-Y(SCR));x.clip();
+  ends.forEach(e=>{const t=k=>k+(k-e.Y)*m;x.globalAlpha=.28;x.fillStyle=e.h;x.beginPath();x.moveTo(xo,Y(e.Y));x.lineTo(px,Y(hd));x.lineTo(xs,Y(t(hd)));x.lineTo(xs,Y(t(-hd)));x.lineTo(px,Y(-hd));x.closePath();x.fill();x.globalAlpha=1;
+    line(x,xo,Y(e.Y),xs,Y(-e.Y*m),e.h,1.8);head(x,xo,Y(e.Y),px,Y(0),e.h,.55);head(x,px,Y(0),xs,Y(-e.Y*m),e.h,.6);});
+  x.restore();
+  // 紙板與孔
+  x.fillStyle='#b08d62';x.fillRect(px-2.5,Y(3.6),5,Y(hd)-Y(3.6));x.fillRect(px-2.5,Y(-hd),5,Y(-3.6)-Y(-hd));
+  // 屏幕
+  x.fillStyle='#dfe6f2';x.fillRect(xs,Y(SCR),4,Y(-SCR)-Y(SCR));
+  ends.forEach(e=>{const c=-e.Y*m,r=Math.max(.1,hd*(1+m));if(Math.abs(c)-r<SCR){x.fillStyle=e.h;const a=clamp(c+r,-SCR,SCR),b=clamp(c-r,-SCR,SCR);x.fillRect(xs-1,Y(a),6,Math.max(3,Y(b)-Y(a)));}});
+  // 光源側視
+  if(P.obj==='led')LED.forEach(l=>{x.fillStyle=l.h;rr(x,xo-15,Y(l.Y)-6,15,12,4);x.globalAlpha=.55;x.fill();x.globalAlpha=1;x.beginPath();x.arc(xo,Y(l.Y),5,0,7);x.fill();});
+  else if(P.obj==='flame'){x.fillStyle='#ffb347';x.beginPath();x.moveTo(xo,Y(2));for(let y=2;y>=-2;y-=.1)x.lineTo(xo+flameW(y)*sy*.45,Y(y));for(let y=-2;y<=2;y+=.1)x.lineTo(xo-flameW(y)*sy*.45,Y(y));x.fill();x.fillStyle='#d8dbe4';x.fillRect(xo-8,Y(-2.05),16,Y(-4.2)-Y(-2));}
+  else{x.fillStyle='#ffd166';x.fillRect(xo-4,Y(2),8,Y(-2)-Y(2));}
+  txt(x,'光源 ↔',Math.max(30,xo),12,{c:'#ffd166'});txt(x,'針孔',px,Y(3.6)-12,{c:'#e0bf92'});txt(x,'↔ 屏幕',Math.min(w-26,xs),Y(SCR)-10,{c:'#cfd6e4'});
+  dim(x,xo,px,h-28,P.u+' cm','#ffd166');dim(x,px,xs,h-28,P.v+' cm','#43d6ff');
+}
+function drawCH(){
+  const {x,w,h}=fit($('cvH'));x.fillStyle='#04060b';x.fillRect(0,0,w,h);
+  const R=Math.min(w/4-8,h/2-22),pp=R/SCR,c1=w/4,c2=w*3/4,cy=h/2+8,o=OBJ[P.obj];
+  // 左：直接看光源
+  x.fillStyle='#121a2c';x.beginPath();x.arc(c1,cy,R,0,7);x.fill();
+  const n=90,c=document.createElement('canvas');c.width=c.height=n;const q=c.getContext('2d'),im=q.createImageData(n,n);
+  for(let j=0;j<n;j++)for(let i=0;i<n;i++){const s=o.src((i+.5-n/2)/n*2*2.2,-(j+.5-n/2)/n*2*2.2);if(s){const k=(j*n+i)*4;for(let a=0;a<3;a++)im.data[k+a]=255*s[a];im.data[k+3]=255;}}
+  q.putImageData(im,0,0);x.drawImage(c,c1-2.2*pp,cy-2.2*pp,4.4*pp,4.4*pp);
+  // 右：屏幕上的像
+  x.save();x.beginPath();x.arc(c2,cy,R,0,7);x.clip();x.imageSmoothingEnabled=true;x.drawImage(pinholeImage(),c2-R,cy-R,2*R,2*R);x.restore();
+  for(const X of [c1,c2]){x.strokeStyle=X===c2?'#c9d6ef':'#33415e';x.lineWidth=2;x.beginPath();x.arc(X,cy,R,0,7);x.stroke();line(x,X-R,cy,X+R,cy,'rgba(255,255,255,.13)',1,[3,4]);line(x,X,cy-R,X,cy+R,'rgba(255,255,255,.13)',1,[3,4]);}
+  txt(x,'直接看光源',c1,11,{c:'#ffd166'});txt(x,'屏幕上的像',c2,11,{c:'#43d6ff'});
+}
+
+/* ===== ④ 樹蔭 ===== */
+const SUNR=108;   // 距離 ÷ 直徑 ≈ 1.5 億 km ÷ 139 萬 km
+// 太陽的樣子（單位：太陽直徑 = 1；X 向右、Y 向上）
+const sunIn=(X,Y)=>X*X+Y*Y<=.25&&(P.sun==='full'||(X-.2)**2+(Y-.17)**2>.24);
+const GAPS=['tri','square','irr','slit','circle'];
+function drawD(){
+  const {x,w,h}=fit($('cv'));const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#12305a');g.addColorStop(1,'#0a1526');x.fillStyle=g;x.fillRect(0,0,w,h);
+  const gy=h-40,cx=w*.5,top=92,ty=gy-(gy-top)*P.dh/10,K=Math.min(11,w*.4/16);   // 水平 px/cm
+  const D=P.dh*100/SUNR,gp=P.dg;
+  // 太陽（距離很遠，示意）
+  const sR=22,sY=34;drawSun(x,cx,sY,sR);txt(x,w<480?'太陽（很遠）':'太陽（距離約 1.5 億公里，示意）',cx+32,sY,{a:'left',c:'#ffd166'});
+  // 地面
+  x.fillStyle='#2a3326';x.fillRect(0,gy,w,h-gy);
+  // 光束：左緣與右緣的光交叉通過間隙
+  const L=cx-gp/2*K,R=cx+gp/2*K,d=D/2*K;
+  x.fillStyle='rgba(255,226,140,.22)';x.beginPath();x.moveTo(L,ty);x.lineTo(R,ty);x.lineTo(R+d,gy);x.lineTo(L-d,gy);x.closePath();x.fill();
+  x.fillStyle='rgba(255,226,140,.10)';x.beginPath();x.moveTo(cx-sR,sY+6);x.lineTo(cx+sR,sY+6);x.lineTo(R,ty);x.lineTo(L,ty);x.closePath();x.fill();
+  line(x,cx-sR,sY+4,cx,ty,'#ff9a5a',1.5);ray(x,cx,ty,cx+d,gy,'#ff9a5a',1.7,.6);line(x,cx+sR,sY+4,cx,ty,'#7dffc4',1.5);ray(x,cx,ty,cx-d,gy,'#7dffc4',1.7,.6);
+  // 樹葉
+  for(let side=-1;side<=1;side+=2)for(let i=0;i<60;i++){const a=(i*.618)%1,b=(i*.7548)%1,X0=side<0?L-9-a*(L-9):R+9+a*(w-R-9),Y0=ty-14+b*20;x.fillStyle=['#2f6b35','#3d7d4c','#27592d'][i%3];x.save();x.translate(X0,Y0);x.rotate(i*1.3);x.beginPath();x.ellipse(0,0,9,4.5,0,0,7);x.fill();x.restore();}
+  // 亮點
+  x.fillStyle='#fff0b0';x.fillRect(L-d,gy-1,R-L+2*d,5);
+  txt(x,'樹葉的間隙',Math.min(w-40,R+52),ty-26,{c:'#a8d9ae'});txt(x,'地面上的亮點',cx,gy+20,{c:'#ffe9a8'});
+  line(x,22,ty,22,gy,'#8fb7e6',1.2);line(x,18,ty,26,ty,'#8fb7e6',1.2);txt(x,P.dh+' m',30,P.dh<2?ty-26:(ty+gy)/2+6,{a:'left',c:'#8fb7e6',f:'600 12px '+MONO});
+}
+function drawSun(x,X,Y,R){const n=60,c=document.createElement('canvas');c.width=c.height=n;const q=c.getContext('2d');q.fillStyle='#ffe27a';for(let j=0;j<n;j++)for(let i=0;i<n;i++)if(sunIn((i+.5)/n-.5,.5-(j+.5)/n))q.fillRect(i,j,1,1);x.drawImage(c,X-R,Y-R,2*R,2*R);if(P.sun!=='full'){x.strokeStyle='rgba(255,226,122,.35)';x.lineWidth=1;x.beginPath();x.arc(X,Y,R,0,7);x.stroke();}}
+function groundImage(){
+  const key=[P.dh,P.dg,P.sun].join();if(key===keyD)return imgD;keyD=key;
+  const W=300,H=110,pp=W/55,buf=new Float32Array(W*H*3),D=P.dh*100/SUNR;
+  GAPS.forEach((s,i)=>{const K=makeKernel(s,P.dg,pp);splat(buf,W,H,pp,W*(i+.5)/5,H*.5,(X,Y)=>sunIn(-X/D,Y/D)?[1,.9,.62]:null,[-D/2,D/2,-D/2,D/2],K);});
+  // 以最亮處為準自動調整亮度
+  let mx=0;for(const v of buf)if(v>mx)mx=v;
+  imgD=toCanvas(buf,W,H,2.4/Math.max(mx,.02),[34,42,32]);return imgD;
+}
+function drawDH(){
+  const {x,w,h}=fit($('cvH'));x.fillStyle='#222a20';x.fillRect(0,0,w,h);
+  const top=58,iw=w,ih=w*110/300,gy=top+Math.max(0,(h-top-ih)/2);
+  x.imageSmoothingEnabled=true;x.drawImage(groundImage(),0,gy,iw,ih);
+  txt(x,'間隙形狀',6,11,{a:'left',c:'#a8d9ae'});
+  GAPS.forEach((s,i)=>{const X=w*(i+.5)/5,n=40,S=26;for(let j=0;j<n;j++)for(let k=0;k<n;k++)if(SHAPE[s].f((k+.5)/n-.5,.5-(j+.5)/n)){x.fillStyle='#a8d9ae';x.fillRect(X-S/2+k*S/n,20+j*S/n,S/n+.4,S/n+.4);}});
+  const pc=w/55;line(x,10,h-10,10+10*pc,h-10,'#e8edf6',2);txt(x,'10 cm',10+5*pc,h-20,{c:'#e8edf6',f:'600 11px '+MONO});
+}
+
+/* ===== ⑤ 光速 ===== */
+const MED=[['真空',3,'c','#ffd166'],['空氣',3,'約 c','#ff9a5a'],['水',2.25,'¾ c','#43d6ff'],['玻璃',2,'⅔ c','#7dffc4']];
+let tE=-1;
+const E_DUR={media:1,sun:500,earth:1},E_REAL={media:5,sun:6,earth:6};  // 模擬秒數、動畫秒數
+function eT(){return tE<0?0:Math.min(tE/E_REAL[P.eSub],1)*E_DUR[P.eSub];}
+function drawE(){
+  const {x,w,h}=fit($('cv'));x.fillStyle='#04060c';x.fillRect(0,0,w,h);const t=eT();
+  for(let i=0;i<70;i++){x.fillStyle=`rgba(255,255,255,${.1+.25*((i*.37)%1)})`;x.fillRect(((i*.618)%1)*w,((i*.7548)%1)*h,1.4,1.4);}
+  if(P.eSub==='media'){
+    const L=58,R=w-20,rowH=(h-56)/4;
+    for(let k=0;k<=3;k++){const X=L+(R-L)*k/3;line(x,X,14,X,h-36,'rgba(255,255,255,.12)',1,[3,4]);txt(x,k*10+(k===3?' 萬 km':''),k===3?R+8:X,h-24,{a:k===3?'right':'center',c:'#8492aa',f:'11px '+MONO});}
+    MED.forEach(([n,v,r,c],i)=>{const y=18+rowH*(i+.5),X=L+(R-L)*v*t/3;const bg={'水':'rgba(67,160,255,.16)','玻璃':'rgba(125,255,196,.10)','空氣':'rgba(255,255,255,.05)','真空':'rgba(0,0,0,.6)'}[n];x.fillStyle=bg;x.fillRect(L,y-rowH*.34,R-L,rowH*.68);x.strokeStyle='#222c42';x.strokeRect(L,y-rowH*.34,R-L,rowH*.68);
+      txt(x,n,L-8,y,{a:'right',c:'#e8edf6',f:'600 13px '+SANS});line(x,L,y,X,y,c,4);x.fillStyle=c;x.beginPath();x.arc(X,y,6,0,7);x.fill();
+      if(t>0)txt(x,fmt(v*10*t,1)+' 萬 km',X>L+(R-L)*.5?X-12:X+12,y-11,{a:X>L+(R-L)*.5?'right':'left',c,f:'600 12px '+MONO});});
+  }else if(P.eSub==='sun'){
+    const cy=h*.48,sX=46,eX=w-34,a=sX+26,b=eX-8;
+    const g=x.createRadialGradient(sX,cy,6,sX,cy,50);g.addColorStop(0,'#fff3c0');g.addColorStop(.5,'#ffc94d');g.addColorStop(1,'rgba(255,160,40,0)');x.fillStyle=g;x.beginPath();x.arc(sX,cy,50,0,7);x.fill();
+    x.fillStyle='#4a8fe0';x.beginPath();x.arc(eX,cy,8,0,7);x.fill();txt(x,'太陽',sX,cy+64,{c:'#ffd166'});txt(x,'地球',eX,cy+24,{c:'#8fc0ff'});
+    line(x,a,cy,b,cy,'#2a3550',1.5,[4,5]);const X=a+(b-a)*t/500;line(x,a,cy,X,cy,'#ffd166',3);x.fillStyle='#fff';x.beginPath();x.arc(X,cy,5,0,7);x.fill();
+    txt(x,fmt(t,0)+' s　已走 '+fmt(t*.003,2)+' 億 km',clamp(X,a+90,b-70),cy-28,{c:'#fff',f:'600 13px '+MONO});
+    dim(x,a,b,h-40,'1.5 億 km = 1.5 × 10⁸ km','#8fb7e6');
+  }else{
+    const cx=w/2,cy=h/2-8,R=Math.min(h*.27,90);const g=x.createRadialGradient(cx-R*.3,cy-R*.3,4,cx,cy,R);g.addColorStop(0,'#5aa5ee');g.addColorStop(1,'#12335f');x.fillStyle=g;x.beginPath();x.arc(cx,cy,R,0,7);x.fill();
+    const n=7.5*t,ang=k=>-Math.PI/2+k*2*Math.PI;x.strokeStyle='rgba(255,209,102,.9)';x.lineWidth=2;x.beginPath();for(let k=0;k<=n+1e-9;k+=.01){const r=R+10+k*5,A=ang(k);k?x.lineTo(cx+r*Math.cos(A),cy+r*Math.sin(A)):x.moveTo(cx+r*Math.cos(A),cy+r*Math.sin(A));}x.stroke();
+    const r=R+10+n*5;x.fillStyle='#fff';x.beginPath();x.arc(cx+r*Math.cos(ang(n)),cy+r*Math.sin(ang(n)),5,0,7);x.fill();
+    txt(x,fmt(n,1)+' 圈',cx,cy-6,{c:'#fff',f:'700 22px '+SANS});txt(x,fmt(t,2)+' 秒',cx,cy+18,{c:'#ffe9a8',f:'600 13px '+MONO});
+    txt(x,'赤道一圈約 4 萬公里',cx,h-14,{c:'#8fb7e6'});
+  }
+}
+
+/* ===== 讀數與說明 ===== */
+const stat=a=>{$('stat').innerHTML=a.map(([k,v,c])=>`<div>${k}<b class="${c||''}">${v}</b></div>`).join('');};
+function segBtns(id,list,key,cb){const b=$(id);b.innerHTML='';list.forEach(([k,n])=>{const e=document.createElement('button');e.type='button';e.textContent=n;e.dataset.k=k;e.onclick=()=>{P[key]=k;cb&&cb();update();};b.appendChild(e);});}
+segBtns('aSub',[['laser','雷射筆照容器（WARM UP）'],['book','為什麼看得見書（圖 4-2）']],'aSub');
+segBtns('aCard',[['none','不放'],['lb','燈和書之間'],['be','書和眼睛之間']],'card');
+(()=>{const b=$('aLamp');[[true,'開燈'],[false,'關燈']].forEach(([k,n])=>{const e=document.createElement('button');e.type='button';e.textContent=n;e.dataset.k=k;e.onclick=()=>{P.lamp=k;update();};b.appendChild(e);});})();
+segBtns('cObj',Object.keys(OBJ).map(k=>[k,OBJ[k].n]),'obj',()=>{recs=[];});
+segBtns('cShape',['circle','tri','square'].map(k=>[k,SHAPE[k].n]),'shape');
+segBtns('dSun',[['full','平常的太陽'],['ecl','日偏食的太陽']],'sun');
+segBtns('eSub',[['media','不同介質比賽 1 秒'],['sun','太陽 → 地球'],['earth','繞地球赤道']],'eSub',()=>{tE=-1;});
+$('tbE').innerHTML=MED.map(([n,v,r])=>`<tr><td style="font-family:inherit">${n}</td><td>${n==='空氣'?'約 ':''}${v} × 10⁸</td><td>${r}</td></tr>`).join('');
+const pressed=(id,k)=>$(id).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===String(k)));
+
+function update(){
+  const m=P.mode;
+  for(const k of 'ABCDE')$('set'+k).hidden=k!==m;
+  document.querySelectorAll('.modebar button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));
+  $('hBox').hidden=m==='A'||m==='E';
+  pressed('aSub',P.aSub);pressed('aLamp',P.lamp);pressed('aCard',P.card);pressed('cObj',P.obj);pressed('cShape',P.shape);pressed('dSun',P.sun);pressed('eSub',P.eSub);
+  if(m==='A'){
+    $('aL').hidden=P.aSub!=='laser';$('aB').hidden=P.aSub!=='book';
+    if(P.aSub==='laser'){
+      $('vSm').textContent=P.smoke?P.smoke+'%':'沒有';$('vMk').textContent=P.milk?P.milk+'%':'沒加';
+      $('cvT').textContent='雷射筆照射兩個透明容器';$('cvN').textContent='從側面觀察';
+      const mk=P.milk;stat([['煙霧中的光路',P.smoke<5?'看不見':P.smoke<25?'隱約看見':'清楚可見',P.smoke<5?'r':''],['水中的光路',mk<5?'看不見':mk<20?'隱約看見':mk>85?'前段亮、後段暗':'清楚可見',mk<5?'r':''],['光的路徑','直線','a']]);
+      $('fm').innerHTML='光在真空或均勻介質中<b>直線前進</b>，所以稱為<b>光線</b>';
+      $('tip').innerHTML='<p>先把煙霧和牛奶都調到 0：從側面<b>看不見</b>光束，只看到屏幕上的紅點，但光確實走過去了（按「標出路徑」）。再慢慢加煙霧或牛奶，光路就出現了。</p>';
+      $('explain').innerHTML='<p>眼睛要有光<b>進入眼中</b>才看得到。雷射光直直往前走，沒有射向側面的眼睛，所以看不見；煙霧或牛奶的微小顆粒把一部分光反射到四面八方，其中一些進入眼睛，我們就看到一條筆直的光路。</p><p>牛奶加太多時，光被大量散射，越往後越暗，反而照不遠。陽光穿過雲隙的光束（圖 4-1）也是同樣的道理。</p><p><b>安全提醒：</b>雷射光不可以直射眼睛。</p>';
+    }else{
+      const tb=P.lamp&&P.card!=='lb',te=tb&&P.card!=='be';
+      $('cvT').textContent='檯燈、書本與眼睛';$('cvN').textContent='夜晚的房間，只有這盞燈';
+      stat([['燈光照到書？',tb?'有':'沒有',tb?'':'r'],['書反射的光進入眼睛？',te?'有':'沒有',te?'':'r'],['看得見書嗎？',te?'看得見':'看不見',te?'a':'r']]);
+      $('fm').innerHTML='光源發光 → 物體<b>反射</b> → 進入眼睛 → <b>看見</b>';
+      $('tip').innerHTML='<p>試著關燈，或把擋板放在不同位置：只要光的路徑中斷在任何一段，就看不見書。</p>';
+      $('explain').innerHTML='<p>太陽、火把、點亮的電燈這些會<b>自行發光</b>的物體，稱為<b>光源</b>或<b>發光體</b>，發出的光直接進入眼睛就被看見。</p><p>書不會發光，是受到光源照射後把光<b>反射</b>進眼睛才被看見。在完全漆黑的地方，眼睛再怎麼適應也看不見書。</p>';
+    }
+  }else if(m==='B'){
+    if(P.ba>P.bd-10){P.ba=P.bd-10;$('slBa').value=P.ba;}
+    const s=shadow();$('vBa').textContent=P.ba+' cm';$('vBd').textContent=P.bd+' cm';$('vBy').textContent=(P.by>0?'高 ':P.by<0?'低 ':'')+Math.abs(P.by)+' cm';$('vBs').textContent=P.bs?P.bs+' cm':'點光源';
+    $('cvT').textContent='不透明的球擋住光（圖 4-3）';$('cvN').textContent='側視圖・球直徑 10 cm';
+    stat(P.bs?[['球的直徑','10 cm','c'],['全黑的影子直徑',s.umb>0?fmt(s.umb,1)+' cm':'沒有全黑區',s.umb>0?'a':'r'],['連同模糊邊緣的直徑',fmt(s.pen,1)+' cm','w']]:[['球的直徑','10 cm','c'],['影子的直徑',fmt(s.size,1)+' cm','a'],['影子 ÷ 球',fmt(s.k,2)+' 倍','']]);
+    $('hLab').textContent='正對屏幕看到的影子（虛線圈是球的實際大小）';
+    $('fm').innerHTML=`點光源：影子 ÷ 球 = 燈到屏幕 ÷ 燈到球　<span class="m">${P.bd} ÷ ${P.ba} = ${fmt(s.k,2)}</span>`;
+    $('tip').innerHTML='<p>把球<b>往燈移近</b>，影子變大；<b>往屏幕移近</b>，影子縮小到幾乎和球一樣大。把燈往上移，影子會往下跑。</p><p>再把燈的發光部分變大，看影子的邊緣怎麼變。</p>';
+    $('explain').innerHTML='<p>光不會轉彎，碰到不透明的球就無法繼續前進，球的後方照不到光，形成<b>影子</b>。從燈畫兩條剛好擦過球邊緣的直線，延長到屏幕，中間就是影子的範圍。</p>'+(P.bs?'<p><b>補充：</b>燈面較大時，有些地方只被擋住一部分的光，形成半明半暗的模糊邊緣；中間完全照不到光的地方才是全黑。手術室用很大片的燈，就是為了讓影子變淡。</p>':'<p>日晷利用太陽照射晷針產生的影子，由影子的位置判斷時間；皮影戲則靠移動戲偶與燈的距離改變影子大小。</p>');
+  }else if(m==='C'){
+    const o=OBJ[P.obj],k=P.v/P.u,hi=o.H*k,bl=P.hole/10*(1+k);
+    $('vU').textContent=P.u+' cm';$('vV').textContent=P.v+' cm';$('vH').textContent=fmt(P.hole,1)+' mm';$('bBlk').setAttribute('aria-pressed',P.blk);
+    $('cvT').textContent='針孔成像（圖 4-4、探索活動）';$('cvN').textContent='側視圖・高度方向放大';
+    const out=o.H/2*k>SCR,ratio=bl/hi;
+    stat([['像的大小',k>1?'比光源大':k<1?'比光源小':'和光源一樣大','a'],['像 ÷ 光源',fmt(k,2)+' 倍',''],[o.hn+' → 像',o.H+' → '+fmt(hi,1)+' cm','c'],['像的方向','上下顛倒、左右相反','p'],['清晰程度',ratio<.12?'清晰':ratio<.4?'有點模糊':ratio<1?'很模糊':'看不出形狀',ratio<.12?'':ratio<.4?'w':'r'],['亮度（孔 1 mm、屏幕 10 cm 為 1）',fmt(Math.pow(P.hole/P.v*10,2),2)+' 倍'+(out?'':''),'w']]);
+    $('hLab').textContent='站在屏幕後方、面向光源看（屏幕是半透明的描圖紙，直徑 10 cm）'+(out?'——像超出屏幕了':'');
+    $('fm').innerHTML=`像 ÷ 光源 = 針孔到屏幕 ÷ 光源到針孔　<span class="m">${P.v} ÷ ${P.u} = ${fmt(k,2)}</span>`;
+    $('tip').innerHTML='<p>先比較光源到針孔、針孔到屏幕兩段距離：哪一段長？像比較大還是小？調成<b>一樣長</b>時呢？記錄幾組，看「像 ÷ 光源」和兩段距離有什麼關係。</p><p>再把<b>孔徑</b>慢慢加大：像變亮，但是變模糊；孔很大時，屏幕上每個亮點變成孔的形狀。</p>';
+    $('explain').innerHTML='<p>光源的每一點都朝四面八方發光，大部分被紙板擋住，只有剛好朝向小孔的光能通過。上方發出的光直線前進落在屏幕<b>下方</b>，左方的光落在<b>右方</b>，所以像<b>上下顛倒、左右相反</b>。</p><p>屏幕上的像由<b>實際光線</b>會聚而成，可以呈現在紙屏上，稱為<b>實像</b>。</p>';
+    $('tbC').innerHTML=recs.map(r=>`<tr><td>${r.u}</td><td>${r.v}</td><td>${fmt(r.h,1)}</td><td>${fmt(r.v/r.u,2)}</td></tr>`).join('')||'<tr><td colspan="4" style="color:#5b6880;font-family:inherit">還沒有紀錄</td></tr>';
+  }else if(m==='D'){
+    const D=P.dh*100/SUNR,r=D/P.dg;$('vDh').textContent=P.dh+' m';$('vDg').textContent=P.dg+' cm';
+    $('cvT').textContent='陽光穿過樹葉的間隙（圖 4-5）';$('cvN').textContent='側視圖・水平方向放大';
+    const ecl=P.sun!=='full';
+    stat([['太陽的像直徑',fmt(D,1)+' cm','a'],['間隙大小',P.dg+' cm','c'],['亮點的形狀',r>=1.8?(ecl?'月牙形（太陽的像）':'接近圓形（太陽的像）'):r>=.7?'介於兩者之間':'像間隙的形狀',r>=1.8?'':r>=.7?'w':'r']]);
+    $('hLab').textContent='從上往下看地面：五個不同形狀的間隙，各自照出的亮點';
+    $('fm').innerHTML=`太陽的像直徑 ≈ 高度 ÷ 108　<span class="m">${fmt(P.dh*100,0)} cm ÷ 108 ≈ ${fmt(D,1)} cm</span>`;
+    $('tip').innerHTML='<p>間隙明明有三角形、方形、不規則形，為什麼地面的亮點都差不多圓？把高度<b>降到 0.5 m</b> 或把間隙<b>加大</b>，再看看亮點的形狀。</p><p>切換到<b>日偏食</b>：亮點全部變成月牙形，而且低頭看到的月牙和抬頭看到的太陽左右相反。</p>';
+    $('explain').innerHTML='<p>樹葉的間隙就像<b>針孔</b>，地面就像屏幕，每個圓形亮點都是一個<b>太陽的像</b>。只要間隙比太陽的像小得多，亮點的形狀就由<b>太陽</b>決定，和間隙的形狀無關。</p><p>間隙太大或離地太近時，就不像針孔了，地面上照出的是間隙本身的形狀。</p>';
+  }else{
+    const t=eT();$('cvT').textContent={media:'同時出發，各走 1 秒',sun:'太陽光到地球',earth:'一秒鐘可以繞地球幾圈？'}[P.eSub];
+    $('cvN').textContent={media:'慢動作：動畫 5 秒 = 實際 1 秒',sun:'動畫 6 秒 = 實際 500 秒',earth:'慢動作：動畫 6 秒 = 實際 1 秒'}[P.eSub];
+    statE(t);
+    $('fm').innerHTML={media:'光速 c = <b>3 × 10⁸ m/s</b> = 每秒 30 萬公里',sun:'時間 = 距離 ÷ 速率　<span class="m">1.5 億 km ÷ 30 萬 km/s = 500 s</span>',earth:'圈數 = 距離 ÷ 一圈的長度　<span class="m">30 萬 km ÷ 4 萬 km = 7.5 圈</span>'}[P.eSub];
+    $('tip').innerHTML='<p>選一個場景，按<b>出發！</b>。先猜猜看：光在水中比較快，還是在玻璃中比較快？</p>';
+    $('explain').innerHTML='<p>光和聲音不同，<b>不需要介質</b>也能傳播，所以太陽光能穿過接近真空的太空到達地球。光在不同介質中的速率不同：真空中最快，空氣中幾乎一樣快，水中約 ¾ c，玻璃中約 ⅔ c。</p><p>太陽光到地球約 500 秒（8 分 20 秒），所以我們看到的太陽，其實是 8 分多鐘以前的樣子。</p>';
+  }
+  drawAll();
+}
+function statE(t){
+  if(P.eSub==='media')stat([['經過時間',fmt(t,2)+' s','a'],['真空／空氣中走了',fmt(30*t,1)+' 萬 km','w'],['水中走了',fmt(22.5*t,1)+' 萬 km','c'],['玻璃中走了',fmt(20*t,1)+' 萬 km','']]);
+  else if(P.eSub==='sun')stat([['經過時間',fmt(t,0)+' s','a'],['換算',Math.floor(t/60)+' 分 '+Math.floor(t%60)+' 秒','w'],['已走距離',fmt(t*.003,2)+' 億 km','c']]);
+  else stat([['經過時間',fmt(t,2)+' s','a'],['走過的距離',fmt(30*t,1)+' 萬 km','c'],['圈數',fmt(7.5*t,1)+' 圈','']]);
+}
+
+/* ===== 互動 ===== */
+document.querySelectorAll('.modebar button').forEach(b=>b.onclick=()=>{P.mode=b.dataset.m;tE=-1;update();});
+[['slSm','smoke'],['slMk','milk'],['slBa','ba'],['slBd','bd'],['slBy','by'],['slBs','bs'],['slU','u'],['slV','v'],['slH','hole'],['slDh','dh'],['slDg','dg']].forEach(([id,k])=>$(id).oninput=e=>{P[k]=+e.target.value;update();});
+$('bPath').onclick=()=>{P.path=!P.path;$('bPath').setAttribute('aria-pressed',P.path);drawAll();};
+$('bBlk').onclick=()=>{P.blk=!P.blk;update();};
+$('bRec').onclick=()=>{if(!recs.some(r=>r.u===P.u&&r.v===P.v))recs.push({u:P.u,v:P.v,h:OBJ[P.obj].H*P.v/P.u});if(recs.length>8)recs.shift();update();};
+$('bClr').onclick=()=>{recs=[];update();};
+$('bGo').onclick=()=>{tE=0;update();};
+(()=>{const cv=$('cv');let drag=null;
+  const px=e=>e.clientX-cv.getBoundingClientRect().left;
+  cv.addEventListener('pointerdown',e=>{const X=px(e);
+    if(P.mode==='B')drag=Math.abs(X-gB.X(P.bd))<22&&Math.abs(X-gB.X(P.bd))<Math.abs(X-gB.X(P.ba))?'bd':Math.abs(X-gB.X(P.ba))<32?'ba':null;
+    else if(P.mode==='C')drag=Math.abs(X-(gC.px-P.u*gC.sx))<32&&X<gC.px?'u':Math.abs(X-(gC.px+P.v*gC.sx))<28&&X>gC.px?'v':null;
+    if(drag)cv.setPointerCapture(e.pointerId);});
+  cv.addEventListener('pointermove',e=>{if(!drag)return;const X=px(e);
+    const st=(v,id)=>{const s=$(id);s.value=v;return +s.value;};
+    if(drag==='ba')P.ba=st((X-gB.L)/gB.sx,'slBa');else if(drag==='bd')P.bd=st((X-gB.L)/gB.sx,'slBd');
+    else if(drag==='u')P.u=st((gC.px-X)/gC.sx,'slU');else P.v=st((X-gC.px)/gC.sx,'slV');update();});
+  for(const n of ['pointerup','pointercancel'])cv.addEventListener(n,()=>{drag=null;});
+})();
+
+/* ===== 算算看 ===== */
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+let EX=null,lastK=-1;
+function newEx(){
+  let k;do{k=Math.floor(Math.random()*5);}while(k===lastK);lastK=k;
+  if(k===0){const H=pick([3,4,6]),[u,v]=pick([[30,10],[20,10],[10,20],[40,10],[12,18],[24,12]]);EX={q:`高 ${H} cm 的燭火放在針孔前 ${u} cm 處，屏幕在針孔後 ${v} cm 處。屏幕上的像高多少公分？`,a:H*v/u,u:'cm',s:`像 ÷ 光源 = 針孔到屏幕 ÷ 光源到針孔 = ${v} ÷ ${u}，像高 = ${H} × ${v} ÷ ${u} = <b>${fmt(H*v/u)} cm</b>，而且上下顛倒、左右相反。`};}
+  else if(k===1){const H=pick([2,4,5]),r=pick([.5,2,1.5]),u=pick([10,20,30]);EX={q:`高 ${H} cm 的光源在針孔前 ${u} cm 處，屏幕上的像高 ${fmt(H*r)} cm。針孔到屏幕的距離是多少公分？`,a:u*r,u:'cm',s:`像是光源的 ${fmt(H*r)} ÷ ${H} = ${r} 倍，所以針孔到屏幕 = ${u} × ${r} = <b>${fmt(u*r)} cm</b>。`};}
+  else if(k===2){const H=pick([8,10,12]),a=pick([30,40,50]),n=pick([2,3,4]);EX={q:`很小的燈泡（視為點光源）前方 ${a} cm 處有一個直徑 ${H} cm 的球，屏幕離燈泡 ${a*n} cm。屏幕上影子的直徑是多少公分？`,a:H*n,u:'cm',s:`影子 ÷ 球 = 燈到屏幕 ÷ 燈到球 = ${a*n} ÷ ${a} = ${n} 倍，影子直徑 = ${H} × ${n} = <b>${H*n} cm</b>。`};}
+  else if(k===3){const [n,d]=pick([['月球',39],['某顆人造衛星',3.6],['火星（某個時刻）',9000],['金星（某個時刻）',6000]]);EX={q:`${n}距離地球約 ${d} 萬公里，光從那裡傳到地球約需多少秒？（光速每秒 30 萬公里）`,a:d/30,u:'s',s:`時間 = 距離 ÷ 速率 = ${d} 萬 ÷ 30 萬 = <b>${fmt(d/30)} s</b>。`};}
+  else{const [n,v]=pick([['水',2.25],['玻璃',2]]),r=pick([2,4,10]);EX={q:`光在${n}中的速率約為 ${v} × 10⁸ m/s，在 ${r} × 10⁻⁸ 秒內可以在${n}中前進多少公尺？`,a:v*r,u:'m',s:`距離 = 速率 × 時間 = ${v} × 10⁸ × ${r} × 10⁻⁸ = <b>${fmt(v*r)} m</b>。`};}
+  $('exQ').textContent=EX.q;$('exU').textContent=EX.u;$('in1').value='';$('r1').textContent='';$('r1').className='r';$('sol').className='sol';$('sol').innerHTML=EX.s;
+}
+$('bChk').onclick=()=>{const v=parseFloat($('in1').value);if(isNaN(v)){$('r1').textContent='請輸入數字';$('r1').className='r bad';return;}const ok=Math.abs(v-EX.a)<=Math.max(.011,Math.abs(EX.a)*.01);$('r1').textContent=ok?'答對了！':'再算算看';$('r1').className='r '+(ok?'ok':'bad');};
+$('bSol').onclick=()=>$('sol').classList.toggle('show');$('bNew').onclick=newEx;
+
+/* ===== 想一想 ===== */
+const QZ=[
+  {q:'下列哪一個是光源（發光體）？',o:['月亮','鏡子','點燃的蠟燭'],a:2,e:'蠟燭的火焰會自行發光；月亮和鏡子都是反射別處來的光。'},
+  {q:'在乾淨的空氣中，從側面看不到雷射光的光路，原因是？',o:['雷射光在空氣中不會前進','沒有光進入我們的眼睛','雷射光是透明的液體'],a:1,e:'光直線前進，沒有顆粒把它反射到側面，就沒有光進入眼睛。加入煙霧後便看得到光路。'},
+  {q:'燈和屏幕不動，把球慢慢移近燈，影子會怎樣？',o:['變大','變小','不變'],a:0,e:'燈到球的距離變小，燈到屏幕 ÷ 燈到球變大，所以影子變大。'},
+  {q:'針孔成像時，光源到針孔的距離比針孔到屏幕的距離長，像和光源比較？',o:['像比較大','像比較小','一樣大'],a:1,e:'像 ÷ 光源 = 針孔到屏幕 ÷ 光源到針孔，小於 1，所以像比較小（圖 4-4 下）。'},
+  {q:'站在屏幕後方往光源看，光源是正立的「F」，針孔成像在屏幕上會是什麼樣子？',o:['只有上下顛倒','只有左右相反','上下顛倒而且左右相反'],a:2,e:'上下、左右的光線都在小孔交叉，所以兩個方向都相反，等於把圖轉了半圈。'},
+  {q:'把圓形針孔換成同樣很小的三角形孔，屏幕上燭火的像會變成？',o:['三角形','仍是倒立的燭火','完全消失'],a:1,e:'孔夠小時，像的形狀由光源決定，和孔的形狀無關。樹葉間隙形狀各異，地面亮點卻都是圓的，也是這個道理。'},
+  {q:'針孔成像的像是實像，理由是？',o:['它和物體一樣大','它由實際光線會聚而成，可以呈現在屏幕上','它看起來很清楚'],a:1,e:'實像由實際光線會聚形成，可以用屏幕承接。'},
+  {q:'光在下列介質中的速率，由快到慢依序是？',o:['玻璃、水、空氣','空氣、水、玻璃','水、空氣、玻璃'],a:1,e:'空氣約 3 × 10⁸、水 2.25 × 10⁸、玻璃 2 × 10⁸ m/s（表 4-1）。'}
+];
+$('quiz').innerHTML=QZ.map((q,i)=>`<div class="q"><p>${i+1}. ${q.q}</p><div class="seg">${q.o.map((o,j)=>`<button type="button" data-q="${i}" data-j="${j}">${o}</button>`).join('')}</div><div class="fb" id="qf${i}"></div></div>`).join('');
+$('quiz').querySelectorAll('button').forEach(b=>b.onclick=()=>{const i=+b.dataset.q,j=+b.dataset.j,q=QZ[i];b.parentNode.querySelectorAll('button').forEach(x=>x.classList.remove('ok','bad'));b.classList.add(j===q.a?'ok':'bad');const f=$('qf'+i);f.className='fb '+(j===q.a?'ok':'bad');f.textContent=(j===q.a?'對！':'不對喔。')+q.e;});
+
+function drawAll(){({A:drawA,B:drawB,C:drawC,D:drawD,E:drawE})[P.mode]();if(P.mode==='B')drawBH();if(P.mode==='C')drawCH();if(P.mode==='D')drawDH();}
+let last=performance.now();
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(P.mode==='A'&&P.aSub==='laser')drawA();
+  if(P.mode==='E'&&tE>=0&&tE<E_REAL[P.eSub]){tE+=dt;statE(eT());drawE();}
+  requestAnimationFrame(loop);}
+addEventListener('resize',drawAll);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(drawAll);
+newEx();update();requestAnimationFrame(loop);
+window.__T={P,shadow,covered,update};
+})();
+</script>
+</body>
+</html>
