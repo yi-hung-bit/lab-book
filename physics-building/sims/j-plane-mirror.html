@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>反射定律與平面鏡成像</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070a12;--bg2:#0c111d;--panel:#111726;--panel2:#161d2e;--line:#222c42;--txt:#e8edf6;--muted:#8492aa;--dim:#5b6880;--acc:#ffd166;--phos:#7dffc4;--cyan:#43d6ff;--red:#ff7a7a;--pink:#ff8fd0}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html,body{background:var(--bg);color:var(--txt);font-family:"Noto Sans TC",system-ui,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
+body{padding:clamp(12px,2.2vw,28px);background:radial-gradient(900px 500px at 80% -10%,rgba(67,214,255,.07),transparent 60%),var(--bg)}
+.wrap{max-width:1180px;margin:0 auto}
+.eyebrow{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.3em;color:var(--acc);text-transform:uppercase;margin-bottom:6px}
+h1{font-size:clamp(23px,3.3vw,36px);line-height:1.2}
+.lede{color:var(--muted);max-width:78ch;margin-top:6px;font-size:15px}
+.lede b{color:var(--acc);font-weight:500}
+.modebar{display:flex;flex-wrap:wrap;margin-top:16px;border:1px solid var(--line);border-radius:12px;overflow:hidden;width:max-content;max-width:100%}
+.modebar button{border:0;border-radius:0;padding:9px 16px;background:var(--panel2);font-size:14px}
+.modebar button[aria-pressed="true"]{background:var(--acc);color:#231a02;font-weight:700}
+.card{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:16px;overflow:hidden;min-width:0;margin-top:14px}
+.pad{padding:14px 16px}
+.head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;padding:12px 16px 4px}
+.head .t{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.16em;color:var(--dim);text-transform:uppercase}
+.head .n{font-size:12.5px;color:var(--muted)}
+.box{margin:6px 14px 12px;border-radius:10px;overflow:hidden;border:1px solid #1b2336;background:#04060b}
+canvas{display:block;width:100%;touch-action:pan-y}
+#cv{height:340px}
+@media(max-width:560px){#cv{height:280px}}
+#cvH{height:240px}
+@media(max-width:560px){#cvH{height:200px}.modebar button{padding:8px 11px;font-size:13.5px}}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.lab{font-size:13px;color:var(--muted);margin:10px 0 6px}
+.lab:first-child{margin-top:0}
+#cvG{height:300px;touch-action:manipulation}
+.sl select{flex:1}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+button{font-family:inherit;font-size:13px;font-weight:500;border:1px solid var(--line);background:var(--panel2);color:var(--txt);padding:7px 12px;border-radius:9px;cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:disabled{opacity:.4;cursor:default}
+button.primary{background:var(--acc);border-color:var(--acc);color:#231a02;font-weight:700}
+.seg button[aria-pressed="true"]{border-color:var(--acc);color:var(--acc)}
+.sl{display:flex;align-items:center;gap:10px;margin-top:2px}
+.sl span{font-size:13.5px;min-width:52px}
+.sl input[type=range]{flex:1;accent-color:var(--acc);min-width:0}
+.sl b{font-family:"JetBrains Mono",monospace;font-size:13px;color:var(--muted);min-width:92px;text-align:right}
+.stat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 14px;margin-top:6px}
+@media(max-width:420px){.stat{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stat div{font-size:12.5px;color:var(--muted)}
+.stat b{display:block;font-family:"JetBrains Mono",monospace;font-size:16px;color:var(--phos);font-weight:700}
+.stat b.w{color:#fff}.stat b.c{color:var(--cyan)}.stat b.a{color:var(--acc)}.stat b.p{color:var(--pink)}.stat b.r{color:var(--red)}
+.note{margin-top:12px;padding:12px 14px;background:#0a0f1a;border:1px solid var(--line);border-radius:11px;font-size:13.5px;color:var(--muted)}
+.note b{color:var(--acc);font-weight:500}
+.note p+p{margin-top:6px}
+.formula{margin-top:10px;padding:10px 12px;border:1px solid #3a3220;background:#15120a;border-radius:10px;font-size:14.5px;text-align:center}
+.formula b{color:var(--acc)}
+.formula .m{font-family:"JetBrains Mono",monospace;color:var(--phos)}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
+th,td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:center}
+th{color:var(--muted);font-weight:500;font-size:12.5px}
+td{font-family:"JetBrains Mono",monospace}
+tr.on td{color:#231a02;background:var(--acc);font-weight:700}
+.tbl{max-width:100%;overflow-x:auto;max-height:260px;overflow-y:auto}
+.opts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:6px}
+@media(max-width:520px){.opts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.opts button{padding:4px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.opts canvas{height:58px;border-radius:6px}
+.opts button.ok{border-color:#1f9f75;background:#071a14}
+.opts button.bad{border-color:#7a2a2a;background:#1a0808}
+.q{border-top:1px dashed var(--line);padding:10px 0}
+.q:first-child{border-top:0;padding-top:0}
+.q p{font-size:14px;margin-bottom:6px}
+.fb{margin-top:6px;font-size:13.5px;min-height:1.6em;color:var(--muted)}
+.fb.ok{color:#bff5dc}.fb.bad{color:#ffc9c9}
+.q button.ok{border-color:#1f6f55;background:#071a14}
+.q button.bad{border-color:#7a2a2a;background:#1a0808}
+.ex{font-size:14.5px}
+.ex .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+.ex input{width:110px;font-family:"JetBrains Mono",monospace;font-size:14px;background:#04060b;border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:5px 8px}
+.ex .u{color:var(--muted);font-size:13px}
+.ex .r{font-size:13px;min-width:0}
+.ex .r.ok{color:#bff5dc}.ex .r.bad{color:#ffc9c9}
+.sol{margin-top:10px;font-size:13.5px;color:var(--muted);display:none}
+.sol.show{display:block}
+.sol b{color:var(--acc);font-weight:500}
+footer{margin-top:18px;color:var(--dim);font-size:12.5px;line-height:1.7;max-width:84ch}
+footer b{color:var(--muted);font-weight:500}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">2上 4-2 · 光的反射與面鏡</div>
+  <h1>反射定律與平面鏡成像</h1>
+  <p class="lede">光碰到物體表面會反射，而且一定遵守<b>反射定律</b>：入射角等於反射角。平面鏡裡的像也是反射的結果：像和實物<b>大小相同</b>、<b>左右相反</b>，<b>物距等於像距</b>，是無法用紙屏承接的<b>虛像</b>。</p>
+
+  <div class="modebar" role="group" aria-label="選擇模式">
+    <button type="button" data-m="A">① 反射定律</button>
+    <button type="button" data-m="B">② 壓克力板找像</button>
+    <button type="button" data-m="C">③ 為什麼看到虛像</button>
+    <button type="button" data-m="D">④ 左右相反</button>
+    <button type="button" data-m="E">⑤ 平滑與粗糙</button>
+  </div>
+
+  <section class="card">
+    <div class="head"><span class="t" id="cvT"></span><span class="n" id="cvN"></span></div>
+    <div class="box"><canvas id="cv" aria-label="光的反射示意圖"></canvas></div>
+    <div class="pad" style="padding-top:0"><div class="stat" id="stat"></div></div>
+  </section>
+
+  <div class="grid">
+    <section class="card"><div class="pad">
+      <div id="setA">
+        <div class="lab">入射角（也可以拖曳雷射筆；負的代表從右邊射入）</div>
+        <div class="sl"><span>入射角</span><input type="range" id="slI" min="-80" max="80" step="1" aria-label="入射角"><b id="vI"></b></div>
+        <div class="lab">轉動鏡面（雷射筆不動）</div>
+        <div class="sl"><span>鏡面</span><input type="range" id="slT" min="-15" max="15" step="1" aria-label="鏡面傾斜角度"><b id="vT"></b></div>
+        <div class="seg" style="margin-top:10px"><button type="button" class="primary" id="bSwap">把雷射筆移到反射光的位置</button><button type="button" id="bZero">垂直射入</button></div>
+        <div class="seg" style="margin-top:8px"><button type="button" id="bRec">記錄這一組</button><button type="button" id="bClr">清除</button></div>
+        <div class="tbl"><table><thead><tr><th>入射角</th><th>反射角</th><th>入射線與鏡面的夾角</th><th>入射線與反射線的夾角</th></tr></thead><tbody id="tbA"></tbody></table></div>
+      </div>
+      <div id="setB" hidden>
+        <div class="lab">硬幣甲（板前的實物，1 格 = 1 cm，也可以拖曳）</div>
+        <div class="sl"><span>離板</span><input type="range" id="slBd" min="2" max="10" step="0.5" aria-label="硬幣甲與壓克力板的距離"><b id="vBd"></b></div>
+        <div class="sl"><span>左右</span><input type="range" id="slBy" min="-5" max="5" step="0.5" aria-label="硬幣甲的左右位置"><b id="vBy"></b></div>
+        <div class="lab">硬幣乙（放到板後，試著和甲的像完全重合）</div>
+        <div class="sl"><span>離板</span><input type="range" id="slCd" min="2" max="10" step="0.5" aria-label="硬幣乙與壓克力板的距離"><b id="vCd"></b></div>
+        <div class="sl"><span>左右</span><input type="range" id="slCy" min="-5" max="5" step="0.5" aria-label="硬幣乙的左右位置"><b id="vCy"></b></div>
+        <div class="lab">移動眼睛</div>
+        <div class="sl"><span>眼睛</span><input type="range" id="slEy" min="-7" max="7" step="0.5" aria-label="眼睛的左右位置"><b id="vEy"></b></div>
+        <div class="seg" style="margin-top:10px"><button type="button" id="bRecB">記錄這一組</button><button type="button" id="bClrB">清除</button></div>
+        <div class="tbl"><table><thead><tr><th>甲離板 (cm)</th><th>乙離板 (cm)</th><th>和像重合？</th></tr></thead><tbody id="tbB"></tbody></table></div>
+      </div>
+      <div id="setC" hidden>
+        <div class="lab">實物到鏡面的距離（實物、兩隻眼睛都可以拖曳）</div>
+        <div class="sl"><span>物距</span><input type="range" id="slOd" min="2" max="12" step="0.5" aria-label="物距"><b id="vOd"></b></div>
+        <div class="lab">鏡子的長度</div>
+        <div class="sl"><span>鏡長</span><input type="range" id="slL" min="3" max="16" step="1" aria-label="鏡子的長度"><b id="vL"></b></div>
+        <div class="lab">顯示哪位觀察者的光線</div>
+        <div class="seg" id="cWho"></div>
+      </div>
+      <div id="setD" hidden>
+        <div class="lab">放在鏡子前面的東西</div>
+        <div class="seg" id="dObj"></div>
+        <div id="dClk"><div class="lab">實際時刻</div><div class="sl"><span>時刻</span><input type="range" id="slTm" min="0" max="715" step="5" aria-label="時刻"><b id="vTm"></b></div></div>
+        <div id="dTxt"><div class="lab">自己輸入要照鏡子的字（最多 6 個字）</div><div class="ex"><input id="inT" maxlength="6" value="自然課" aria-label="字卡文字" style="width:160px"></div></div>
+        <div class="lab">挑戰：只看鏡中的時鐘，實際是幾點？</div>
+        <div class="seg"><button type="button" class="primary" id="bDq">出一題</button></div>
+        <div class="seg" id="dOpt" style="margin-top:8px"></div><div class="fb" id="dFb"></div>
+      </div>
+      <div id="setE" hidden>
+        <div class="lab">表面凹凸不平的程度</div>
+        <div class="sl"><span>粗糙</span><input type="range" id="slR" min="0" max="100" step="5" aria-label="表面粗糙程度"><b id="vR"></b></div>
+        <div class="seg" style="margin-top:10px" id="ePre"></div>
+        <div class="seg" style="margin-top:8px"><button type="button" id="bNm">顯示各點的法線</button></div>
+      </div>
+      <div class="note" id="tip"></div>
+    </div></section>
+    <section class="card"><div class="pad">
+      <div id="hBox"><div class="lab" id="hLab"></div><div class="box" style="margin:0 0 8px"><canvas id="cvH" aria-label="眼睛看到的樣子"></canvas></div></div>
+      <div class="formula" id="fm"></div>
+      <div class="note" id="explain"></div>
+    </div></section>
+  </div>
+
+  <section class="card"><div class="pad ex">
+    <div class="lab">作圖練習：點出 A、B、C 三個頂點在平面鏡中的像</div>
+    <div class="box" style="margin:0"><canvas id="cvG" aria-label="平面鏡成像作圖方格"></canvas></div>
+    <div class="row"><span id="gMsg"></span></div>
+    <div class="row"><button type="button" class="primary" id="gNew">換一題</button><button type="button" id="gUndo">重點這一題</button><button type="button" id="gSol">看解答</button></div>
+  </div></section>
+
+  <section class="card"><div class="pad ex">
+    <div class="lab">算算看：反射角、物距與像距（可換題）</div>
+    <p id="exQ"></p>
+    <div class="row"><span>答案 =</span><input id="in1" inputmode="decimal" aria-label="答案"><span class="u" id="exU"></span><span class="r" id="r1"></span></div>
+    <div class="row"><button type="button" class="primary" id="bChk">對答案</button><button type="button" id="bSol">看解答</button><button type="button" id="bNew">換一題</button></div>
+    <div class="sol" id="sol"></div>
+  </div></section>
+
+  <section class="card"><div class="pad"><div class="lab">想一想（點選答案）</div><div id="quiz"></div></div></section>
+
+  <footer>
+    <b>模型說明：</b>① 角度都從法線量起，畫面中的入射線、反射線與法線在同一平面。② 壓克力板的厚度忽略不計（真正的板子前後兩面都會反射，可能看到兩個靠得很近的像）；像畫成半透明，因為透明板只反射一部分的光。③ 進入眼睛的光束寬度已放大，方便看出反射線向後延伸會相交於一點。⑤ 每一條光線都用該點的法線計算反射方向；水面倒影是依粗糙程度模擬的示意圖。<br>
+    <b>來源：</b>國中自然 2 上 第 4 章 4-2 光的反射與面鏡 ①②（p.108–111 圖 4-6～4-11、探索活動 平面鏡成像原理、知識便利貼 漫射、探索小 Q）。轉動鏡面、鏡子長度、鏡中時鐘為補充。
+  </footer>
+</div>
+
+<script>
+(()=>{
+"use strict";
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const fmt=(v,d=2)=>{const s=(Math.round(v*Math.pow(10,d))/Math.pow(10,d)).toFixed(d);return s.indexOf('.')>=0?(s.replace(/0+$/,'').replace(/\.$/,'')):s;};
+function fit(c){const d=Math.min(2,devicePixelRatio||1);const w=c.clientWidth,h=c.clientHeight;if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d);}const x=c.getContext("2d");x.setTransform(d,0,0,d,0,0);return {x,w:Math.max(w,120),h:Math.max(h,120)};}
+const SANS='"Noto Sans TC",sans-serif',MONO='"JetBrains Mono",monospace';
+function txt(x,s,X,Y,o={}){x.font=o.f||'12px '+SANS;x.fillStyle=o.c||'#c9d1dc';x.textAlign=o.a||'center';x.textBaseline=o.b||'middle';x.fillText(s,X,Y);}
+function line(x,a,b,c,d,col,w=1.5,dash){x.strokeStyle=col;x.lineWidth=w;x.setLineDash(dash||[]);x.beginPath();x.moveTo(a,b);x.lineTo(c,d);x.stroke();x.setLineDash([]);}
+function head(x,x1,y1,x2,y2,col,f=.55,s=7){const a=Math.atan2(y2-y1,x2-x1),X=x1+(x2-x1)*f,Y=y1+(y2-y1)*f;x.fillStyle=col;x.beginPath();x.moveTo(X+s*.6*Math.cos(a),Y+s*.6*Math.sin(a));x.lineTo(X-s*Math.cos(a-.45),Y-s*Math.sin(a-.45));x.lineTo(X-s*Math.cos(a+.45),Y-s*Math.sin(a+.45));x.closePath();x.fill();}
+function ray(x,a,b,c,d,col,w=1.8,f=.55){line(x,a,b,c,d,col,w);head(x,a,b,c,d,col,f);}
+function rr(x,a,b,w,h,r){x.beginPath();if(x.roundRect)x.roundRect(a,b,w,h,r);else x.rect(a,b,w,h);}
+function dim(x,a,b,y,s,col){line(x,a,y,b,y,col,1.2);line(x,a,y-4,a,y+4,col,1.2);line(x,b,y-4,b,y+4,col,1.2);txt(x,s,(a+b)/2,y+12,{c:col,f:'600 12px '+MONO});}
+function eye(x,X,Y,s,dir){x.save();x.translate(X,Y);x.scale(s,s);x.fillStyle='#f4f7fb';x.beginPath();x.moveTo(-16,0);x.quadraticCurveTo(0,-13,16,0);x.quadraticCurveTo(0,13,-16,0);x.fill();x.fillStyle='#3a6ea8';const dx=Math.cos(dir)*4,dy=Math.sin(dir)*2.5;x.beginPath();x.arc(dx,dy,5.5,0,7);x.fill();x.fillStyle='#05070d';x.beginPath();x.arc(dx,dy,2.6,0,7);x.fill();x.restore();}
+const RAD=Math.PI/180;
+const P={mode:'A',a:-40,t:0,prev:null, od:5,oy:2,cd:8,cy:-2,ey:0, C:{o:[-6,-.5],A:[-10,5],B:[-9,-5.5]},L:16,who:'both',
+  dobj:'clock',tm:200,text:'自然課',dq:null, r:0,nm:true};
+const INC='#ff9a5a',REF='#43d6ff',NOR='#e8edf6';
+let recA=[],recB=[],HIT=[];
+const seg2=(x,o,p,col,w,dash)=>line(x,o[0],o[1],p[0],p[1],col,w,dash);
+function mirrorBar(x,X,Y1,Y2){x.fillStyle='#8fd0f0';x.fillRect(X-2,Y1,4,Y2-Y1);x.strokeStyle='rgba(143,208,240,.35)';x.lineWidth=1;for(let y=Y1+4;y<Y2;y+=9){x.beginPath();x.moveTo(X+2,y);x.lineTo(X+8,y+6);x.stroke();}}
+function handle(x,X,Y,r,col){x.strokeStyle=col;x.globalAlpha=.45;x.lineWidth=1.5;x.setLineDash([3,3]);x.beginPath();x.arc(X,Y,r,0,7);x.stroke();x.setLineDash([]);x.globalAlpha=1;}
+function coin(x,X,Y,r,alpha=1,dash=false,mir=false){x.save();x.globalAlpha=alpha;x.fillStyle=dash?'rgba(214,176,92,.35)':'#d6b05c';x.strokeStyle=dash?'#ffe3a0':'#8d6c25';x.lineWidth=1.5;if(dash)x.setLineDash([4,3]);x.beginPath();x.arc(X,Y,r,0,7);x.fill();x.stroke();x.setLineDash([]);x.translate(X,Y);if(mir)x.scale(-1,1);txt(x,'50',0,1,{c:dash?'#ffe9b8':'#4d390e',f:`700 ${Math.max(8,r*.95)|0}px ${SANS}`});x.restore();}
+
+/* ===== ① 反射定律 ===== */
+const inc=()=>P.a-P.t, refl=()=>2*P.t-P.a;      // 角度由鉛直方向量起，向右為正
+function drawA(){
+  const {x,w,h}=fit($('cv'));x.fillStyle='#05070d';x.fillRect(0,0,w,h);
+  const O=[w/2,h-58],R=Math.min(h-92,w/2-34),at=(d,r)=>[O[0]+r*Math.sin(d*RAD),O[1]-r*Math.cos(d*RAD)];
+  // 量角器（貼在鏡面上）
+  x.fillStyle='rgba(67,160,255,.07)';x.beginPath();x.moveTo(O[0],O[1]);x.arc(O[0],O[1],R,(-180+P.t)*RAD,P.t*RAD);x.closePath();x.fill();
+  for(let d=-90;d<=90;d+=5){const big=d%10===0;seg2(x,at(d+P.t,R),at(d+P.t,R-(big?10:5)),'#3a5478',1);if(d%(w<480?30:10)===0&&d){const q=at(d+P.t,R-20);txt(x,String(Math.abs(d)),q[0],q[1],{c:'#6d86ac',f:'10.5px '+MONO});}}
+  // 鏡面
+  x.save();x.translate(O[0],O[1]);x.rotate(P.t*RAD);const ml=Math.min(w/2-16,R+20);x.fillStyle='#8fd0f0';x.fillRect(-ml,0,2*ml,5);x.fillStyle='#24405c';x.fillRect(-ml,5,2*ml,9);x.restore();
+  seg2(x,at(P.t,R+12),O,NOR,1.4,[6,5]);const nl=at(P.t,R+22);txt(x,'法線',nl[0],nl[1],{c:NOR});
+  const i=inc(),r=refl(),L=at(P.a,R),Q=at(r,R);
+  if(P.prev!==null){x.globalAlpha=.8;for(const d of [P.a,r])seg2(x,O,at(d,R+4),'rgba(255,255,255,.5)',7);x.globalAlpha=1;}
+  x.strokeStyle=INC;x.fillStyle='rgba(255,154,90,.22)';x.lineWidth=1.5;
+  const arc=(a,b,rr0,col,fill)=>{const s=Math.min(a,b),e=Math.max(a,b);x.beginPath();x.moveTo(O[0],O[1]);x.arc(O[0],O[1],rr0,(s-90)*RAD,(e-90)*RAD);x.closePath();x.fillStyle=fill;x.fill();x.strokeStyle=col;x.lineWidth=1.4;x.beginPath();x.arc(O[0],O[1],rr0,(s-90)*RAD,(e-90)*RAD);x.stroke();};
+  if(Math.abs(i)>=1){arc(P.t,P.a,52,INC,'rgba(255,154,90,.2)');arc(P.t,r,52,REF,'rgba(67,214,255,.2)');}
+  ray(x,L[0],L[1],O[0],O[1],INC,2.8,.45);ray(x,O[0],O[1],Q[0],Q[1],REF,2.8,.62);
+  if(Math.abs(i)>=9){const f='700 13px '+MONO,k=Math.abs(i)<18?R*.55:74;const p=at(P.t+i/2,k),q=at(P.t-i/2,k);txt(x,Math.abs(i)+'°',p[0],p[1],{c:'#ffc49c',f});txt(x,Math.abs(i)+'°',q[0],q[1],{c:'#a5ecff',f});}
+  // 雷射筆
+  x.save();x.translate(L[0],L[1]);x.rotate(P.a*RAD);x.fillStyle='#b9c4d8';rr(x,-7,-26,14,30,4);x.fill();x.fillStyle='#ff5a4d';x.fillRect(-3,2,6,4);x.restore();
+  handle(x,L[0],L[1]-0,22,'#ffd166');HIT=[{k:'laser',X:L[0],Y:L[1],r:34,O}];
+  if(Math.abs(i)>=18){const p=at(P.a+(i<0?-1:1)*11,R*.74),q=at(r+(i<0?1:-1)*11,R*.74);txt(x,'入射線',clamp(p[0],24,w-24),p[1],{c:'#ffc49c'});txt(x,'反射線',clamp(q[0],24,w-24),q[1],{c:'#a5ecff'});}
+  txt(x,'O（入射點）',O[0],O[1]+30,{c:'#c9d1dc'});txt(x,'平面鏡',O[0]+ml-26,Math.min(h-9,O[1]+34+(ml-26)*Math.sin(P.t*RAD)),{c:'#8fd0f0'});
+}
+
+/* ===== ② 壓克力板 ===== */
+const HB=12;                                     // 眼睛離桌面高度 cm
+const match=()=>P.cd===P.od&&P.cy===P.oy;
+function drawB(){
+  const {x,w,h}=fit($('cv'));x.fillStyle='#05070d';x.fillRect(0,0,w,h);
+  const s=Math.min(w/36,(h-34)/16.5),X0=w/2+s*5,Y0=(h-24)/2+4,X=v=>X0+v*s,Y=v=>Y0-v*s;
+  x.fillStyle='#0d2233';x.fillRect(X(-12),Y(7.5),24*s,15*s);
+  for(let i=-12;i<=12;i++)line(x,X(i),Y(7.5),X(i),Y(-7.5),i%5===0?'#2f5f82':'#1b3a52',1);for(let j=-7;j<=7;j++)line(x,X(-12),Y(j),X(12),Y(j),j%5===0?'#2f5f82':'#1b3a52',1);
+  const E=[-18,P.ey],I=[P.od,P.oy],y0=I[1]+(E[1]-I[1])*I[0]/(I[0]-E[0]);
+  // 光線
+  ray(x,X(-P.od),Y(P.oy),X(0),Y(y0),INC,1.8,.55);ray(x,X(0),Y(y0),X(E[0]+1),Y(E[1]),REF,1.8,.5);line(x,X(0),Y(y0),X(I[0]),Y(I[1]),'#cfd6e4',1.2,[5,4]);
+  x.fillStyle='rgba(160,220,255,.9)';x.fillRect(X(0)-2,Y(7.5),4,15*s);
+  coin(x,X(P.cd),Y(P.cy),1.4*s);coin(x,X(I[0]),Y(I[1]),1.4*s+1.5,1,true,true);coin(x,X(-P.od),Y(P.oy),1.4*s);
+  if(match()){x.strokeStyle='#7dffc4';x.lineWidth=2.5;x.beginPath();x.arc(X(P.cd),Y(P.cy),1.4*s+5,0,7);x.stroke();}
+  eye(x,X(E[0]),Y(E[1]),1.05,0);handle(x,X(E[0]),Y(E[1]),20,'#ffd166');
+  const up=v=>Y(v)-1.4*s-9;
+  txt(x,'甲',X(-P.od),up(P.oy),{c:'#ffd166',f:'700 13px '+SANS});txt(x,'乙',X(P.cd),match()?Y(P.cy)+1.4*s+13:up(P.cy),{c:'#ffb3dc',f:'700 13px '+SANS});if(!match()&&(Math.abs(P.cy-P.oy-0)>1.5||Math.abs(P.cd-P.od)>3)||match())txt(x,'甲的像',X(I[0]),up(I[1]),{c:'#ffe9b8'});
+  txt(x,'眼睛',X(E[0]),Y(E[1])+22,{c:'#c9d1dc'});txt(x,'透明壓克力板',X(0),h-11,{c:'#8fd0f0'});
+  HIT=[{k:'obj',X:X(-P.od),Y:Y(P.oy),r:26},{k:'coin2',X:X(P.cd),Y:Y(P.cy),r:26},{k:'eyeB',X:X(E[0]),Y:Y(E[1]),r:28}];HIT.map(t=>Object.assign(t,{X0,Y0,s}));
+}
+function drawBH(){
+  const {x,w,h}=fit($('cvH'));x.fillStyle='#0a0f1a';x.fillRect(0,0,w,h);
+  const E=[-18,P.ey,HB],T=[3,0,1.5],n=v=>{const l=Math.hypot(...v);return v.map(a=>a/l);},F=n([T[0]-E[0],T[1]-E[1],T[2]-E[2]]),R=n([F[1],-F[0],0]),U=[R[1]*F[2]-R[2]*F[1],R[2]*F[0]-R[0]*F[2],R[0]*F[1]-R[1]*F[0]];
+  const f=Math.min(h*1.75,w*1.1),pr=(a,b,c=0)=>{const v=[a-E[0],b-E[1],c-E[2]],d=v[0]*F[0]+v[1]*F[1]+v[2]*F[2];return [w/2+f*(v[0]*R[0]+v[1]*R[1]+v[2]*R[2])/d,h*.36-f*(v[0]*U[0]+v[1]*U[1]+v[2]*U[2])/d];};
+  const path=(pts)=>{x.beginPath();pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));};
+  path([pr(-12,-7.5),pr(-12,7.5),pr(12,7.5),pr(12,-7.5)]);x.closePath();x.fillStyle='#0f2a3f';x.fill();
+  for(let i=-12;i<=12;i++)seg2(x,pr(i,-7.5),pr(i,7.5),i%5===0?'#3a7196':'#1f435e',1);for(let j=-7;j<=7;j++)seg2(x,pr(-12,j),pr(12,j),j%5===0?'#3a7196':'#1f435e',1);
+  const disk=(cx,cy,mir,fill,st,al)=>{x.save();x.globalAlpha=al;const c=[];for(let k=0;k<40;k++)c.push(pr(cx+1.4*Math.cos(k*Math.PI/20),cy+1.4*Math.sin(k*Math.PI/20)));path(c);x.closePath();x.fillStyle=fill;x.fill();x.strokeStyle=st;x.lineWidth=1.6;x.stroke();
+    // 「50」刻字：以硬幣自己的座標 (u 向右, v 向前) 描線；從眼睛看過去 u 對應 -y
+    const five=[[-.15,.5],[-.75,.5],[-.75,.1],[-.35,.12],[-.15,-.1],[-.2,-.4],[-.45,-.5],[-.78,-.4]],zero=[];for(let k=0;k<=16;k++)zero.push([.45+.3*Math.cos(k*Math.PI/8),.5*Math.sin(k*Math.PI/8)]);
+    for(const g of [five,zero]){path(g.map(([u,v])=>pr(cx+(mir?-v:v),cy-u)));x.strokeStyle=st;x.lineWidth=1.8;x.stroke();}x.restore();};
+  disk(P.cd,P.cy,false,'#d6b05c','#5d4512',1);
+  const q=[pr(0,-7.5),pr(0,7.5),pr(0,7.5,11),pr(0,-7.5,11)];path(q);x.closePath();x.fillStyle='rgba(150,210,245,.10)';x.fill();x.strokeStyle='#8fd0f0';x.lineWidth=1.8;x.stroke();
+  x.save();path(q);x.closePath();x.clip();disk(P.od,P.oy,true,'#fff0c4','#ffffff',.6);x.restore();
+  disk(-P.od,P.oy,false,'#d6b05c','#5d4512',1);
+  const a=pr(-P.od,P.oy),b=pr(P.cd,P.cy),c=pr(P.od,P.oy);
+  if(match())txt(x,'乙和甲的像重合',c[0],c[1]-24,{c:'#7dffc4',f:'700 13px '+SANS});else{txt(x,'甲的像',c[0],c[1]-22,{c:'#fff0c4'});if(Math.hypot(b[0]-c[0],b[1]-c[1])>30)txt(x,'乙',b[0],b[1]-22,{c:'#ffb3dc',f:'700 13px '+SANS});}
+  if(a[1]<h-4)txt(x,'甲',a[0]+f*.092+8,a[1],{c:'#ffd166',f:'700 13px '+SANS});
+}
+
+/* ===== ③ 虛像 ===== */
+const EYES=[['A','#ffd166','甲'],['B','#ff8fd0','乙']];
+function sight(k){const o=P.C.o,e=P.C[k],d=-o[0],D=-e[0],y=o[1]+(e[1]-o[1])*d/(d+D);return {y,ok:Math.abs(y)<=P.L/2,ang:Math.atan2(Math.abs(y-o[1]),d)/RAD};}
+function drawC(){
+  const {x,w,h}=fit($('cv'));x.fillStyle='#05070d';x.fillRect(0,0,w,h);
+  const s=Math.min(w/28,(h-38)/17),X0=w/2,Y0=(h-34)/2+6,X=v=>X0+v*s,Y=v=>Y0-v*s,o=P.C.o,I=[-o[0],o[1]];
+  x.fillStyle='rgba(143,208,240,.05)';x.fillRect(X0,0,w-X0,h);txt(x,'鏡子後方（沒有真正的光線）',Math.min(X0+(w-X0)/2,w-90),10,{c:'#5b7390',f:'11.5px '+SANS});
+  mirrorBar(x,X0,Y(P.L/2),Y(-P.L/2));
+  for(const [k,col] of EYES){if(P.who!=='both'&&P.who!==k)continue;const e=P.C[k],dx=I[0]-e[0],dy=I[1]-e[1],l=Math.hypot(dx,dy);
+    for(const q of [-.6,.6]){const p=[e[0]-dy/l*q,e[1]+dx/l*q],y=I[1]+(p[1]-I[1])*I[0]/(I[0]-p[0]);
+      if(Math.abs(y)<=P.L/2){ray(x,X(o[0]),Y(o[1]),X0,Y(y),col,1.6,.5);ray(x,X0,Y(y),X(p[0]),Y(p[1]),col,1.6,.5);line(x,X0,Y(y),X(I[0]),Y(I[1]),col+'aa',1.1,[5,4]);}
+      else{const m=(y-o[1])/(-o[0]);ray(x,X(o[0]),Y(o[1]),X(6),Y(y+6*m),'rgba(255,122,122,.5)',1.2,.4);}}
+    const t=sight(k);if(t.ok&&P.who!=='both'){line(x,X(-4),Y(t.y),X(1.5),Y(t.y),NOR,1.1,[4,4]);txt(x,'法線',X(-4)-16,Y(t.y),{c:NOR,f:'11px '+SANS});}
+  }
+  const r=Math.max(9,1*s);coin(x,X(I[0]),Y(I[1]),r,1,true,true);coin(x,X(o[0]),Y(o[1]),r);handle(x,X(o[0]),Y(o[1]),r+7,'#ffd166');
+  for(const [k,col,n] of EYES){const e=P.C[k];x.globalAlpha=P.who==='both'||P.who===k?1:.35;eye(x,X(e[0]),Y(e[1]),1.05,0);handle(x,X(e[0]),Y(e[1]),20,col);txt(x,'觀察者'+n,Math.max(30,X(e[0])),Y(e[1])+(e[1]>0?-26:27),{c:col});x.globalAlpha=1;}
+  txt(x,'實物',X(o[0]),Y(o[1])+r+14,{c:'#ffe3a0',f:'700 12px '+SANS});txt(x,'虛像',X(I[0]),Y(I[1])+r+14,{c:'#ffe3a0',f:'700 12px '+SANS});
+  dim(x,X(o[0]),X0,h-28,'物距 '+fmt(-o[0],1),'#ffd166');dim(x,X0,X(I[0]),h-28,'像距 '+fmt(-o[0],1),'#43d6ff');
+  HIT=['o','A','B'].map(k=>({k,X:X(P.C[k][0]),Y:Y(P.C[k][1]),r:28,X0,Y0,s}));
+}
+
+/* ===== ④ 左右相反 ===== */
+const hm=t=>{const H=Math.floor(t/60)%12||12;return H+':'+String(t%60).padStart(2,'0');};
+const mirT=t=>(720-t)%720;
+function clock(x,R,t){x.fillStyle='#f5f1e6';x.strokeStyle='#8d6c25';x.lineWidth=R*.07;x.beginPath();x.arc(0,0,R,0,7);x.fill();x.stroke();
+  for(let k=0;k<60;k++){const a=k*6*RAD,b=k%5===0;line(x,R*.92*Math.sin(a),-R*.92*Math.cos(a),R*(b?.83:.88)*Math.sin(a),-R*(b?.83:.88)*Math.cos(a),'#333',b?2:1);}
+  for(let k=1;k<=12;k++)txt(x,String(k),R*.69*Math.sin(k*30*RAD),-R*.69*Math.cos(k*30*RAD)+1,{c:'#22262e',f:`700 ${R*.2|0}px ${SANS}`});
+  const hd=(a,l,wd,c)=>{x.lineCap='round';line(x,0,0,l*Math.sin(a*RAD),-l*Math.cos(a*RAD),c,wd);x.lineCap='butt';};hd(t/2,R*.45,R*.075,'#b03a4a');hd(t%60*6,R*.66,R*.045,'#1f3a5f');x.fillStyle='#22262e';x.beginPath();x.arc(0,0,R*.05,0,7);x.fill();}
+function item(x,R){if(P.dq||P.dobj==='clock')return clock(x,R,P.dq?P.dq.t:P.tm);
+  const s=P.dobj==='F'?'F':P.dobj==='amb'?'救護車':(P.text||' ');x.fillStyle=P.dobj==='amb'?'#fff':'#ffe9a8';rr(x,-R,-R*.62,2*R,R*1.24,8);x.fill();if(P.dobj==='amb'){x.fillStyle='#d4343c';x.fillRect(-R,R*.42,2*R,R*.12);}
+  let z=R*.95;x.font=`700 ${z}px ${SANS}`;const W=x.measureText(s).width;if(W>1.8*R)z*=1.8*R/W;txt(x,s,0,R*.04,{c:P.dobj==='amb'?'#c4222b':'#22262e',f:`700 ${z}px ${SANS}`});}
+function drawD(){
+  const {x,w,h}=fit($('cv'));x.fillStyle='#05070d';x.fillRect(0,0,w,h);
+  const R=Math.min(h/2-44,w/4-20),cy=h/2+6,l=w/2-Math.max(R+17,Math.min(w*.16,R+60)),r=w-l;
+  x.fillStyle='#122338';rr(x,r-R-14,cy-R-14,2*R+28,2*R+28,10);x.fill();x.strokeStyle='#8fd0f0';x.lineWidth=3;x.stroke();
+  if(P.dq&&!P.dq.done){x.strokeStyle='#33415e';x.setLineDash([5,5]);x.beginPath();x.arc(l,cy,R,0,7);x.stroke();x.setLineDash([]);txt(x,'？',l,cy,{c:'#ffd166',f:'700 48px '+SANS});}
+  else{x.save();x.translate(l,cy);item(x,R);x.restore();}
+  x.save();x.translate(r,cy);x.scale(-1,1);item(x,R);x.restore();
+  txt(x,'直接看',l,14,{c:'#ffd166',f:'700 13px '+SANS});txt(x,'鏡子裡看到的',r,14,{c:'#8fd0f0',f:'700 13px '+SANS});HIT=[];
+}
+
+/* ===== ⑤ 漫射 ===== */
+const WV=[[173,.19,.6],[107,.13,2.1],[61,.09,4.4]],TH=32;
+const sf=X=>P.r/100*WV.reduce((a,[l,s,p])=>a+s*l/2/Math.PI*Math.sin(2*Math.PI*X/l+p),0), sd=X=>P.r/100*WV.reduce((a,[l,s,p])=>a+s*Math.cos(2*Math.PI*X/l+p),0);
+function rays(w,base,n){const dx=Math.sin(TH*RAD),dy=Math.cos(TH*RAD),out=[];for(let i=0;i<n;i++){const Xh=w*(.2+.62*(i/(n-1)))-w*.02;let a=-40,b=40;for(let k=0;k<30;k++){const m=(a+b)/2;(base+m*dy>=base-sf(Xh+m*dx))?b=m:a=m;}
+    const X=Xh+a*dx,Y=base+a*dy,q=sd(X),l=Math.hypot(q,1),nx=-q/l,ny=-1/l,c=dx*nx+dy*ny;const rx=dx-2*c*nx,ry=dy-2*c*ny;out.push({X,Y,nx,ny,rx,ry,i:Math.acos(-c)/RAD,r:Math.acos(rx*nx+ry*ny)/RAD,dir:Math.atan2(rx,-ry)/RAD});}return {dx,dy,out};}
+function drawE(){
+  const {x,w,h}=fit($('cv'));x.fillStyle='#05070d';x.fillRect(0,0,w,h);const base=h-66,g=rays(w,base,w<520?5:8);
+  x.fillStyle=P.r<8?'#24405c':'#4a5262';x.beginPath();x.moveTo(0,h);for(let X=0;X<=w;X+=2)x.lineTo(X,base-sf(X));x.lineTo(w,h);x.closePath();x.fill();x.strokeStyle=P.r<8?'#8fd0f0':'#aab4c6';x.lineWidth=2.5;x.beginPath();for(let X=0;X<=w;X+=2)X?x.lineTo(X,base-sf(X)):x.moveTo(X,base-sf(X));x.stroke();
+  const len=Math.min(base-34,230);
+  for(const q of g.out){if(P.nm)line(x,q.X,q.Y,q.X+q.nx*62,q.Y+q.ny*62,'rgba(232,237,246,.75)',1.1,[4,4]);const L=(len)/g.dy;ray(x,q.X-g.dx*L,q.Y-g.dy*L,q.X,q.Y,INC,1.8,.5);const M=len*.92;ray(x,q.X,q.Y,q.X+q.rx*M,q.Y+q.ry*M,REF,1.8,.75);txt(x,Math.round(q.i)+'°',q.X,base+32,{c:'#e8edf6',f:'600 12px '+MONO});}
+  txt(x,'入射光',44,16,{c:'#ffc49c'});txt(x,'反射光',w-34,16,{c:'#a5ecff'});txt(x,'各點的入射角 = 反射角',w/2,base+52,{c:'#8492aa'});HIT=[];
+}
+let scene=null,sKey='';
+function pavilion(w,h){const k=w+'x'+h;if(k===sKey)return scene;sKey=k;const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#2a2f66');g.addColorStop(.65,'#a55c86');g.addColorStop(1,'#f0a25e');x.fillStyle=g;x.fillRect(0,0,w,h);
+  x.fillStyle='#fff3cf';x.beginPath();x.arc(w*.82,h*.24,h*.08,0,7);x.fill();x.fillStyle='#2b2b4d';x.beginPath();x.moveTo(0,h);x.lineTo(0,h*.72);x.quadraticCurveTo(w*.14,h*.5,w*.3,h*.78);x.quadraticCurveTo(w*.7,h*.86,w*.78,h*.7);x.quadraticCurveTo(w*.9,h*.56,w,h*.74);x.lineTo(w,h);x.fill();
+  const m=w*.46,u=h/10;x.fillStyle='#6b3b2c';x.fillRect(m-3.6*u,h-1.1*u,7.2*u,1.1*u);x.fillStyle='#ffcf6b';x.fillRect(m-2.4*u,h-4*u,4.8*u,2.9*u);x.fillStyle='#a5312d';for(let i=-2;i<=2;i++)x.fillRect(m+i*1.15*u-.16*u,h-4*u,.32*u,2.9*u);
+  const roof=(y,a,b)=>{x.fillStyle='#1c2436';x.beginPath();x.moveTo(m-a*u,y);x.quadraticCurveTo(m-b*u,y-.5*u,m-b*.55*u,y-1.7*u);x.lineTo(m+b*.55*u,y-1.7*u);x.quadraticCurveTo(m+b*u,y-.5*u,m+a*u,y);x.closePath();x.fill();};roof(h-3.9*u,3.9,2.9);x.fillStyle='#ffcf6b';x.fillRect(m-1.3*u,h-6.3*u,2.6*u,.75*u);roof(h-6.2*u,2.6,1.9);x.fillStyle='#1c2436';x.fillRect(m-.1*u,h-8.8*u,.2*u,1*u);
+  scene=c;return c;}
+function drawEH(now){const {x,w,h}=fit($('cvH'));const W=Math.round(w),H=Math.round(h/2),s=pavilion(W,H),r=P.r/100,t=now/900;x.drawImage(s,0,0);x.fillStyle='#0d1830';x.fillRect(0,H,w,h-H);
+  const n=r>0?5:1;for(let j=0;j<H;j++){for(let k=0;k<n;k++){const d=r*(5+j*.10)*Math.sin(j*.55/(1+j*.012)+t*1.6+k*1.9)+r*(k-2)*5,v=clamp(H-1-j+r*(8+j*.1)*Math.sin(j*.31+t+k*2.3)+r*(k-2)*6,0,H-1);x.globalAlpha=n===1?.82:.82/(k+1);x.drawImage(s,0,v,W,1,d,H+j,W,1.2);}}
+  x.globalAlpha=1;line(x,0,H,w,H,'rgba(255,255,255,.25)',1);txt(x,'水面上的景物',8,14,{a:'left',c:'#fff',f:'600 12px '+SANS});txt(x,'水中的倒影',8,h-12,{a:'left',c:'#fff',f:'600 12px '+SANS});}
+
+/* ===== 控制項 ===== */
+const stat=a=>{$('stat').innerHTML=a.map(([k,v,c])=>`<div>${k}<b class="${c||''}">${v}</b></div>`).join('');};
+function segBtns(id,list,key,cb){const b=$(id);list.forEach(([k,n])=>{const e=document.createElement('button');e.type='button';e.textContent=n;e.dataset.k=k;e.onclick=()=>{P[key]=k;cb&&cb();update();};b.appendChild(e);});}
+segBtns('cWho',[['both','甲和乙'],['A','只看甲'],['B','只看乙']],'who');
+segBtns('dObj',[['clock','時鐘'],['F','字母 F'],['amb','救護車'],['text','自己輸入']],'dobj',()=>{endQ();});
+segBtns('ePre',[[0,'平面鏡／靜止水面'],[35,'有波紋的水面'],[100,'混凝土牆']],'r');
+const pressed=(id,k)=>$(id).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===String(k)));
+const side=v=>v===0?'正中央':(v>0?'偏左 ':'偏右 ')+Math.abs(v)+' cm';
+const none=n=>`<tr><td colspan="${n}" style="color:#5b6880;font-family:inherit">還沒有紀錄</td></tr>`;
+
+function update(){
+  const m=P.mode;for(const k of 'ABCDE')$('set'+k).hidden=k!==m;
+  document.querySelectorAll('.modebar button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));
+  $('hBox').hidden=m!=='B'&&m!=='E';pressed('cWho',P.who);pressed('dObj',P.dq?'clock':P.dobj);pressed('ePre',P.r);
+  if(m==='A'){
+    const i=Math.abs(inc());$('slI').value=-inc();$('vI').textContent=(inc()>0?'−':'')+i+'°';$('slT').value=P.t;$('vT').textContent=P.t?Math.abs(P.t)+'°'+(P.t>0?'（順時針）':'（逆時針）'):'水平';
+    $('cvT').textContent='雷射光射向平面鏡（圖 4-6、4-7）';$('cvN').textContent='拖曳雷射筆改變入射方向';
+    stat([['入射角',i+'°','a'],['反射角',i+'°','c'],['入射線與反射線的夾角',2*i+'°',''],['入射線與鏡面的夾角',90-i+'°','w'],['反射線在法線的',i?'另一側':'重合（循原路反射）','p'],['光的可逆性',P.prev!==null?'沿原路徑射出':'按按鈕試試','w']]);
+    $('fm').innerHTML=`<b>入射角 = 反射角</b>　<span class="m">${i}° = ${i}°</span>`;
+    $('tip').innerHTML=P.prev!==null?'<p>雷射筆已移到剛才反射光的位置：新的反射光正好沿著<b>原本入射的路徑</b>射出（白色粗線是原本的路徑）。這就是<b>光的可逆性</b>（圖 4-7）。</p>':'<p>改變入射角並記錄幾組，比較入射角和反射角。再按<b>「把雷射筆移到反射光的位置」</b>，看光會往哪裡去。</p><p>轉動鏡面時，雷射筆沒動，反射線轉動的角度是鏡面的幾倍？</p>';
+    $('explain').innerHTML='<p>在入射點 O 作一條<b>垂直鏡面</b>的直線，稱為<b>法線</b>。入射角、反射角都是光線<b>和法線</b>的夾角，不是和鏡面的夾角。</p><p><b>反射定律：</b>① 入射線與反射線分別在法線兩側；② 入射角等於反射角；③ 入射線、反射線與法線在同一平面上。</p><p>垂直射入鏡面時，入射角和反射角都是 0°，光循原路徑反射回去。</p>';
+    $('tbA').innerHTML=recA.map(v=>`<tr><td>${v}°</td><td>${v}°</td><td>${90-v}°</td><td>${2*v}°</td></tr>`).join('')||none(4);
+  }else if(m==='B'){
+    const ok=match();[['slBd','od'],['slBy','oy'],['slCd','cd'],['slCy','cy'],['slEy','ey']].forEach(([id,k])=>$(id).value=k==='oy'||k==='cy'||k==='ey'?-P[k]:P[k]);
+    $('vBd').textContent=P.od+' cm';$('vCd').textContent=P.cd+' cm';$('vBy').textContent=side(P.oy);$('vCy').textContent=side(P.cy);$('vEy').textContent=side(P.ey);
+    $('cvT').textContent='探索活動：平面鏡成像原理';$('cvN').textContent='從上往下看方格紙・1 格 1 cm';
+    stat([['物距（甲到板）',P.od+' cm','a'],['像距（像到板）',P.od+' cm','c'],['乙到板',P.cd+' cm','p'],['乙和甲的像',ok?'完全重合':'沒有重合',ok?'':'r'],['像的大小','和實物相同','w'],['移動眼睛時','像的位置不變','w']]);
+    $('hLab').textContent='眼睛透過壓克力板看到的樣子（半透明的是甲的像，乙是板後真正的硬幣）';
+    $('fm').innerHTML=ok?`乙和像重合：<b>物距 = 像距</b>　<span class="m">${P.od} cm = ${P.cd} cm</span>`:'移動乙，讓它和甲的像<b>完全重合</b>';
+    $('tip').innerHTML=ok?'<p>重合了！現在<b>移動眼睛</b>：不管從哪裡看，乙和像都不會分開，表示像的位置固定在板後。再移動甲，換一個位置試試。</p>':'<p>先看右邊（手機在下方）眼睛看到的畫面，移動<b>乙</b>去蓋住半透明的像。沒有重合時移動眼睛，兩者會時而靠近、時而分開。</p>';
+    $('explain').innerHTML='<p>壓克力板能反射光，又能透光，所以可以<b>同時</b>看到甲的像和板後的乙，方便找出像的位置。</p><p>結果：像和實物<b>大小相同</b>，實物到鏡面的距離（<b>物距</b>）等於像到鏡面的距離（<b>像距</b>），兩者以鏡面為中心互相對稱。硬幣平放時，靠近板的那一側在像中也靠近板，所以像上的「50」和實物方向相反。</p>';
+    $('tbB').innerHTML=recB.map(r=>`<tr><td>${r.a}</td><td>${r.b}</td><td style="font-family:inherit">${r.ok?'重合':'沒有'}</td></tr>`).join('')||none(3);
+  }else if(m==='C'){
+    const o=P.C.o,a=sight('A'),b=sight('B');$('slOd').value=-o[0];$('vOd').textContent=fmt(-o[0],1)+' cm';$('slL').value=P.L;$('vL').textContent=P.L+' cm';
+    $('cvT').textContent='不同位置觀察同一個像（圖 4-9、4-10）';$('cvN').textContent='實線是真正的光線，虛線是反射光的延伸';
+    const S=(k,t,n)=>P.who!=='both'&&P.who!==k?[n+'看得到像嗎',t.ok?'看得到':'看不到',t.ok?'w':'r']:[n+'看得到像嗎',t.ok?'看得到（入射角 '+fmt(t.ang,0)+'°）':'看不到',t.ok?'':'r'];
+    stat([['物距',fmt(-o[0],1)+' cm','a'],['像距',fmt(-o[0],1)+' cm','c'],['像的種類','虛像','p'],S('A',a,'甲'),S('B',b,'乙'),['像的位置','兩人看到的相同','w']]);
+    $('fm').innerHTML=`物距 = 像距　<span class="m">${fmt(-o[0],1)} cm = ${fmt(-o[0],1)} cm</span>`;
+    $('tip').innerHTML='<p>拖曳甲、乙兩位觀察者，看反射光向鏡後延伸的虛線：永遠交在<b>同一點</b>。再拖曳實物靠近、遠離鏡面。</p><p>把<b>鏡子變短</b>：反射點落在鏡子外時（紅線），那位觀察者就看不到像，但像的位置並沒有改變。</p>';
+    $('explain').innerHTML='<p>實物發出或反射的光，經鏡面反射後進入眼睛。我們習慣認為光是<b>直線</b>過來的，所以沿著反射線往鏡子後方延伸，覺得光是從鏡後的那一點發出，那就是<b>像</b>。</p><p>鏡子後方並沒有真正的光線會聚，在那裡放紙屏也接不到像，所以稱為<b>虛像</b>（和針孔成像的<b>實像</b>不同）。</p>';
+  }else if(m==='D'){
+    $('dClk').hidden=P.dobj!=='clock'||!!P.dq;$('dTxt').hidden=P.dobj!=='text'||!!P.dq;$('slTm').value=P.tm;$('vTm').textContent=hm(P.tm);
+    $('cvT').textContent='鏡中的像左右相反';$('cvN').textContent='左邊直接看，右邊從鏡子裡看';const q=P.dq,cl=q||P.dobj==='clock';
+    if(cl){const t=q?q.t:P.tm;stat([['實際時刻',q&&!q.done?'？':hm(t),'a'],['鏡中看起來像',hm(mirT(t)),'c'],['兩個時刻相加',q&&!q.done?'？':t===0?'12:00':'剛好 12 小時','']]);$('fm').innerHTML=q&&!q.done?'先想：左右相反後，指針會在哪裡？':'鏡中看起來的時刻 + 實際時刻 = <b>12 小時</b>';}
+    else{stat([['左右','相反','a'],['上下','不變','c'],['大小','相同','']]);$('fm').innerHTML='平面鏡的像：<b>上下不變、左右相反、大小相同</b>';}
+    $('tip').innerHTML=({clock:'<p>拖曳時刻，找找看哪些時刻在鏡子裡看起來<b>一模一樣</b>？（提示：指針左右對稱的時候）</p>',F:'<p>F 在鏡中左右相反。哪些英文字母照鏡子後還是原來的樣子？選「自己輸入」試試 A、H、M、T。</p>',amb:'<p>有些救護車車頭的字故意<b>反著印</b>，前方的駕駛從後視鏡看到的就是正常的字。</p>',text:'<p>輸入名字或數字看看。左右對稱的字（例如「中」「田」「王」）照鏡子後幾乎不變。</p>'})[q?'clock':P.dobj];
+    $('explain').innerHTML='<p>面對鏡子舉起右手，鏡中的「你」舉起的手和你的右手在<b>同一側</b>；但如果把鏡中人當成一個面對你站著的人，他舉的就是左手，所以我們說平面鏡的像<b>左右相反</b>。</p><p>鏡子並沒有把上下顛倒：頭的像仍在上方，腳的像仍在下方。針孔成像則是上下、左右<b>都</b>相反。</p>';
+  }else{
+    $('slR').value=P.r;$('vR').textContent=P.r===0?'完全平滑':P.r+'%';$('bNm').setAttribute('aria-pressed',P.nm);
+    const w=$('cv').clientWidth,g=rays(Math.max(w,120),$('cv').clientHeight-66,w<520?5:8).out,D=g.map(q=>q.dir),sp=Math.max(...D)-Math.min(...D);
+    $('cvT').textContent='平行光射到平滑與粗糙的表面（圖 4-11、漫射）';$('cvN').textContent='側視圖・表面已放大';
+    stat([['每一點都遵守反射定律','是',''],['反射光彼此',sp<1?'平行':'不平行',sp<1?'a':'r'],['反射光方向相差最多',fmt(sp,0)+'°','c']]);
+    $('hLab').textContent='水面倒影：'+(P.r===0?'靜止水面，倒影清楚':P.r<50?'有波紋，倒影模糊':'起伏很大，幾乎看不出倒影');
+    $('fm').innerHTML=sp<1?'平滑表面：平行光反射後<b>仍然平行</b>，可以看到清楚的像':'粗糙表面：各點法線方向不同，反射光<b>不再平行</b> → <b>漫射</b>';
+    $('tip').innerHTML='<p>慢慢增加粗糙程度，注意每一點的<b>法線</b>方向怎麼變。反射光變亂了，是因為反射定律失效嗎？看看每一點下方的角度。</p>';
+    $('explain').innerHTML='<p>平行光射到凹凸不平的表面時，每條光線<b>仍然遵守反射定律</b>，但各點的法線方向不同，反射後不再互相平行，這種現象稱為<b>漫射</b>。</p><p><b>探索小 Q：</b>玻璃表面平滑，能當鏡子用；混凝土牆表面粗糙，光往四面八方散開，所以照不出自己。也因為漫射，書本、桌子從各個方向都看得見。</p>';
+  }
+  drawAll();
+}
+function drawAll(){({A:drawA,B:drawB,C:drawC,D:drawD,E:drawE})[P.mode]();if(P.mode==='B')drawBH();if(P.mode==='E')drawEH(performance.now());}
+
+/* ===== 互動 ===== */
+function endQ(){P.dq=null;$('dOpt').innerHTML='';$('dFb').textContent='';$('dFb').className='fb';}
+document.querySelectorAll('.modebar button').forEach(b=>b.onclick=()=>{P.mode=b.dataset.m;P.prev=null;endQ();update();});
+$('slI').oninput=e=>{P.prev=null;P.a=P.t-(+e.target.value);update();};
+$('slT').oninput=e=>{P.prev=null;P.t=+e.target.value;P.a=clamp(P.a,P.t-80,P.t+80);update();};
+$('bSwap').onclick=()=>{P.a=refl();P.prev=true;update();};$('bZero').onclick=()=>{P.prev=null;P.a=P.t;update();};
+$('bRec').onclick=()=>{const v=Math.abs(inc());if(!recA.includes(v))recA.push(v);if(recA.length>8)recA.shift();update();};$('bClr').onclick=()=>{recA=[];update();};
+[['slBd','od',1],['slBy','oy',-1],['slCd','cd',1],['slCy','cy',-1],['slEy','ey',-1]].forEach(([id,k,s])=>$(id).oninput=e=>{P[k]=s*e.target.value||0;update();});
+$('bRecB').onclick=()=>{recB.push({a:P.od,b:P.cd,ok:match()});if(recB.length>8)recB.shift();update();};$('bClrB').onclick=()=>{recB=[];update();};
+$('slOd').oninput=e=>{P.C.o[0]=-e.target.value;update();};$('slL').oninput=e=>{P.L=+e.target.value;update();};
+$('slTm').oninput=e=>{P.tm=+e.target.value;update();};$('inT').oninput=e=>{P.text=e.target.value;update();};
+$('slR').oninput=e=>{P.r=+e.target.value;update();};$('bNm').onclick=()=>{P.nm=!P.nm;update();};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+$('bDq').onclick=()=>{let t;do{t=5*Math.floor(Math.random()*144);}while(t%360===0||Math.min(Math.abs(t-mirT(t)),720-Math.abs(t-mirT(t)))<40);P.dobj='clock';P.dq={t,done:false};
+  const S=new Set([t,mirT(t)]);while(S.size<4)S.add(((pick([t,mirT(t)])+pick([-60,60,-30,30,360]))%720+720)%720);
+  $('dFb').textContent='';$('dFb').className='fb';$('dOpt').innerHTML='';shuffle([...S]).forEach(v=>{const b=document.createElement('button');b.type='button';b.textContent=hm(v);b.dataset.v=v;b.onclick=()=>{const ok=v===t;P.dq.done=true;P.tm=t;$('dFb').className='fb '+(ok?'ok':'bad');$('dFb').textContent=(ok?'對！':'不對喔。')+`鏡中看起來像 ${hm(mirT(t))}，左右翻回來，實際是 ${hm(t)}。`;update();};$('dOpt').appendChild(b);});update();};
+(()=>{const cv=$('cv');let drag=null;
+  const pos=e=>{const r=cv.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top];};
+  const hit=(X,Y)=>{let b=null,d0=1e9;for(const t of HIT){const d=Math.hypot(X-t.X,Y-t.Y);if(d<=t.r&&d<d0){d0=d;b=t;}}return b;};
+  cv.addEventListener('touchstart',e=>{const [X,Y]=pos(e.touches[0]);if(hit(X,Y))e.preventDefault();},{passive:false});
+  cv.addEventListener('pointerdown',e=>{const [X,Y]=pos(e);drag=hit(X,Y);if(drag){cv.setPointerCapture(e.pointerId);if(P.mode==='A')P.prev=null;}});
+  cv.addEventListener('pointermove',e=>{const [X,Y]=pos(e);if(!drag){cv.style.cursor=hit(X,Y)?'grab':'';return;}
+    const t=drag;if(t.k==='laser'){let a=Math.atan2(X-t.O[0],t.O[1]-Y)/RAD;P.a=Math.round(clamp(a,P.t-80,P.t+80));return update();}
+    const h=v=>Math.round(v*2)/2,u=h((X-t.X0)/t.s),v=h((t.Y0-Y)/t.s);
+    if(t.k==='obj'){P.od=clamp(-u,2,10);P.oy=clamp(v,-5,5);}else if(t.k==='coin2'){P.cd=clamp(u,2,10);P.cy=clamp(v,-5,5);}else if(t.k==='eyeB')P.ey=clamp(v,-7,7);
+    else if(t.k==='o')P.C.o=[clamp(u,-12,-2),clamp(v,-6.5,6.5)];else P.C[t.k]=[clamp(u,-12.5,-3),clamp(v,-7,7)];update();});
+  for(const n of ['pointerup','pointercancel'])cv.addEventListener(n,()=>{drag=null;});
+})();
+
+/* ===== 作圖練習 ===== */
+const G={p:[],mk:[],sol:false,gx:null};
+function gNew(){let p;const ar=q=>Math.abs((q[1][0]-q[0][0])*(q[2][1]-q[0][1])-(q[2][0]-q[0][0])*(q[1][1]-q[0][1]));do{p=[0,1,2].map(()=>[-1-Math.floor(Math.random()*6),Math.floor(Math.random()*7)-3]);}while(ar(p)<6);G.p=p;G.mk=[];G.sol=false;drawG();}
+function drawG(){const {x,w,h}=fit($('cvG'));x.fillStyle='#081420';x.fillRect(0,0,w,h);const s=Math.min(w/15.4,h/9.2),X0=w/2,Y0=h/2+6,X=v=>X0+v*s,Y=v=>Y0-v*s;G.gx={X0,Y0,s};
+  for(let i=-7;i<=7;i++)line(x,X(i),Y(4),X(i),Y(-4),'#1f435e',1);for(let j=-4;j<=4;j++)line(x,X(-7),Y(j),X(7),Y(j),'#1f435e',1);mirrorBar(x,X0,Y(4),Y(-4));
+  const tri=(q,fill,st,dash)=>{x.beginPath();q.forEach((p,i)=>i?x.lineTo(X(p[0]),Y(p[1])):x.moveTo(X(p[0]),Y(p[1])));if(q.length===3)x.closePath();if(fill&&q.length===3){x.fillStyle=fill;x.fill();}x.strokeStyle=st;x.lineWidth=2;x.setLineDash(dash||[]);x.stroke();x.setLineDash([]);};
+  const lab=(q,c,su,right)=>q.forEach((p,i)=>{x.fillStyle=c;x.beginPath();x.arc(X(p[0]),Y(p[1]),4.5,0,7);x.fill();const k=q.length===3?[(q[0][0]+q[1][0]+q[2][0])/3,(q[0][1]+q[1][1]+q[2][1])/3]:[p[0]-(right?1:-1),p[1]-.5];const dx=p[0]-k[0],dy=p[1]-k[1],l=Math.hypot(dx,dy)||1;txt(x,'ABC'[i]+su,X(p[0])+dx/l*14,Y(p[1])-dy/l*14,{c,f:'700 13px '+SANS});});
+  tri(G.p,'rgba(255,209,102,.2)','#ffd166');lab(G.p,'#ffd166','');const I=G.p.map(p=>[-p[0],p[1]]);
+  if(G.sol){I.forEach((q,i)=>line(x,X(G.p[i][0]),Y(G.p[i][1]),X(q[0]),Y(q[1]),'rgba(232,237,246,.5)',1,[4,4]));tri(I,'rgba(67,214,255,.15)','#43d6ff',[6,4]);lab(I,'#43d6ff','′',true);}
+  else{const ok=G.mk.length===3&&G.mk.every((m,i)=>m[0]===I[i][0]&&m[1]===I[i][1]);tri(G.mk,ok?'rgba(125,255,196,.2)':'','#ff8fd0');G.mk.forEach((m,i)=>{const r=m[0]===I[i][0]&&m[1]===I[i][1];x.fillStyle=r?'#7dffc4':'#ff7a7a';x.beginPath();x.arc(X(m[0]),Y(m[1]),5.5,0,7);x.fill();txt(x,'ABC'[i]+'′',X(m[0])+13,Y(m[1])-11,{c:r?'#7dffc4':'#ff7a7a',f:'700 13px '+SANS});});}
+  txt(x,'平面鏡',X0,Y(4)-9,{c:'#8fd0f0',f:'11.5px '+SANS});
+  const n=G.mk.length,g=$('gMsg');if(G.sol)g.innerHTML='每個頂點和它的像，連線都<b style="color:#ffd166">垂直鏡面</b>，到鏡面的格數相同。';else if(n<3)g.textContent=`請在鏡子右側點出 ${'ABC'[n]} 的像 ${'ABC'[n]}′`;else{const bad=I.filter((q,i)=>q[0]!==G.mk[i][0]||q[1]!==G.mk[i][1]).length;g.textContent=bad?`有 ${bad} 個點不對（紅色）。數一數頂點到鏡面有幾格，再從鏡面往右數相同的格數。`:'全部正確！像和實物大小相同、左右相反，物距 = 像距。';}}
+$('cvG').addEventListener('click',e=>{if(G.sol||G.mk.length>=3)return;const r=e.currentTarget.getBoundingClientRect(),q=G.gx,u=Math.round((e.clientX-r.left-q.X0)/q.s),v=Math.round((q.Y0-(e.clientY-r.top))/q.s);if(u<0||u>7||Math.abs(v)>4)return;G.mk.push([u,v]);drawG();});
+$('gNew').onclick=gNew;$('gUndo').onclick=()=>{G.mk=[];G.sol=false;drawG();};$('gSol').onclick=()=>{G.sol=true;drawG();};
+
+/* ===== 算算看 ===== */
+let EX=null,lastK=-1;
+function newEx(){let k;do{k=Math.floor(Math.random()*6);}while(k===lastK);lastK=k;
+  if(k===0){const a=pick([20,25,30,35,50,65]);EX={q:`光線射向平面鏡，入射線和鏡面的夾角是 ${a}°。反射角是幾度？`,a:90-a,u:'度',s:`入射角要從法線量起：90° − ${a}° = ${90-a}°，反射角 = 入射角 = <b>${90-a}°</b>。`};}
+  else if(k===1){const a=pick([50,60,80,100,130]);EX={q:`入射線和反射線的夾角是 ${a}°，入射角是幾度？`,a:a/2,u:'度',s:`入射角 = 反射角，兩個角相加是 ${a}°，所以入射角 = ${a}° ÷ 2 = <b>${a/2}°</b>。`};}
+  else if(k===2){const d=pick([1.5,2,2.5,3]);EX={q:`小美站在平面鏡前 ${d} 公尺，她和自己的像相距多少公尺？`,a:2*d,u:'公尺',s:`像距 = 物距 = ${d} m，相距 ${d} + ${d} = <b>${fmt(2*d)} m</b>。`};}
+  else if(k===3){const d=pick([3,4,5]),m=pick([.5,1,1.5]);EX={q:`小明原本站在鏡前 ${d} 公尺，向鏡子走近 ${m} 公尺後，他和自己的像相距多少公尺？`,a:2*(d-m),u:'公尺',s:`走近後物距 = ${d} − ${m} = ${fmt(d-m)} m，像距也是 ${fmt(d-m)} m，相距 <b>${fmt(2*(d-m))} m</b>。`};}
+  else if(k===4){const a=pick([1,1.5,2]),b=pick([2.5,3,4]);EX={q:`眼睛在鏡前 ${a} 公尺，視力表掛在鏡前 ${b} 公尺的牆上。從鏡子裡看視力表，視力表的像離眼睛多少公尺？（視力表和眼睛同高，正對鏡面）`,a:a+b,u:'公尺',s:`視力表的像在鏡後 ${b} m，眼睛在鏡前 ${a} m，距離 = ${a} + ${b} = <b>${fmt(a+b)} m</b>。`};}
+  else{const a=pick([20,30,40]),t=pick([5,10]);EX={q:`雷射光以入射角 ${a}° 射向平面鏡。雷射筆不動，把鏡面轉動 ${t}°，使入射角變大。入射線和反射線的夾角變成幾度？`,a:2*(a+t),u:'度',s:`入射角變成 ${a}° + ${t}° = ${a+t}°，反射角也是 ${a+t}°，夾角 = <b>${2*(a+t)}°</b>（比原來多 ${2*t}°，是鏡面轉動角度的 2 倍）。`};}
+  $('exQ').textContent=EX.q;$('exU').textContent=EX.u;$('in1').value='';$('r1').textContent='';$('r1').className='r';$('sol').className='sol';$('sol').innerHTML=EX.s;}
+$('bChk').onclick=()=>{const v=parseFloat($('in1').value);if(isNaN(v)){$('r1').textContent='請輸入數字';$('r1').className='r bad';return;}const ok=Math.abs(v-EX.a)<.011;$('r1').textContent=ok?'答對了！':'再算算看';$('r1').className='r '+(ok?'ok':'bad');};
+$('bSol').onclick=()=>$('sol').classList.toggle('show');$('bNew').onclick=newEx;
+
+/* ===== 想一想 ===== */
+const QZ=[
+  {q:'入射角是哪兩條線的夾角？',o:['入射線和鏡面','入射線和法線','入射線和反射線'],a:1,e:'入射角、反射角都從法線量起。'},
+  {q:'光垂直射向平面鏡時，反射角是多少？',o:['0°','90°','180°'],a:0,e:'入射線和法線重合，入射角 0°，反射角也是 0°，光循原路徑反射。'},
+  {q:'把一張白紙放在平面鏡後方「像」的位置，紙上會出現像嗎？',o:['會，而且左右相反','會，但是很暗','不會'],a:2,e:'鏡後沒有真正的光線會聚，平面鏡的像是虛像，無法呈現在紙屏上。'},
+  {q:'人慢慢遠離平面鏡，鏡中的像會怎樣？',o:['像變小了','像的大小不變，像距變大','像的大小不變，像距不變'],a:1,e:'像永遠和實物一樣大；看起來變小，是因為像離眼睛更遠，就像遠處的人看起來比較小。'},
+  {q:'在同一面鏡子前，兩個人從不同位置看同一枚硬幣的像，看到的像的位置？',o:['相同','各自在不同位置','只有正對鏡子的人看得到'],a:0,e:'兩人看到的反射線向鏡後延伸，都交在同一點（圖 4-9）。'},
+  {q:'粗糙的牆面照不出影像，是因為？',o:['光在粗糙表面不遵守反射定律','牆面不會反射光','各點法線方向不同，反射光射向不同方向'],a:2,e:'每條光線仍遵守反射定律，只是反射後不再平行，這是漫射。牆會反射光，所以我們才看得到牆。'},
+  {q:'面對鏡子的人胸前掛著「甲」字牌，鏡中的「甲」會？',o:['上下顛倒','左右相反，但甲字左右對稱，看起來幾乎一樣','整個消失'],a:1,e:'平面鏡的像左右相反、上下不變；左右對稱的字看起來沒有差別。'},
+  {q:'小華用鏡子看得到小英的眼睛，那麼小英從同一面鏡子？',o:['也看得到小華的眼睛','一定看不到小華','要換一面鏡子才行'],a:0,e:'光的可逆性：光能從小英經鏡面到小華，也能沿同一路徑反向從小華到小英。'}
+];
+$('quiz').innerHTML=QZ.map((q,i)=>`<div class="q"><p>${i+1}. ${q.q}</p><div class="seg">${q.o.map((o,j)=>`<button type="button" data-q="${i}" data-j="${j}">${o}</button>`).join('')}</div><div class="fb" id="qf${i}"></div></div>`).join('');
+$('quiz').querySelectorAll('button').forEach(b=>b.onclick=()=>{const i=+b.dataset.q,j=+b.dataset.j,q=QZ[i];b.parentNode.querySelectorAll('button').forEach(x=>x.classList.remove('ok','bad'));b.classList.add(j===q.a?'ok':'bad');const f=$('qf'+i);f.className='fb '+(j===q.a?'ok':'bad');f.textContent=(j===q.a?'對！':'不對喔。')+q.e;});
+
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function loop(now){if(!calm&&P.mode==='E'&&P.r>0)drawEH(now);requestAnimationFrame(loop);}
+addEventListener('resize',()=>{update();drawG();});if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{drawAll();drawG();});
+newEx();gNew();update();requestAnimationFrame(loop);
+window.__T={P,G,sight,rays,mirT,hm,update,ex:()=>EX};
+})();
+</script>
+</body>
+</html>
