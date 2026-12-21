@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>等速圓周運動與向心加速度</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070a12;--bg2:#0c111d;--panel:#111726;--panel2:#161d2e;--line:#222c42;--txt:#e8edf6;--muted:#8492aa;--dim:#5b6880;--acc:#43d6ff;--phos:#7dffc4;--amber:#ffcf6b;--red:#ff7a7a;--sec:#5be37d;--pink:#ff5ca8;--org:#ff9f43;--vio:#b49bff}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--txt);font-family:"Noto Sans TC",system-ui,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
+body{padding:clamp(12px,2.2vw,28px);background:radial-gradient(900px 500px at 80% -10%,rgba(67,214,255,.08),transparent 60%),var(--bg)}
+.wrap{max-width:1180px;margin:0 auto}
+.eyebrow{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.2em;color:var(--acc);margin-bottom:6px}
+h1{font-size:clamp(22px,3.2vw,34px);line-height:1.25}
+h2{font-size:18px;margin:26px 0 0;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+h2 small{font-size:13px;color:var(--muted);font-weight:400}
+.lede{color:var(--muted);max-width:82ch;margin-top:6px;font-size:15px}
+.lede strong{color:var(--txt);font-weight:500}
+.grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;margin-top:12px;align-items:start}
+@media(max-width:880px){.grid{grid-template-columns:minmax(0,1fr)}}
+.stack{display:flex;flex-direction:column;gap:16px;min-width:0}
+.card{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:16px;overflow:hidden;min-width:0}
+.pad{padding:14px 16px}
+.head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;padding:12px 16px 4px}
+.head .t{font-family:"JetBrains Mono","Noto Sans TC",monospace;font-size:12px;letter-spacing:.12em;color:var(--dim)}
+.head .n{font-size:12.5px;color:var(--muted)}
+.box{margin:6px 14px 14px;border-radius:10px;overflow:hidden;border:1px solid #1b2336;background:#04060b}
+canvas{display:block;width:100%;touch-action:none}
+#cvMain{height:440px}#cvDv{height:340px}#cvTwo{height:330px}#cvAR{height:250px}#cvG{height:300px}
+@media(max-width:560px){#cvMain{height:350px}#cvDv{height:250px}#cvTwo{height:300px}#cvAR{height:230px}#cvG{height:260px}}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+button,input[type=number],select{font-family:inherit;font-size:13px;font-weight:500;border:1px solid var(--line);background:var(--panel2);color:var(--txt);padding:7px 10px;border-radius:9px}
+button{cursor:pointer}
+button:hover{border-color:var(--acc)}
+button.primary{background:var(--acc);border-color:var(--acc);color:#04121a;font-weight:700}
+.seg button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#04121a;font-weight:700}
+.lab{font-size:12.5px;color:var(--dim);margin:12px 0 6px;letter-spacing:.08em}
+.ctl{margin-top:10px}
+.ctl .r{display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:5px;gap:8px}
+.ctl .r span{font-family:"JetBrains Mono",monospace;color:var(--acc);text-align:right}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:4px;outline:none;background:linear-gradient(90deg,#334155,#64748b)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid #0c1322;cursor:pointer}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid #0c1322;cursor:pointer}
+.chk{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:13.5px;color:var(--muted);margin-top:10px}
+.chk label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.chk input{accent-color:var(--acc);width:16px;height:16px}
+.read{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.read div{background:#0a0f1a;border:1px solid var(--line);border-radius:10px;padding:7px 10px;min-width:0}
+.read small{display:block;font-size:11.5px;color:var(--dim)}
+.read b{font-family:"JetBrains Mono",monospace;font-size:14px;font-weight:700;word-break:break-word}
+.read .c1 b{color:var(--red)} .read .c2 b{color:var(--acc)} .read .c3 b{color:var(--phos)} .read .c4 b{color:var(--amber)} .read .c5 b{color:var(--pink)} .read .c6 b{color:var(--vio)}
+.read .wide{grid-column:1/-1}
+.note{margin-top:12px;padding:11px 13px;background:#0a0f1a;border:1px solid var(--line);border-radius:11px;font-size:13.5px;color:var(--muted)}
+.note b{color:var(--amber);font-weight:500}
+.steps{margin-top:10px;font-family:"JetBrains Mono","Noto Sans TC",monospace;font-size:13px;line-height:1.85;color:var(--muted);background:#0a0f1a;border:1px solid var(--line);border-radius:10px;padding:10px 12px;word-break:break-word}
+.steps b{color:var(--phos)} .steps .am{color:var(--amber)}
+.legend{display:flex;flex-wrap:wrap;gap:10px 12px;font-size:12.5px;color:var(--muted);padding:0 16px 8px}
+.legend i{display:inline-block;width:14px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.tbl{width:100%;border-collapse:collapse;margin-top:10px;font-family:"JetBrains Mono",monospace;font-size:12.5px}
+.tbl th,.tbl td{border-bottom:1px solid var(--line);padding:5px 4px;text-align:right}
+.tbl th{color:var(--dim);font-weight:500;font-family:"Noto Sans TC",sans-serif}
+.tbl td:first-child,.tbl th:first-child{text-align:left}
+.tbl tr.inst td{color:var(--amber)}
+.tbl tr.cur td{color:var(--phos)}
+.tblwrap{overflow-x:auto;max-width:100%}
+footer{margin-top:22px;color:var(--dim);font-size:12.5px;line-height:1.75;max-width:92ch}
+footer b{color:var(--muted);font-weight:500}
+[hidden]{display:none!important}
+.q{border-top:1px solid var(--line);padding:12px 0}.q:first-child{border-top:0;padding-top:0}
+.q p{font-size:14px;margin-bottom:8px}.q .fb{font-size:13px;color:var(--muted);margin-top:8px}.q .fb.ok{color:var(--phos)}.q .fb.no{color:var(--org)}
+.seg button.good{background:#1e6b46;border-color:var(--phos);color:#eafff5}.seg button.bad{background:#6b2b2b;border-color:var(--red);color:#fff}
+.seg button:disabled,button:disabled{opacity:.45;cursor:default}.seg button.good:disabled,.seg button.bad:disabled{opacity:1}
+input[type=number]{width:120px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">選修物理一 5-1　等速圓周運動</div>
+  <h1>等速圓周運動與向心加速度</h1>
+  <p class="lede">物體以固定的<strong>速率</strong>繞圓周運動，<strong>速度</strong>的方向卻一直在變，所以有加速度。單位時間的角位移是<strong>角速度 ω = Δθ／Δt = 2π／T = 2πf</strong>，切線速率 <strong>v = 2πR／T = Rω</strong>；加速度恆指向圓心，量值 <strong>a<sub>c</sub> = vω = Rω² = v²／R = 4π²R／T²</strong>（公式 5.1～5.4）。</p>
+
+  <h2>① 繞圓周飛行的玩具飛機 <small>圖 5-2：看角位移、切線速度與指向圓心的加速度</small></h2>
+  <div class="grid">
+    <section class="card">
+      <div class="head"><span class="t">俯視圖</span><span class="n" id="mainInfo"></span></div>
+      <div class="box"><canvas id="cvMain" aria-label="物體繞圓心作等速圓周運動，畫出半徑、角位移、切線速度與向心加速度箭頭"></canvas></div>
+      <div class="legend"><span><i style="background:#43d6ff"></i>半徑 R（細繩）</span><span><i style="background:#ffcf6b"></i>速度 v（切線）</span><span><i style="background:#ff9f43"></i>向心加速度 a<sub>c</sub></span><span><i style="background:#7dffc4"></i>角位移 Δθ</span></div>
+    </section>
+    <section class="card"><div class="pad">
+      <div class="ctl" style="margin-top:0"><div class="r">半徑 R<span id="RV"></span></div><input type="range" id="R" min="0.5" max="3" step="0.1" value="2" aria-label="半徑"></div>
+      <div class="ctl"><div class="r">角速度量值 ω<span id="wV"></span></div><input type="range" id="w" min="0.3" max="3" step="0.01" value="1.57" aria-label="角速度"></div>
+      <div class="ctl"><div class="r">質量 m<span id="mV"></span></div><input type="range" id="m" min="0.1" max="5" step="0.1" value="1" aria-label="質量"></div>
+      <div class="lab">轉動方向</div>
+      <div class="seg" id="dirSeg"><button type="button" data-d="1" aria-pressed="true">逆時針（ω 為正）</button><button type="button" data-d="-1" aria-pressed="false">順時針（ω 為負）</button></div>
+      <div class="row"><button type="button" class="primary" id="play">❚❚ 暫停</button><button type="button" id="setA">由此重新計 Δθ</button><button type="button" id="q1">章末 1 數值</button></div>
+      <div class="read">
+        <div class="c3"><small>角位移 Δθ（由 A 點起）</small><b id="oTh"></b></div>
+        <div class="c3"><small>經過時間 Δt、Δθ／Δt</small><b id="oDt"></b></div>
+        <div class="c2"><small>週期 T = 2π／ω</small><b id="oT"></b></div>
+        <div class="c2"><small>頻率 f = 1／T</small><b id="oF"></b></div>
+        <div class="c4"><small>切線速率 v = Rω</small><b id="oV"></b></div>
+        <div><small>向心加速度 a<sub>c</sub> = Rω²</small><b id="oA" style="color:var(--org)"></b></div>
+        <div class="wide c5"><small>向心力 F<sub>c</sub> = ma<sub>c</sub></small><b id="oFc"></b></div>
+      </div>
+      <div class="lab">想一想 1：向心力突然消失會怎樣？</div>
+      <div class="row" style="margin-top:0"><button type="button" id="cut">✂ 剪斷細繩（先預測）</button></div>
+      <div class="seg" id="pred" style="margin-top:8px" hidden><button type="button" data-k="0">甲：沿切線直走</button><button type="button" data-k="1">乙：沿半徑往外</button><button type="button" data-k="2">丙：繼續繞圓</button></div>
+      <p class="note" id="cutNote" aria-live="polite"><b>看什麼：</b>黃色箭頭 v 永遠垂直半徑、長度不變；橘色箭頭 a<sub>c</sub> 永遠指向圓心，方向也一直在變，所以等速圓周運動<b>不是</b>等加速度運動。</p>
+    </div></section>
+  </div>
+
+  <h2>② 向心加速度怎麼來：把 v₁、v₂ 平移相減 <small>圖 5-3、5-4：沿用 ① 的 R 與 ω，拖曳 B 點或按「Δt → 0」</small></h2>
+  <div class="grid">
+    <section class="card">
+      <div class="head"><span class="t">A → B（左）與 Δv = v₂ − v₁（右）</span><span class="n" id="dvInfo"></span></div>
+      <div class="box"><canvas id="cvDv" aria-label="左邊是圓周上的 A、B 兩點與速度，右邊是 v₁、v₂ 尾端重合與 Δv，可拖曳 B 點"></canvas></div>
+      <div class="legend"><span><i style="background:#ffcf6b"></i>v₁（A 點）</span><span><i style="background:#b49bff"></i>v₂（B 點）</span><span><i style="background:#ff9f43"></i>Δv</span><span><i style="background:#7dffc4"></i>弧長 vΔθ</span></div>
+    </section>
+    <section class="card"><div class="pad">
+      <div class="ctl" style="margin-top:0"><div class="r">角位移 Δθ<span id="dthV"></span></div><input type="range" id="dth" min="0" max="1" step="0.001" value="0.8" aria-label="角位移"></div>
+      <div class="row"><button type="button" class="primary" id="shrink">Δt → 0</button><button type="button" id="dvReset">重設 50°</button></div>
+      <div class="read">
+        <div class="wide"><small>|Δv|（弦）與 vΔθ（弧）</small><b id="dChord" style="color:var(--org)"></b></div>
+        <div class="c5"><small>平均加速度 |Δv|／Δt</small><b id="dAvg"></b></div>
+        <div><small>瞬時值 a<sub>c</sub> = vω</small><b id="dInst" style="color:var(--org)"></b></div>
+        <div class="wide c1"><small>Δv 與 v₁ 的夾角</small><b id="dAng"></b></div>
+      </div>
+      <div class="tblwrap"><table class="tbl" aria-label="Δθ 變小時平均加速度逼近向心加速度"><thead><tr><th>Δθ</th><th>Δt (s)</th><th>|Δv| (m/s)</th><th>|Δv|／Δt</th><th>和 v₁ 夾角</th></tr></thead><tbody id="dTb"></tbody></table></div>
+      <p class="note"><b>看什麼：</b>v₁、v₂ 與 Δv 圍成等腰三角形，頂角就是 Δθ。Δθ 越小，Δv 越接近垂直 v₁、也就是指向圓心，而且弦長 |Δv| 逼近弧長 vΔθ，所以 a<sub>c</sub> = Δv／Δt = v·Δθ／Δt = vω。</p>
+    </div></section>
+  </div>
+
+  <h2><span>③ a<sub>c</sub> 和 R 成正比還是反比？</span> <small>要看哪個量固定</small></h2>
+  <div class="grid">
+    <section class="card">
+      <div class="head"><span class="t">甲、乙同時繞同一圓心</span><span class="n" id="twoInfo"></span></div>
+      <div class="box"><canvas id="cvTwo" aria-label="甲、乙兩物體在不同半徑的圓周上運動"></canvas></div>
+      <div class="head"><span class="t">向心加速度對半徑的關係圖</span><span class="n" id="arInfo"></span></div>
+      <div class="box"><canvas id="cvAR" aria-label="向心加速度對半徑作圖，標出甲與乙"></canvas></div>
+    </section>
+    <section class="card"><div class="pad">
+      <div class="lab" style="margin-top:0">甲、乙的哪個量相同？</div>
+      <div class="seg" id="modeSeg"><button type="button" data-k="w" aria-pressed="true">週期（ω）相同</button><button type="button" data-k="v" aria-pressed="false">速率 v 相同</button><button type="button" data-k="a" aria-pressed="false">a<sub>c</sub> 相同</button></div>
+      <div class="ctl"><div class="r">甲的半徑 R甲<span id="R1V"></span></div><input type="range" id="R1" min="1" max="3" step="0.1" value="2" aria-label="甲的半徑"></div>
+      <div class="ctl"><div class="r">乙的半徑 R乙<span id="R2V"></span></div><input type="range" id="R2" min="1" max="3" step="0.1" value="3" aria-label="乙的半徑"></div>
+      <div class="ctl"><div class="r">甲的角速度 ω甲<span id="w1V"></span></div><input type="range" id="w1" min="0.3" max="2" step="0.05" value="1" aria-label="甲的角速度"></div>
+      <div class="tblwrap"><table class="tbl" aria-label="甲乙各量比較"><thead><tr><th>物理量</th><th>甲</th><th>乙</th><th>甲 : 乙</th></tr></thead><tbody id="cmpTb"></tbody></table></div>
+      <p class="note" id="modeNote"></p>
+      <div class="row"><button type="button" id="q2">章末 2：半徑比 2 : 3、週期相同</button></div>
+    </div></section>
+  </div>
+
+  <h2>④ 過彎要多大的向心力？ <small>知識延長線：F1 賽車過彎的 G-FORCE</small></h2>
+  <div class="grid">
+    <section class="card">
+      <div class="head"><span class="t">固定半徑時 a<sub>c</sub> = v²／R</span><span class="n" id="gInfo"></span></div>
+      <div class="box"><canvas id="cvG" aria-label="向心加速度對速率作圖，標出目前位置與 G 的倍數"></canvas></div>
+      <div class="pad" style="padding-top:0"><p class="note" style="margin-top:0"><b>看什麼：</b>曲線是拋物線，速率變 2 倍，向心加速度與向心力變 4 倍；半徑變 2 倍則只剩一半。這就是彎道前要先減速的原因。</p></div>
+    </section>
+    <section class="card"><div class="pad">
+      <div class="lab" style="margin-top:0">情境</div>
+      <div class="seg" id="gSeg"><button type="button" data-k="f1" aria-pressed="true">F1 賽車手</button><button type="button" data-k="bike" aria-pressed="false">自行車過彎</button><button type="button" data-k="jet" aria-pressed="false">戰鬥機轉彎</button></div>
+      <div class="ctl"><div class="r">速率 v<span id="gvV"></span></div><input type="range" id="gv" min="1" max="300" step="1" value="100" aria-label="速率"></div>
+      <div class="ctl"><div class="r">彎道半徑 R<span id="gRV"></span></div><input type="range" id="gR" min="5" max="2000" step="5" value="200" aria-label="彎道半徑"></div>
+      <div class="ctl"><div class="r">質量 m<span id="gmV"></span></div><input type="range" id="gm" min="40" max="100" step="5" value="70" aria-label="質量"></div>
+      <div class="row"><button type="button" id="gv2">速率 × 2</button><button type="button" id="gR2">半徑 × 2</button><button type="button" id="g0">回到情境數值</button></div>
+      <div class="steps" id="gSteps" aria-live="polite"></div>
+    </div></section>
+  </div>
+
+  <h2>⑤ 練習 <small>換數字計算與觀念判斷</small></h2>
+  <div class="grid">
+    <section class="card"><div class="pad" id="quiz"></div></section>
+    <section class="card"><div class="pad">
+      <div class="lab" style="margin-top:0">換數字計算題（誤差 2% 以內算對）</div>
+      <p id="pq" style="font-size:14.5px"></p>
+      <div class="row"><input type="number" id="pa" step="any" aria-label="你的答案"><span id="pu" style="align-self:center;color:var(--muted);font-size:14px"></span><button type="button" class="primary" id="pc">檢查</button><button type="button" id="pn">換一題</button></div>
+      <div class="steps" id="pf" aria-live="polite">先寫下已知量，再選公式：知道 f 或 T 用 4π²R／T²，知道 v 用 v²／R，知道 ω 用 Rω²。</div>
+      <p class="note"><b>教學提示：</b>先讓學生回答「速率沒變，為什麼有加速度？」，再做 ② 的 Δt → 0。③ 適合處理「a<sub>c</sub> 到底和 R 成正比還是反比」：先請學生說出哪個量固定，再看圖。</p>
+    </div></section>
+  </div>
+
+  <footer><b>對照課本：</b>選修物理一 第 5 章 5-1 一、二 p.132–135：角位移與角速度（圖 5-2、公式 5.1）、v = Rω（公式 5.2）、向量分析求向心加速度（圖 5-3、5-4、公式 5.3、5.4）、向心力（公式 5.5）、想一想 1、2、知識延長線 F1 賽車（100 m/s、200 m → 50 m/s² ≈ 5G）；章末習題 1（0.25 Hz、2 m → π²／2 m/s²）、2（半徑比 2 : 3、週期相同）、3（唱盤上的硬幣）、5（速率 2 倍 → 向心力 4 倍）。G 的換算取 g = 10 m/s²。①、③ 的箭頭長度與量值成正比，速度與加速度用不同比例尺。</footer>
+</div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const C={R:"#43d6ff",v:"#ffcf6b",v2:"#b49bff",a:"#ff9f43",th:"#7dffc4",pink:"#ff5ca8",grid:"#141b2b",axis:"#3a4660",txt:"#8492aa",dim:"#5b6880",path:"#3d4b66"};
+const DEG=Math.PI/180;
+function fmt(x,d=2){if(Math.abs(x)<1e-9)x=0;let s=x.toFixed(d);if(s.includes("."))s=s.replace(/\.?0+$/,"");if(s==="-0")s="0";return s.replace("-","−");}
+function setupCanvas(cv,draw){
+  const ctx=cv.getContext("2d");const st={ctx,w:0,h:0};
+  const fit=()=>{const r=cv.getBoundingClientRect(),d=Math.min(window.devicePixelRatio||1,2);cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);ctx.setTransform(d,0,0,d,0,0);st.w=r.width;st.h=r.height;draw();};
+  new ResizeObserver(fit).observe(cv);st.fit=fit;return st;
+}
+function arrow(ctx,x0,y0,x1,y1,col,lw=3,dash=null,alpha=1){
+  const dx=x1-x0,dy=y1-y0,L=Math.hypot(dx,dy);if(L<1)return;
+  ctx.save();ctx.globalAlpha=alpha;ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=lw;ctx.lineCap="round";
+  const hl=Math.min(13,L*.45),ux=dx/L,uy=dy/L;
+  if(dash)ctx.setLineDash(dash);
+  ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1-ux*hl*.8,y1-uy*hl*.8);ctx.stroke();ctx.setLineDash([]);
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x1-ux*hl-uy*hl*.45,y1-uy*hl+ux*hl*.45);ctx.lineTo(x1-ux*hl+uy*hl*.45,y1-uy*hl-ux*hl*.45);ctx.closePath();ctx.fill();
+  ctx.restore();
+}
+function label(ctx,t,x,y,col,size=13,align="center"){ctx.save();ctx.font=`700 ${size}px "JetBrains Mono","Noto Sans TC",monospace`;ctx.fillStyle=col;ctx.textAlign=align;ctx.textBaseline="middle";ctx.lineWidth=4;ctx.strokeStyle="#04060b";ctx.strokeText(t,x,y);ctx.fillText(t,x,y);ctx.restore();}
+function line(ctx,x0,y0,x1,y1,col,lw=1,dash=null){ctx.save();ctx.strokeStyle=col;ctx.lineWidth=lw;if(dash)ctx.setLineDash(dash);ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke();ctx.restore();}
+function dot(ctx,x,y,r,col,ring=null){ctx.save();ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();if(ring){ctx.strokeStyle=ring;ctx.lineWidth=2;ctx.stroke();}ctx.restore();}
+
+const PI2=2*Math.PI;
+/* 角度以 π 的倍數或小數表示 */
+function sig(x,n=3){if(x===0)return "0";const d=Math.max(0,n-1-Math.floor(Math.log10(Math.abs(x))));return fmt(x,Math.min(d,6));}
+function press(seg,fn){document.querySelectorAll("#"+seg+" button").forEach(b=>b.setAttribute("aria-pressed",String(fn(b))));}
+function label2(ctx,t,x,y,col,W,H,size=13){label(ctx,t,Math.max(16,Math.min(W-16,x)),Math.max(11,Math.min(H-11,y)),col,size);}
+
+/* ================= ① ================= */
+const S={th:0,th0:0,t:0,dir:1,run:true,cut:0,fly:null,pick:-1,exactW:null};
+const wNow=()=>S.exactW??+$("w").value, RNow=()=>+$("R").value;
+const main=setupCanvas($("cvMain"),drawMain);
+function drawMain(){
+  const {ctx,w,h}=main;if(!w)return;ctx.clearRect(0,0,w,h);
+  const R=RNow(),om=wNow(),u=Math.min(w,h)/2/4.35,cx=w/2,cy=h/2,P=(x,y)=>[cx+x*u,cy-y*u];
+  ctx.strokeStyle=C.grid;ctx.lineWidth=1;ctx.beginPath();for(let k=-10;k<=10;k++){ctx.moveTo(cx+k*u,0);ctx.lineTo(cx+k*u,h);ctx.moveTo(0,cy+k*u);ctx.lineTo(w,cy+k*u);}ctx.stroke();
+  ctx.save();ctx.strokeStyle=C.path;ctx.lineWidth=2;ctx.setLineDash([6,5]);ctx.beginPath();ctx.arc(cx,cy,R*u,0,7);ctx.stroke();ctx.restore();
+  const O=[cx,cy],pos=S.fly?S.fly.p:[R*Math.cos(S.th),R*Math.sin(S.th)],p=P(...pos);
+  /* 掃過的角 */
+  if(S.cut===0){
+    const d=S.th-S.th0,shown=Math.abs(d)>=PI2?d%PI2:d,A=P(R*Math.cos(S.th0),R*Math.sin(S.th0));
+    ctx.save();ctx.fillStyle="rgba(125,255,196,.13)";ctx.strokeStyle=C.th;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,R*u*.42,-S.th0,-(S.th0+shown),shown>0);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.lineWidth=4;ctx.globalAlpha=.55;ctx.beginPath();ctx.arc(cx,cy,R*u,-S.th0,-(S.th0+shown),shown>0);ctx.stroke();ctx.restore();
+    line(ctx,cx,cy,A[0],A[1],C.R,1.2,[4,4]);dot(ctx,A[0],A[1],4,"#e8edf6");label2(ctx,"A",A[0]+13*Math.cos(S.th0),A[1]-13*Math.sin(S.th0),"#e8edf6",w,h,12);
+    if(Math.abs(shown)>.35){const mid=S.th0+shown/2;label(ctx,"Δθ",cx+R*u*.27*Math.cos(mid),cy-R*u*.27*Math.sin(mid),C.th,12);}
+  }
+  const e=[Math.cos(S.th),Math.sin(S.th)],tg=[-e[1]*S.dir,e[0]*S.dir],v=R*om,a=R*om*om,vs=u/3,as=u/9;
+  if(S.cut===1){ /* 三條預測路徑 */
+    const L=2.6;const T=P(pos[0]+tg[0]*L,pos[1]+tg[1]*L),Q=P(e[0]*Math.min(R+L,4),e[1]*Math.min(R+L,4));
+    line(ctx,p[0],p[1],T[0],T[1],C.v,2,[3,5]);label2(ctx,"甲",T[0],T[1],C.v,w,h,14);
+    line(ctx,p[0],p[1],Q[0],Q[1],C.pink,2,[3,5]);label2(ctx,"乙",Q[0],Q[1],C.pink,w,h,14);
+    ctx.save();ctx.strokeStyle=C.R;ctx.lineWidth=2.5;ctx.setLineDash([3,5]);ctx.beginPath();const sw=1.6*S.dir;ctx.arc(cx,cy,R*u,-S.th,-(S.th+sw),sw>0);ctx.stroke();ctx.restore();
+    const c=P(R*Math.cos(S.th+sw),R*Math.sin(S.th+sw));label2(ctx,"丙",c[0],c[1],C.R,w,h,14);
+  }
+  if(S.cut<2){line(ctx,cx,cy,p[0],p[1],C.R,2.5);arrow(ctx,p[0],p[1],p[0]-e[0]*a*as,p[1]+e[1]*a*as,C.a,3.6);}
+  else{ /* 剪斷之後 */
+    const q=P(...S.fly.p0),s=S.fly;line(ctx,q[0],q[1],p[0],p[1],"rgba(255,207,107,.6)",3);dot(ctx,q[0],q[1],4,"#e8edf6");label2(ctx,"剪斷處",q[0]-e[0]*26,q[1]+e[1]*20,"#e8edf6",w,h,11);
+    line(ctx,cx,cy,q[0]-e[0]*(R*.45*u),q[1]+e[1]*(R*.45*u),"rgba(67,214,255,.5)",2);
+  }
+  arrow(ctx,p[0],p[1],p[0]+tg[0]*v*vs,p[1]-tg[1]*v*vs,C.v,3.4);
+  /* 玩具飛機 */
+  ctx.save();ctx.translate(p[0],p[1]);ctx.rotate(Math.atan2(-tg[1],tg[0]));ctx.fillStyle="#e8edf6";ctx.strokeStyle="#04060b";ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.moveTo(13,0);ctx.lineTo(3,-3);ctx.lineTo(-3,-12);ctx.lineTo(-7,-12);ctx.lineTo(-4,-3);ctx.lineTo(-11,-2);ctx.lineTo(-14,-6);ctx.lineTo(-16,-6);ctx.lineTo(-14,0);ctx.lineTo(-16,6);ctx.lineTo(-14,6);ctx.lineTo(-11,2);ctx.lineTo(-4,3);ctx.lineTo(-7,12);ctx.lineTo(-3,12);ctx.lineTo(3,3);ctx.closePath();ctx.stroke();ctx.fill();ctx.restore();
+  if(S.cut!==1){label2(ctx,"v",p[0]+tg[0]*(v*vs+12),p[1]-tg[1]*(v*vs+12),C.v,w,h);
+    if(S.cut===0&&a*as>14)label(ctx,"a꜀".replace("꜀","c"),p[0]-e[0]*a*as*.6+tg[0]*15,p[1]+e[1]*a*as*.6-tg[1]*15,C.a,12);}
+  dot(ctx,cx,cy,4,"#e8edf6");label(ctx,"O",cx-11,cy+12,"#e8edf6",12);
+  ctx.font='11px "Noto Sans TC",sans-serif';ctx.fillStyle=C.dim;ctx.textAlign="left";ctx.textBaseline="alphabetic";ctx.fillText("每格 1 m",8,h-10);
+}
+function upd1(){
+  const R=RNow(),w=wNow(),m=+$("m").value,v=R*w,a=R*w*w,sg=S.dir;
+  $("RV").textContent=fmt(R,1)+" m";$("wV").textContent=fmt(w,3)+" rad/s"+(S.exactW?"（π／2）":"");$("mV").textContent=fmt(m,1)+" kg";
+  $("oT").textContent=sig(PI2/w)+" s";$("oF").textContent=sig(w/PI2)+" Hz";$("oV").textContent=sig(v)+" m/s";
+  $("oA").textContent=S.cut===2?"0（沒有力）":sig(a)+" m/s²";$("oFc").textContent=S.cut===2?"0（細繩已剪斷）":`${fmt(m,1)} × ${sig(a)} = ${sig(m*a)} N，指向圓心`;
+  $("mainInfo").textContent=`ω = ${fmt(sg*w,2)} rad/s`;
+  live();upd2();
+}
+function live(){const d=S.th-S.th0;$("oTh").textContent=`${fmt(d,2)} rad（${fmt(d/DEG,0)}°）`;$("oDt").textContent=S.t<.02?"0 s":`${fmt(S.t,2)} s，${fmt(d/S.t,2)} rad/s`;}
+function resetA(){S.th0=S.th;S.t=0;live();}
+function normalRun(){S.cut=0;S.fly=null;S.pick=-1;S.run=true;S.th%=PI2;$("pred").hidden=true;$("cut").textContent="✂ 剪斷細繩（先預測）";$("play").textContent="❚❚ 暫停";$("play").disabled=$("setA").disabled=false;$("cutNote").innerHTML=NOTE0;resetA();upd1();drawMain();}
+const NOTE0=$("cutNote").innerHTML;
+["R","w","m"].forEach(id=>$(id).oninput=()=>{if(id==="w")S.exactW=null;if(S.cut&&id!=="m")normalRun();if(id!=="m")resetA();upd1();drawMain();});
+document.querySelectorAll("#dirSeg button").forEach(b=>b.onclick=()=>{S.dir=+b.dataset.d;press("dirSeg",x=>x===b);normalRun();});
+$("play").onclick=()=>{S.run=!S.run;$("play").textContent=S.run?"❚❚ 暫停":"▶ 播放";};
+$("setA").onclick=()=>{resetA();drawMain();};
+$("q1").onclick=()=>{$("R").value=2;$("w").value=1.57;S.exactW=Math.PI/2;$("m").value=1;S.dir=1;press("dirSeg",x=>x.dataset.d==="1");normalRun();
+  $("cutNote").innerHTML="<b>章末 1：</b>地球儀以 0.25 Hz 繞半徑 2 m 的圓公轉。ω = 2πf = 2π × 0.25 = π／2 rad/s，a<sub>c</sub> = Rω² = 2 ×（π／2）² = <b>π²／2 ≈ 4.93 m/s²</b>。";};
+$("cut").onclick=()=>{if(S.cut){normalRun();return;}S.cut=1;S.run=false;S.th%=PI2;$("pred").hidden=false;$("cut").textContent="↻ 接回細繩";$("play").disabled=$("setA").disabled=true;
+  $("cutNote").innerHTML="<b>先預測：</b>細繩剪斷的瞬間，玩具飛機接下來會走哪一條路？（俯視圖，不考慮重力與空氣）";drawMain();};
+document.querySelectorAll("#pred button").forEach(b=>b.onclick=()=>{const k=+b.dataset.k,R=RNow(),w=wNow(),e=[Math.cos(S.th),Math.sin(S.th)];
+  S.pick=k;S.cut=2;const p0=[R*e[0],R*e[1]];S.fly={p0,p:p0.slice(),v:[-e[1]*S.dir*R*w,e[0]*S.dir*R*w]};$("pred").hidden=true;
+  $("cutNote").innerHTML=(k===0?"<b>答對了！</b>":k===1?"<b>不是往外。</b>物體並沒有受到往外的力，":"<b>不會繼續繞圓。</b>要轉彎就需要向心力，")+"沒有向心力後合力為零，依慣性定律保持剪斷瞬間的速度，<b>沿切線作等速直線運動</b>。黃色箭頭不再改變。";upd1();drawMain();});
+
+/* ================= ② ================= */
+const D={th:50*DEG,anim:null,drag:false,geo:null};
+const DMIN=.5*DEG,DMAX=120*DEG;
+const dvc=setupCanvas($("cvDv"),drawDv);
+const thFrom=s=>DMIN*Math.pow(DMAX/DMIN,s),sFrom=th=>Math.log(th/DMIN)/Math.log(DMAX/DMIN);
+function drawDv(){
+  const {ctx,w,h}=dvc;if(!w)return;ctx.clearRect(0,0,w,h);
+  const th=D.th,half=w*.54,r=Math.min(half*.33,h*.3),cx=half*.42,cy=h*.6,VL=r*.85;
+  line(ctx,half,8,half,h-8,C.grid,1.5);
+  ctx.strokeStyle=C.R;ctx.lineWidth=2;ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.stroke();
+  const A=[cx+r,cy],B=[cx+r*Math.cos(th),cy-r*Math.sin(th)];D.geo={cx,cy,B};
+  arrow(ctx,cx,cy,A[0],A[1],C.R,2);arrow(ctx,cx,cy,B[0],B[1],C.R,2);
+  ctx.save();ctx.strokeStyle=C.th;ctx.lineWidth=2;ctx.beginPath();ctx.arc(cx,cy,r*.3,0,-th,true);ctx.stroke();ctx.restore();
+  if(th>12*DEG)label(ctx,"Δθ",cx+r*.52*Math.cos(th/2),cy-r*.52*Math.sin(th/2),C.th,12);
+  arrow(ctx,A[0],A[1],A[0],A[1]-VL,C.v,3);arrow(ctx,B[0],B[1],B[0]-VL*Math.sin(th),B[1]-VL*Math.cos(th),C.v2,3);
+  /* 把 Δv 平移到弧的中點：指向圓心 */
+  const mid=th/2,M=[cx+r*Math.cos(mid),cy-r*Math.sin(mid)],dl=2*VL*Math.sin(mid)*.55;arrow(ctx,M[0],M[1],M[0]-Math.cos(mid)*dl,M[1]+Math.sin(mid)*dl,C.a,2.6);
+  dot(ctx,A[0],A[1],5,"#e8edf6");dot(ctx,B[0],B[1],7,C.v2,"#e8edf6");dot(ctx,cx,cy,3.5,"#e8edf6");
+  label(ctx,"O",cx-10,cy+12,"#e8edf6",12);label(ctx,"A",A[0]+11,A[1]+12,"#e8edf6",12);if(th>14*DEG)label(ctx,"B",B[0]+13*Math.cos(th),B[1]-13*Math.sin(th)+(th<40*DEG?-3:0),"#e8edf6",12);
+  label(ctx,"v₁",A[0]+13,A[1]-VL+4,C.v);label(ctx,"v₂",B[0]-VL*Math.sin(th)-12,B[1]-VL*Math.cos(th)-4,C.v2);
+  /* 右：尾端重合 */
+  const L=Math.min(h*.66,(w-half)*.72),ox=half+(w-half)*.8,oy=h*.86,P1=[ox,oy-L],P2=[ox-L*Math.sin(th),oy-L*Math.cos(th)];
+  ctx.save();ctx.strokeStyle=C.th;ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(ox,oy,L,-Math.PI/2,-Math.PI/2-th,true);ctx.stroke();ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(ox,oy,L*.2,-Math.PI/2,-Math.PI/2-th,true);ctx.stroke();ctx.restore();
+  arrow(ctx,ox,oy,P1[0],P1[1],C.v,3);arrow(ctx,ox,oy,P2[0],P2[1],C.v2,3);arrow(ctx,P1[0],P1[1],P2[0],P2[1],C.a,3.2);
+  dot(ctx,ox,oy,4,"#e8edf6");label2(ctx,"v₁",ox+13,oy-L*.5,C.v,w,h);label(ctx,"v₂",ox-L*.5*Math.sin(th)-14*Math.cos(th),oy-L*.5*Math.cos(th)+14*Math.sin(th),C.v2);
+  if(th>12*DEG){label(ctx,"Δv",(P1[0]+P2[0])/2+14*Math.sin(th/2),(P1[1]+P2[1])/2+15*Math.cos(th/2),C.a);label(ctx,"Δθ",ox-L*.31*Math.sin(th/2),oy-L*.31*Math.cos(th/2),C.th,11);}
+  else{ /* 圖 5-4：把箭頭尖端放大，弦長幾乎等於弧長 */
+    const zr=Math.min((ox-half)*.4,h*.24),zx=half+zr+10,zy=h*.42,Z=zr*1.05/(2*Math.sin(th/2)),q1=[zx+zr*.52,zy],o2=[q1[0],zy+Z],q2=[o2[0]-Z*Math.sin(th),o2[1]-Z*Math.cos(th)];
+    ctx.save();ctx.beginPath();ctx.arc(zx,zy,zr,0,7);ctx.fillStyle="#0a0f1a";ctx.fill();ctx.clip();
+    const b1=zy+zr*1.1,k=(b1-q2[1])/Math.cos(th);line(ctx,q1[0],b1,q1[0],q1[1],C.v,3);line(ctx,q2[0]+k*Math.sin(th),b1,q2[0],q2[1],C.v2,3);
+    ctx.strokeStyle=C.th;ctx.lineWidth=5;ctx.globalAlpha=.55;ctx.beginPath();for(let i=0;i<=20;i++){const a=th*i/20,x=o2[0]-Z*Math.sin(a),y=q1[1]+Z*2*Math.sin(a/2)**2;i?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.stroke();ctx.globalAlpha=1;
+    arrow(ctx,q1[0],q1[1],q2[0],q2[1],C.a,2.4);label(ctx,"Δv",zx,zy-15,C.a,12);ctx.restore();
+    ctx.save();ctx.strokeStyle=C.dim;ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(zx,zy,zr,0,7);ctx.stroke();ctx.restore();
+    line(ctx,zx+zr*.8,zy-zr*.6,ox-8,P1[1],C.dim,1,[3,3]);label(ctx,"尖端放大",zx,zy+zr+14,C.txt,11);}
+}
+function upd2(){
+  const R=RNow(),w=wNow(),v=R*w,th=D.th,dt=th/w,ch=2*v*Math.sin(th/2);
+  $("dthV").textContent=`${fmt(th/DEG,1)}°（${fmt(th,3)} rad）`;$("dvInfo").textContent=`v = ${sig(v)} m/s，Δt = ${sig(dt)} s`;
+  $("dChord").textContent=`${sig(ch,4)} m/s ／ ${sig(v*th,4)} m/s（弦 ÷ 弧 = ${fmt(ch/(v*th),4)}）`;
+  $("dAvg").textContent=sig(ch/dt,4)+" m/s²";$("dInst").textContent=sig(v*w,4)+" m/s²";
+  $("dAng").textContent=`${fmt(90+th/DEG/2,2)}°（= 90° + Δθ／2 → 90°，指向圓心）`;
+  const row=(d,c,name)=>{const t=d*DEG,D2=2*v*Math.sin(t/2);return `<tr class="${c}"><td>${name}</td><td>${sig(t/w)}</td><td>${sig(D2)}</td><td>${sig(D2*w/t,4)}</td><td>${fmt(90+d/2,1)}°</td></tr>`;};
+  $("dTb").innerHTML=[90,60,30,10,1].map(d=>row(d,"",d+"°")).join("")+row(th/DEG,"cur","目前 "+fmt(th/DEG,1)+"°")+`<tr class="inst"><td>→ 0</td><td>→ 0</td><td>→ 0</td><td>${sig(v*w,4)}</td><td>90°</td></tr>`;
+  drawDv();
+}
+function setTh(t){D.th=Math.max(DMIN,Math.min(DMAX,t));$("dth").value=sFrom(D.th);upd2();}
+function stopD(){if(D.anim){cancelAnimationFrame(D.anim);D.anim=null;}}
+$("dth").oninput=e=>{stopD();D.th=thFrom(+e.target.value);upd2();};
+$("dvReset").onclick=()=>{stopD();setTh(50*DEG);};
+$("shrink").onclick=()=>{stopD();if(D.th<1*DEG)D.th=90*DEG;let l=performance.now();const f=n=>{setTh(D.th*Math.pow(.3,(n-l)/1000));l=n;D.anim=D.th>DMIN*1.001?requestAnimationFrame(f):null;};D.anim=requestAnimationFrame(f);};
+const cd=$("cvDv"),dxy=e=>{const r=cd.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top];};
+cd.addEventListener("pointerdown",e=>{const [x,y]=dxy(e),g=D.geo;if(!g||Math.hypot(x-g.B[0],y-g.B[1])>34)return;stopD();D.drag=true;cd.setPointerCapture(e.pointerId);e.preventDefault();});
+cd.addEventListener("pointermove",e=>{if(!D.drag)return;const [x,y]=dxy(e),g=D.geo;let t=Math.atan2(g.cy-y,x-g.cx);if(t<-Math.PI/2)t+=PI2;setTh(t);});
+["pointerup","pointercancel"].forEach(k=>cd.addEventListener(k,()=>D.drag=false));
+
+/* ================= ③ ================= */
+const E={mode:"w",p1:0,p2:1.4};
+const two=setupCanvas($("cvTwo"),drawTwo),ar=setupCanvas($("cvAR"),drawAR);
+function pair(){const R1=+$("R1").value,R2=+$("R2").value,w1=+$("w1").value,v1=R1*w1,a1=R1*w1*w1;
+  const w2=E.mode==="w"?w1:E.mode==="v"?v1/R2:Math.sqrt(a1/R2);return {R1,R2,w1,w2,v1,v2:R2*w2,a1,a2:R2*w2*w2};}
+const COL=["#43d6ff","#ff5ca8"];
+function drawTwo(){
+  const {ctx,w,h}=two;if(!w)return;ctx.clearRect(0,0,w,h);const q=pair(),u=Math.min(w,h)/2/3.9,cx=w/2,cy=h/2;
+  const vs=u*1.5/Math.max(q.v1,q.v2),as=u*1.1/Math.max(q.a1,q.a2);
+  [[q.R1,E.p1,q.v1,q.a1,"甲"],[q.R2,E.p2,q.v2,q.a2,"乙"]].forEach(([R,p,v,a,n],i)=>{
+    ctx.save();ctx.strokeStyle=COL[i];ctx.globalAlpha=.5;ctx.lineWidth=2;ctx.setLineDash([5,5]);ctx.beginPath();ctx.arc(cx,cy,R*u,0,7);ctx.stroke();ctx.restore();
+    const e=[Math.cos(p),Math.sin(p)],x=cx+R*u*e[0],y=cy-R*u*e[1];line(ctx,cx,cy,x,y,COL[i],1.5);
+    arrow(ctx,x,y,x-e[1]*v*vs,y-e[0]*v*vs,C.v,3);arrow(ctx,x,y,x-e[0]*a*as,y+e[1]*a*as,C.a,3.4);
+    dot(ctx,x,y,10,COL[i],"#04060b");ctx.fillStyle="#04060b";ctx.font='700 12px "Noto Sans TC",sans-serif';ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(n,x,y+.5);});
+  dot(ctx,cx,cy,4,"#e8edf6");
+}
+function drawAR(){
+  const {ctx,w,h}=ar;if(!w)return;ctx.clearRect(0,0,w,h);const q=pair(),l=48,r=16,t=18,b=34,xm=3.4;
+  const f=R=>E.mode==="w"?R*q.w1**2:E.mode==="v"?q.v1**2/R:q.a1,ym=Math.max(q.a1,q.a2)*1.45;
+  const X=x=>l+(w-l-r)*x/xm,Y=y=>h-b-(h-t-b)*y/ym;
+  ctx.font='11px "JetBrains Mono","Noto Sans TC",monospace';ctx.textBaseline="top";ctx.textAlign="center";
+  for(let k=0;k<=3;k++){line(ctx,X(k),t,X(k),h-b,C.grid);ctx.fillStyle=C.dim;ctx.fillText(k,X(k),h-b+5);}
+  for(let k=1;k<=4;k++)line(ctx,l,Y(ym*k/4.4),w-r,Y(ym*k/4.4),C.grid);
+  line(ctx,l,t,l,h-b,C.axis,1.5);line(ctx,l,h-b,w-r,h-b,C.axis,1.5);
+  ctx.save();ctx.beginPath();ctx.rect(l,t,w-l-r,h-t-b);ctx.clip();ctx.strokeStyle=C.a;ctx.lineWidth=2.6;ctx.beginPath();let first=true;for(let x=E.mode==="w"?0:.05;x<=xm;x+=.02){const y=Y(f(x));first?ctx.moveTo(X(x),y):ctx.lineTo(X(x),y);first=false;}ctx.stroke();ctx.restore();
+  [[q.R1,q.a1,"甲"],[q.R2,q.a2,"乙"]].forEach(([R,a,n],i)=>{line(ctx,X(R),Y(a),X(R),h-b,COL[i],1.2,[4,4]);line(ctx,l,Y(a),X(R),Y(a),COL[i],1.2,[4,4]);dot(ctx,X(R),Y(a),6,COL[i],"#04060b");
+    label(ctx,n,X(R)+(i?12:-12),Y(a)-13,COL[i],13);});
+  ctx.font='11px "JetBrains Mono","Noto Sans TC",monospace';ctx.fillStyle=C.txt;ctx.textAlign="right";ctx.textBaseline="middle";
+  ctx.fillText(sig(q.a1),l-5,Y(q.a1));if(Math.abs(Y(q.a1)-Y(q.a2))>12)ctx.fillText(sig(q.a2),l-5,Y(q.a2));
+  ctx.textBaseline="bottom";ctx.fillText("R (m)",w-r,h-3);ctx.textAlign="left";ctx.textBaseline="top";ctx.fillText("ac (m/s²)",4,2);
+}
+function ratio(a,b){const r=a/b;for(let q=1;q<=30;q++){const p=r*q;if(p>.99&&p<=90&&Math.abs(p-Math.round(p))<1e-6)return `${Math.round(p)} : ${q}`;}return r>=1?`${fmt(r,2)} : 1`:`1 : ${fmt(1/r,2)}`;}
+const NOTES={w:"<b>週期相同（例如同一個轉盤上的兩點）：</b>ω 相同，用 a<sub>c</sub> = Rω²，v 與 a<sub>c</sub> 都和 R 成<b>正比</b>，圖是過原點的直線。",
+  v:"<b>速率相同（例如兩輛車以相同速率過不同彎道）：</b>用 a<sub>c</sub> = v²／R，a<sub>c</sub> 和 R 成<b>反比</b>，彎越急（R 越小）需要的加速度越大。",
+  a:"<b>向心加速度相同（例如輪胎能提供的最大摩擦力相同）：</b>由 a<sub>c</sub> = v²／R 得 v = √(a<sub>c</sub>R)，半徑 4 倍的彎道可以用 2 倍的速率通過。"};
+function upd3(){const q=pair();$("R1V").textContent=fmt(q.R1,1)+" m";$("R2V").textContent=fmt(q.R2,1)+" m";$("w1V").textContent=fmt(q.w1,2)+" rad/s";
+  $("cmpTb").innerHTML=[["半徑 R (m)",q.R1,q.R2],["角速度 ω (rad/s)",q.w1,q.w2],["週期 T (s)",PI2/q.w1,PI2/q.w2],["速率 v (m/s)",q.v1,q.v2],["ac (m/s²)",q.a1,q.a2]].map(([n,a,b],i)=>`<tr${i===4?' class="inst"':""}><td>${n.replace("ac","a<sub>c</sub>")}</td><td>${sig(a)}</td><td>${sig(b)}</td><td>${ratio(a,b)}</td></tr>`).join("");
+  $("modeNote").innerHTML=NOTES[E.mode];$("twoInfo").textContent="黃：v　橘：ac";$("arInfo").textContent=E.mode==="w"?"ω 固定：a ∝ R":E.mode==="v"?"v 固定：a ∝ 1／R":"a 固定：水平線";drawTwo();drawAR();}
+["R1","R2","w1"].forEach(id=>$(id).oninput=upd3);
+function setMode(k){E.mode=k;E.p1=0;E.p2=1.4;press("modeSeg",b=>b.dataset.k===k);upd3();}
+document.querySelectorAll("#modeSeg button").forEach(b=>b.onclick=()=>setMode(b.dataset.k));
+$("q2").onclick=()=>{$("R1").value=2;$("R2").value=3;$("w1").value=1;setMode("w");$("modeNote").innerHTML="<b>章末 2：</b>兩位騎士半徑比 2 : 3、週期相同 → 角速度比 1 : 1，切線速率比 2 : 3（v = Rω），向心加速度比也是 <b>2 : 3</b>（a<sub>c</sub> = Rω²），選 (E)。";};
+
+/* ================= ④ ================= */
+const PRE={f1:{v:100,R:200,m:70,n:"F1 賽車手"},bike:{v:5,R:10,m:70,n:"自行車與騎士"},jet:{v:250,R:700,m:70,n:"戰鬥機飛行員"}};
+const G={k:"f1"};
+const gc=setupCanvas($("cvG"),drawG);
+const g4=()=>{const v=+$("gv").value,R=+$("gR").value,m=+$("gm").value;return {v,R,m,a:v*v/R};};
+function drawG(){
+  const {ctx,w,h}=gc;if(!w)return;ctx.clearRect(0,0,w,h);const q=g4(),p=PRE[G.k],l=44,r=46,t=20,b=34,xm=Math.max(p.v*2.2,q.v*1.25),ym=Math.max(q.a*1.35,p.v*p.v/p.R*1.6,3);
+  const X=x=>l+(w-l-r)*x/xm,Y=y=>h-b-(h-t-b)*y/ym;ctx.font='11px "JetBrains Mono","Noto Sans TC",monospace';
+  line(ctx,l,t,l,h-b,C.axis,1.5);line(ctx,l,h-b,w-r,h-b,C.axis,1.5);
+  const st=[.1,.2,.5,1,2,5,10,20,50,100,200].find(s=>ym/10/s<=6)||500;
+  for(let k=st;k*10<=ym;k+=st){line(ctx,l,Y(k*10),w-r,Y(k*10),C.grid,1);ctx.fillStyle=C.txt;ctx.textBaseline="middle";ctx.textAlign="right";ctx.fillText(fmt(k*10,1),l-5,Y(k*10));ctx.textAlign="left";ctx.fillStyle=C.th;ctx.fillText(fmt(k,1)+"G",w-r+5,Y(k*10));}
+  ctx.textAlign="center";ctx.textBaseline="top";ctx.fillStyle=C.dim;const xs=[1,2,5,10,20,50,100,200].find(s=>xm/s<=6)||500;for(let x=xs;x<=xm*.98;x+=xs){line(ctx,X(x),t,X(x),h-b,C.grid);ctx.fillText(fmt(x,0),X(x),h-b+5);}
+  ctx.save();ctx.beginPath();ctx.rect(l,t,w-l-r,h-t-b);ctx.clip();ctx.strokeStyle=C.a;ctx.lineWidth=2.6;ctx.beginPath();for(let i=0;i<=120;i++){const x=xm*i/120;i?ctx.lineTo(X(x),Y(x*x/q.R)):ctx.moveTo(X(x),Y(0));}ctx.stroke();ctx.restore();
+  if(9*10<=ym){line(ctx,l,Y(90),w-r,Y(90),"#ff7a7a",1.4,[6,4]);label(ctx,"9G：一般人無法負荷",l+72,Y(90)-9,"#ff7a7a",11);}
+  const a0=p.v*p.v/p.R;if(q.v!==p.v||q.R!==p.R){dot(ctx,X(p.v),Y(a0),5,C.dim,"#e8edf6");label(ctx,"原本",X(p.v)+22,Y(a0)+12,C.txt,11);}
+  line(ctx,X(q.v),Y(q.a),X(q.v),h-b,C.v,1.2,[4,4]);line(ctx,l,Y(q.a),X(q.v),Y(q.a),C.v,1.2,[4,4]);dot(ctx,X(q.v),Y(q.a),7,C.v,"#04060b");label(ctx,sig(q.a)+" m/s²",X(q.v)-46,Y(q.a)-13,C.v,12);
+  ctx.font='11px "JetBrains Mono","Noto Sans TC",monospace';ctx.fillStyle=C.txt;ctx.textBaseline="bottom";ctx.textAlign="right";ctx.fillText("v (m/s)",w-r,h-3);ctx.textAlign="left";ctx.textBaseline="top";ctx.fillText("ac (m/s²)",4,2);
+}
+function upd4(){const q=g4(),p=PRE[G.k],a0=p.v*p.v/p.R,F=q.m*q.a,F0=p.m*a0;
+  $("gvV").textContent=`${q.v} m/s（${fmt(q.v*3.6,0)} km/h）`;$("gRV").textContent=q.R+" m";$("gmV").textContent=q.m+" kg";$("gInfo").textContent=`R = ${q.R} m`;
+  const k=F/F0;
+  $("gSteps").innerHTML=`${p.n}：a<sub>c</sub> = v²／R = ${q.v}²／${q.R} = <b>${sig(q.a)} m/s²</b><br>相當於 ${sig(q.a)} ÷ 10 = <b>${sig(q.a/10)} G</b><br>向心力 F<sub>c</sub> = ma<sub>c</sub> = ${q.m} × ${sig(q.a)} = <b>${sig(F,4)} N</b>（體重 ${q.m*10} N 的 ${sig(q.a/10)} 倍）<br><span class="am">和情境原本相比：</span>向心力變為 <b>${sig(k)} 倍</b>${q.v===2*p.v&&q.R===p.R&&q.m===p.m?"（v 變 2 倍 → 2² = 4 倍"+(G.k==="bike"?"，章末 5":"")+"）":""}`;drawG();}
+["gv","gR","gm"].forEach(id=>$(id).oninput=upd4);
+function preG(k){G.k=k;const p=PRE[k];$("gv").max=k==="bike"?20:k==="f1"?200:500;$("gR").max=k==="bike"?100:k==="f1"?800:3000;$("gR").min=5;$("gv").value=p.v;$("gR").value=p.R;$("gm").value=p.m;press("gSeg",b=>b.dataset.k===k);upd4();}
+document.querySelectorAll("#gSeg button").forEach(b=>b.onclick=()=>preG(b.dataset.k));
+$("gv2").onclick=()=>{$("gv").value=+$("gv").value*2;upd4();};$("gR2").onclick=()=>{$("gR").value=+$("gR").value*2;upd4();};$("g0").onclick=()=>preG(G.k);
+
+/* ================= ⑤ ================= */
+const QS=[
+ ["等速圓周運動的「等速」，指的是什麼保持不變？",["速度","速率","加速度"],1,"速率不變，但速度方向一直改變；加速度的量值不變，方向也一直改變（恆指向圓心）。"],
+ ["在平面上騎腳踏車過彎，哪個力提供向心力？（想一想 2）",["重力","地面的正向力","地面對輪胎的靜摩擦力"],2,"重力與正向力都在鉛直方向且互相抵消，水平指向圓心的力只有靜摩擦力。路面濕滑時就容易打滑。"],
+ ["唱盤等速旋轉，盤上的硬幣沒有相對滑動，向心力來自哪裡？（章末 3）",["靜摩擦力","動摩擦力","正向力"],0,"硬幣相對唱盤靜止，所以是靜摩擦力，方向指向轉軸。"],
+ ["同一個轉盤上，乙離轉軸的距離是甲的 2 倍，乙的向心加速度是甲的幾倍？",["1／2 倍","2 倍","4 倍"],1,"同一轉盤 ω 相同，a = Rω²，和 R 成正比。不能只看 v²／R 就說成反比，因為乙的 v 也變 2 倍：2²／2 = 2。"],
+ ["同一輛自行車在相同彎道轉彎，速率變為 2 倍，所需向心力變為幾倍？（章末 5）",["2 倍","4 倍","1／2 倍"],1,"R 不變，F = mv²／R 和 v² 成正比，2² = 4 倍。"]];
+$("quiz").innerHTML=QS.map((q,i)=>`<div class="q"><p>${i+1}. ${q[0]}</p><div class="seg">${q[1].map((o,j)=>`<button type="button" data-q="${i}" data-j="${j}">${o}</button>`).join("")}</div><div class="fb" aria-live="polite"></div></div>`).join("");
+$("quiz").onclick=e=>{const b=e.target.closest("button");if(!b)return;const q=QS[b.dataset.q],ok=+b.dataset.j===q[2],box=b.closest(".q"),fb=box.querySelector(".fb");b.classList.add(ok?"good":"bad");fb.className="fb "+(ok?"ok":"no");
+  if(ok)box.querySelectorAll("button").forEach(x=>x.disabled=true);fb.textContent=ok?"✓ "+q[3]:"再想想："+["速度是向量，包含方向。","向心力必須指向圓心（水平方向）。","硬幣和唱盤之間有沒有相對滑動？","先問：同一個轉盤上，哪個量相同？","R 不變時，F 和 v 的幾次方成正比？"][b.dataset.q];};
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pk=a=>a[ri(0,a.length-1)];let PR=null,last=-1;
+const GEN=[
+ ()=>{const f=pk([.2,.25,.4,.5,1]),R=pk([1,1.5,2,3]),a=4*Math.PI**2*f*f*R;return {q:`物體以頻率 ${f} Hz 作半徑 ${R} m 的等速圓周運動，向心加速度量值是多少？`,u:"m/s²",a,s:`ω = 2πf = ${sig(PI2*f)} rad/s，a = Rω² = 4π²f²R = <b>${sig(a)} m/s²</b>`};},
+ ()=>{const v=pk([10,12,15,20,25,30]),R=pk([20,30,50,80,100]),a=v*v/R;return {q:`汽車以 ${v} m/s 等速率通過半徑 ${R} m 的彎道，向心加速度量值是多少？`,u:"m/s²",a,s:`a = v²／R = ${v}²／${R} = <b>${sig(a)} m/s²</b>`};},
+ ()=>{const T=pk([2,4,5,8,10,20]),R=pk([.5,2,5,10]),a=PI2*R/T;return {q:`摩天輪模型半徑 ${R} m，每 ${T} s 轉一圈，邊緣的切線速率是多少？`,u:"m/s",a,s:`v = 2πR／T = 2π × ${R}／${T} = <b>${sig(a)} m/s</b>`};},
+ ()=>{const m=pk([.5,1,2,3]),R=pk([.5,1,2]),w=pk([2,3,4,5]),a=m*R*w*w;return {q:`質量 ${m} kg 的物體以角速度 ${w} rad/s 作半徑 ${R} m 的等速圓周運動，所需向心力是多少？`,u:"N",a,s:`F = mRω² = ${m} × ${R} × ${w}² = <b>${sig(a)} N</b>`};}];
+function newP(){let k;do k=ri(0,3);while(k===last);last=k;PR=GEN[k]();$("pq").textContent=PR.q;$("pu").textContent=PR.u;$("pa").value="";}
+$("pc").onclick=()=>{const x=parseFloat($("pa").value);if(!isFinite(x)){$("pf").textContent="請先輸入數字。";return;}const ok=Math.abs(x-PR.a)<=.02*PR.a;$("pf").innerHTML=(ok?"<b>✓ 答對了</b><br>":'<span class="am">還不對，對照算式：</span><br>')+PR.s;};
+$("pn").onclick=()=>{newP();$("pf").textContent="先判斷題目給的是 f、T、ω 還是 v，再選公式。";};
+$("pa").onkeydown=e=>{if(e.key==="Enter")$("pc").click();};
+
+/* ================= 動畫 ================= */
+let lt=performance.now();
+function tick(n){const dt=Math.min(.05,(n-lt)/1000);lt=n;
+  if(S.cut===2){const s=S.fly;if(Math.hypot(...s.p)<9){s.p[0]+=s.v[0]*dt;s.p[1]+=s.v[1]*dt;}drawMain();}
+  else if(S.run&&!S.cut){S.th+=S.dir*wNow()*dt;S.t+=dt;if(Math.abs(S.th-S.th0)>4*Math.PI)resetA();live();drawMain();}
+  const q=pair();E.p1+=q.w1*dt;E.p2+=q.w2*dt;drawTwo();requestAnimationFrame(tick);}
+S.exactW=Math.PI/2;S.th=0;upd1();upd3();preG("f1");newP();requestAnimationFrame(tick);
+</script>
+</body>
+</html>
