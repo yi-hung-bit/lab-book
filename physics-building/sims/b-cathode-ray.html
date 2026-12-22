@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>陰極射線管與湯姆森荷質比實驗</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0c0f14);--ink:light-dark(#12161c,#e9ecf1);--mute:light-dark(#5b6470,#9aa4b1);
+--line:light-dark(#e3e6ea,#232a33);--card:light-dark(#f5f6f8,#141920);
+--glow:#45e07a;--glowd:light-dark(#137a3b,#5fe891);--blue:light-dark(#1c64b4,#6aa8ff);--red:light-dark(#c92a2a,#ff7a7a)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(18px,3vw,36px) max(4vw,14px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font:900 clamp(28px,4.6vw,44px)/1.1 "Noto Serif TC",serif;margin:0 0 8px}
+h1 b{color:var(--glowd)}
+h2{font:700 21px/1.3 "Noto Serif TC",serif;margin:0 0 8px}
+.lead{color:var(--mute);margin:0;max-width:68ch}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+.tabs button{font:500 16px "Noto Sans TC",sans-serif;padding:10px 18px;min-height:44px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--glowd);border-color:var(--glowd);color:#fff;font-weight:700}
+.top{display:grid;grid-template-columns:minmax(0,2.1fr) minmax(0,1fr);gap:18px;align-items:stretch}
+.fig{position:relative;border-radius:14px;overflow:hidden;background:#06090d;min-height:330px}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.scr{aspect-ratio:1/1;min-height:0}
+.cap{color:var(--mute);font-size:14px;margin:6px 2px 0}
+.ctl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 22px;margin-top:16px}
+.ctl label{display:flex;justify-content:space-between;font-weight:700;font-size:15px}
+.ctl output{font-variant-numeric:tabular-nums;color:var(--glowd)}
+.ctl input[type=range]{width:100%;height:36px;accent-color:var(--glowd)}
+.hint{color:var(--mute);font-size:13px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+button.b,select{font:500 15px "Noto Sans TC",sans-serif;min-height:42px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button.b.on{background:var(--glowd);border-color:var(--glowd);color:#fff}
+button.b.main{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700}
+.ro{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
+.ro div{background:var(--card);border-radius:12px;padding:10px 14px}
+.ro .k{color:var(--mute);font-size:13px}.ro .v{font:700 20px/1.3 "Noto Sans TC",sans-serif;font-variant-numeric:tabular-nums}
+.say{margin-top:12px;padding:12px 16px;border-radius:12px;background:var(--card);font-weight:500}
+.say.warn{background:light-dark(#fde8e0,#3d2013);color:light-dark(#8a3410,#ffb38a)}
+.panel{background:var(--card);border-radius:14px;padding:18px 20px;margin-top:18px}
+.panel[hidden]{display:none}
+ol.steps{margin:6px 0 0;padding-left:1.4em}ol.steps li{margin:6px 0}
+table{width:100%;border-collapse:collapse;font-size:15px;margin-top:10px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left}
+.tl{display:grid;gap:10px;margin-top:8px}
+.tl div{display:grid;grid-template-columns:70px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.tl b{font:700 18px "Noto Serif TC",serif;color:var(--glowd)}
+.eq{font-family:"Times New Roman",serif;font-size:18px;background:var(--bg);border-radius:10px;padding:8px 14px;display:inline-block;margin:6px 0}
+details{margin-top:10px}summary{cursor:pointer;font-weight:700}
+@media (max-width:860px){.top{grid-template-columns:1fr}.scr{max-width:340px;width:100%;margin:0 auto}.ctl{grid-template-columns:1fr}.ro{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="band"><div class="wrap">
+<h1>陰極射線管：<b>電子</b>是怎麼被找到的</h1>
+<p class="lead">陰極受熱、在高電壓下射出看不見的「陰極射線」，打在螢光幕上發出綠光。在管子中間加上電場（偏向板）或磁場（線圈），觀察亮點怎麼移動，就能判斷射線帶負電，並測出它的荷質比 e/m。</p>
+
+<div class="tabs" role="tablist">
+  <button role="tab" aria-selected="true" data-tab="t1">一、操作陰極射線管</button>
+  <button role="tab" aria-selected="false" data-tab="t2">二、湯姆森測荷質比</button>
+  <button role="tab" aria-selected="false" data-tab="t3">三、發現歷程</button>
+</div>
+
+<div class="top">
+  <div>
+    <div class="fig" id="sideBox"><canvas id="side" aria-label="陰極射線管側視圖"></canvas></div>
+    <p class="cap">側視圖（示意，垂直方向放大）：K 陰極、A 陽極（中央有小孔）、P 偏向板、虛線圓為磁場區（⊙ 出紙面、⊗ 入紙面），右端為螢光幕。</p>
+  </div>
+  <div>
+    <div class="fig scr" id="scrBox"><canvas id="scr" aria-label="螢光幕正視圖"></canvas></div>
+    <p class="cap">螢光幕正視圖：格線每格 5 mm。</p>
+  </div>
+</div>
+
+<div class="ctl">
+  <div><label for="va"><span>加速電壓 V<sub>a</sub></span> <output id="vaO"></output></label><input type="range" id="va" min="500" max="3000" step="50" value="1500"><div class="hint">電壓越高，電子越快、越不容易偏轉。</div></div>
+  <div><label for="vp"><span>偏向板電壓 V<sub>p</sub></span> <output id="vpO"></output></label><input type="range" id="vp" min="-300" max="300" step="5" value="0"><div class="hint">正值：上板為正、下板為負。</div></div>
+  <div><label for="bb"><span>磁場 B</span> <output id="bbO"></output></label><input type="range" id="bb" min="-1.2" max="1.2" step="0.005" value="0"><div class="hint">正值為出紙面 ⊙，負值為入紙面 ⊗。</div></div>
+</div>
+<div class="row">
+  <button class="b" id="zeroE">偏向板歸零</button>
+  <button class="b" id="zeroB">磁場歸零</button>
+  <button class="b" id="crossBtn" aria-pressed="false">放入金屬十字</button>
+  <label class="hint" for="vac" style="font-size:15px;color:var(--ink)">管內真空度</label>
+  <select id="vac"><option value="hi">高真空（湯姆森 1897）</option><option value="lo">低真空（赫茲 1883）</option></select>
+</div>
+<div class="ro">
+  <div><div class="k">電子速率 v</div><div class="v" id="rV"></div></div>
+  <div><div class="k">電場 E = V<sub>p</sub>/d</div><div class="v" id="rE"></div></div>
+  <div><div class="k">E / B</div><div class="v" id="rEB"></div></div>
+  <div><div class="k">亮點位置 y</div><div class="v" id="rY"></div></div>
+</div>
+<div class="say" id="say"></div>
+
+<!-- 一 -->
+<div class="panel" id="t1">
+  <h2>試試看</h2>
+  <ol class="steps">
+    <li>只加偏向板電壓：上板為正時亮點往上移，表示射線被<b>正極吸引</b>——它帶<b>負電</b>。</li>
+    <li>只加磁場：亮點也會偏轉。用右手定則（注意粒子帶負電，方向要反過來）判斷偏轉方向是否和帶負電相符。</li>
+    <li>放入金屬十字：螢光幕上出現十字陰影，表示射線<b>沿直線</b>從陰極射出（希托夫 1869、克魯克斯）。</li>
+    <li>把真空度改成「低真空」：管內殘留氣體被游離，帶電的離子把偏向板的電場遮蔽掉，幾乎看不到電偏轉——這正是赫茲當年誤以為陰極射線不帶電的原因。</li>
+  </ol>
+</div>
+
+<!-- 二 -->
+<div class="panel" id="t2" hidden>
+  <h2>湯姆森的方法（1897）</h2>
+  <ol class="steps">
+    <li><b>只加電場</b>：調偏向板電壓 V<sub>p</sub>，讓亮點偏離中心，記下螢光幕上的位移 y（看格線讀數，每格 5 mm）。</li>
+    <li><b>再加磁場</b>：調 B，讓亮點<b>回到中心</b>。此時電力與磁力平衡：eE = evB，所以 <span class="eq">v = E / B</span></li>
+    <li>按「記錄這一組」。程式用電子在偏向板中的偏移加上離開後的直線飛行，算出荷質比：<br><span class="eq">y = (e/m) · E L (L/2 + D) / v²　⇒　e/m = y v² / [E L (L/2 + D)]</span><br><span class="hint">偏向板長 L = 5.0 cm、板距 d = 2.0 cm、偏向板末端到螢光幕 D = 20.0 cm。</span></li>
+    <li>換不同的加速電壓、陰極材料或管內氣體再做幾組。湯姆森發現 <b>不論用什麼材料或氣體，e/m 都一樣</b>，所以這種粒子是所有原子共有的組成——電子。</li>
+  </ol>
+  <div class="row">
+    <label for="cat" style="font-weight:700">陰極材料</label><select id="cat"><option>鋁</option><option>鐵</option><option>銅</option><option>鉑</option></select>
+    <label for="gas" style="font-weight:700">管內殘留氣體</label><select id="gas"><option>空氣</option><option>氫氣</option><option>二氧化碳</option></select>
+    <button class="b" id="markY">① 記下目前的位移 y</button>
+    <button class="b main" id="rec">② 平衡後記錄這一組</button>
+    <button class="b" id="clr">清除表格</button>
+  </div>
+  <div class="say" id="say2">先只加電場，按「① 記下目前的位移 y」；再加磁場讓亮點回到中心，按「②」。</div>
+  <table><thead><tr><th>#</th><th>陰極／氣體</th><th>V<sub>a</sub> (V)</th><th>E (V/m)</th><th>B (mT)</th><th>v (m/s)</th><th>y (mm)</th><th>e/m (C/kg)</th></tr></thead><tbody id="tb"></tbody></table>
+  <details><summary>公認值與誤差</summary><p>電子荷質比公認值 e/m = 1.759 × 10¹¹ C/kg。表中 y 有讀數誤差（約 ±0.5 mm），所以每組結果會在公認值附近小幅變動。湯姆森當年測得的值約為 10¹¹ C/kg 的數量級，也發現它比氫離子的荷質比大了約一千倍以上。</p></details>
+</div>
+
+<!-- 三 -->
+<div class="panel" id="t3" hidden>
+  <h2>陰極射線的發現歷程</h2>
+  <p class="hint" style="font-size:15px">按右邊的按鈕，上方的陰極射線管會切換成當年的實驗情境。</p>
+  <div class="tl" id="tl"></div>
+</div>
+</div></div>
+
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+const EM=1.759e11, L=0.05, D=0.20, GAP=0.02;     // 偏向板長、到螢幕距離、板距（m）
+const X_K=0.0, X_A=0.05, X_P1=0.08, X_P2=X_P1+L, X_S=X_P2+D, SCR_R=0.045;
+const S={va:1500,vp:0,B:0,cross:false,vac:"hi",tab:"t1",yMark:null,recN:0};
+const dpr=()=>Math.min(window.devicePixelRatio||1,2);
+function fit(cv){const r=cv.parentElement.getBoundingClientRect();const k=dpr();cv.width=Math.max(10,r.width*k);cv.height=Math.max(10,r.height*k);const c=cv.getContext("2d");c.setTransform(k,0,0,k,0,0);return {c,w:r.width,h:r.height};}
+const side=$("side"), scr=$("scr");
+
+/* ---------- 物理：數值積分電子軌跡 ---------- */
+function shield(){return S.vac==="lo"?0.04:1;}
+function trace(){
+  const v0=Math.sqrt(2*EM*S.va);
+  const E=S.vp/GAP*shield(), B=S.B*1e-3;
+  let x=X_A, y=0, vx=v0, vy=0; const pts=[[X_K,0],[x,y]]; let hit=null;
+  const dt=(X_S-X_A)/v0/1500;
+  for(let i=0;i<6000 && x<X_S;i++){
+    let ax=0, ay=0;
+    if(x>=X_P1 && x<=X_P2){
+      ay+=EM*E;                       // 電子帶負電：受力指向正板（上板為正 → 向上）
+      // F = q v×B，q = −e，B 沿 +z（出紙面）
+      ax+=-EM*(vy*B); ay+=-EM*(-vx*B);
+    }
+    vx+=ax*dt; vy+=ay*dt; x+=vx*dt; y+=vy*dt;
+    if(i%8===0) pts.push([x,y]);
+    if(x>=X_P1 && x<=X_P2 && Math.abs(y)>=GAP/2){hit="plate";break;}
+    if(vx<=0){hit="back";break;}
+  }
+  pts.push([x,y]);
+  if(!hit && Math.abs(y)>SCR_R) hit="miss";
+  return {pts,y,v0,E,B,hit};
+}
+function yScreenE(E,v){return EM*E*L*(L/2+D)/(v*v);}   // 只有電場時的理論位移
+
+/* ---------- 繪圖 ---------- */
+function drawSide(T){
+  const {c,w,h}=fit(side);
+  c.clearRect(0,0,w,h); c.fillStyle="#06090d"; c.fillRect(0,0,w,h);
+  const pad=26, sx=(w-2*pad)/(X_S+0.02), cy=h/2, sy=Math.min(h*0.38/SCR_R, 2600);
+  const X=x=>pad+x*sx, Y=y=>cy-y*sy;
+  // 玻璃管
+  c.strokeStyle="rgba(170,200,230,.55)"; c.lineWidth=2; c.beginPath();
+  c.moveTo(X(-0.005),cy-26); c.lineTo(X(X_P2+0.02),cy-26); c.lineTo(X(X_S),Y(SCR_R)-8); c.lineTo(X(X_S),Y(-SCR_R)+8); c.lineTo(X(X_P2+0.02),cy+26); c.lineTo(X(-0.005),cy+26); c.closePath(); c.stroke();
+  if(S.vac==="lo"){c.fillStyle="rgba(190,110,255,.10)"; c.fill();}
+  // 陰極、陽極
+  c.fillStyle="#d9822b"; c.fillRect(X(X_K)-4,cy-14,8,28);
+  c.fillStyle="#9fb3c6"; c.fillRect(X(X_A)-3,cy-24,6,20); c.fillRect(X(X_A)-3,cy+4,6,20);
+  // 電源標示
+  c.font="13px 'Noto Sans TC',sans-serif"; c.fillStyle="#cfe0ef"; c.textAlign="center";
+  c.fillText("K",X(X_K),cy+44); c.fillText("A",X(X_A),cy+44); c.fillText("Va = "+S.va+" V",(X(X_K)+X(X_A))/2,cy-36);
+  // 偏向板
+  const top=S.vp>0?"+":S.vp<0?"−":"", bot=S.vp>0?"−":S.vp<0?"+":"";
+  c.fillStyle=S.vp>0?"#e05656":S.vp<0?"#4a86d8":"#7d8b99"; c.fillRect(X(X_P1),Y(GAP/2)-5,X(X_P2)-X(X_P1),5);
+  c.fillStyle=S.vp<0?"#e05656":S.vp>0?"#4a86d8":"#7d8b99"; c.fillRect(X(X_P1),Y(-GAP/2),X(X_P2)-X(X_P1),5);
+  c.fillStyle="#fff"; c.font="bold 15px sans-serif"; c.fillText(top,X(X_P1)-10,Y(GAP/2)); c.fillText(bot,X(X_P1)-10,Y(-GAP/2)+10);
+  c.font="13px 'Noto Sans TC',sans-serif"; c.fillStyle="#cfe0ef"; c.fillText("P",(X(X_P1)+X(X_P2))/2,Y(-GAP/2)+22);
+  // 磁場區
+  if(Math.abs(S.B)>0.005){
+    c.setLineDash([4,4]); c.strokeStyle="rgba(120,200,255,.7)"; c.lineWidth=1.2;
+    const mx=(X(X_P1)+X(X_P2))/2, r=(X(X_P2)-X(X_P1))/2+6; c.beginPath(); c.arc(mx,cy,r,0,7); c.stroke(); c.setLineDash([]);
+    c.fillStyle="rgba(140,210,255,.9)"; c.font="15px sans-serif";
+    const sym=S.B>0?"⊙":"⊗"; for(const [dx,dy] of [[-r*.55,-r*.55],[r*.55,-r*.55],[-r*.55,r*.55],[r*.55,r*.55]]) c.fillText(sym,mx+dx,cy+dy+5);
+  }
+  // 金屬十字
+  if(S.cross){c.fillStyle="#b8c4cf"; c.fillRect(X(X_P2+0.05)-3,cy-14,6,28);}
+  // 螢光幕
+  c.fillStyle="rgba(69,224,122,.25)"; c.fillRect(X(X_S)-3,Y(SCR_R),6,Y(-SCR_R)-Y(SCR_R));
+  // 射束
+  const lo=S.vac==="lo";
+  c.strokeStyle=lo?"rgba(200,140,255,.55)":"rgba(120,255,170,.9)"; c.lineWidth=lo?5:2; c.shadowColor="#45e07a"; c.shadowBlur=lo?14:8;
+  c.beginPath(); T.pts.forEach(([x,y],i)=>{const px=X(x), py=Y(y); i?c.lineTo(px,py):c.moveTo(px,py);}); c.stroke(); c.shadowBlur=0;
+  // 流動的電子點
+  const t=(performance.now()/900)%1; c.fillStyle="#d8ffe6";
+  for(let k=0;k<6;k++){const idx=Math.floor(((t+k/6)%1)*(T.pts.length-1)); const [x,y]=T.pts[idx]; c.beginPath(); c.arc(X(x),Y(y),2.2,0,7); c.fill();}
+  if(!T.hit){c.fillStyle="#b8ffd0"; c.beginPath(); c.arc(X(X_S),Y(T.y),5,0,7); c.fill();}
+}
+function drawScreen(T){
+  const {c,w,h}=fit(scr); const R=Math.min(w,h)/2-8, cx=w/2, cy=h/2, k=R/SCR_R;
+  c.clearRect(0,0,w,h); c.fillStyle="#06090d"; c.fillRect(0,0,w,h);
+  c.save(); c.beginPath(); c.arc(cx,cy,R,0,7); c.clip();
+  c.fillStyle="#0c1a12"; c.fillRect(0,0,w,h);
+  c.strokeStyle="rgba(120,200,150,.18)"; c.lineWidth=1;
+  for(let mm=-45;mm<=45;mm+=5){const p=mm/1000*k; c.beginPath(); c.moveTo(cx+p,0); c.lineTo(cx+p,h); c.moveTo(0,cy-p); c.lineTo(w,cy-p); c.stroke();}
+  c.strokeStyle="rgba(150,230,180,.45)"; c.beginPath(); c.moveTo(cx,0); c.lineTo(cx,h); c.moveTo(0,cy); c.lineTo(w,cy); c.stroke();
+  c.fillStyle="rgba(170,230,190,.7)"; c.font="11px sans-serif"; c.textAlign="left";
+  for(let mm=-40;mm<=40;mm+=10){ if(mm) c.fillText(mm,cx+4,cy-mm/1000*k+4); }
+  const ok=!T.hit, py=cy-T.y*k;
+  if(S.cross){
+    // 寬射束照亮整片螢幕中央，十字擋住的地方留下陰影（陰影跟著偏轉一起移動）
+    const off=ok?T.y*k:0;
+    const g=c.createRadialGradient(cx,cy-off,4,cx,cy-off,R*0.75); g.addColorStop(0,"rgba(90,255,150,.85)"); g.addColorStop(1,"rgba(90,255,150,0)");
+    if(ok||T.hit==="miss"){c.fillStyle=g; c.fillRect(0,0,w,h);}
+    c.fillStyle="#0c1a12"; const a=R*0.42, b=R*0.09; c.fillRect(cx-b,cy-off-a,2*b,2*a); c.fillRect(cx-a,cy-off-b,2*a,2*b);
+  } else if(ok){
+    const lo=S.vac==="lo", rr=lo?R*0.16:9;
+    const g=c.createRadialGradient(cx,py,1,cx,py,rr*2.2); g.addColorStop(0,"rgba(220,255,230,1)"); g.addColorStop(.25,"rgba(90,255,150,.9)"); g.addColorStop(1,"rgba(90,255,150,0)");
+    c.fillStyle=g; c.beginPath(); c.arc(cx,py,rr*2.2,0,7); c.fill();
+  }
+  c.restore();
+  c.strokeStyle="rgba(170,200,230,.6)"; c.lineWidth=2; c.beginPath(); c.arc(cx,cy,R,0,7); c.stroke();
+}
+
+/* ---------- 讀數與說明 ---------- */
+function sci(x,d=2){if(!isFinite(x))return "—"; if(x===0)return "0"; const e=Math.floor(Math.log10(Math.abs(x))); const m=x/Math.pow(10,e); return m.toFixed(d)+" × 10"+String(e).replace(/-/,"⁻").replace(/\d/g,s=>"⁰¹²³⁴⁵⁶⁷⁸⁹"[s]);}
+let T=null;
+function update(){
+  $("vaO").textContent=S.va+" V"; $("vpO").textContent=(S.vp>0?"+":"")+S.vp+" V"; $("bbO").textContent=(S.B>0?"+":"")+S.B.toFixed(2)+" mT";
+  T=trace();
+  $("rV").textContent=sci(T.v0)+" m/s";
+  $("rE").textContent=sci(S.vp/GAP)+" V/m";
+  $("rEB").textContent=Math.abs(S.B)>0.005 && S.vp ? sci(Math.abs(S.vp/GAP/(S.B*1e-3)))+" m/s" : "—";
+  $("rY").textContent=T.hit==="plate"?"打到偏向板":T.hit?"超出螢幕":(T.y*1000>=0?"+":"")+(T.y*1000).toFixed(1)+" mm";
+  const s=$("say"); s.className="say";
+  if(T.hit==="plate"){s.className="say warn"; s.textContent="偏轉太大，電子撞上偏向板、到不了螢光幕。降低偏向板電壓或磁場，或提高加速電壓。";}
+  else if(T.hit){s.className="say warn"; s.textContent="亮點跑出螢光幕了。把電壓或磁場調小一點。";}
+  else if(S.vac==="lo" && S.vp && Math.abs(S.B)<0.005){s.className="say warn"; s.textContent="低真空：殘留氣體被游離，正、負離子分別跑向偏向板，把電場遮蔽掉，射線幾乎不偏轉（管內出現紫色輝光）。赫茲 1883 年因此認為陰極射線不帶電。";}
+  else if(S.vp && Math.abs(S.B)>0.005 && Math.abs(T.y)<0.0008){s.textContent="平衡！電力與磁力抵消，亮點回到中心：v = E/B = "+sci(Math.abs(S.vp/GAP/(S.B*1e-3)))+" m/s，和由加速電壓算出的 "+sci(T.v0)+" m/s 相符。";}
+  else if(S.vp && Math.abs(S.B)<0.005){s.textContent=(S.vp>0?"上板為正，亮點往上偏":"下板為正，亮點往下偏")+"：射線被正極吸引，所以帶負電。";}
+  else if(!S.vp && Math.abs(S.B)>0.005){s.textContent="只有磁場：電子受羅倫茲力 F = qv×B 偏轉。磁場"+(S.B>0?"出紙面":"入紙面")+"、電子向右運動且帶負電，所以向"+(S.B>0?"上":"下")+"偏。";}
+  else if(S.vp && Math.abs(S.B)>0.005){s.textContent="電場與磁場同時作用。調整 B，讓亮點回到中心就能求出電子速率 v = E/B。";}
+  else s.textContent="沒有外加電場與磁場：射線直線前進，打在螢光幕中心。";
+}
+function loop(){ if(T){drawSide(T); drawScreen(T);} requestAnimationFrame(loop); }
+
+/* ---------- 控制 ---------- */
+$("va").oninput=e=>{S.va=+e.target.value;update();};
+$("vp").oninput=e=>{S.vp=+e.target.value;update();};
+$("bb").oninput=e=>{S.B=+e.target.value;update();};
+$("zeroE").onclick=()=>{S.vp=0;$("vp").value=0;update();};
+$("zeroB").onclick=()=>{S.B=0;$("bb").value=0;update();};
+$("crossBtn").onclick=()=>{S.cross=!S.cross;$("crossBtn").classList.toggle("on",S.cross);$("crossBtn").setAttribute("aria-pressed",S.cross);$("crossBtn").textContent=S.cross?"移除金屬十字":"放入金屬十字";update();};
+$("vac").onchange=e=>{S.vac=e.target.value;update();};
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{
+  S.tab=b.dataset.tab; document.querySelectorAll("[data-tab]").forEach(x=>x.setAttribute("aria-selected",x===b));
+  ["t1","t2","t3"].forEach(id=>$(id).hidden=id!==S.tab);
+});
+
+/* ---------- 二：荷質比 ---------- */
+let rows=[];
+$("markY").onclick=()=>{
+  const s2=$("say2");
+  if(S.vac==="lo"){s2.textContent="請先把真空度改成「高真空」，否則電場被遮蔽，量不準。";return;}
+  if(!S.vp||Math.abs(S.B)>0.005){s2.textContent="這一步只加電場：請把磁場歸零，並加上偏向板電壓。";return;}
+  if(T.hit){s2.textContent="亮點不在螢光幕上，先調小偏向板電壓。";return;}
+  const noise=(Math.random()-.5)*1.0;        // 讀數誤差 ±0.5 mm
+  S.yMark={y:T.y*1000+noise, vp:S.vp, va:S.va};
+  s2.textContent="已記下 y = "+S.yMark.y.toFixed(1)+" mm（電場 "+sci(S.vp/GAP)+" V/m）。現在加上磁場，讓亮點回到中心，再按「②」。";
+};
+$("rec").onclick=()=>{
+  const s2=$("say2");
+  if(!S.yMark){s2.textContent="請先完成步驟①：只加電場並記下位移 y。";return;}
+  if(S.vp!==S.yMark.vp||S.va!==S.yMark.va){s2.textContent="偏向板電壓或加速電壓和步驟①時不同，請重新做步驟①。";return;}
+  if(Math.abs(S.B)<0.005||T.hit||Math.abs(T.y)>0.0015){s2.textContent="亮點還沒回到中心（容許 ±1.5 mm）。繼續微調磁場 B。";return;}
+  const E=S.vp/GAP, v=Math.abs(E/(S.B*1e-3)), y=S.yMark.y/1000;
+  const em=Math.abs(y)*v*v/(Math.abs(E)*L*(L/2+D));
+  rows.push([$("cat").value+"／"+$("gas").value,S.va,E,S.B,v,S.yMark.y,em]);
+  S.yMark=null; renderRows();
+  s2.textContent="得到 e/m = "+sci(em)+" C/kg。換別的陰極材料、氣體或加速電壓再做一組，比較看看。";
+};
+$("clr").onclick=()=>{rows=[];renderRows();};
+function renderRows(){
+  $("tb").innerHTML=rows.map((r,i)=>`<tr><td>${i+1}</td><td>${r[0]}</td><td>${r[1]}</td><td>${sci(r[2])}</td><td>${r[3].toFixed(2)}</td><td>${sci(r[4])}</td><td>${r[5].toFixed(1)}</td><td>${sci(r[6])}</td></tr>`).join("")
+   + (rows.length>1?`<tr><td colspan="7"><b>平均</b></td><td><b>${sci(rows.reduce((a,r)=>a+r[6],0)/rows.length)}</b></td></tr>`:"");
+}
+
+/* ---------- 三：歷程 ---------- */
+const TL=[
+ ["1858","普呂克（Plücker）：真空管放電時，陰極對面的管壁發出螢光，螢光位置會隨磁鐵移動。",()=>set({vp:0,B:0.3,cross:false,vac:"hi"})],
+ ["1869","希托夫（Hittorf）：在陰極與螢光之間放一個物體，管壁出現它的陰影——射線沿直線前進。",()=>set({vp:0,B:0,cross:true,vac:"hi"})],
+ ["1876","戈爾德斯坦（Goldstein）：射線由陰極垂直射出，命名為「陰極射線」。",()=>set({vp:0,B:0,cross:false,vac:"hi"})],
+ ["1878","克魯克斯（Crookes）：用真空度更好的管子，認為陰極射線是帶電粒子，磁場能使它偏轉。",()=>set({vp:0,B:-0.3,cross:true,vac:"hi"})],
+ ["1883","赫茲（Hertz）：加了電場卻沒看到偏轉，認為陰極射線不是帶電粒子（其實是真空度不夠，電場被離子遮蔽）。",()=>set({vp:200,B:0,cross:false,vac:"lo"})],
+ ["1895","佩蘭（Perrin）：讓陰極射線打進金屬筒，筒子帶負電——射線帶負電。",()=>set({vp:0,B:0,cross:false,vac:"hi"})],
+ ["1897","湯姆森（J. J. Thomson）：用高真空管看到電偏轉，再以電場、磁場平衡測出荷質比；不論陰極材料或氣體，e/m 都相同——發現電子（1906 年諾貝爾物理獎）。",()=>{set({vp:150,B:0,cross:false,vac:"hi"});}]
+];
+function set(o){Object.assign(S,o); $("vp").value=S.vp; $("bb").value=S.B; $("vac").value=S.vac; $("crossBtn").classList.toggle("on",S.cross); $("crossBtn").textContent=S.cross?"移除金屬十字":"放入金屬十字"; update(); window.scrollTo({top:0,behavior:"smooth"});}
+$("tl").innerHTML=TL.map((t,i)=>`<div><b>${t[0]}</b><span>${t[1]}</span><button class="b" data-tl="${i}">看情境</button></div>`).join("");
+document.querySelectorAll("[data-tl]").forEach(b=>b.onclick=()=>TL[+b.dataset.tl][2]());
+
+update(); requestAnimationFrame(loop);
+window.addEventListener("resize",update);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,970 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>STM 與 AFM 模擬</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&family=IBM+Plex+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#eef1f4; --panel:#ffffff; --ink:#16202b; --muted:#5a6a78;
+    --line:#d5dde4; --stm:#0e7c86; --stm-soft:#e0f2f3;
+    --afm:#c2620a; --afm-soft:#fbeedd;
+    --stage:#0d1620; --stage-line:#23384c;
+    --accent:var(--stm); --accent-soft:var(--stm-soft);
+    --radius:18px;
+    --shadow:0 10px 30px rgba(18,38,56,.10);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0b1118; --panel:#141e29; --ink:#e8eff5; --muted:#9db0c0;
+      --line:#27384a; --stm:#35c3cf; --stm-soft:#10333a;
+      --afm:#f0a04b; --afm-soft:#3a2812;
+      --shadow:0 10px 30px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;
+    font-size:18px; line-height:1.65;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:20px 18px 64px}
+  button{font-family:inherit;cursor:pointer}
+  button,input{font-size:1rem}
+
+  /* ---------- intro ---------- */
+  .lede{padding:10px 2px 4px}
+  .lede h1{
+    font-family:"Noto Serif TC",serif;font-weight:900;
+    font-size:clamp(1.7rem,4.6vw,2.7rem);line-height:1.25;margin:0 0 8px;
+  }
+  .lede h1 .s{color:var(--stm)} .lede h1 .a{color:var(--afm)}
+  .lede p{margin:0;color:var(--muted);max-width:52em;font-size:1.05rem}
+  .lede b{color:var(--ink)}
+
+  /* ---------- mode tabs ---------- */
+  .tabs{
+    display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:22px 0 18px;
+  }
+  .tab{
+    border:2px solid var(--line);background:var(--panel);color:var(--ink);
+    border-radius:var(--radius);padding:16px 18px;text-align:left;min-height:44px;
+    transition:border-color .15s,background .15s;
+  }
+  .tab .t1{font-size:1.45rem;font-weight:900;letter-spacing:.02em}
+  .tab .t2{display:block;color:var(--muted);font-size:.98rem;margin-top:2px}
+  .tab[data-mode="stm"] .t1{color:var(--stm)}
+  .tab[data-mode="afm"] .t1{color:var(--afm)}
+  .tab[aria-selected="true"][data-mode="stm"]{border-color:var(--stm);background:var(--stm-soft)}
+  .tab[aria-selected="true"][data-mode="afm"]{border-color:var(--afm);background:var(--afm-soft)}
+
+  /* ---------- panels ---------- */
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;margin-bottom:18px}
+  .panel h2{font-size:1.35rem;margin:0 0 4px;font-weight:900}
+  .panel .sub{color:var(--muted);margin:0 0 14px}
+  .formula{
+    font-family:"IBM Plex Mono",monospace;font-weight:700;
+    background:var(--accent-soft);color:var(--ink);
+    border-radius:12px;padding:10px 16px;display:inline-block;font-size:1.12rem;margin:4px 0 14px;
+  }
+  .formula .hl{color:var(--accent)}
+
+  .stage{
+    background:var(--stage);border-radius:14px;overflow:hidden;
+    border:1px solid var(--stage-line);
+  }
+  .stage canvas{display:block;width:100%;height:auto}
+  .stage-cap{color:var(--muted);font-size:.9rem;margin:8px 2px 0}
+
+  /* ---------- controls ---------- */
+  .controls{display:grid;grid-template-columns:1fr 1fr;gap:16px 28px;margin-top:18px}
+  .ctl label{display:flex;justify-content:space-between;align-items:baseline;font-weight:700;font-size:1.05rem;margin-bottom:4px}
+  .ctl label output{font-family:"IBM Plex Mono",monospace;font-weight:700;color:var(--accent);font-size:1.2rem}
+  .ctl .hint{color:var(--muted);font-size:.88rem;margin-top:2px}
+  input[type="range"]{
+    width:100%;height:44px;margin:0;accent-color:var(--accent);cursor:pointer;background:transparent;
+  }
+  .btnrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px;align-items:center}
+  .btn{
+    border:2px solid var(--accent);background:var(--accent);color:#fff;
+    font-weight:900;font-size:1.05rem;border-radius:999px;padding:10px 26px;min-height:48px;
+  }
+  @media (prefers-color-scheme: dark){ .btn{color:#0b1118} }
+  .btn.ghost{background:transparent;color:var(--accent)}
+  .seg{display:inline-flex;border:2px solid var(--line);border-radius:999px;overflow:hidden}
+  .seg button{
+    border:0;background:transparent;color:var(--muted);font-weight:700;
+    padding:10px 20px;min-height:48px;font-size:1rem;
+  }
+  .seg button[aria-pressed="true"]{background:var(--accent);color:#fff}
+  @media (prefers-color-scheme: dark){ .seg button[aria-pressed="true"]{color:#0b1118} }
+  .seg-label{font-weight:700;color:var(--muted)}
+
+  /* ---------- readouts ---------- */
+  .readouts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}
+  .ro{background:var(--accent-soft);border-radius:14px;padding:12px 16px}
+  .ro .k{color:var(--muted);font-size:.9rem;font-weight:700}
+  .ro .v{font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:clamp(1.25rem,3.4vw,1.7rem);line-height:1.3;word-break:break-all}
+  .ro .u{color:var(--muted);font-size:.9rem}
+  .verdict{margin-top:14px;font-size:1.08rem;font-weight:700;border-radius:12px;padding:12px 16px;background:var(--accent-soft)}
+  .verdict.warn{background:#fde8e0;color:#8a3410}
+  @media (prefers-color-scheme: dark){ .verdict.warn{background:#3d2013;color:#ffb38a} }
+
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .chartbox{background:var(--stage);border:1px solid var(--stage-line);border-radius:14px;overflow:hidden}
+  .chartbox canvas{display:block;width:100%;height:auto}
+  .chart-title{font-weight:900;font-size:1.1rem;margin:0 0 8px}
+  .chart-note{color:var(--muted);font-size:.95rem;margin:8px 2px 0}
+
+  .facts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+  .fact{border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:.95rem;color:var(--muted)}
+  .fact b{color:var(--ink)}
+
+  /* ---------- comparison table ---------- */
+  table{width:100%;border-collapse:collapse;font-size:1.02rem}
+  th,td{padding:12px 14px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+  thead th{font-size:1.15rem}
+  thead th.s{color:var(--stm)} thead th.a{color:var(--afm)}
+  tbody th{font-weight:900;white-space:nowrap;width:9em}
+  tbody tr:last-child th,tbody tr:last-child td{border-bottom:0}
+
+  /* ---------- questions ---------- */
+  .q{border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:12px}
+  .q .qt{font-weight:900;font-size:1.08rem;margin:0}
+  .q .qt .no{color:var(--stm);font-family:"IBM Plex Mono",monospace;margin-right:8px}
+  .q button{
+    margin-top:10px;border:2px solid var(--stm);background:transparent;color:var(--stm);
+    font-weight:900;border-radius:999px;padding:8px 22px;min-height:44px;
+  }
+  .q .ans{display:none;margin-top:12px;color:var(--ink);border-top:1px dashed var(--line);padding-top:12px}
+  .q.open .ans{display:block}
+
+  footer{color:var(--muted);font-size:.92rem;text-align:center;margin-top:28px}
+
+  @media (max-width:820px){
+    body{font-size:17px}
+    .controls,.grid2{grid-template-columns:1fr}
+    .readouts{grid-template-columns:1fr 1fr}
+    .readouts .ro:last-child{grid-column:1/-1}
+    .panel{padding:16px}
+    tbody th{white-space:normal;width:auto}
+    table,thead,tbody,tr,th,td{display:block}
+    thead{display:none}
+    tbody tr{border-bottom:1px solid var(--line);padding:10px 0}
+    tbody th,tbody td{border-bottom:0;padding:4px 2px}
+    tbody td::before{content:attr(data-h) "：";font-weight:900}
+    tbody td[data-h="STM"]::before{color:var(--stm)}
+    tbody td[data-h="AFM"]::before{color:var(--afm)}
+  }
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="lede">
+    <h1>不用光，用一根針尖<span class="s">「摸」</span>出原子級表面</h1>
+    <p>光學顯微鏡受繞射極限限制，看不到原子。掃描探針顯微鏡（SPM）改用一根極細的針尖逐點掃過表面，量針尖與樣品的交互作用，再把每點訊號拼成形貌圖。<b>STM 量穿隧電流，AFM 量原子間作用力。</b>拖動下面的滑桿，親手試試看。</p>
+  </header>
+
+  <div class="tabs" role="tablist" aria-label="選擇顯微鏡">
+    <button class="tab" role="tab" id="tab-stm" data-mode="stm" aria-selected="true">
+      <span class="t1">STM</span>
+      <span class="t2">掃描穿隧顯微鏡 — 量電流</span>
+    </button>
+    <button class="tab" role="tab" id="tab-afm" data-mode="afm" aria-selected="false">
+      <span class="t1">AFM</span>
+      <span class="t2">原子力顯微鏡 — 量作用力</span>
+    </button>
+  </div>
+
+  <!-- ================= STM ================= -->
+  <section id="sec-stm">
+    <div class="panel">
+      <h2>針尖與導電樣品之間，電子「穿隧」過去</h2>
+      <p class="sub">針尖與樣品間加電壓、間距約 0.5–1 nm 時，電子靠量子穿隧效應穿過真空能障，形成穿隧電流。電流對距離極敏感——這正是 STM 能分辨原子起伏的原因。</p>
+      <div class="formula">I ∝ V · exp(−2κd)　<span class="hl">d 每多 0.1 nm，I 約變小 10 倍</span></div>
+
+      <div class="stage"><canvas id="stmScene" width="920" height="470" aria-label="STM 針尖與樣品表面示意動畫"></canvas></div>
+      <p class="stage-cap">示意圖：間距與原子起伏皆放大繪製。黃點是穿隧的電子，右上角小圖是真空能障與衰減的電子波函數。</p>
+
+      <div class="controls">
+        <div class="ctl">
+          <label for="stmD">針尖–樣品距離 d <output id="stmDOut">0.70 nm</output></label>
+          <input type="range" id="stmD" min="0.30" max="1.30" step="0.01" value="0.70">
+          <div class="hint">工作範圍約 0.5–1 nm。往左拖靠近樣品，看電流如何暴增。</div>
+        </div>
+        <div class="ctl">
+          <label for="stmV">偏壓 V <output id="stmVOut">1.0 V</output></label>
+          <input type="range" id="stmV" min="0.1" max="2.0" step="0.1" value="1.0">
+          <div class="hint">電壓加倍，電流只加倍；距離的影響是指數級的，強得多。</div>
+        </div>
+      </div>
+
+      <div class="readouts">
+        <div class="ro"><div class="k">穿隧電流 I</div><div class="v" id="stmI">1.0 <span class="u">nA</span></div></div>
+        <div class="ro"><div class="k">log₁₀(I / nA)</div><div class="v" id="stmLog">0.0</div></div>
+        <div class="ro"><div class="k">相對 d = 0.70 nm</div><div class="v" id="stmRel">×1</div></div>
+      </div>
+      <div class="verdict" id="stmVerdict"></div>
+
+      <div class="facts">
+        <span class="fact"><b>1981</b> Binnig 與 Rohrer 於 IBM 發明</span>
+        <span class="fact"><b>1986</b> 獲諾貝爾物理獎</span>
+        <span class="fact">樣品須<b>導電或半導體</b></span>
+        <span class="fact">影像是<b>電子態密度</b>，不完全等於原子位置</span>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="panel">
+        <p class="chart-title">I–d 曲線（對數尺度）</p>
+        <div class="chartbox"><canvas id="stmChart" width="560" height="420" aria-label="穿隧電流對距離的對數曲線"></canvas></div>
+        <p class="chart-note">對數座標下是一條直線：每往右 0.1 nm，電流就掉一個數量級。拖動距離滑桿，亮點會沿著曲線跑。</p>
+      </div>
+
+      <div class="panel">
+        <p class="chart-title">掃描成像：逐點拼出形貌</p>
+        <div class="chartbox"><canvas id="stmTrace" width="560" height="420" aria-label="掃描得到的表面形貌線"></canvas></div>
+        <div class="btnrow">
+          <button class="btn" id="scanBtn">▶ 開始掃描</button>
+          <span class="seg-label">模式</span>
+          <span class="seg" role="group" aria-label="掃描模式">
+            <button id="modeCC" aria-pressed="true">恆電流</button>
+            <button id="modeCH" aria-pressed="false">恆高度</button>
+          </span>
+        </div>
+        <p class="chart-note" id="scanNote">恆電流模式：回授不斷調整針尖高度、維持電流不變，針尖上下移動的軌跡就是表面形貌（上方動畫同步顯示）。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= AFM ================= -->
+  <section id="sec-afm" hidden>
+    <div class="panel">
+      <h2>針尖裝在彈性懸臂上，力讓懸臂彎曲</h2>
+      <p class="sub">針尖與表面原子間的凡得瓦力與排斥力使懸臂彎曲；雷射打在懸臂背面反射到光偵測器（光槓桿），由反射光點的位移量出彎曲量，再換算作用力。</p>
+      <div class="formula">F = −k · δ　<span class="hl">彎曲量 δ 告訴我們作用力 F</span></div>
+
+      <div class="stage"><canvas id="afmScene" width="920" height="470" aria-label="AFM 懸臂、雷射光槓桿與光偵測器示意動畫"></canvas></div>
+      <p class="stage-cap">示意圖：彎曲量與光點位移皆放大繪製。樣品上下移動代表針尖接近或遠離表面。</p>
+
+      <div class="controls">
+        <div class="ctl">
+          <label for="afmD">針尖–樣品距離 d <output id="afmDOut">0.80 nm</output></label>
+          <input type="range" id="afmD" min="0.25" max="1.60" step="0.01" value="0.80">
+          <div class="hint">由遠而近：先被凡得瓦力「吸」住，再近就被強烈「推」開。</div>
+        </div>
+        <div class="ctl">
+          <label>工作模式</label>
+          <div class="btnrow" style="margin-top:2px">
+            <span class="seg" role="group" aria-label="AFM 工作模式">
+              <button data-afmmode="contact" aria-pressed="false">接觸式</button>
+              <button data-afmmode="noncontact" aria-pressed="false">非接觸式</button>
+              <button data-afmmode="tapping" aria-pressed="true">敲擊式</button>
+            </span>
+          </div>
+          <div class="hint" id="afmModeHint">敲擊式（tapping）：懸臂振盪、間歇輕觸表面，最常用、較不傷樣品。</div>
+        </div>
+      </div>
+
+      <div class="readouts">
+        <div class="ro"><div class="k">作用力 F</div><div class="v" id="afmF">—</div></div>
+        <div class="ro"><div class="k">懸臂彎曲 δ（k = 1 N/m）</div><div class="v" id="afmDelta">—</div></div>
+        <div class="ro"><div class="k">偵測器光點位移（＋為下移）</div><div class="v" id="afmSpot">—</div></div>
+      </div>
+      <div class="verdict" id="afmVerdict"></div>
+
+      <div class="facts">
+        <span class="fact"><b>1986</b> Binnig 等人發明</span>
+        <span class="fact"><b>導電、絕緣</b>皆可量測</span>
+        <span class="fact">可在<b>空氣與液體</b>中操作，適合生物樣品</span>
+        <span class="fact">成像靠回授維持<b>作用力（或振幅）恆定</b></span>
+      </div>
+    </div>
+
+    <div class="panel">
+      <p class="chart-title">力–距離曲線 F–d</p>
+      <div class="chartbox"><canvas id="afmChart" width="920" height="430" aria-label="原子間作用力對距離的曲線"></canvas></div>
+      <p class="chart-note">零線以上是排斥力（針尖被推開、懸臂向上彎），以下為凡得瓦吸引力（針尖被拉向表面、懸臂向下彎）。拖動距離滑桿，亮點沿曲線移動，上方光點同步偏移。</p>
+    </div>
+  </section>
+
+  <!-- ================= comparison ================= -->
+  <div class="panel">
+    <h2>STM 與 AFM 比較</h2>
+    <table>
+      <thead><tr><th>項目</th><th class="s">STM</th><th class="a">AFM</th></tr></thead>
+      <tbody>
+        <tr><th>量測訊號</th><td data-h="STM">穿隧電流</td><td data-h="AFM">原子間作用力（懸臂彎曲）</td></tr>
+        <tr><th>物理基礎</th><td data-h="STM">量子穿隧效應</td><td data-h="AFM">凡得瓦力／排斥力</td></tr>
+        <tr><th>樣品限制</th><td data-h="STM">須導電或半導體</td><td data-h="AFM">導電、絕緣皆可</td></tr>
+        <tr><th>工作環境</th><td data-h="STM">多為真空</td><td data-h="AFM">空氣、液體、真空皆可</td></tr>
+        <tr><th>解析度</th><td data-h="STM">原子級（橫向約 0.1 nm）</td><td data-h="AFM">奈米級，特殊條件可達原子級</td></tr>
+        <tr><th>影像意義</th><td data-h="STM">表面電子態密度</td><td data-h="AFM">表面形貌（高度）</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ================= questions ================= -->
+  <div class="panel">
+    <h2>想一想</h2>
+    <p class="sub">先自己想，或用上面的模擬驗證，再點開參考答案。</p>
+
+    <div class="q">
+      <p class="qt"><span class="no">Q1</span>為什麼 STM 的針尖與樣品不能真的碰到？碰到會發生什麼事？</p>
+      <button type="button">看參考答案</button>
+      <div class="ans">穿隧電流靠的是真空能障的寬度；一旦碰到，能障消失、電流瞬間暴增（把距離滑桿拖到最左就能看到），回授來不及反應，針尖與樣品會撞損、原子互相轉移，影像也就毀了。所以 STM 必須靠回授把間距精確維持在 0.5–1 nm，永遠「差一點碰到」。</div>
+    </div>
+
+    <div class="q">
+      <p class="qt"><span class="no">Q2</span>I ∝ exp(−2κd) 中，距離加倍時電流如何變化？這為什麼讓 STM 特別靈敏？</p>
+      <button type="button">看參考答案</button>
+      <div class="ans">電流隨距離指數衰減：以本模擬為例，d 從 0.7 nm 加倍到 1.4 nm，電流不是減半，而是變成約千萬分之一（10⁻⁷）。實務上 d 只增加 0.1 nm（約一個原子半徑的尺度），電流就變小約 10 倍。表面只要有原子級的起伏，電流立刻有數量級的變化，所以 STM 天生對高度極度靈敏。</div>
+    </div>
+
+    <div class="q">
+      <p class="qt"><span class="no">Q3</span>要量測活細胞表面形貌，應選 STM 還是 AFM？理由是什麼？</p>
+      <button type="button">看參考答案</button>
+      <div class="ans">選 AFM。細胞是絕緣體、沒有穿隧電流可用，STM 無法量測；AFM 量的是作用力，導電與否無關，而且能在液體中操作、維持細胞存活，敲擊式也比較不會壓傷柔軟的細胞膜。</div>
+    </div>
+
+    <div class="q">
+      <p class="qt"><span class="no">Q4</span>AFM 敲擊式為什麼比接觸式更適合軟質樣品？</p>
+      <button type="button">看參考答案</button>
+      <div class="ans">接觸式是針尖貼著表面橫向拖行，會產生側向摩擦力，容易刮傷、推移軟質或鬆散吸附的樣品。敲擊式讓懸臂振盪、針尖只是間歇地垂直輕觸，幾乎沒有側向拖曳，對樣品的破壞小得多。</div>
+    </div>
+  </div>
+
+  <footer>補充教材：掃描探針顯微鏡 STM 與 AFM・曲線為教學示意模型，數值取典型量級</footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ================= shared surface profile ================= */
+  // x in [0,1] -> height in nm (atomic corrugation + bumps)
+  function surfaceH(x){
+    return 0.16
+      + 0.34*Math.exp(-Math.pow((x-0.28)/0.075,2))
+      + 0.52*Math.exp(-Math.pow((x-0.60)/0.095,2))
+      + 0.26*Math.exp(-Math.pow((x-0.85)/0.06,2))
+      + 0.045*Math.sin(x*Math.PI*2*14);
+  }
+
+  function setupCanvas(cv){
+    var dpr = Math.min(window.devicePixelRatio||1, 2);
+    var w = cv.width, h = cv.height;
+    cv.width = w*dpr; cv.height = h*dpr;
+    var ctx = cv.getContext("2d");
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    return {ctx:ctx, w:w, h:h};
+  }
+  var stmScene = setupCanvas($("stmScene"));
+  var stmChart = setupCanvas($("stmChart"));
+  var stmTrace = setupCanvas($("stmTrace"));
+  var afmScene = setupCanvas($("afmScene"));
+  var afmChart = setupCanvas($("afmChart"));
+
+  var C = {
+    bg:"#0d1620", grid:"#1d3044", axis:"#7d97ad", text:"#c9d9e6", dim:"#7d97ad",
+    stm:"#35c3cf", stmHot:"#ffd166", afm:"#f0a04b", red:"#ff7a66", green:"#5fd68a",
+    atom:"#8fb8d8", atomEdge:"#cfe6f7", metal:"#aebfce", metalDark:"#5d7186"
+  };
+  function font(px, bold){ return (bold?"700 ":"500 ")+px+"px 'Noto Sans TC',sans-serif"; }
+  function mono(px){ return "700 "+px+"px 'IBM Plex Mono',monospace"; }
+
+  /* ================= mode tabs ================= */
+  var mode = "stm";
+  function setMode(m){
+    mode = m;
+    $("tab-stm").setAttribute("aria-selected", m==="stm" ? "true":"false");
+    $("tab-afm").setAttribute("aria-selected", m==="afm" ? "true":"false");
+    $("sec-stm").hidden = m!=="stm";
+    $("sec-afm").hidden = m!=="afm";
+    document.documentElement.style.setProperty("--accent", m==="stm" ? "var(--stm)" : "var(--afm)");
+    document.documentElement.style.setProperty("--accent-soft", m==="stm" ? "var(--stm-soft)" : "var(--afm-soft)");
+    if(m==="stm"){ drawStmChart(); drawTrace(); } else { drawAfmChart(); }
+  }
+  $("tab-stm").addEventListener("click", function(){ setMode("stm"); });
+  $("tab-afm").addEventListener("click", function(){ setMode("afm"); });
+
+  /* ================= STM physics ================= */
+  // I(nA) = V * 10^(-(d-0.70)/0.10)  -> 0.1 nm per decade
+  var stm = { d:0.70, V:1.0, scanX:0.5, scanning:false, scanMode:"cc", trace:[], t:0, done:false };
+  function stmCurrent(d, V){ return V * Math.pow(10, -(d-0.70)/0.10); } // nA
+  function trim0(t){ return t.indexOf(".")>=0 && t.indexOf("e")<0 ? t.replace(/\.?0+$/,"") : t; }
+  function p3(x){ return trim0(x >= 100 ? String(Math.round(x)) : x.toPrecision(3)); }
+  function fmtCurrent(nA){
+    if(nA >= 999.5) return p3(nA/1000) + " µA";
+    if(nA >= 0.9995) return p3(nA) + " nA";
+    if(nA >= 0.0009995) return p3(nA*1000) + " pA";
+    return trim0((nA*1e6).toPrecision(2)) + " fA";
+  }
+  function fmtRel(r){
+    if(r >= 0.995) return "×" + (r>=99.5 ? Math.round(r).toLocaleString() : trim0(r.toPrecision(2)));
+    return "× 1/" + Math.round(1/r).toLocaleString();
+  }
+
+  function updateStmReadout(){
+    var I = stmCurrent(stm.d, stm.V);
+    $("stmDOut").textContent = stm.d.toFixed(2) + " nm";
+    $("stmVOut").textContent = stm.V.toFixed(1) + " V";
+    $("stmI").innerHTML = fmtCurrent(I).replace(/ (nA|pA|µA|fA)$/, ' <span class="u">$1</span>');
+    $("stmLog").textContent = Math.log10(I).toFixed(1);
+    $("stmRel").textContent = fmtRel(I / stmCurrent(0.70, stm.V));
+    var v = $("stmVerdict");
+    if(stm.d < 0.42){
+      v.className = "verdict warn";
+      v.textContent = "⚠ 太近了！電流暴增、回授來不及反應，針尖快撞上樣品了——真實 STM 絕不能碰到。";
+    } else if(stm.d <= 1.0){
+      v.className = "verdict";
+      v.textContent = "工作區間：間距 " + stm.d.toFixed(2) + " nm，電流 " + fmtCurrent(I) + "。試著把距離改 0.1 nm，看電流變幾倍。";
+    } else {
+      v.className = "verdict warn";
+      v.textContent = "太遠了：穿隧電流只剩 " + fmtCurrent(I) + "，訊號淹沒在雜訊裡，量不到形貌。";
+    }
+  }
+  $("stmD").addEventListener("input", function(e){ stm.d = parseFloat(e.target.value); updateStmReadout(); drawStmChart(); });
+  $("stmV").addEventListener("input", function(e){ stm.V = parseFloat(e.target.value); updateStmReadout(); drawStmChart(); });
+
+  /* ---- STM I-d chart (log) ---- */
+  function drawStmChart(){
+    var ctx = stmChart.ctx, W = stmChart.w, H = stmChart.h;
+    ctx.clearRect(0,0,W,H); ctx.fillStyle = C.bg; ctx.fillRect(0,0,W,H);
+    var L=108, R=26, T=34, B=58, pw=W-L-R, ph=H-T-B;
+    var dMin=0.30, dMax=1.30, lMax=4, lMin=-6; // log10(nA)
+    function X(d){ return L + (d-dMin)/(dMax-dMin)*pw; }
+    function Y(l){ return T + (lMax-l)/(lMax-lMin)*ph; }
+    ctx.font = font(15); ctx.textAlign = "right"; ctx.textBaseline = "middle";
+    for(var l=lMin; l<=lMax; l++){
+      ctx.strokeStyle = C.grid; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(L,Y(l)); ctx.lineTo(L+pw,Y(l)); ctx.stroke();
+      ctx.fillStyle = C.dim;
+      var lab = l===4 ? "10 µA" : l===3 ? "1 µA" : l===0 ? "1 nA" : l===-3 ? "1 pA" : l===-6 ? "1 fA" : "10^"+l;
+      if(l%1===0) ctx.fillText(lab, L-10, Y(l));
+    }
+    ctx.textAlign = "center"; ctx.textBaseline = "top";
+    for(var d=0.3; d<=1.301; d+=0.1){
+      ctx.strokeStyle = C.grid;
+      ctx.beginPath(); ctx.moveTo(X(d),T); ctx.lineTo(X(d),T+ph); ctx.stroke();
+      ctx.fillStyle = C.dim; ctx.fillText(d.toFixed(1), X(d), T+ph+8);
+    }
+    ctx.fillStyle = C.text; ctx.font = font(16,true);
+    ctx.fillText("距離 d (nm)", L+pw/2, T+ph+32);
+    ctx.save(); ctx.translate(20, T+ph/2); ctx.rotate(-Math.PI/2);
+    ctx.fillText("穿隧電流 I", 0, 0); ctx.restore();
+    // working band 0.5-1.0
+    ctx.fillStyle = "rgba(95,214,138,0.10)";
+    ctx.fillRect(X(0.5), T, X(1.0)-X(0.5), ph);
+    ctx.fillStyle = C.green; ctx.font = font(14,true); ctx.textBaseline="top";
+    ctx.fillText("工作區間", (X(0.5)+X(1.0))/2, T+6);
+    // curve
+    ctx.strokeStyle = C.stm; ctx.lineWidth = 3.5; ctx.beginPath();
+    for(var i=0;i<=100;i++){
+      var dd = dMin + (dMax-dMin)*i/100;
+      var ll = Math.log10(stmCurrent(dd, stm.V));
+      ll = Math.max(lMin, Math.min(lMax, ll));
+      if(i===0) ctx.moveTo(X(dd),Y(ll)); else ctx.lineTo(X(dd),Y(ll));
+    }
+    ctx.stroke();
+    // decade annotation
+    var d0 = Math.min(Math.max(stm.d,0.4),1.1);
+    var l0 = Math.log10(stmCurrent(d0, stm.V));
+    ctx.strokeStyle = C.stmHot; ctx.lineWidth = 2; ctx.setLineDash([5,5]);
+    ctx.beginPath(); ctx.moveTo(X(d0),Y(l0)); ctx.lineTo(X(d0+0.1),Y(l0)); ctx.lineTo(X(d0+0.1),Y(l0-1)); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = C.stmHot; ctx.font = font(14,true); ctx.textAlign="left"; ctx.textBaseline="bottom";
+    ctx.fillText("+0.1 nm → ÷10", X(d0)+6, Y(l0)-4);
+    // marker
+    var lm = Math.max(lMin, Math.min(lMax, Math.log10(stmCurrent(stm.d, stm.V))));
+    ctx.fillStyle = C.stmHot;
+    ctx.beginPath(); ctx.arc(X(stm.d), Y(lm), 8, 0, Math.PI*2); ctx.fill();
+    ctx.strokeStyle = "#0d1620"; ctx.lineWidth = 2.5; ctx.stroke();
+    ctx.fillStyle = C.text; ctx.font = mono(16); ctx.textAlign="left"; ctx.textBaseline="bottom";
+    ctx.fillText(fmtCurrent(stmCurrent(stm.d, stm.V)), Math.min(X(stm.d)+14, W-110), Y(lm)-10);
+  }
+
+  /* ---- STM trace (scan profile) ---- */
+  function drawTrace(){
+    var ctx = stmTrace.ctx, W = stmTrace.w, H = stmTrace.h;
+    ctx.clearRect(0,0,W,H); ctx.fillStyle = C.bg; ctx.fillRect(0,0,W,H);
+    var L=70, R=24, T=40, B=52, pw=W-L-R, ph=H-T-B;
+    ctx.fillStyle = C.text; ctx.font = font(16,true); ctx.textAlign="left"; ctx.textBaseline="top";
+    ctx.fillText(stm.scanMode==="cc" ? "針尖高度（＝形貌）" : "電流 log₁₀(I/nA)", L, 10);
+    // grid
+    ctx.strokeStyle = C.grid; ctx.lineWidth = 1;
+    for(var i=0;i<=4;i++){
+      var y = T + ph*i/4;
+      ctx.beginPath(); ctx.moveTo(L,y); ctx.lineTo(L+pw,y); ctx.stroke();
+    }
+    ctx.fillStyle = C.dim; ctx.font = font(14); ctx.textAlign="center"; ctx.textBaseline="top";
+    ctx.fillText("掃描位置 →", L+pw/2, T+ph+10);
+    function yOf(v){
+      if(stm.scanMode==="cc"){ // tip height 0..1.6 nm (surface + gap)
+        return T + ph*(1 - Math.max(0,Math.min(1.6,v))/1.6);
+      }
+      return T + ph*(1 - (Math.max(-3,Math.min(3,v))+3)/6);
+    }
+    // true profile (dashed, cc mode only as reference)
+    if(stm.scanMode==="cc"){
+      ctx.strokeStyle = "rgba(125,151,173,0.55)"; ctx.lineWidth = 2; ctx.setLineDash([6,6]);
+      ctx.beginPath();
+      for(var i=0;i<=120;i++){
+        var x=i/120, px=L+x*pw, py=yOf(surfaceH(x)+stm.d);
+        if(i===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
+      }
+      ctx.stroke(); ctx.setLineDash([]);
+      ctx.fillStyle = C.dim; ctx.font = font(13); ctx.textAlign="right"; ctx.textBaseline="top";
+      ctx.fillText("虛線：真實表面＋間距", L+pw, 12);
+    }
+    // traced line
+    if(stm.trace.length>1){
+      ctx.strokeStyle = C.stmHot; ctx.lineWidth = 3.5; ctx.beginPath();
+      stm.trace.forEach(function(p,i){
+        var px=L+p.x*pw, py=yOf(p.v);
+        if(i===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
+      });
+      ctx.stroke();
+      var last = stm.trace[stm.trace.length-1];
+      ctx.fillStyle = C.stmHot;
+      ctx.beginPath(); ctx.arc(L+last.x*pw, yOf(last.v), 6, 0, Math.PI*2); ctx.fill();
+    } else {
+      ctx.fillStyle = C.dim; ctx.font = font(17); ctx.textAlign="center"; ctx.textBaseline="middle";
+      ctx.fillText("按「開始掃描」，看形貌逐點拼出來", L+pw/2, T+ph/2);
+    }
+  }
+
+  /* ---- scan control ---- */
+  function setScanMode(m){
+    stm.scanMode = m;
+    $("modeCC").setAttribute("aria-pressed", m==="cc"?"true":"false");
+    $("modeCH").setAttribute("aria-pressed", m==="ch"?"true":"false");
+    $("scanNote").textContent = m==="cc"
+      ? "恆電流模式：回授不斷調整針尖高度、維持電流不變，針尖上下移動的軌跡就是表面形貌（上方動畫同步顯示）。"
+      : "恆高度模式：針尖高度固定、快速掃過，量電流變化。凸起處距離變小，電流暴增；凹陷處電流驟減——但凸起太高會撞針！";
+    resetScan();
+  }
+  function resetScan(){
+    stm.scanning = false; stm.done = false; stm.scanX = 0; stm.trace = [];
+    $("scanBtn").textContent = "▶ 開始掃描";
+    drawTrace();
+  }
+  $("modeCC").addEventListener("click", function(){ setScanMode("cc"); });
+  $("modeCH").addEventListener("click", function(){ setScanMode("ch"); });
+  $("scanBtn").addEventListener("click", function(){
+    if(stm.scanning){
+      stm.scanning = false; $("scanBtn").textContent = "▶ 繼續掃描";
+    } else {
+      if(stm.done || stm.scanX>=1 || stm.trace.length===0){ stm.scanX = 0; stm.trace = []; stm.done = false; }
+      stm.scanning = true; $("scanBtn").textContent = "⏸ 暫停";
+    }
+  });
+
+  /* ---- STM scene ---- */
+  function drawStmScene(dt){
+    var ctx = stmScene.ctx, W = stmScene.w, H = stmScene.h;
+    ctx.clearRect(0,0,W,H); ctx.fillStyle = C.bg; ctx.fillRect(0,0,W,H);
+    var baseY = 392, pxPerNm = 150, gapPx = stm.d*78;
+    var x0 = 60, x1 = W-60;
+    function surfY(x){ return baseY - surfaceH(x)*pxPerNm; }
+    // sample block
+    ctx.beginPath();
+    ctx.moveTo(x0, H-28);
+    for(var i=0;i<=160;i++){
+      var x=i/160; ctx.lineTo(x0+x*(x1-x0), surfY(x));
+    }
+    ctx.lineTo(x1, H-28); ctx.closePath();
+    var grad = ctx.createLinearGradient(0,220,0,H);
+    grad.addColorStop(0,"#2c4a63"); grad.addColorStop(1,"#16283a");
+    ctx.fillStyle = grad; ctx.fill();
+    // atoms along surface
+    for(var a=0;a<26;a++){
+      var ax = a/25, px = x0+ax*(x1-x0), py = surfY(ax)+4;
+      ctx.beginPath(); ctx.arc(px,py,13,0,Math.PI*2);
+      ctx.fillStyle = C.atom; ctx.fill();
+      ctx.strokeStyle = C.atomEdge; ctx.lineWidth = 1.6; ctx.stroke();
+      ctx.beginPath(); ctx.arc(px-4,py-4,4,0,Math.PI*2);
+      ctx.fillStyle = "rgba(255,255,255,0.75)"; ctx.fill();
+    }
+    ctx.fillStyle = C.text; ctx.font = font(17,true); ctx.textAlign="left"; ctx.textBaseline="bottom";
+    ctx.fillText("導電樣品", x0+4, H-34);
+
+    // tip position
+    var tipX01 = stm.scanning || stm.trace.length ? stm.scanX : 0.5;
+    var tipX = x0 + tipX01*(x1-x0);
+    var sY = surfY(tipX01);
+    var apexY;
+    if(stm.scanMode==="ch" && (stm.scanning || stm.trace.length)){
+      apexY = baseY - 0.16*pxPerNm - gapPx; // fixed height above flat baseline
+    } else {
+      apexY = sY - gapPx;
+    }
+    // scan progress shading
+    if(stm.trace.length){
+      ctx.fillStyle = "rgba(53,195,207,0.07)";
+      ctx.fillRect(x0, 40, tipX-x0, H-68);
+    }
+    // tip body
+    ctx.beginPath();
+    ctx.moveTo(tipX-46, 26); ctx.lineTo(tipX+46, 26);
+    ctx.lineTo(tipX+7, apexY-58); ctx.lineTo(tipX, apexY); ctx.lineTo(tipX-7, apexY-58);
+    ctx.closePath();
+    var tg = ctx.createLinearGradient(tipX-46,0,tipX+46,0);
+    tg.addColorStop(0,C.metalDark); tg.addColorStop(0.5,"#d7e3ee"); tg.addColorStop(1,C.metalDark);
+    ctx.fillStyle = tg; ctx.fill();
+    ctx.fillStyle = C.text; ctx.font = font(17,true); ctx.textAlign="left"; ctx.textBaseline="middle";
+    ctx.fillText("針尖（鎢）", tipX+56, 44);
+    // apex atom
+    ctx.beginPath(); ctx.arc(tipX, apexY-2, 6, 0, Math.PI*2);
+    ctx.fillStyle = C.stmHot; ctx.fill();
+
+    // gap dimension
+    var dimX = tipX - 66;
+    ctx.strokeStyle = C.stmHot; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(dimX, apexY); ctx.lineTo(dimX, sY); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(dimX-6,apexY+2); ctx.lineTo(dimX+6,apexY+2); ctx.lineTo(dimX,apexY-6); ctx.closePath();
+    ctx.moveTo(dimX-6,sY-2); ctx.lineTo(dimX+6,sY-2); ctx.lineTo(dimX,sY+6); ctx.closePath();
+    ctx.fillStyle = C.stmHot; ctx.fill();
+    ctx.font = mono(17); ctx.textAlign="right"; ctx.textBaseline="middle";
+    var effD = stm.scanMode==="ch" && (stm.scanning||stm.trace.length)
+      ? Math.max(0.05, stm.d + 0.16 - surfaceH(tipX01)) : stm.d;
+    var dLab = "d = "+effD.toFixed(2)+" nm", dW = ctx.measureText(dLab).width;
+    ctx.fillStyle = "rgba(13,22,32,0.82)";
+    ctx.beginPath(); ctx.roundRect(dimX-20-dW, (apexY+sY)/2-15, dW+16, 30, 8); ctx.fill();
+    ctx.fillStyle = C.stmHot;
+    ctx.fillText(dLab, dimX-12, (apexY+sY)/2);
+
+    // tunneling electrons
+    var I = stmCurrent(effD, stm.V);
+    var nDots = Math.max(0, Math.min(14, Math.round(6 + Math.log10(I)*3)));
+    ctx.fillStyle = C.stmHot;
+    for(var e=0;e<nDots;e++){
+      var ph = (stm.t*0.9 + e/Math.max(1,nDots)) % 1;
+      var ex = tipX + Math.sin(e*12.9898)*16*(1-ph);
+      var ey = sY - 6 - ph*(sY-apexY-10);
+      ctx.globalAlpha = 0.25 + 0.75*Math.sin(ph*Math.PI);
+      ctx.beginPath(); ctx.arc(ex,ey,4,0,Math.PI*2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    // current label
+    ctx.font = mono(19);
+    var iLab = "I = "+fmtCurrent(I), iW = ctx.measureText(iLab).width;
+    ctx.fillStyle = "rgba(13,22,32,0.82)";
+    ctx.beginPath(); ctx.roundRect(tipX+48, (apexY+sY)/2-17, iW+18, 58, 8); ctx.fill();
+    ctx.fillStyle = C.stm; ctx.textAlign="left"; ctx.textBaseline="middle";
+    ctx.fillText(iLab, tipX+57, (apexY+sY)/2);
+    ctx.fillStyle = C.dim; ctx.font = font(15);
+    ctx.fillText("V = "+stm.V.toFixed(1)+" V", tipX+57, (apexY+sY)/2+26);
+
+    // barrier inset (top right)
+    var ix=W-252, iy=22, iw=224, ih=118;
+    ctx.fillStyle = "rgba(20,34,50,0.92)";
+    ctx.strokeStyle = C.grid; ctx.lineWidth=1.5;
+    ctx.beginPath(); ctx.roundRect(ix,iy,iw,ih,10); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = C.dim; ctx.font = font(14,true); ctx.textAlign="left"; ctx.textBaseline="top";
+    ctx.fillText("真空能障與電子波函數", ix+12, iy+8);
+    var bx=ix+34, bw=iw-68, by=iy+44, bh=52;
+    // barrier trapezoid, width scales with d
+    var bwid = 26 + stm.d*46;
+    ctx.fillStyle = "rgba(240,160,75,0.30)";
+    ctx.strokeStyle = C.afm; ctx.lineWidth=2;
+    ctx.beginPath();
+    ctx.moveTo(bx+bw/2-bwid/2, by+bh); ctx.lineTo(bx+bw/2-bwid/2+8, by);
+    ctx.lineTo(bx+bw/2+bwid/2-8, by); ctx.lineTo(bx+bw/2+bwid/2, by+bh);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    // decaying wavefunction
+    ctx.strokeStyle = C.stmHot; ctx.lineWidth=2.5; ctx.beginPath();
+    for(var i2=0;i2<=60;i2++){
+      var fx=i2/60, px2=bx+fx*bw;
+      var amp = fx<0.5 ? 1 : Math.exp(-(fx-0.5)*2*stm.d*3.2);
+      var py2 = by+bh-6 - amp*20*(0.6+0.4*Math.sin(fx*40 - stm.t*6));
+      if(i2===0) ctx.moveTo(px2,py2); else ctx.lineTo(px2,py2);
+    }
+    ctx.stroke();
+    ctx.fillStyle = C.dim; ctx.font = font(13); ctx.textAlign="center";
+    ctx.fillText("樣品", bx+16, by+bh+4); ctx.fillText("針尖", bx+bw-16, by+bh+4);
+  }
+
+  /* ================= AFM physics ================= */
+  // Phenomenological force (nN): repulsive exponential - attractive tail, zero at 0.45 nm
+  function afmForce(d){
+    return 1.2*Math.exp(-(d-0.45)/0.06) - 1.2*Math.exp(-(d-0.45)/0.30);
+  }
+  var afm = { d:0.80, mode:"tapping", t:0, defl:0 };
+  var afmHints = {
+    contact:    "接觸式：針尖貼著表面掃，排斥力區工作，側向摩擦大、容易刮傷樣品。",
+    noncontact: "非接觸式：在吸引力區上方振盪、不碰表面，保護樣品但較難操作。",
+    tapping:    "敲擊式（tapping）：懸臂振盪、間歇輕觸表面，最常用、較不傷樣品。"
+  };
+  function afmEffD(){
+    if(afm.mode==="tapping")    return afm.d + 0.16*Math.sin(afm.t*5.2);
+    if(afm.mode==="noncontact") return afm.d + 0.07*Math.sin(afm.t*5.2);
+    return afm.d;
+  }
+  function updateAfmReadout(){
+    var d = afmEffD(), F = afmForce(d);
+    $("afmDOut").textContent = afm.d.toFixed(2) + " nm";
+    $("afmF").innerHTML = (F>=0?"+":"") + F.toFixed(2) + ' <span class="u">nN</span>';
+    $("afmDelta").innerHTML = (F>=0?"+":"") + F.toFixed(2) + ' <span class="u">nm</span>';
+    var spot = -F*4.0; // mm on detector, sign: repulsive pushes spot up(-)
+    $("afmSpot").innerHTML = (spot>=0?"+":"") + spot.toFixed(1) + ' <span class="u">mm</span>';
+    var v = $("afmVerdict");
+    if(afm.d < 0.38){
+      v.className = "verdict warn";
+      v.textContent = "排斥力急遽上升：針尖被強烈推開、懸臂大幅上彎。再壓下去會損傷針尖與樣品。";
+    } else if(F > 0.05){
+      v.className = "verdict";
+      v.textContent = "排斥力區（接觸）：電子雲重疊，針尖被推開，懸臂向上彎，光點上移。";
+    } else if(F < -0.05){
+      v.className = "verdict";
+      v.textContent = "凡得瓦吸引力區：針尖被拉向表面，懸臂向下彎，光點下移。非接觸式就在這一區工作。";
+    } else if(afm.d > 0.7){
+      v.className = "verdict warn";
+      v.textContent = "距離太遠：作用力趨近於零，懸臂幾乎不彎，量不到表面。";
+    } else {
+      v.className = "verdict";
+      v.textContent = "接近平衡距離（約 0.45 nm）：吸引與排斥抵消，懸臂幾乎不彎。";
+    }
+  }
+  $("afmD").addEventListener("input", function(e){ afm.d = parseFloat(e.target.value); updateAfmReadout(); drawAfmChart(); });
+  document.querySelectorAll("[data-afmmode]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      afm.mode = btn.getAttribute("data-afmmode");
+      document.querySelectorAll("[data-afmmode]").forEach(function(b){
+        b.setAttribute("aria-pressed", b===btn ? "true":"false");
+      });
+      var preset = {contact:0.40, noncontact:0.85, tapping:0.55}[afm.mode];
+      afm.d = preset; $("afmD").value = preset;
+      $("afmModeHint").textContent = afmHints[afm.mode];
+      updateAfmReadout(); drawAfmChart();
+    });
+  });
+
+  /* ---- AFM F-d chart ---- */
+  function drawAfmChart(){
+    var ctx = afmChart.ctx, W = afmChart.w, H = afmChart.h;
+    ctx.clearRect(0,0,W,H); ctx.fillStyle = C.bg; ctx.fillRect(0,0,W,H);
+    var L=84, R=30, T=36, B=58, pw=W-L-R, ph=H-T-B;
+    var dMin=0.25, dMax=1.60, fMax=2.2, fMin=-1.1;
+    function X(d){ return L + (d-dMin)/(dMax-dMin)*pw; }
+    function Y(f){ return T + (fMax-f)/(fMax-fMin)*ph; }
+    // zones
+    ctx.fillStyle = "rgba(255,122,102,0.08)"; ctx.fillRect(L, T, pw, Y(0)-T);
+    ctx.fillStyle = "rgba(53,195,207,0.08)";  ctx.fillRect(L, Y(0), pw, T+ph-Y(0));
+    ctx.font = font(16,true); ctx.textAlign="left"; ctx.textBaseline="top";
+    ctx.fillStyle = C.red;  ctx.fillText("排斥力（推開）", L+12, T+8);
+    ctx.fillStyle = C.stm;  ctx.fillText("凡得瓦吸引力（拉近）", L+12, Y(0)+10);
+    // grid
+    ctx.font = font(15); ctx.textAlign="right"; ctx.textBaseline="middle";
+    [-1,-0.5,0,0.5,1,1.5,2].forEach(function(f){
+      ctx.strokeStyle = f===0 ? C.axis : C.grid; ctx.lineWidth = f===0?2:1;
+      ctx.beginPath(); ctx.moveTo(L,Y(f)); ctx.lineTo(L+pw,Y(f)); ctx.stroke();
+      ctx.fillStyle = C.dim; ctx.fillText(f.toFixed(1), L-10, Y(f));
+    });
+    ctx.textAlign="center"; ctx.textBaseline="top";
+    for(var d=0.3; d<=1.601; d+=0.1){
+      ctx.strokeStyle = C.grid; ctx.lineWidth=1;
+      ctx.beginPath(); ctx.moveTo(X(d),T); ctx.lineTo(X(d),T+ph); ctx.stroke();
+      if(Math.round(d*10)%2===0){ ctx.fillStyle=C.dim; ctx.fillText(d.toFixed(1), X(d), T+ph+8); }
+    }
+    ctx.fillStyle = C.text; ctx.font = font(16,true);
+    ctx.fillText("距離 d (nm)", L+pw/2, T+ph+32);
+    ctx.save(); ctx.translate(24,T+ph/2); ctx.rotate(-Math.PI/2);
+    ctx.fillText("作用力 F (nN)",0,0); ctx.restore();
+    // equilibrium marker
+    ctx.strokeStyle = C.green; ctx.lineWidth=2; ctx.setLineDash([5,5]);
+    ctx.beginPath(); ctx.moveTo(X(0.45),T); ctx.lineTo(X(0.45),T+ph); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = C.green; ctx.font = font(14,true); ctx.textAlign="left"; ctx.textBaseline="top";
+    ctx.fillText("平衡距離", X(0.45)+8, T+ph-24);
+    // curve
+    ctx.strokeStyle = C.afm; ctx.lineWidth = 3.5; ctx.beginPath();
+    for(var i=0;i<=140;i++){
+      var dd = dMin + (dMax-dMin)*i/140;
+      var ff = Math.max(fMin, Math.min(fMax, afmForce(dd)));
+      if(i===0) ctx.moveTo(X(dd),Y(ff)); else ctx.lineTo(X(dd),Y(ff));
+    }
+    ctx.stroke();
+    // marker (mean distance)
+    var fm = Math.max(fMin, Math.min(fMax, afmForce(afm.d)));
+    ctx.fillStyle = C.stmHot;
+    ctx.beginPath(); ctx.arc(X(afm.d), Y(fm), 8, 0, Math.PI*2); ctx.fill();
+    ctx.strokeStyle = "#0d1620"; ctx.lineWidth=2.5; ctx.stroke();
+    ctx.fillStyle = C.text; ctx.font = mono(16); ctx.textAlign="left"; ctx.textBaseline="bottom";
+    ctx.fillText(afmForce(afm.d).toFixed(2)+" nN", Math.min(X(afm.d)+14, W-120), Y(fm)-10);
+  }
+
+  /* ---- AFM scene ---- */
+  function drawAfmScene(dt){
+    var ctx = afmScene.ctx, W = afmScene.w, H = afmScene.h;
+    ctx.clearRect(0,0,W,H); ctx.fillStyle = C.bg; ctx.fillRect(0,0,W,H);
+    var dEff = afmEffD(), F = afmForce(dEff);
+    // smooth deflection (px, up positive)
+    var target = Math.max(-46, Math.min(64, F*38));
+    afm.defl += (target - afm.defl) * Math.min(1, dt*10);
+    var bob = afm.mode==="contact" ? 0 : (afmEffD()-afm.d)*70; // oscillation offset px (down +)
+    var beamBaseY = 196 + bob;
+    var xWall = 70, xTip = 520;
+    var tipY = beamBaseY - afm.defl + 44; // apex below beam end
+    var surfY = tipY + dEff*86;
+    // sample
+    var grad = ctx.createLinearGradient(0,surfY,0,H);
+    grad.addColorStop(0,"#4a3a26"); grad.addColorStop(1,"#241a0e");
+    ctx.fillStyle = grad;
+    ctx.fillRect(120, surfY, 620, H-surfY-24);
+    for(var a=0;a<17;a++){
+      var px = 150 + a*36, py = surfY+4;
+      ctx.beginPath(); ctx.arc(px,py,13,0,Math.PI*2);
+      ctx.fillStyle = "#d8a86a"; ctx.fill();
+      ctx.strokeStyle = "#f3d3a3"; ctx.lineWidth=1.6; ctx.stroke();
+      ctx.beginPath(); ctx.arc(px-4,py-4,4,0,Math.PI*2);
+      ctx.fillStyle = "rgba(255,255,255,0.7)"; ctx.fill();
+    }
+    ctx.fillStyle = C.text; ctx.font = font(17,true); ctx.textAlign="left"; ctx.textBaseline="bottom";
+    ctx.fillText("樣品（導電、絕緣皆可）", 128, H-30);
+    // wall / holder
+    ctx.fillStyle = C.metalDark; ctx.fillRect(xWall-34, beamBaseY-58, 34, 150);
+    ctx.fillStyle = C.text; ctx.font = font(15,true); ctx.textAlign="center";
+    ctx.save(); ctx.translate(xWall-17, beamBaseY+16); ctx.rotate(-Math.PI/2);
+    ctx.fillText("固定端",0,0); ctx.restore();
+    // cantilever (quadratic bend)
+    function beamY(x){
+      var s = (x-xWall)/(xTip-xWall);
+      return beamBaseY - afm.defl*s*s;
+    }
+    ctx.strokeStyle = "#d7e3ee"; ctx.lineWidth = 9; ctx.lineCap="round";
+    ctx.beginPath(); ctx.moveTo(xWall, beamBaseY);
+    for(var i=1;i<=40;i++){
+      var x = xWall + (xTip-xWall)*i/40;
+      ctx.lineTo(x, beamY(x));
+    }
+    ctx.stroke();
+    ctx.fillStyle = C.text; ctx.font = font(17,true); ctx.textAlign="left"; ctx.textBaseline="bottom";
+    ctx.fillText("彈性懸臂", xWall+16, beamBaseY-16);
+    // tip cone
+    var beamEndY = beamY(xTip);
+    ctx.beginPath();
+    ctx.moveTo(xTip-17, beamEndY+4); ctx.lineTo(xTip+17, beamEndY+4); ctx.lineTo(xTip, tipY);
+    ctx.closePath();
+    var tg = ctx.createLinearGradient(xTip-17,0,xTip+17,0);
+    tg.addColorStop(0,C.metalDark); tg.addColorStop(0.5,"#e8eef4"); tg.addColorStop(1,C.metalDark);
+    ctx.fillStyle = tg; ctx.fill();
+    ctx.fillStyle = C.text; ctx.font = font(16,true); ctx.textAlign="left"; ctx.textBaseline="middle";
+    ctx.fillText("針尖", xTip+26, (beamEndY+tipY)/2);
+    // gap dimension
+    var dimX = xTip - 58;
+    ctx.strokeStyle = C.afm; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.moveTo(dimX, tipY); ctx.lineTo(dimX, surfY); ctx.stroke();
+    ctx.fillStyle = C.afm; ctx.font = mono(17); ctx.textAlign="right"; ctx.textBaseline="middle";
+    ctx.fillText("d = "+dEff.toFixed(2)+" nm", dimX-12, (tipY+surfY)/2);
+    // force arrow at tip
+    var fPx = Math.max(-52, Math.min(52, F*30));
+    if(Math.abs(fPx) > 6){
+      var ax = xTip + 44, ay = tipY;
+      ctx.strokeStyle = F>0 ? C.red : C.stm; ctx.lineWidth=4;
+      ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(ax, ay-fPx); ctx.stroke();
+      ctx.fillStyle = F>0 ? C.red : C.stm;
+      ctx.beginPath();
+      var dir = F>0 ? -1 : 1;
+      ctx.moveTo(ax-8, ay-fPx-dir*12); ctx.lineTo(ax+8, ay-fPx-dir*12); ctx.lineTo(ax, ay-fPx);
+      ctx.closePath(); ctx.fill();
+      ctx.font = font(15,true); ctx.textAlign="left";
+      ctx.fillText(F>0 ? "排斥" : "吸引", ax+14, ay-fPx/2);
+    }
+    // laser + optical lever
+    var laserX=210, laserY=56;
+    var mirX=xTip-24, mirY=beamY(mirX)-6;
+    var detX=W-118, detCY=150, detH=210;
+    var spotY = detCY - afm.defl*1.9;
+    spotY = Math.max(detCY-detH/2+14, Math.min(detCY+detH/2-14, spotY));
+    ctx.strokeStyle = "rgba(255,84,84,0.9)"; ctx.lineWidth=3;
+    ctx.beginPath(); ctx.moveTo(laserX,laserY); ctx.lineTo(mirX,mirY); ctx.lineTo(detX,spotY); ctx.stroke();
+    // laser source
+    ctx.fillStyle = "#3a4a5c"; ctx.strokeStyle = C.axis; ctx.lineWidth=1.5;
+    ctx.beginPath(); ctx.roundRect(laserX-46, laserY-20, 62, 40, 8); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#ff5454";
+    ctx.beginPath(); ctx.arc(laserX+16, laserY, 6, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle = C.text; ctx.font = font(16,true); ctx.textAlign="center"; ctx.textBaseline="bottom";
+    ctx.fillText("雷射", laserX-14, laserY-26);
+    // detector (split photodiode)
+    ctx.fillStyle = "#16283a"; ctx.strokeStyle = C.axis; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.roundRect(detX, detCY-detH/2, 64, detH, 10); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = C.grid;
+    ctx.beginPath(); ctx.moveTo(detX,detCY); ctx.lineTo(detX+64,detCY); ctx.stroke();
+    // zero reference
+    ctx.strokeStyle = "rgba(125,151,173,0.7)"; ctx.setLineDash([4,4]); ctx.lineWidth=1.5;
+    ctx.beginPath(); ctx.moveTo(detX-70,detCY); ctx.lineTo(detX,detCY); ctx.stroke(); ctx.setLineDash([]);
+    // spot glow
+    var sg = ctx.createRadialGradient(detX+32,spotY,2,detX+32,spotY,26);
+    sg.addColorStop(0,"rgba(255,120,120,1)"); sg.addColorStop(0.35,"rgba(255,84,84,0.75)"); sg.addColorStop(1,"rgba(255,84,84,0)");
+    ctx.fillStyle = sg;
+    ctx.beginPath(); ctx.arc(detX+32,spotY,26,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle = "#fff";
+    ctx.beginPath(); ctx.arc(detX+32,spotY,5,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle = C.text; ctx.font = font(16,true); ctx.textAlign="center"; ctx.textBaseline="top";
+    ctx.fillText("光偵測器", detX+32, detCY+detH/2+10);
+    ctx.fillStyle = C.dim; ctx.font = font(14);
+    ctx.fillText("光槓桿：小彎曲 → 大位移", detX+32, detCY+detH/2+36);
+  }
+
+  /* ================= questions ================= */
+  document.querySelectorAll(".q button").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var q = btn.parentElement;
+      var open = q.classList.toggle("open");
+      btn.textContent = open ? "收起答案" : "看參考答案";
+    });
+  });
+
+  /* ================= main loop ================= */
+  var last = performance.now();
+  var readoutTick = 0;
+  function frame(now){
+    var dt = Math.min(0.05, (now-last)/1000); last = now;
+    if(!reduced){
+      stm.t += dt; afm.t += dt;
+      if(mode==="stm" && stm.scanning){
+        stm.scanX += dt*0.11;
+        if(stm.scanX >= 1){
+          stm.scanX = 1; stm.scanning = false; stm.done = true;
+          $("scanBtn").textContent = "↻ 重新掃描";
+        }
+        var v;
+        if(stm.scanMode==="cc") v = surfaceH(stm.scanX) + stm.d;
+        else v = Math.log10(stmCurrent(Math.max(0.05, stm.d + 0.16 - surfaceH(stm.scanX)), stm.V));
+        stm.trace.push({x:stm.scanX, v:v});
+        drawTrace();
+      }
+    }
+    if(mode==="stm") drawStmScene(dt); else drawAfmScene(dt);
+    // AFM readouts fluctuate in tapping/noncontact: refresh ~6x/s
+    if(mode==="afm" && !reduced){
+      readoutTick += dt;
+      if(readoutTick > 0.16){ readoutTick = 0; updateAfmReadout(); }
+    }
+    requestAnimationFrame(frame);
+  }
+
+  /* init */
+  setMode("stm");
+  updateStmReadout(); drawStmChart(); drawTrace();
+  afm.d = 0.55; $("afmD").value = 0.55;
+  updateAfmReadout(); drawAfmChart();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
