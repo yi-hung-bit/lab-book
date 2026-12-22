@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>誰提供向心力：穿孔桌與錐動擺</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070a12;--bg2:#0c111d;--panel:#111726;--panel2:#161d2e;--line:#222c42;--txt:#e8edf6;--muted:#8492aa;--dim:#5b6880;--acc:#43d6ff;--phos:#7dffc4;--amber:#ffcf6b;--red:#ff7a7a;--sec:#5be37d;--pink:#ff5ca8;--org:#ff9f43;--vio:#b49bff}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--txt);font-family:"Noto Sans TC",system-ui,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
+body{padding:clamp(12px,2.2vw,28px);background:radial-gradient(900px 500px at 80% -10%,rgba(67,214,255,.08),transparent 60%),var(--bg);overflow-x:hidden}
+.wrap{max-width:1180px;margin:0 auto}
+.eyebrow{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.2em;color:var(--acc);margin-bottom:6px}
+h1{font-size:clamp(22px,3.2vw,34px);line-height:1.25}
+h2{font-size:18px;margin:26px 0 0;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+h2 small{font-size:13px;color:var(--muted);font-weight:400}
+.lede{color:var(--muted);max-width:82ch;margin-top:6px;font-size:15px}
+.lede strong{color:var(--txt);font-weight:500}
+.grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;margin-top:12px;align-items:start}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:12px;align-items:start}
+@media(max-width:880px){.grid,.grid2{grid-template-columns:minmax(0,1fr)}}
+.card{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:16px;overflow:hidden;min-width:0}
+.pad{padding:14px 16px}
+.head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;padding:12px 16px 4px}
+.head .t{font-family:"JetBrains Mono","Noto Sans TC",monospace;font-size:12px;letter-spacing:.12em;color:var(--dim)}
+.head .n{font-size:12.5px;color:var(--muted)}
+.box{margin:6px 14px 14px;border-radius:10px;overflow:hidden;border:1px solid #1b2336;background:#04060b}
+canvas{display:block;width:100%;touch-action:none}
+#cvTable{height:400px}#cvRt{height:200px}#cvCone{height:430px}#cvBreak{height:280px}#cvTwo{height:280px}#cvY{height:300px}#cvCup{height:260px}
+@media(max-width:560px){#cvTable{height:460px}#cvRt{height:180px}#cvCone{height:360px}#cvBreak{height:250px}#cvTwo{height:250px}#cvY{height:280px}#cvCup{height:230px}}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+button,select{font-family:inherit;font-size:13px;font-weight:500;border:1px solid var(--line);background:var(--panel2);color:var(--txt);padding:7px 10px;border-radius:9px}
+button{cursor:pointer}
+button:hover{border-color:var(--acc)}
+button.primary{background:var(--acc);border-color:var(--acc);color:#04121a;font-weight:700}
+.seg button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#04121a;font-weight:700}
+.lab{font-size:12.5px;color:var(--dim);margin:12px 0 6px;letter-spacing:.08em}
+.ctl{margin-top:10px}
+.ctl .r{display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:5px;gap:8px}
+.ctl .r span{font-family:"JetBrains Mono",monospace;color:var(--acc);text-align:right}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:4px;outline:none;background:linear-gradient(90deg,#334155,#64748b)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid #0c1322;cursor:pointer}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid #0c1322;cursor:pointer}
+.chk{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:13.5px;color:var(--muted);margin-top:10px}
+.chk label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.chk input{accent-color:var(--acc);width:16px;height:16px}
+.read{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.read div{background:#0a0f1a;border:1px solid var(--line);border-radius:10px;padding:7px 10px;min-width:0}
+.read small{display:block;font-size:11.5px;color:var(--dim)}
+.read b{font-family:"JetBrains Mono",monospace;font-size:14px;font-weight:700;word-break:break-word}
+.read .c1 b{color:var(--red)} .read .c2 b{color:var(--acc)} .read .c3 b{color:var(--phos)} .read .c4 b{color:var(--amber)} .read .c5 b{color:var(--pink)} .read .c6 b{color:var(--vio)}
+.read .wide{grid-column:1/-1}
+.note{margin-top:12px;padding:11px 13px;background:#0a0f1a;border:1px solid var(--line);border-radius:11px;font-size:13.5px;color:var(--muted)}
+.note b{color:var(--amber);font-weight:500}
+.steps{margin-top:10px;font-family:"JetBrains Mono","Noto Sans TC",monospace;font-size:13px;line-height:1.85;color:var(--muted);background:#0a0f1a;border:1px solid var(--line);border-radius:10px;padding:10px 12px;word-break:break-word}
+.steps b{color:var(--phos)} .steps .am{color:var(--amber)}
+.legend{display:flex;flex-wrap:wrap;gap:10px 12px;font-size:12.5px;color:var(--muted);padding:0 16px 8px}
+.legend i{display:inline-block;width:14px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.state{margin-top:10px;font-size:14px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:#0a0f1a}
+.state.up{color:var(--phos);border-color:#1e6b46}.state.down{color:var(--org);border-color:#6b4a1e}.state.eq{color:var(--acc)}.state.bad{color:var(--red);border-color:#6b2b2b}
+footer{margin-top:22px;color:var(--dim);font-size:12.5px;line-height:1.75;max-width:92ch}
+footer b{color:var(--muted);font-weight:500}
+[hidden]{display:none!important}
+.q{border-top:1px solid var(--line);padding:12px 0}.q:first-child{border-top:0;padding-top:0}
+.q p{font-size:14px;margin-bottom:8px}.q .fb{font-size:13px;color:var(--muted);margin-top:8px}.q .fb.ok{color:var(--phos)}.q .fb.no{color:var(--org)}
+.seg button.good{background:#1e6b46;border-color:var(--phos);color:#eafff5}.seg button.bad{background:#6b2b2b;border-color:var(--red);color:#fff}
+.seg button:disabled{opacity:.45;cursor:default}.seg button.good:disabled,.seg button.bad:disabled{opacity:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">選修物理一 5-1　等速圓周運動</div>
+  <h1>誰提供向心力：穿孔桌與錐動擺</h1>
+  <p class="lede">向心力<strong>不是一種新的力</strong>，而是物體實際受到的力（張力、重力、正向力、摩擦力……）在<strong>指向圓心方向的合力</strong>。解題時先畫力圖，找出哪些力提供向心力，再令它等於 <strong>F<sub>c</sub> = ma<sub>c</sub> = mv²／R = mRω² = m·4π²R／T²</strong>（KEY 2）。這裡用範例 5-1 穿孔桌、範例 5-2 錐動擺和章末幾題，看看不同情況下是誰在提供向心力。</p>
+
+  <!-- ① 穿孔桌 -->
+  <h2>① 穿孔桌：砝碼重量提供向心力 <small>範例 5-1：細繩穿過光滑桌面中央的小洞</small></h2>
+  <div class="grid">
+    <section class="card">
+      <div class="head"><span class="t">俯視圖＋側視圖</span><span class="n" id="tbInfo"></span></div>
+      <div class="box"><canvas id="cvTable" aria-label="光滑桌面上的鋼球繞小洞作圓周運動，細繩穿過小洞吊著砝碼"></canvas></div>
+      <div class="legend"><span><i style="background:#43d6ff"></i>細繩</span><span><i style="background:#ffcf6b"></i>速度 v</span><span><i style="background:#ff9f43"></i>張力 T（指向圓心）</span><span><i style="background:#ff7a7a"></i>砝碼重量 Mg</span></div>
+      <div class="head" style="padding-top:0"><span class="t">鋼球半徑 r 對時間 t</span><span class="n">r 變大 ⇔ 砝碼上升</span></div>
+      <div class="box"><canvas id="cvRt" aria-label="鋼球到小洞的距離隨時間變化的圖"></canvas></div>
+    </section>
+    <section class="card"><div class="pad">
+      <div class="ctl" style="margin-top:0"><div class="r">鋼球質量 m<span id="mV"></span></div><input type="range" id="m" min="1" max="10" step="0.5" value="5" aria-label="鋼球質量"></div>
+      <div class="ctl"><div class="r">砝碼質量 M<span id="MV"></span></div><input type="range" id="M" min="1" max="30" step="0.5" value="15" aria-label="砝碼質量"></div>
+      <div class="ctl"><div class="r">起始半徑 r₀<span id="r0V"></span></div><input type="range" id="r0" min="0.1" max="0.6" step="0.01" value="0.3" aria-label="起始半徑"></div>
+      <div class="ctl"><div class="r">起始速率 v₀（切線方向）<span id="v0V"></span></div><input type="range" id="v0" min="0.3" max="8" step="0.05" value="3" aria-label="起始速率"></div>
+      <div class="row">
+        <button type="button" class="primary" id="tbPlay">❚❚ 暫停</button>
+        <button type="button" id="tbEq">v₀ = 剛好的速率</button>
+        <button type="button" id="tbFast">太快（× 1.2）</button>
+        <button type="button" id="tbSlow">太慢（× 0.8）</button>
+        <button type="button" id="tbEx">範例 5-1 數值</button>
+      </div>
+      <div class="state eq" id="tbState"></div>
+      <div class="read">
+        <div class="c1"><small>砝碼重量 Mg</small><b id="tbMg"></b></div>
+        <div class="c4"><small>此刻所需向心力 mv²／r</small><b id="tbNeed"></b></div>
+        <div class="c2"><small>此刻半徑 r</small><b id="tbR"></b></div>
+        <div class="c3"><small>此刻切線速率 v</small><b id="tbVt"></b></div>
+        <div class="c5"><small>細繩張力 T = M(g + a<sub>砝碼</sub>)</small><b id="tbT"></b></div>
+        <div class="c6"><small>砝碼速度（向上為正）</small><b id="tbVy"></b></div>
+      </div>
+      <div class="steps" id="tbSteps"></div>
+      <div class="note">砝碼不升也不降時，<b>張力 = Mg</b>，張力就是鋼球的向心力：Mg = mv²／r。速率太大時 mv²／r &gt; Mg，張力不夠把鋼球拉回原來的圓，鋼球往外跑、<b>砝碼上升</b>；但鋼球角動量守恆，r 變大時切線速率變小，於是又被拉回來，在平衡半徑附近來回擺動。速率太小則相反，砝碼先下降。</div>
+    </div></section>
+  </div>
+
+  <!-- ② 錐動擺 -->
+  <h2>② 錐動擺：張力與重力的合力提供向心力 <small>範例 5-2：F sin θ = F<sub>c</sub>、F cos θ = mg</small></h2>
+  <div class="grid">
+    <section class="card">
+      <div class="head"><span class="t">斜視圖</span><span class="n" id="coInfo"></span></div>
+      <div class="box"><canvas id="cvCone" aria-label="錐動擺：小球在水平面上作圓周運動，畫出擺繩張力、重力與合力"></canvas></div>
+      <div class="legend"><span><i style="background:#43d6ff"></i>張力 F</span><span><i style="background:#ff7a7a"></i>重力 mg</span><span><i style="background:#ff9f43"></i>合力 = 向心力 F<sub>c</sub></span><span><i style="background:#7dffc4"></i>F 的分量</span></div>
+    </section>
+    <section class="card"><div class="pad">
+      <div class="ctl" style="margin-top:0"><div class="r">擺長 ℓ<span id="lV"></span></div><input type="range" id="cl" min="0.2" max="2" step="0.01" value="1" aria-label="擺長"></div>
+      <div class="ctl"><div class="r">擺角 θ<span id="thV"></span></div><input type="range" id="cth" min="5" max="80" step="1" value="37" aria-label="擺角"></div>
+      <div class="ctl"><div class="r">小球質量 m<span id="cmV"></span></div><input type="range" id="cm" min="0.1" max="2" step="0.1" value="0.5" aria-label="質量"></div>
+      <div class="lab">重力加速度 g</div>
+      <div class="seg" id="gSeg"><button type="button" data-g="10" aria-pressed="true">10 m/s²（課本）</button><button type="button" data-g="9.8" aria-pressed="false">9.8 m/s²</button><button type="button" data-g="1.62" aria-pressed="false">月球 1.62 m/s²</button></div>
+      <div class="chk">
+        <label><input type="checkbox" id="fixH">固定 h（改 θ 時擺長跟著變）</label>
+        <label><input type="checkbox" id="three">同 h 的三個錐動擺一起轉</label>
+        <label><input type="checkbox" id="comp" checked>畫出 F 的分量</label>
+      </div>
+      <div class="row"><button type="button" class="primary" id="coPlay">❚❚ 暫停</button></div>
+      <div class="read">
+        <div class="c2"><small>半徑 r = ℓ sin θ</small><b id="coR"></b></div>
+        <div class="c2"><small>圓心到懸點 h = ℓ cos θ</small><b id="coH"></b></div>
+        <div class="c4"><small>向心力 F<sub>c</sub> = mg tan θ</small><b id="coFc"></b></div>
+        <div class="c1"><small>張力 F = mg／cos θ</small><b id="coF"></b></div>
+        <div class="c3"><small>速率 v = tan θ √(gh)</small><b id="coV"></b></div>
+        <div class="c6"><small>週期 T = 2π√(h／g)</small><b id="coT"></b></div>
+      </div>
+      <div class="steps" id="coSteps"></div>
+      <div class="note">週期 <b>T = 2π√(h／g)</b> 只和懸點到圓心的高度 h 有關，和擺長、擺角、質量都無關。勾選「同 h 的三個錐動擺」：擺長和擺角都不同，但三顆球始終排成一直線，一起轉完一圈。θ 越接近 90° 張力越大，所以擺繩不可能真的拉成水平。</div>
+    </div></section>
+  </div>
+
+  <!-- ③ 章末 -->
+  <h2>③ 章末練習：再找一次向心力 <small>習題 4、進階 1、進階 3、想一想</small></h2>
+  <div class="grid2">
+    <section class="card">
+      <div class="head"><span class="t">習題 4・繩子會斷嗎</span><span class="n">光滑水平面，張力 = 向心力</span></div>
+      <div class="box"><canvas id="cvBreak" aria-label="球以繩子繫在定點上作圓周運動，速率太大時繩子斷裂"></canvas></div>
+      <div class="pad" style="padding-top:0">
+        <div class="ctl" style="margin-top:0"><div class="r">速率 v<span id="bvV"></span></div><input type="range" id="bv" min="0.5" max="6" step="0.05" value="2" aria-label="速率"></div>
+        <div class="ctl"><div class="r">球的質量 m<span id="bmV"></span></div><input type="range" id="bm" min="0.5" max="5" step="0.5" value="2" aria-label="球的質量"></div>
+        <div class="ctl"><div class="r">繩長 ℓ<span id="blV"></span></div><input type="range" id="bl" min="0.5" max="2" step="0.1" value="1" aria-label="繩長"></div>
+        <div class="ctl"><div class="r">最大耐重<span id="bTV"></span></div><input type="range" id="bT" min="10" max="60" step="1" value="32" aria-label="最大耐重"></div>
+        <div class="row"><button type="button" id="bReset">換一條新繩子</button></div>
+        <div class="steps" id="bSteps"></div>
+      </div>
+    </section>
+    <section class="card">
+      <div class="head"><span class="t">進階 1・兩球串在一起</span><span class="n">內段繩要拉住兩顆球</span></div>
+      <div class="box"><canvas id="cvTwo" aria-label="A、B 兩球以甲、乙兩繩串連，繞轉軸 O 作等角速度圓周運動"></canvas></div>
+      <div class="pad" style="padding-top:0">
+        <div class="ctl" style="margin-top:0"><div class="r">角速度 ω<span id="twV"></span></div><input type="range" id="tw" min="0.5" max="6" step="0.1" value="2" aria-label="角速度"></div>
+        <div class="ctl"><div class="r">A 球質量（m 的倍數）<span id="tmAV"></span></div><input type="range" id="tmA" min="1" max="4" step="1" value="1" aria-label="A 球質量"></div>
+        <div class="ctl"><div class="r">B 球質量（m 的倍數）<span id="tmBV"></span></div><input type="range" id="tmB" min="1" max="4" step="1" value="2" aria-label="B 球質量"></div>
+        <div class="ctl"><div class="r">乙繩長（ℓ 的倍數，甲繩 = ℓ）<span id="tLV"></span></div><input type="range" id="tL" min="0.5" max="3" step="0.5" value="1" aria-label="乙繩長"></div>
+        <div class="steps" id="tSteps"></div>
+      </div>
+    </section>
+    <section class="card">
+      <div class="head"><span class="t">進階 3・Y 形桿上的珠子</span><span class="n">正向力與重力的合力</span></div>
+      <div class="box"><canvas id="cvY" aria-label="Y 形桿繞鉛直軸旋轉，珠子停在離交叉點 h 處"></canvas></div>
+      <div class="pad" style="padding-top:0">
+        <div class="ctl" style="margin-top:0"><div class="r">桿與鉛直線夾角 θ<span id="yThV"></span></div><input type="range" id="yTh" min="20" max="75" step="1" value="53" aria-label="夾角"></div>
+        <div class="ctl"><div class="r">珠子到交叉點 h<span id="yhV"></span></div><input type="range" id="yh" min="2" max="15" step="0.5" value="6" aria-label="距離 h"></div>
+        <div class="ctl"><div class="r">實際轉速 ω<span id="ywV"></span></div><input type="range" id="yw" min="2" max="40" step="0.1" value="12.5" aria-label="實際角速度"></div>
+        <div class="row"><button type="button" id="yEq">ω = 剛好的角速度</button></div>
+        <div class="state eq" id="yState"></div>
+        <div class="steps" id="ySteps"></div>
+      </div>
+    </section>
+    <section class="card">
+      <div class="head"><span class="t">想一想・倒立的玻璃杯</span><span class="n">杯壁的正向力朝哪裡？</span></div>
+      <div class="box"><canvas id="cvCup" aria-label="兩個倒立玻璃杯的剖面，小球貼著杯壁作水平圓周運動"></canvas></div>
+      <div class="pad" style="padding-top:0">
+        <p style="font-size:14px;color:var(--muted)">小球在兩個倒立的玻璃杯中貼著杯壁作水平圓周運動。哪一個杯壁<b style="color:var(--txt);font-weight:500">無法支撐</b>小球的重量？先想一想，再按按鈕看杯壁正向力的方向。</p>
+        <div class="row"><button type="button" class="primary" id="cupShow">顯示正向力與答案</button></div>
+        <div class="steps" id="cupAns" hidden></div>
+      </div>
+    </section>
+  </div>
+  <p class="note">另一個常見情況是<b>碗中的圓周運動</b>（範例 5-3）：正向力與重力的合力提供向心力，ω = √(g tan θ／r)，見本樓 301 教室。</p>
+
+  <!-- ④ 判斷 -->
+  <h2>④ 判斷練習：誰提供向心力？</h2>
+  <section class="card" style="margin-top:12px"><div class="pad" id="quiz"></div></section>
+
+  <footer><b>教學提示</b>　1. 先畫力圖，再「找」向心力；力圖上不要另外畫一個「向心力」箭頭，否則會重複計算。2. 範例 5-1 的重點是「砝碼不升也不降」才有 T = Mg；可先讓學生預測速率變大時砝碼會上升還是下降，再按「太快」驗證。3. 錐動擺與碗中圓周運動的力圖結構相同（只是把張力換成正向力），可並排比較；T = 2π√(h／g) 可再與單擺的 2π√(ℓ／g) 對照。4. Y 形桿題的正向力垂直桿子，令 N sin θ = mg、N cos θ = mω²(h sin θ)。<br><b>來源</b>　選修物理一 Ch05 週期運動 5-1 p.138–139 想一想、KEY、範例 5-1、範例 5-2（範例 5-3 見 301）；章末習題 3、4 p.151，進階 1、3 p.152。本模擬穿孔桌一段以 RK4 數值積分（角動量守恆、(m + M) r̈ = mrθ̇² − Mg）。</footer>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+/* 課本慣例：37°、53° 用 3-4-5 的值（sin 37° = 0.6、cos 37° = 0.8） */
+const SC=d=>Math.abs(d-37)<1e-9?{s:.6,c:.8}:Math.abs(d-53)<1e-9?{s:.8,c:.6}:{s:Math.sin(d*Math.PI/180),c:Math.cos(d*Math.PI/180)};
+const f2=(x,d=2)=>{if(!isFinite(x))return "—"; const s=x.toFixed(d); return s==="-0.00"?"0.00":s;};
+const C={acc:"#43d6ff",phos:"#7dffc4",amber:"#ffcf6b",red:"#ff7a7a",pink:"#ff5ca8",org:"#ff9f43",vio:"#b49bff",muted:"#8492aa",dim:"#5b6880",line:"#222c42",txt:"#e8edf6",wood:"#7a5a3a",wood2:"#5d4229"};
+function fit(cv){const r=cv.getBoundingClientRect(),d=Math.min(window.devicePixelRatio||1,2),w=Math.max(1,Math.round(r.width)),h=Math.max(1,Math.round(r.height));
+  if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d);}
+  const x=cv.getContext("2d");x.setTransform(d,0,0,d,0,0);return {x,w,h};}
+function arrow(x,x0,y0,x1,y1,col,lw=2.5,dash){const L=Math.hypot(x1-x0,y1-y0); if(L<2)return; const a=Math.atan2(y1-y0,x1-x0),hs=Math.min(10,L*.45);
+  x.save();x.strokeStyle=col;x.fillStyle=col;x.lineWidth=lw;if(dash)x.setLineDash(dash);x.beginPath();x.moveTo(x0,y0);x.lineTo(x1-Math.cos(a)*hs*.7,y1-Math.sin(a)*hs*.7);x.stroke();x.setLineDash([]);
+  x.beginPath();x.moveTo(x1,y1);x.lineTo(x1-hs*Math.cos(a-.4),y1-hs*Math.sin(a-.4));x.lineTo(x1-hs*Math.cos(a+.4),y1-hs*Math.sin(a+.4));x.closePath();x.fill();x.restore();}
+function label(x,t,px,py,col,al="left",sz=12.5){x.fillStyle=col;x.font=`${sz}px "Noto Sans TC","JetBrains Mono",sans-serif`;x.textAlign=al;x.textBaseline="middle";x.fillText(t,px,py);}
+function ball(x,px,py,r,col){const g=x.createRadialGradient(px-r*.35,py-r*.35,r*.2,px,py,r);g.addColorStop(0,"#ffffff");g.addColorStop(.35,col);g.addColorStop(1,"#1a2030");x.fillStyle=g;x.beginPath();x.arc(px,py,r,0,7);x.fill();}
+function seg(id,cb){const s=$(id);s.querySelectorAll("button").forEach(b=>b.onclick=()=>{s.querySelectorAll("button").forEach(o=>o.setAttribute("aria-pressed",String(o===b)));cb(b);});}
+
+/* ================= ① 穿孔桌 ================= */
+const TB={g:10,Lmax:0.95,rmin:0.02,s:null,run:true,hist:[],t:0,stop:""};
+function tbPar(){return {m:+$("m").value,M:+$("M").value,r0:+$("r0").value,v0:+$("v0").value};}
+function vEq(p){return Math.sqrt(p.M*TB.g*p.r0/p.m);}
+function tbReset(){const p=tbPar(); TB.p=p; TB.s={r:p.r0,rd:0,th:0}; TB.L=p.m*p.r0*p.v0; TB.t=0; TB.hist=[]; TB.stop=""; tbLabels();}
+function tbAcc(r){const p=TB.p; return (TB.L*TB.L/(p.m*r*r*r)-p.M*TB.g)/(p.m+p.M);}
+function tbStep(dt){const s=TB.s,p=TB.p;
+  const f=(r,rd)=>[rd,tbAcc(r)];
+  const k1=f(s.r,s.rd),k2=f(s.r+k1[0]*dt/2,s.rd+k1[1]*dt/2),k3=f(s.r+k2[0]*dt/2,s.rd+k2[1]*dt/2),k4=f(s.r+k3[0]*dt,s.rd+k3[1]*dt);
+  const r=s.r+dt/6*(k1[0]+2*k2[0]+2*k3[0]+k4[0]), rd=s.rd+dt/6*(k1[1]+2*k2[1]+2*k3[1]+k4[1]);
+  const om=(rr)=>TB.L/(p.m*rr*rr);
+  s.th+=dt/2*(om(s.r)+om(r)); s.r=r; s.rd=rd; TB.t+=dt;
+  if(s.r>=TB.Lmax){s.r=TB.Lmax;TB.stop="砝碼被拉到桌底下的小洞口，停住了（速率太大）";}
+  if(s.r<=TB.rmin){s.r=TB.rmin;TB.stop="鋼球被拉進小洞（速率太小）";}
+}
+function tbLabels(){const p=tbPar(),ve=vEq(p);
+  $("mV").textContent=f2(p.m,1)+" kg"; $("MV").textContent=f2(p.M,1)+" kg"; $("r0V").textContent=f2(p.r0*100,0)+" cm"; $("v0V").textContent=f2(p.v0)+" m/s（剛好 "+f2(ve)+"）";
+  const ac=p.M*TB.g/p.m, w=Math.sqrt(ac/p.r0);
+  $("tbSteps").innerHTML=`砝碼不升也不降：<b>F<sub>c</sub> = Mg</b> = ${f2(p.M,1)} × ${TB.g} = ${f2(p.M*TB.g,1)} N<br>
+  (1) a<sub>c</sub> = Mg／m = <b>${f2(ac)} m/s²</b><br>(2) ω = √(a<sub>c</sub>／r) = √(${f2(ac)}／${f2(p.r0)}) = <b>${f2(w)} rad/s</b><br>
+  (3) v = rω = <b>${f2(p.r0*w)} m/s</b><br>(4) T = 2π／ω = <b>${f2(2*Math.PI/w,3)} s</b>${Math.abs(2*Math.PI/w-Math.PI/5)<1e-3?" <span class='am'>= π／5 s</span>":""}`;}
+["m","M","r0","v0"].forEach(id=>$(id).addEventListener("input",tbReset));
+$("tbPlay").onclick=()=>{TB.run=!TB.run;$("tbPlay").textContent=TB.run?"❚❚ 暫停":"▶ 繼續";};
+const setV0=k=>{const v=vEq(tbPar())*k; $("v0").value=Math.min(8,Math.max(.3,v)).toFixed(2); tbReset();};
+$("tbEq").onclick=()=>setV0(1); $("tbFast").onclick=()=>setV0(1.2); $("tbSlow").onclick=()=>setV0(.8);
+$("tbEx").onclick=()=>{$("m").value=5;$("M").value=15;$("r0").value=.3;$("v0").value=3;tbReset();};
+function drawTable(){
+  const {x,w,h}=fit($("cvTable")), s=TB.s, p=TB.p, narrow=w<520;
+  x.clearRect(0,0,w,h);
+  // layout
+  const top=narrow?{x0:0,y0:0,w:w,h:h*.62}:{x0:0,y0:0,w:w*.6,h:h};
+  const side=narrow?{x0:0,y0:h*.62,w:w,h:h*.38}:{x0:w*.6,y0:0,w:w*.4,h:h};
+  // --- top view ---
+  const cx=top.x0+top.w/2, cy=top.y0+top.h/2, R=Math.min(top.w,top.h)/2-16, sc=R/TB.Lmax;
+  x.fillStyle="#1a140e"; x.beginPath(); x.roundRect?x.roundRect(top.x0+8,top.y0+8,top.w-16,top.h-16,10):x.rect(top.x0+8,top.y0+8,top.w-16,top.h-16); x.fill();
+  x.strokeStyle="#2d2418";x.lineWidth=1;for(let k=1;k<10;k++){x.beginPath();x.arc(cx,cy,R*k/9.5,0,7);x.stroke();}
+  // equilibrium radius for current L : r_eq where L²/(m r³)=Mg
+  const rEq=Math.cbrt(TB.L*TB.L/(p.m*p.M*TB.g));
+  x.setLineDash([5,5]);x.strokeStyle="rgba(67,214,255,.45)";x.beginPath();x.arc(cx,cy,rEq*sc,0,7);x.stroke();x.setLineDash([]);
+  label(x,"平衡半徑 "+f2(rEq*100,1)+" cm",cx,cy+rEq*sc+12,"rgba(67,214,255,.8)","center",11.5);
+  // trail
+  x.strokeStyle="rgba(125,255,196,.35)";x.lineWidth=1.5;x.beginPath();
+  TB.hist.forEach((q,i)=>{const px=cx+q.r*sc*Math.cos(q.th),py=cy-q.r*sc*Math.sin(q.th); i?x.lineTo(px,py):x.moveTo(px,py);}); x.stroke();
+  x.fillStyle="#000";x.beginPath();x.arc(cx,cy,5,0,7);x.fill();x.strokeStyle="#6b5a44";x.stroke();
+  label(x,"O（小洞）",cx+8,cy-10,C.muted,"left",11.5);
+  const bx=cx+s.r*sc*Math.cos(s.th), by=cy-s.r*sc*Math.sin(s.th);
+  x.strokeStyle=C.acc;x.lineWidth=2;x.beginPath();x.moveTo(cx,cy);x.lineTo(bx,by);x.stroke();
+  const om=TB.L/(p.m*s.r*s.r), vt=s.r*om;
+  // velocity arrow (tangent + radial)
+  const ux=Math.cos(s.th),uy=-Math.sin(s.th), tx=-Math.sin(s.th), ty=-Math.cos(s.th);
+  const vs=14; arrow(x,bx,by,bx+(tx*vt+ux*s.rd)*vs,by+(ty*vt+uy*s.rd)*vs,C.amber,2.5);
+  const T=p.M*(TB.g+tbAcc(s.r)), ts=46/(p.M*TB.g);
+  arrow(x,bx,by,bx-ux*T*ts,by-uy*T*ts,C.org,3);
+  ball(x,bx,by,Math.max(7,Math.min(13,5+p.m)),"#b49bff");
+  // --- side view ---
+  const sx0=side.x0+10, sw=side.w-20, tY=side.y0+side.h*(narrow?.22:.18);
+  const holeX=sx0+sw*(narrow?.55:.62), legH=side.h*(narrow?.7:.72);
+  x.fillStyle=C.wood;x.fillRect(sx0,tY,sw,8);x.fillStyle=C.wood2;x.fillRect(sx0+8,tY+8,10,legH);x.fillRect(sx0+sw-18,tY+8,10,legH);
+  x.fillStyle="#000";x.fillRect(holeX-2,tY,4,8);
+  // ball on table at distance r to the left
+  const ssc=Math.min((holeX-sx0-14)/TB.Lmax,(legH-62)/TB.Lmax);
+  const sbx=holeX-s.r*ssc;
+  x.strokeStyle=C.acc;x.lineWidth=2;x.beginPath();x.moveTo(sbx,tY-6);x.lineTo(holeX,tY-6);x.lineTo(holeX,tY+8);
+  const hangY=tY+8+(TB.Lmax-s.r)*ssc+4; x.lineTo(holeX,hangY);x.stroke();
+  ball(x,sbx,tY-7,7,"#b49bff");
+  const bw=Math.max(16,Math.min(30,10+p.M*.6)); x.fillStyle="#8a6a3a";x.fillRect(holeX-bw/2,hangY,bw,bw*.9);x.strokeStyle="#c9a26a";x.strokeRect(holeX-bw/2,hangY,bw,bw*.9);
+  label(x,"M",holeX,hangY+bw*.45,"#fff","center",12);
+  // forces on hanging mass
+  const fs=30/(p.M*TB.g);
+  arrow(x,holeX+bw/2+8,hangY+bw*.45,holeX+bw/2+8,hangY+bw*.45+p.M*TB.g*fs,C.red,2.5);
+  arrow(x,holeX+bw/2+18,hangY+bw*.45,holeX+bw/2+18,hangY+bw*.45-T*fs,C.org,2.5);
+  label(x,"Mg",holeX+bw/2+4,hangY+bw*.45+p.M*TB.g*fs+10,C.red,"left",11.5);
+  label(x,"T",holeX+bw/2+22,hangY+bw*.45-T*fs-6,C.org,"left",11.5);
+  // equilibrium hanging level
+  const eqY=tY+8+(TB.Lmax-rEq)*ssc+4; x.setLineDash([4,4]);x.strokeStyle="rgba(67,214,255,.45)";x.beginPath();x.moveTo(holeX-bw,eqY);x.lineTo(holeX+bw,eqY);x.stroke();x.setLineDash([]);
+  label(x,"側視",sx0+4,side.y0+12,C.dim,"left",11.5);
+  $("tbInfo").textContent=`t = ${f2(TB.t,2)} s`;
+  // readouts
+  const need=p.m*vt*vt/s.r, Mg=p.M*TB.g;
+  $("tbMg").textContent=f2(Mg,1)+" N"; $("tbNeed").textContent=f2(need,1)+" N"; $("tbR").textContent=f2(s.r*100,1)+" cm"; $("tbVt").textContent=f2(vt)+" m/s";
+  $("tbT").textContent=f2(T,1)+" N"; $("tbVy").textContent=f2(s.rd)+" m/s";
+  const st=$("tbState");
+  if(TB.stop){st.className="state bad";st.textContent=TB.stop+"。調整速率後重新開始。";}
+  else if(Math.abs(need-Mg)/Mg<.01&&Math.abs(s.rd)<.01){st.className="state eq";st.textContent="mv²／r = Mg：張力剛好提供向心力，鋼球作等速圓周運動，砝碼不升也不降。";}
+  else if(s.rd>0.005){st.className="state up";st.textContent=`r 變大 → 砝碼上升（mv²／r ${need>Mg?">":"<"} Mg）`;}
+  else if(s.rd<-0.005){st.className="state down";st.textContent=`r 變小 → 砝碼下降（mv²／r ${need>Mg?">":"<"} Mg）`;}
+  else {st.className="state eq";st.textContent=need>Mg?"轉折點：mv²／r > Mg，接下來砝碼要上升":"轉折點：mv²／r < Mg，接下來砝碼要下降";}
+}
+function drawRt(){
+  const {x,w,h}=fit($("cvRt")), p=TB.p;
+  x.clearRect(0,0,w,h); const L=40,B=h-24,Tw=8;
+  const rmax=Math.max(TB.p.r0*1.6,...TB.hist.map(q=>q.r),.1);
+  const t1=Math.max(Tw,TB.t), t0=t1-Tw;
+  x.strokeStyle=C.line;x.lineWidth=1;x.beginPath();x.moveTo(L,8);x.lineTo(L,B);x.lineTo(w-8,B);x.stroke();
+  for(let k=0;k<=4;k++){const yy=B-(B-10)*k/4; label(x,f2(rmax*k/4*100,0),L-4,yy,C.dim,"right",10.5);}
+  label(x,"r (cm)",L+4,12,C.dim,"left",11); label(x,"t (s)",w-10,B+14,C.dim,"right",11);
+  for(let k=0;k<=Tw;k++){const xx=L+(w-8-L)*k/Tw; label(x,f2(t0+k,0),xx,B+12,C.dim,"center",10.5);}
+  const rEq=Math.cbrt(TB.L*TB.L/(p.m*p.M*TB.g)); const ye=B-(B-10)*rEq/rmax;
+  x.setLineDash([5,5]);x.strokeStyle="rgba(67,214,255,.5)";x.beginPath();x.moveTo(L,ye);x.lineTo(w-8,ye);x.stroke();x.setLineDash([]);
+  x.strokeStyle=C.phos;x.lineWidth=2;x.beginPath();let st=false;
+  TB.hist.forEach(q=>{if(q.t<t0)return;const xx=L+(w-8-L)*(q.t-t0)/Tw,yy=B-(B-10)*q.r/rmax; st?x.lineTo(xx,yy):x.moveTo(xx,yy); st=true;});x.stroke();
+}
+
+/* ================= ② 錐動擺 ================= */
+const CO={phi:0,run:true,g:10,h:null};
+seg("gSeg",b=>{CO.g=+b.dataset.g;coLabels();});
+function coPar(){return {l:+$("cl").value,th:+$("cth").value*Math.PI/180,m:+$("cm").value,g:CO.g};}
+$("cth").addEventListener("input",()=>{if($("fixH").checked&&CO.h){const th=+$("cth").value*Math.PI/180; let l=CO.h/Math.cos(th); if(l>2){l=2;} if(l<.2)l=.2; $("cl").value=l.toFixed(2);} coLabels();});
+$("cl").addEventListener("input",()=>{CO.h=+$("cl").value*Math.cos(+$("cth").value*Math.PI/180);coLabels();});
+$("cm").addEventListener("input",coLabels);
+$("fixH").addEventListener("change",()=>{CO.h=+$("cl").value*Math.cos(+$("cth").value*Math.PI/180);});
+$("coPlay").onclick=()=>{CO.run=!CO.run;$("coPlay").textContent=CO.run?"❚❚ 暫停":"▶ 繼續";};
+function coLabels(){const p=coPar(), t3=SC(+$("cth").value), r=p.l*t3.s, h=p.l*t3.c, Fc=p.m*p.g*t3.s/t3.c, F=p.m*p.g/t3.c, v=t3.s/t3.c*Math.sqrt(p.g*h), T=2*Math.PI*Math.sqrt(h/p.g);
+  $("lV").textContent=f2(p.l)+" m"; $("thV").textContent=f2(p.th*180/Math.PI,0)+"°"; $("cmV").textContent=f2(p.m,1)+" kg";
+  $("coR").textContent=f2(r,3)+" m"; $("coH").textContent=f2(h,3)+" m"; $("coFc").textContent=f2(Fc,3)+" N"; $("coF").textContent=f2(F,3)+" N"; $("coV").textContent=f2(v,3)+" m/s"; $("coT").textContent=f2(T,3)+" s";
+  $("coSteps").innerHTML=`水平：<b>F sin θ = F<sub>c</sub></b>　鉛直：<b>F cos θ = mg</b><br>兩式相除 → tan θ = F<sub>c</sub>／mg → F<sub>c</sub> = ${f2(p.m,1)} × ${p.g} × tan ${f2(p.th*180/Math.PI,0)}° = <b>${f2(Fc,3)} N</b><br>
+  mg tan θ = mv²／r，r = h tan θ → v = tan θ √(gh) = <b>${f2(v,3)} m/s</b><br>mg tan θ = m·4π²r／T² → T = 2π√(h／g) = 2π√(${f2(h,3)}／${p.g}) = <b>${f2(T,3)} s</b>`;
+  CO.T=T;}
+function drawCone(dt){
+  const {x,w,h}=fit($("cvCone")), p=coPar();
+  x.clearRect(0,0,w,h);
+  const hh=p.l*Math.cos(p.th), T=2*Math.PI*Math.sqrt(hh/p.g);
+  if(CO.run) CO.phi+=2*Math.PI*dt/T;
+  const list=[{th:p.th,l:p.l,col:"#b49bff",main:true}];
+  if($("three").checked){[20,45,65].map(d=>d*Math.PI/180).filter(t=>Math.abs(t-p.th)>.05).slice(0,2).forEach((t,i)=>list.push({th:t,l:hh/Math.cos(t),col:i?"#5be37d":"#ff5ca8"}));}
+  const maxR=Math.max(...list.map(o=>o.l*Math.sin(o.th))), maxH=hh;
+  const k=.32, sc=Math.min((w/2-78)/Math.max(maxR,.05),(h-110)/Math.max(maxH+maxR*k,.05));
+  const cx=w/2, py=34;
+  x.fillStyle="#3a4252";x.fillRect(cx-70,py-14,140,10);
+  x.strokeStyle="rgba(132,146,170,.35)";x.setLineDash([3,4]);x.beginPath();x.moveTo(cx,py-4);x.lineTo(cx,py+hh*sc+maxR*sc*k+18);x.stroke();x.setLineDash([]);
+  const cY=py+hh*sc;
+  // orbits (ellipses) back half then front
+  list.forEach(o=>{const r=o.l*Math.sin(o.th)*sc; x.strokeStyle=o.main?"rgba(255,255,255,.5)":"rgba(255,255,255,.25)";x.setLineDash([6,5]);x.beginPath();x.ellipse(cx,cY,r,r*k,0,0,7);x.stroke();x.setLineDash([]);});
+  x.fillStyle=C.muted;x.beginPath();x.arc(cx,cY,3,0,7);x.fill();
+  label(x,"圓心",cx+6,cY+12,C.dim,"left",11);
+  // h marker
+  x.strokeStyle=C.acc;x.lineWidth=1.2;x.beginPath();x.moveTo(cx-maxR*sc-24,py-4);x.lineTo(cx-maxR*sc-24,cY);x.stroke();
+  [py-4,cY].forEach(yy=>{x.beginPath();x.moveTo(cx-maxR*sc-30,yy);x.lineTo(cx-maxR*sc-18,yy);x.stroke();});
+  label(x,"h = "+f2(hh,2)+" m",cx-maxR*sc-18,(py+cY)/2,C.acc,"left",12);
+  const pos=list.map(o=>{const r=o.l*Math.sin(o.th)*sc; return {o,bx:cx+r*Math.cos(CO.phi),by:cY+r*k*Math.sin(CO.phi),front:Math.sin(CO.phi)>0};});
+  pos.forEach(q=>{x.strokeStyle=q.o.main?C.acc:"rgba(67,214,255,.55)";x.lineWidth=q.o.main?2:1.5;x.beginPath();x.moveTo(cx,py-4);x.lineTo(q.bx,q.by);x.stroke();
+    ball(x,q.bx,q.by,q.o.main?Math.max(8,Math.min(14,7+p.m*3)):8,q.o.col);});
+  // forces on main bob
+  const q=pos[0], mg=p.m*p.g, fs=70/mg, F=mg/Math.cos(p.th);
+  const ux=(cx-q.bx), uy=(py-4-q.by), uL=Math.hypot(ux,uy);
+  // in-plane: string direction projected; horizontal inward direction projected on screen
+  const hx=cx-q.bx, hy=cY-q.by, hL=Math.hypot(hx,hy)||1;
+  const FcLen=mg*Math.tan(p.th)*fs;
+  // Draw tension along actual 3D string; screen vector: vertical component mg*fs up, horizontal component Fc along projected inward
+  const Fx=hx/hL*FcLen, Fy=-mg*fs + (hy/hL)*FcLen;
+  arrow(x,q.bx,q.by,q.bx+Fx,q.by+Fy,C.acc,3);
+  arrow(x,q.bx,q.by,q.bx,q.by+mg*fs,C.red,3);
+  if($("comp").checked){arrow(x,q.bx,q.by,q.bx,q.by-mg*fs,C.phos,1.8,[4,3]); arrow(x,q.bx,q.by,q.bx+hx/hL*FcLen,q.by+hy/hL*FcLen,C.phos,1.8,[4,3]);
+    label(x,"F cos θ",q.bx+6,q.by-mg*fs+6,C.phos,"left",11.5);}
+  arrow(x,q.bx+1,q.by+1,q.bx+hx/hL*FcLen+1,q.by+hy/hL*FcLen+1,C.org,3.5);
+  label(x,"F",q.bx+Fx+(Fx>0?6:-6),q.by+Fy,C.acc,Fx>0?"left":"right",13);
+  label(x,"mg",q.bx+6,q.by+mg*fs+6,C.red,"left",12);
+  label(x,"F꜀",q.bx+hx/hL*FcLen*.6,q.by+hy/hL*FcLen*.6+12,C.org,"center",12);
+  // theta arc at pivot
+  x.strokeStyle=C.amber;x.lineWidth=1.3;const a0=Math.PI/2, a1=Math.atan2(q.by-(py-4),q.bx-cx);x.beginPath();x.arc(cx,py-4,26,Math.min(a0,a1),Math.max(a0,a1));x.stroke();
+  label(x,"θ",cx+(q.bx>cx?14:-14),py+30,C.amber,"center",12);
+  $("coInfo").textContent=$("three").checked?"同 h、不同 ℓ 與 θ：週期都是 "+f2(T,3)+" s":"週期 "+f2(T,3)+" s";
+}
+
+/* ================= ③ 繩子會斷 ================= */
+const BR={phi:0,broken:false,fly:null};
+function brLabels(){const v=+$("bv").value,m=+$("bm").value,l=+$("bl").value,Tm=+$("bT").value, T=m*v*v/l, vc=Math.sqrt(Tm*l/m);
+  $("bvV").textContent=f2(v)+" m/s"; $("bmV").textContent=f2(m,1)+" kg"; $("blV").textContent=f2(l,1)+" m"; $("bTV").textContent=f2(Tm,0)+" N";
+  $("bSteps").innerHTML=`張力 = 向心力：T = mv²／ℓ = ${f2(m,1)} × ${f2(v)}²／${f2(l,1)} = <b>${f2(T,1)} N</b>（耐重 ${f2(Tm,0)} N）<br>剛好斷裂：${f2(Tm,0)} = ${f2(m,1)} v²／${f2(l,1)} → <b class="am">v = ${f2(vc)} m/s</b>${Math.abs(vc-4)<1e-6?"（答案 C）":""}`;
+  if(!BR.broken&&T>Tm){BR.broken=true;BR.fly={t:0,phi:BR.phi,v,l};}}
+["bv","bm","bl","bT"].forEach(id=>$(id).addEventListener("input",brLabels));
+$("bReset").onclick=()=>{BR.broken=false;BR.fly=null;$("bv").value=2;brLabels();};
+function drawBreak(dt){
+  const {x,w,h}=fit($("cvBreak")), v=+$("bv").value,m=+$("bm").value,l=+$("bl").value,Tm=+$("bT").value, T=m*v*v/l;
+  x.clearRect(0,0,w,h); const cx=w*.42, cy=h/2, sc=(Math.min(w*.7,h)-50)/2/2;
+  x.strokeStyle="#1b2336";x.lineWidth=1;for(let k=-6;k<=6;k++){x.beginPath();x.moveTo(cx+k*sc*.5,0);x.lineTo(cx+k*sc*.5,h);x.stroke();x.beginPath();x.moveTo(0,cy+k*sc*.5);x.lineTo(w,cy+k*sc*.5);x.stroke();}
+  x.fillStyle="#cfd6e3";x.beginPath();x.arc(cx,cy,5,0,7);x.fill();
+  if(!BR.broken){BR.phi+=v/l*dt; const bx=cx+l*sc*Math.cos(BR.phi), by=cy-l*sc*Math.sin(BR.phi);
+    x.setLineDash([5,5]);x.strokeStyle="rgba(255,255,255,.2)";x.beginPath();x.arc(cx,cy,l*sc,0,7);x.stroke();x.setLineDash([]);
+    x.strokeStyle=T/Tm>.85?C.red:C.acc;x.lineWidth=2.5;x.beginPath();x.moveTo(cx,cy);x.lineTo(bx,by);x.stroke();
+    const tx=-Math.sin(BR.phi),ty=-Math.cos(BR.phi); arrow(x,bx,by,bx+tx*v*14,by+ty*v*14,C.amber,2.5);
+    ball(x,bx,by,9,"#b49bff");}
+  else{const f=BR.fly; f.t+=dt; const bx0=cx+f.l*sc*Math.cos(f.phi), by0=cy-f.l*sc*Math.sin(f.phi), tx=-Math.sin(f.phi),ty=-Math.cos(f.phi);
+    const d=Math.min(f.v*f.t*sc,w); x.setLineDash([4,4]);x.strokeStyle="rgba(255,207,107,.5)";x.beginPath();x.moveTo(bx0,by0);x.lineTo(bx0+tx*d,by0+ty*d);x.stroke();x.setLineDash([]);
+    x.strokeStyle=C.red;x.lineWidth=2;x.beginPath();x.moveTo(cx,cy);x.lineTo(cx+(bx0-cx)*.45,cy+(by0-cy)*.45);x.stroke();
+    ball(x,bx0+tx*d,by0+ty*d,9,"#b49bff"); label(x,"繩子斷了！球沿切線方向等速飛出",12,18,C.red,"left",13);}
+  // tension bar
+  const bx=w-46, bh=h-50, top=24; x.fillStyle="#0a0f1a";x.fillRect(bx,top,22,bh);x.strokeStyle=C.line;x.strokeRect(bx,top,22,bh);
+  const Mx=Math.max(Tm*1.5,1), fr=Math.min(1,(BR.broken?0:T)/Mx); x.fillStyle=T>Tm?C.red:C.org; x.fillRect(bx,top+bh*(1-fr),22,bh*fr);
+  const ly=top+bh*(1-Tm/Mx); x.strokeStyle=C.red;x.lineWidth=2;x.beginPath();x.moveTo(bx-6,ly);x.lineTo(bx+28,ly);x.stroke();
+  label(x,"耐重",bx-8,ly-9,C.red,"right",11); label(x,"T",bx+11,top+bh+14,C.org,"center",12);
+}
+
+/* ================= ③ 兩球串連 ================= */
+const TW={phi:0};
+function twLabels(){const w=+$("tw").value,mA=+$("tmA").value,mB=+$("tmB").value,L2=+$("tL").value, rA=1,rB=1+L2;
+  $("twV").textContent=f2(w,1)+" rad/s"; $("tmAV").textContent=mA+" m"; $("tmBV").textContent=mB+" m"; $("tLV").textContent=f2(L2,1)+" ℓ";
+  const Tb=mB*rB, Ta=mA*rA+Tb, gcd=(a,b)=>b<1e-9?a:gcd(b,a%b);
+  const A2=Math.round(Ta*2),B2=Math.round(Tb*2),g=gcd(A2,B2)||1;
+  $("tSteps").innerHTML=`B 球：只有乙繩拉它 → <b>T<sub>乙</sub> = m<sub>B</sub>ω²r<sub>B</sub></b> = ${mB}m·ω²·${f2(rB,1)}ℓ<br>
+  A 球：甲繩向內、乙繩向外 → T<sub>甲</sub> − T<sub>乙</sub> = m<sub>A</sub>ω²r<sub>A</sub><br>→ <b>T<sub>甲</sub> = m<sub>A</sub>ω²r<sub>A</sub> + m<sub>B</sub>ω²r<sub>B</sub></b> = ${f2(Ta,1)} mω²ℓ<br>
+  T<sub>甲</sub> : T<sub>乙</sub> = ${f2(Ta,1)} : ${f2(Tb,1)} = <b class="am">${A2/g} : ${B2/g}</b>${A2/g===5&&B2/g===4?"（答案 E）":""}，和 ω 無關`;}
+["tw","tmA","tmB","tL"].forEach(id=>$(id).addEventListener("input",twLabels));
+function drawTwo(dt){
+  const {x,w:W,h}=fit($("cvTwo")), w=+$("tw").value,mA=+$("tmA").value,mB=+$("tmB").value,L2=+$("tL").value, rA=1, rB=1+L2;
+  x.clearRect(0,0,W,h); TW.phi+=w*dt*.35; // 動畫放慢
+  const cx=W*.42, cy=h/2, sc=Math.min(W*.36,h*.44)/rB;
+  [rA,rB].forEach(r=>{x.setLineDash([5,5]);x.strokeStyle="rgba(67,214,255,.3)";x.beginPath();x.arc(cx,cy,r*sc,0,7);x.stroke();x.setLineDash([]);});
+  const c=Math.cos(TW.phi),s=-Math.sin(TW.phi);
+  const ax=cx+rA*sc*c, ay=cy+rA*sc*s, bx=cx+rB*sc*c, by=cy+rB*sc*s;
+  x.lineWidth=2.5;x.strokeStyle=C.acc;x.beginPath();x.moveTo(cx,cy);x.lineTo(ax,ay);x.stroke();x.strokeStyle=C.phos;x.beginPath();x.moveTo(ax,ay);x.lineTo(bx,by);x.stroke();
+  x.fillStyle="#cfd6e3";x.beginPath();x.arc(cx,cy,4,0,7);x.fill(); label(x,"O",cx-10,cy+12,C.muted,"center",12);
+  ball(x,ax,ay,6+mA*2,"#8492aa"); ball(x,bx,by,6+mB*2,"#43a0ff");
+  label(x,"A",ax,ay-16-mA*2,C.txt,"center",12); label(x,"B",bx,by-16-mB*2,C.txt,"center",12);
+  const Tb=mB*rB, Ta=mA*rA+Tb, M=Math.max(Ta,1), bw=16, bh=h-60, top=26;
+  [[W-70,Ta,"T甲",C.acc],[W-38,Tb,"T乙",C.phos]].forEach(([xx,v,t,col])=>{x.fillStyle="#0a0f1a";x.fillRect(xx,top,bw,bh);x.fillStyle=col;x.fillRect(xx,top+bh*(1-v/M),bw,bh*v/M);label(x,t,xx+bw/2,top+bh+14,col,"center",12);});
+}
+
+/* ================= ③ Y 形桿 ================= */
+const YR={phi:0};
+function yEqW(){const t=SC(+$("yTh").value),h=+$("yh").value/100; return Math.sqrt(10*t.c/(h*t.s*t.s));}
+function yLabels(){const th=+$("yTh").value*Math.PI/180,t=SC(+$("yTh").value),h=+$("yh").value/100,w=+$("yw").value,we=yEqW(), r=h*t.s;
+  $("yThV").textContent=f2(th*180/Math.PI,0)+"°"; $("yhV").textContent=f2(h*100,1)+" cm"; $("ywV").textContent=f2(w,1)+" rad/s（剛好 "+f2(we,1)+"）";
+  $("ySteps").innerHTML=`正向力 N 垂直桿子，與水平夾 θ：<br>鉛直 <b>N sin θ = mg</b>　水平 <b>N cos θ = mω²r</b>，r = h sin θ = ${f2(r*100,2)} cm<br>
+  相除 → ω² = g cos θ／(h sin²θ) = 10 × ${+t.c.toFixed(3)}／(${+h.toFixed(3)} × ${+t.s.toFixed(3)}²) → <b class="am">ω = ${f2(we,2)} rad/s</b>${Math.abs(we-12.5)<.01?"（答案 B）":""}`;
+  const st=$("yState"), d=(w-we)/we;
+  if(Math.abs(d)<.02){st.className="state eq";st.textContent="ω 剛好：正向力與重力的合力恰好提供向心力，珠子維持在 h 處。";}
+  else if(d>0){st.className="state up";st.textContent="轉太快：需要的向心力 mω²r 變大，合力不夠，珠子沿桿往外上方滑。";}
+  else {st.className="state down";st.textContent="轉太慢：合力大於所需向心力，珠子沿桿往下滑向交叉點。";}}
+["yTh","yh","yw"].forEach(id=>$(id).addEventListener("input",yLabels));
+$("yEq").onclick=()=>{$("yw").value=Math.min(40,yEqW()).toFixed(1);yLabels();};
+function drawY(dt){
+  const {x,w,h}=fit($("cvY")), th=+$("yTh").value*Math.PI/180, hh=+$("yh").value, we=yEqW();
+  x.clearRect(0,0,w,h); YR.phi+=(+$("yw").value)*dt*.15;
+  const jx=w/2, jy=h-60, armL=Math.min((jy-20)/Math.cos(th),(w/2-20)/Math.sin(th)), sc=armL/16;
+  x.lineCap="round";x.strokeStyle="#a0703f";x.lineWidth=7;x.beginPath();x.moveTo(jx,h-14);x.lineTo(jx,jy);x.stroke();
+  // rotating: draw arms projected (cos phi)
+  const c=Math.cos(YR.phi);
+  [[1,c],[-1,c]].forEach(([s,cc])=>{x.beginPath();x.moveTo(jx,jy);x.lineTo(jx+s*cc*armL*Math.sin(th),jy-armL*Math.cos(th));x.stroke();});
+  x.setLineDash([3,4]);x.strokeStyle="rgba(255,255,255,.35)";x.lineWidth=1;x.beginPath();x.moveTo(jx,jy+10);x.lineTo(jx,14);x.stroke();x.setLineDash([]);
+  // bead on +arm
+  const bx=jx+c*hh*sc*Math.sin(th), by=jy-hh*sc*Math.cos(th);
+  x.strokeStyle="rgba(255,255,255,.25)";x.setLineDash([5,4]);x.beginPath();x.ellipse(jx,by,hh*sc*Math.sin(th),hh*sc*Math.sin(th)*.25,0,0,7);x.stroke();x.setLineDash([]);
+  ball(x,bx,by,8,"#b49bff");
+  // forces drawn when bead near the right side extreme for clarity: use static copy at phi=0 position
+  const sx=jx+hh*sc*Math.sin(th), sy=by, fs=Math.min(50,(sx-90)*Math.tan(th),(sy-24)*Math.sin(th));
+  x.globalAlpha=.95;
+  const Nx=-Math.cos(th),Ny=-Math.sin(th); // screen: up is negative y
+  arrow(x,sx,sy,sx+Nx*fs/Math.sin(th),sy+Ny*fs/Math.sin(th),C.acc,2.5);
+  arrow(x,sx,sy,sx,sy+fs,C.red,2.5);
+  arrow(x,sx,sy,sx-fs/Math.tan(th),sy,C.org,3);
+  x.globalAlpha=1;
+  ball(x,sx,sy,6,"rgba(180,155,255,.5)");
+  label(x,"N",sx+Nx*fs/Math.sin(th)-6,sy+Ny*fs/Math.sin(th)-6,C.acc,"right",12);
+  label(x,"mg",sx+6,sy+fs,C.red,"left",12); label(x,"合力（向心）",sx-fs/Math.tan(th)-4,sy,C.org,"right",11.5);
+  // theta arc
+  x.strokeStyle=C.amber;x.lineWidth=1.2;x.beginPath();x.arc(jx,jy,24,-Math.PI/2,-Math.PI/2+th);x.stroke(); label(x,"θ",jx+10,jy-32,C.amber,"left",12);
+  label(x,"半透明的珠子：力圖（轉到最右邊時）",10,16,C.dim,"left",11);
+}
+
+/* ================= ③ 倒立玻璃杯 ================= */
+let cupShow=false;
+$("cupShow").onclick=()=>{cupShow=!cupShow;$("cupShow").textContent=cupShow?"隱藏答案":"顯示正向力與答案";$("cupAns").hidden=!cupShow;
+  $("cupAns").innerHTML=`左杯（上窄下寬）：在小球處杯壁向內傾，正向力垂直杯壁，指向<b>斜下方</b>，沒有向上的分量 → <b class="am">左邊的杯壁無法支撐小球的重量</b>（只靠正向力一定會掉下來）。<br>右杯（杯身外凸）：小球處杯壁越往上越寬，正向力指向<b>斜上方</b>，向上分量 N sin α 可以等於 mg、水平分量提供向心力，和碗中圓周運動一樣。`;};
+function drawCup(){
+  const {x,w,h}=fit($("cvCup")); x.clearRect(0,0,w,h);
+  const base=h-30; x.fillStyle=C.wood;x.fillRect(10,base,w-20,8);
+  const cw=Math.min(w/2-20,170), H=h-70;
+  // left cup: bottom (mouth) wide, top narrow
+  const L={cx:w*.27}, R={cx:w*.73};
+  const lb=cw*.42, lt=cw*.26;
+  x.fillStyle="rgba(200,210,225,.15)";x.strokeStyle="rgba(200,210,225,.7)";x.lineWidth=2;
+  x.beginPath();x.moveTo(L.cx-lb,base);x.lineTo(L.cx-lt,base-H);x.lineTo(L.cx+lt,base-H);x.lineTo(L.cx+lb,base);x.closePath();x.fill();x.stroke();
+  // right cup: bulge profile
+  const rb=cw*.3, rm=cw*.42;
+  x.beginPath();x.moveTo(R.cx-rb,base);x.bezierCurveTo(R.cx-rm-6,base-H*.45,R.cx-rm,base-H*.9,R.cx,base-H);x.bezierCurveTo(R.cx+rm,base-H*.9,R.cx+rm+6,base-H*.45,R.cx+rb,base);x.closePath();x.fill();x.stroke();
+  // balls near bottom on left inner wall
+  const yb=base-H*.2;
+  const lx=L.cx-(lb+(lt-lb)*.2)+9; ball(x,lx,yb,8,"#b49bff");
+  // right: wall x at that height approx by sampling bezier
+  const bez=(t,p0,p1,p2,p3)=>((1-t)**3)*p0+3*((1-t)**2)*t*p1+3*(1-t)*t*t*p2+t**3*p3;
+  let best=0,by0=1e9; for(let t=0;t<=1;t+=.005){const yy=bez(t,base,base-H*.45,base-H*.9,base-H); if(Math.abs(yy-yb)<by0){by0=Math.abs(yy-yb);best=t;}}
+  const wx=bez(best,R.cx-rb,R.cx-rm-6,R.cx-rm,R.cx), t2=best+.01, wx2=bez(t2,R.cx-rb,R.cx-rm-6,R.cx-rm,R.cx), wy2=bez(t2,base,base-H*.45,base-H*.9,base-H);
+  const rx=wx+9; ball(x,rx,yb,8,"#b49bff");
+  [[L.cx,"甲"],[R.cx,"乙"]].forEach(([cx,t])=>label(x,t,cx,base+20,C.muted,"center",12.5));
+  x.setLineDash([4,4]);x.strokeStyle="rgba(255,255,255,.35)";x.lineWidth=1;
+  x.beginPath();x.ellipse(L.cx,yb,L.cx-lx,7,0,0,7);x.stroke();x.beginPath();x.ellipse(R.cx,yb,R.cx-rx,7,0,0,7);x.stroke();x.setLineDash([]);
+  if(cupShow){
+    // left wall tangent direction (bottom→top): (lb-lt, -H) ; inward normal perpendicular, pointing to +x
+    const tx=(lb-lt), ty=-H, tl=Math.hypot(tx,ty); let nx=-ty/tl, ny=tx/tl; if(nx<0){nx=-nx;ny=-ny;}
+    arrow(x,lx,yb,lx+nx*50,yb+ny*50,C.acc,2.5); arrow(x,lx,yb,lx,yb+40,C.red,2.5);
+    label(x,"N（斜下）",lx+nx*50+4,yb+ny*50+8,C.acc,"left",11.5); label(x,"✗",L.cx,base-H-14,C.red,"center",18);
+    const ux=wx2-wx, uy=wy2-yb, ul=Math.hypot(ux,uy)||1; let mx=-uy/ul, my=ux/ul; if(mx<0){mx=-mx;my=-my;}
+    arrow(x,rx,yb,rx+mx*50,yb+my*50,C.acc,2.5); arrow(x,rx,yb,rx,yb+40,C.red,2.5);
+    label(x,"N（斜上）",rx+mx*50+4,yb+my*50-6,C.acc,"left",11.5); label(x,"✓",R.cx,base-H-14,C.phos,"center",18);
+  }
+}
+
+/* ================= ④ 判斷 ================= */
+const OPTS=["張力","重力（萬有引力）","正向力","靜摩擦力","張力與重力的合力","正向力與重力的合力"];
+const QS=[
+  ["範例 5-1：光滑桌面上的鋼球以細繩穿過小洞吊砝碼，砝碼不升不降",0,"細繩張力指向小洞（圓心），量值等於砝碼重量 Mg。"],
+  ["範例 5-2：錐動擺的小球",4,"張力斜向上，重力向下，兩者的合力水平指向圓心：F sin θ = F꜀、F cos θ = mg。"],
+  ["範例 5-3：小鋼球在光滑碗內作水平圓周運動",5,"正向力垂直碗面指向球心，與重力的合力水平指向圓心。"],
+  ["習題 3：硬幣放在等速旋轉的唱盤上，沒有相對滑動",3,"重力與正向力在鉛直方向抵消，指向轉軸的只有靜摩擦力（答案 D）。"],
+  ["汽車在水平路面上等速率轉彎",3,"輪胎與地面間的靜摩擦力指向彎道圓心（輪胎沒有沿側向滑動，所以是靜摩擦）。"],
+  ["人造衛星繞地球作等速圓周運動",1,"地球對衛星的萬有引力指向地心，就是向心力。"],
+  ["習題 4：光滑水平面上用繩子繫住、繞定點轉的球",0,"水平面上重力與正向力抵消，繩子張力指向定點。"],
+  ["進階 3：串在旋轉 Y 形桿上、不上下滑動的珠子",5,"無摩擦時桿只能給垂直桿的正向力，與重力的合力指向轉軸。"]
+];
+function quiz(){const box=$("quiz"); box.innerHTML=QS.map(([q],i)=>`<div class="q"><p>${i+1}. ${q}</p><div class="seg" data-i="${i}">${OPTS.map((o,k)=>`<button type="button" data-k="${k}">${o}</button>`).join("")}</div><div class="fb"></div></div>`).join("")+`<div class="row"><button type="button" id="qReset">重新作答</button><span id="qScore" style="font-size:13.5px;color:var(--muted);align-self:center"></span></div>`;
+  let score=0,done=0;
+  box.querySelectorAll(".seg").forEach(s=>s.querySelectorAll("button").forEach(b=>b.onclick=()=>{const i=+s.dataset.i,k=+b.dataset.k,[,ans,ex]=QS[i];
+    s.querySelectorAll("button").forEach(o=>{o.disabled=true; if(+o.dataset.k===ans)o.classList.add("good");}); if(k!==ans)b.classList.add("bad");
+    const fb=s.nextElementSibling; fb.className="fb "+(k===ans?"ok":"no"); fb.textContent=(k===ans?"答對了！":"答案是「"+OPTS[ans]+"」。")+ex;
+    done++; if(k===ans)score++; $("qScore").textContent=`${done}／${QS.length} 題，答對 ${score} 題`;}));
+  $("qReset").onclick=quiz;}
+
+/* ================= loop ================= */
+tbReset(); coLabels(); brLabels(); twLabels(); yLabels(); quiz();
+let last=performance.now(), acc=0;
+function frame(now){const dt=Math.min(.05,(now-last)/1000); last=now;
+  if(TB.run&&!TB.stop){const n=20,h=dt/n; for(let i=0;i<n&&!TB.stop;i++){tbStep(h);} TB.hist.push({t:TB.t,r:TB.s.r,th:TB.s.th}); if(TB.hist.length>900)TB.hist.shift();}
+  drawTable(); drawRt(); drawCone(dt); drawBreak(dt); drawTwo(dt); drawY(dt); drawCup();
+  requestAnimationFrame(frame);}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
