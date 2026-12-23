@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>列車過彎與傾斜路面</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070a12;--bg2:#0c111d;--panel:#111726;--panel2:#161d2e;--line:#222c42;--txt:#e8edf6;--muted:#8492aa;--dim:#5b6880;--acc:#43d6ff;--phos:#7dffc4;--amber:#ffcf6b;--red:#ff7a7a;--sec:#5be37d;--pink:#ff5ca8;--org:#ff9f43;--vio:#b49bff}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--txt);font-family:"Noto Sans TC",system-ui,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
+body{padding:clamp(12px,2.2vw,28px);background:radial-gradient(900px 500px at 80% -10%,rgba(67,214,255,.08),transparent 60%),var(--bg);overflow-x:hidden}
+.wrap{max-width:1180px;margin:0 auto}
+.eyebrow{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.2em;color:var(--acc);margin-bottom:6px}
+h1{font-size:clamp(22px,3.2vw,34px);line-height:1.25}
+h2{font-size:18px;margin:26px 0 0;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+h2 small{font-size:13px;color:var(--muted);font-weight:400}
+.lede{color:var(--muted);max-width:82ch;margin-top:6px;font-size:15px}
+.lede strong{color:var(--txt);font-weight:500}
+.grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;margin-top:12px;align-items:start}
+@media(max-width:880px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:16px;overflow:hidden;min-width:0}
+.pad{padding:14px 16px}
+.head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;padding:12px 16px 4px}
+.head .t{font-family:"JetBrains Mono","Noto Sans TC",monospace;font-size:12px;letter-spacing:.12em;color:var(--dim)}
+.head .n{font-size:12.5px;color:var(--muted)}
+.box{margin:6px 14px 14px;border-radius:10px;overflow:hidden;border:1px solid #1b2336;background:#04060b}
+canvas{display:block;width:100%;touch-action:none}
+#cvSec{height:340px}#cvTop{height:260px}#cvGraph{height:230px}#cvTilt{height:330px}
+@media(max-width:560px){#cvSec{height:300px}#cvTop{height:230px}#cvGraph{height:210px}#cvTilt{height:290px}}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+button,select{font-family:inherit;font-size:13px;font-weight:500;border:1px solid var(--line);background:var(--panel2);color:var(--txt);padding:7px 10px;border-radius:9px}
+button{cursor:pointer}
+button:hover{border-color:var(--acc)}
+.seg button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#04121a;font-weight:700}
+.lab{font-size:12.5px;color:var(--dim);margin:12px 0 6px;letter-spacing:.08em}
+.ctl{margin-top:10px}
+.ctl .r{display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:5px;gap:8px}
+.ctl .r span{font-family:"JetBrains Mono",monospace;color:var(--acc);text-align:right}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:4px;outline:none;background:linear-gradient(90deg,#334155,#64748b)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid #0c1322;cursor:pointer}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid #0c1322;cursor:pointer}
+.chk{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:13.5px;color:var(--muted);margin-top:10px}
+.chk label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.chk input{accent-color:var(--acc);width:16px;height:16px}
+.read{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.read div{background:#0a0f1a;border:1px solid var(--line);border-radius:10px;padding:7px 10px;min-width:0}
+.read small{display:block;font-size:11.5px;color:var(--dim)}
+.read b{font-family:"JetBrains Mono",monospace;font-size:14px;font-weight:700;word-break:break-word}
+.read .c1 b{color:var(--red)} .read .c2 b{color:var(--acc)} .read .c3 b{color:var(--phos)} .read .c4 b{color:var(--amber)} .read .c5 b{color:var(--pink)} .read .c6 b{color:var(--vio)} .read .c7 b{color:var(--org)}
+.read .wide{grid-column:1/-1}
+.note{margin-top:12px;padding:11px 13px;background:#0a0f1a;border:1px solid var(--line);border-radius:11px;font-size:13.5px;color:var(--muted)}
+.note b{color:var(--amber);font-weight:500}
+.steps{margin-top:10px;font-family:"JetBrains Mono","Noto Sans TC",monospace;font-size:13px;line-height:1.85;color:var(--muted);background:#0a0f1a;border:1px solid var(--line);border-radius:10px;padding:10px 12px;word-break:break-word}
+.steps b{color:var(--phos)} .steps .am{color:var(--amber)}
+.legend{display:flex;flex-wrap:wrap;gap:10px 12px;font-size:12.5px;color:var(--muted);padding:0 16px 8px}
+.legend i{display:inline-block;width:14px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.state{margin-top:10px;font-size:14px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:#0a0f1a}
+.state.ok{color:var(--phos);border-color:#1e6b46}.state.out{color:var(--red);border-color:#6b2b2b}.state.in{color:var(--org);border-color:#6b4a1e}.state.eq{color:var(--acc)}
+footer{margin-top:22px;color:var(--dim);font-size:12.5px;line-height:1.75;max-width:92ch}
+footer b{color:var(--muted);font-weight:500}
+.q{border-top:1px solid var(--line);padding:12px 0}.q:first-child{border-top:0;padding-top:0}
+.q p{font-size:14px;margin-bottom:8px}.q .fb{font-size:13px;color:var(--muted);margin-top:8px}.q .fb.ok{color:var(--phos)}.q .fb.no{color:var(--org)}
+.seg button.good{background:#1e6b46;border-color:var(--phos);color:#eafff5}.seg button.bad{background:#6b2b2b;border-color:var(--red);color:#fff}
+.seg button:disabled{opacity:.45;cursor:default}.seg button.good:disabled,.seg button.bad:disabled{opacity:1}
+input[type=number]{font-family:"JetBrains Mono",monospace;font-size:14px;width:110px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:#0a0f1a;color:var(--txt)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">選修物理一 5-1　三、圓周運動的應用</div>
+  <h1>列車過彎與傾斜路面</h1>
+  <p class="lede">彎道把路面（鐵軌）做成傾斜角 θ，正向力 N 就會<strong>斜向彎道內側</strong>：它的鉛直分量和重力抵消，水平分量提供轉彎所需的向心力。忽略摩擦時 <strong>N cos θ = mg、N sin θ = mv²／R</strong>，兩式相除得 <strong>tan θ = v²／(gR)</strong>，安全速率 <strong>v = √(gR tan θ)</strong>（公式 5.6～5.9）。真實路面還有摩擦力（列車則有輪緣與鐵軌的側向力），所以能通過的速率是一個<strong>範圍</strong>。</p>
+
+  <!-- ① 傾斜路面 -->
+  <h2>① 傾斜路面過彎：誰提供向心力？ <small>圖 5-5(1)：後視剖面＋俯視彎道</small></h2>
+  <div class="grid">
+    <section class="card">
+      <div class="head"><span class="t">後視剖面（彎道圓心在左邊）</span><span class="n" id="secInfo"></span></div>
+      <div class="box"><canvas id="cvSec" aria-label="傾斜路面上車輛的受力圖，重力、正向力、沿路面的側向力與合力"></canvas></div>
+      <div class="legend"><span><i style="background:#43d6ff"></i>重力 mg</span><span><i style="background:#ff5ca8"></i>正向力 N</span><span><i style="background:#ff9f43"></i>沿路面的側向力 f</span><span><i style="background:#7dffc4"></i>合力 = 向心力 mv²／R</span></div>
+      <div class="head" style="padding-top:0"><span class="t">俯視彎道</span><span class="n" id="topInfo"></span></div>
+      <div class="box"><canvas id="cvTop" aria-label="俯視圖：車輛沿彎道行駛，速度太快往外滑、太慢往內滑"></canvas></div>
+    </section>
+    <section class="card"><div class="pad">
+      <div class="lab" style="margin-top:0">車種</div>
+      <div class="seg" id="vehSeg">
+        <button type="button" data-v="car" aria-pressed="true">汽車（輪胎摩擦力）</button>
+        <button type="button" data-v="train" aria-pressed="false">列車（輪緣側向力）</button>
+      </div>
+      <div class="ctl"><div class="r">彎道半徑 R<span id="RV"></span></div><input type="range" id="R" min="30" max="1000" step="5" value="200" aria-label="彎道半徑"></div>
+      <div class="ctl"><div class="r">路面傾斜角 θ<span id="thV"></span></div><input type="range" id="th" min="0" max="40" step="0.5" value="10" aria-label="路面傾斜角"></div>
+      <div class="ctl"><div class="r">車速 v<span id="vV"></span></div><input type="range" id="v" min="0" max="200" step="1" value="60" aria-label="車速"></div>
+      <div class="ctl"><div class="r"><em id="muName" style="font-style:normal">靜摩擦係數 μ<sub>s</sub></em><span id="muV"></span></div><input type="range" id="mu" min="0" max="1" step="0.01" value="0.30" aria-label="側向力上限係數"></div>
+      <div class="ctl"><div class="r">質量 m<span id="mV"></span></div><input type="range" id="m" min="0.5" max="50" step="0.5" value="1.5" aria-label="質量"></div>
+      <div class="row"><button type="button" id="toDesign">車速設為 √(gR tan θ)</button><button type="button" id="rainy">下雨天 μ 變小</button></div>
+      <div class="chk"><label><input type="checkbox" id="showComp" checked>顯示 N 的分量</label><label><input type="checkbox" id="showPoly" checked>力的多邊形</label></div>
+      <div class="read">
+        <div class="c3"><small>設計速率 √(gR tan θ)</small><b id="rDesign"></b></div>
+        <div class="c2"><small>所需向心力 mv²／R</small><b id="rFc"></b></div>
+        <div class="c5"><small>正向力 N</small><b id="rN"></b></div>
+        <div class="c7"><small>所需側向力 f（+ 指向內側）</small><b id="rF"></b></div>
+        <div class="c4"><small>|f| ／ N（要 ≤ μ）</small><b id="rRatio"></b></div>
+        <div class="c6"><small>可通過的速率範圍</small><b id="rRange"></b></div>
+      </div>
+      <div class="state" id="secState"></div>
+      <div class="steps" id="secSteps"></div>
+    </div></section>
+  </div>
+  <div class="grid">
+    <section class="card">
+      <div class="head"><span class="t">所需側向力 f／mg 對車速 v</span><span class="n">綠色帶 = |f| ≤ μN 的安全區</span></div>
+      <div class="box"><canvas id="cvGraph" aria-label="所需側向力和最大側向力隨車速變化的圖"></canvas></div>
+    </section>
+    <section class="card"><div class="pad">
+      <div class="note" style="margin-top:0"><b>怎麼看？</b>沿斜面方向的 x 軸、垂直斜面的 y 軸都可以，但這裡選<b>水平（指向圓心）＋鉛直</b>最省事，因為加速度 mv²／R 是水平的：<br>水平：N sin θ + f cos θ = mv²／R<br>鉛直：N cos θ − f sin θ = mg<br>解得 <b>N = m(g cos θ + (v²／R) sin θ)</b>、<b>f = m((v²／R) cos θ − g sin θ)</b>。<br>v 剛好等於 √(gR tan θ) 時 f = 0；開太快 f &gt; 0 要沿斜面<b>向下（向內）</b>拉住車子，否則往外滑；開太慢 f &lt; 0 要沿斜面<b>向上</b>撐住，否則往內滑。</div>
+      <div class="note"><b>教學提示：</b>先關掉摩擦（μ = 0），讓學生只用 N 與 mg 畫力圖，找出 tan θ = v²／(gR) 與質量無關；再把 μ 調大看速率範圍變寬。可問：R 固定時要讓列車跑更快，θ 該變大還是變小？下雨天 μ 變小，範圍怎麼變？</div>
+    </div></section>
+  </div>
+
+  <!-- ② 傾斜式列車 -->
+  <h2>② 傾斜式列車為什麼速限較高？ <small>圖 5-5(2)：太魯閣號、普悠瑪號，速限 115 與 90</small></h2>
+  <div class="grid">
+    <section class="card">
+      <div class="head"><span class="t">車廂剖面（拉環顯示乘客感受到的「重力」方向）</span><span class="n" id="tiltInfo"></span></div>
+      <div class="box"><canvas id="cvTilt" aria-label="傾斜式列車車廂剖面，車底比軌道多傾斜一個角度，拉環偏斜表示乘客感受到的側向力"></canvas></div>
+      <div class="legend"><span><i style="background:#5b6880"></i>軌道傾角 θ</span><span><i style="background:#b49bff"></i>車底傾角 θ′ = θ + Δ</span><span><i style="background:#ffcf6b"></i>拉環</span><span><i style="background:#ff7a7a"></i>乘客被推向外側的感受</span></div>
+    </section>
+    <section class="card"><div class="pad">
+      <div class="seg" id="trainSeg">
+        <button type="button" data-t="0" aria-pressed="true">一般列車（Δ = 0°）</button>
+        <button type="button" data-t="1" aria-pressed="false">傾斜式列車（Δ 可調）</button>
+      </div>
+      <div class="ctl"><div class="r">彎道半徑 R<span id="tRV"></span></div><input type="range" id="tR" min="150" max="800" step="5" value="345" aria-label="彎道半徑"></div>
+      <div class="ctl"><div class="r">軌道傾角 θ<span id="tThV"></span></div><input type="range" id="tTh" min="0" max="10" step="0.5" value="6" aria-label="軌道傾角"></div>
+      <div class="ctl"><div class="r">車身多傾斜 Δ<span id="tDV"></span></div><input type="range" id="tD" min="0" max="10" step="0.1" value="6.4" aria-label="車身多傾斜的角度"></div>
+      <div class="ctl"><div class="r">車速 v<span id="tvV"></span></div><input type="range" id="tv" min="0" max="160" step="1" value="90" aria-label="車速"></div>
+      <div class="ctl"><div class="r">乘客舒適上限（沿車底的側向加速度）<span id="tKV"></span></div><input type="range" id="tK" min="0.04" max="0.15" step="0.01" value="0.08" aria-label="舒適上限"></div>
+      <div class="read">
+        <div class="c4"><small>乘客感受到的側向加速度</small><b id="tLat"></b></div>
+        <div class="c2"><small>車底傾角 θ′</small><b id="tTp"></b></div>
+        <div class="c3"><small>一般列車速限（Δ = 0）</small><b id="tVn"></b></div>
+        <div class="c6"><small>傾斜式列車速限（θ + Δ）</small><b id="tVt"></b></div>
+      </div>
+      <div class="state" id="tState"></div>
+      <div class="note"><b>現象：</b>沿車底方向乘客感受到的側向加速度 a = (v²／R) cos θ′ − g sin θ′。車底傾角 θ′ 越大，同樣的不適感下 v 可以越大：v<sub>max</sub> = √(gR (tan θ′ + k)／(1 − k tan θ′))，k = 舒適上限／g。預設數字是示意：R = 345 m、θ = 6°、k = 0.08 時一般列車約 90 km/h，車身再傾斜約 6.4° 就約 115 km/h。</div>
+      <div class="note"><b>補充：</b>課本說「車身傾角增加，正向力可提供更大的向心力」。更細一點看，車身傾斜主要是讓<b>乘客（和車內物品）</b>受力方向接近車底垂直，坐得舒服；整列車受到鐵軌的力仍由軌道傾角 θ 決定，所以軌道與輪緣也要能承受較大的側向力。</div>
+    </div></section>
+  </div>
+
+  <!-- ③ 練習 -->
+  <h2>③ 練習 <small>章末進階 2、觀念判斷與換數字</small></h2>
+  <div class="grid">
+    <section class="card"><div class="pad" id="quiz"></div></section>
+    <section class="card"><div class="pad">
+      <div class="lab" style="margin-top:0">換數字：設計傾斜角</div>
+      <p id="pq" style="font-size:14px"></p>
+      <div class="row" style="align-items:center"><span style="font-size:13.5px;color:var(--muted)">θ ≈</span><input type="number" id="pAns" step="0.1" aria-label="你的答案（度）"><span style="font-size:13.5px;color:var(--muted)">°</span><button type="button" id="pCheck">對答案</button><button type="button" id="pNew">換一題</button><button type="button" id="pShow">放到上面模擬</button></div>
+      <div class="steps" id="pFb">輸入答案後按「對答案」（誤差 0.3° 內算對）。</div>
+    </div></section>
+  </div>
+
+  <footer><b>來源：</b>選修物理一 Ch05 週期運動 5-1 三、圓周運動的應用 p.136–137（圖 5-5、公式 5.6～5.9）；章末進階題 2 p.152。g 取 9.8 m/s²。傾斜式列車的半徑、軌道傾角與舒適上限為示意數值，非臺鐵實際資料。</footer>
+</div>
+
+<script>
+(()=>{
+const g=9.8, D2R=Math.PI/180;
+const $=id=>document.getElementById(id);
+const fmt=(x,d=2)=>{if(!isFinite(x))return "∞";const a=Math.abs(x);if(a!==0&&(a>=1e5||a<1e-3))return x.toExponential(2).replace("e+","×10^").replace("e-","×10^-");return x.toFixed(d)};
+function setupCanvas(cv){const dpr=Math.min(window.devicePixelRatio||1,2);const r=cv.getBoundingClientRect();const w=Math.max(10,r.width),h=Math.max(10,r.height);if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}const c=cv.getContext("2d");c.setTransform(dpr,0,0,dpr,0,0);return {c,w,h}}
+function arrow(c,x1,y1,x2,y2,col,lw=3,dash){const L=Math.hypot(x2-x1,y2-y1);if(L<1.5)return;c.save();c.strokeStyle=col;c.fillStyle=col;c.lineWidth=lw;if(dash)c.setLineDash(dash);c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();c.setLineDash([]);const a=Math.atan2(y2-y1,x2-x1),hs=Math.min(11,L*.45);c.beginPath();c.moveTo(x2,y2);c.lineTo(x2-hs*Math.cos(a-.4),y2-hs*Math.sin(a-.4));c.lineTo(x2-hs*Math.cos(a+.4),y2-hs*Math.sin(a+.4));c.closePath();c.fill();c.restore()}
+function label(c,t,x,y,col,al="left",sz=12.5){c.save();c.font=`600 ${sz}px "Noto Sans TC",system-ui,sans-serif`;c.fillStyle=col;c.textAlign=al;c.textBaseline="middle";c.fillText(t,x,y);c.restore()}
+
+/* ---------- ① 物理 ---------- */
+const S={veh:"car",R:200,th:10,v:60,mu:.3,m:1.5};
+function solve(R,thDeg,vk,mu){const th=thDeg*D2R,v=vk/3.6,ac=v*v/R;const N=g*Math.cos(th)+ac*Math.sin(th);const f=ac*Math.cos(th)-g*Math.sin(th);const t=Math.tan(th);
+  const vmin=t>mu?Math.sqrt(g*R*(t-mu)/(1+mu*t)):0;const vmax=mu*t<1?Math.sqrt(g*R*(t+mu)/(1-mu*t)):Infinity;
+  return {ac,N,f,vd:Math.sqrt(g*R*t),vmin,vmax}}  // N,f 以 mg 的 m=1 計（單位 m/s² × m）
+function stateOf(r,mu){const lim=mu*r.N;if(Math.abs(r.f)<=lim+1e-9)return r.f===0||Math.abs(r.f)<1e-6?"eq":"ok";return r.f>0?"out":"in"}
+
+let drift=0, phase=0, lastT=null;
+function readUI(){S.R=+$("R").value;S.th=+$("th").value;S.v=+$("v").value;S.mu=+$("mu").value;S.m=+$("m").value;
+  $("RV").textContent=S.R+" m";$("thV").textContent=S.th.toFixed(1)+"°";$("vV").textContent=S.v+" km/h（"+(S.v/3.6).toFixed(1)+" m/s）";$("muV").textContent=S.mu.toFixed(2);
+  $("mV").textContent=(S.veh==="car"?S.m.toFixed(1)+" t":S.m.toFixed(1)+" t（一節車廂）");
+  $("muName").innerHTML=S.veh==="car"?"靜摩擦係數 μ<sub>s</sub>":"側向力上限 f<sub>max</sub>／N（μ）";
+  const r=solve(S.R,S.th,S.v,S.mu),M=S.m*1000;
+  $("rDesign").textContent=(r.vd*3.6).toFixed(1)+" km/h";
+  $("rFc").textContent=fmt(M*r.ac/1000,2)+" kN";
+  $("rN").textContent=fmt(M*r.N/1000,2)+" kN（"+(r.N/g).toFixed(3)+" mg）";
+  $("rF").textContent=(r.f>=0?"+":"")+fmt(M*r.f/1000,2)+" kN";
+  $("rRatio").textContent=r.N>0?(Math.abs(r.f)/r.N).toFixed(3)+"（μ = "+S.mu.toFixed(2)+"）":"—";
+  $("rRange").textContent=(r.vmin*3.6).toFixed(1)+" ～ "+(isFinite(r.vmax)?(r.vmax*3.6).toFixed(1):"∞")+" km/h";
+  const st=stateOf(r,S.mu),el=$("secState");
+  const fn=S.veh==="car"?"摩擦力":"輪緣側向力";
+  const msg={eq:`✓ 剛好是設計速率：只靠 N 與 mg 就能轉彎，不需要${fn}。`,ok:r.f>0?`✓ 比設計速率快，需要沿斜面向下（向內）的${fn} ${fmt(M*r.f/1000,2)} kN，在上限之內，可以安全過彎。`:`✓ 比設計速率慢，需要沿斜面向上的${fn} ${fmt(-M*r.f/1000,2)} kN 撐住，在上限之內，可以安全過彎。`,
+    out:`✗ 太快！需要的${fn}超過上限 μN，車子會往彎道外側滑出（列車則有出軌危險）。`,in:`✗ 太慢！傾斜太多，沿斜面向上的${fn}撐不住，車子會往內側（低處）滑下。`};
+  el.className="state "+st;el.textContent=msg[st];
+  $("secSteps").innerHTML=`忽略側向力：<b>tan θ = v²／(gR)</b> → v = √(${g}×${S.R}×tan ${S.th}°) = <b>${r.vd.toFixed(2)} m/s</b> = ${(r.vd*3.6).toFixed(1)} km/h<br>現在 v = ${(S.v/3.6).toFixed(2)} m/s，v²／R = <span class="am">${r.ac.toFixed(3)} m/s²</span>（${(r.ac/g).toFixed(3)} g）<br>N／m = g cos θ + (v²／R) sin θ = ${r.N.toFixed(3)}，f／m = (v²／R) cos θ − g sin θ = ${r.f.toFixed(3)}<br>|f| ≤ μN ⇒ <b>${(r.vmin*3.6).toFixed(1)} ≤ v ≤ ${isFinite(r.vmax)?(r.vmax*3.6).toFixed(1):"∞"} km/h</b>`;
+  $("secInfo").textContent=`v²/(gR) = ${(r.ac/g).toFixed(3)}，tan θ = ${Math.tan(S.th*D2R).toFixed(3)}`;
+  return r;
+}
+
+function drawSec(r){const {c,w,h}=setupCanvas($("cvSec"));c.clearRect(0,0,w,h);
+  const th=S.th*D2R;const cx=w*.55,cy=h*.70;
+  // 地面與斜面（左低右高：圓心在左，外側較高）
+  c.fillStyle="#141b2b";c.beginPath();const L=w*.9;
+  const x0=cx-L/2*Math.cos(th),y0=cy+L/2*Math.sin(th),x1=cx+L/2*Math.cos(th),y1=cy-L/2*Math.sin(th);
+  c.moveTo(x0,y0);c.lineTo(x1,y1);c.lineTo(x1,h);c.lineTo(x0,h);c.closePath();c.fill();
+  c.strokeStyle="#5b6880";c.lineWidth=2;c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.stroke();
+  c.strokeStyle="#2a3550";c.setLineDash([4,4]);c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y0);c.stroke();c.setLineDash([]);
+  if(S.th>0.4){c.strokeStyle="#8492aa";c.lineWidth=1.2;c.beginPath();c.arc(x0,y0,48,-th,0);c.stroke();label(c,"θ = "+S.th.toFixed(1)+"°",x0+54,y0-10,"#8492aa")}
+  label(c,"← 彎道圓心（內側）",10,18,"#7dffc4");label(c,"外側 →",w-10,18,"#8492aa","right");
+  // 車體（在斜面座標中畫）
+  const sh=S.veh==="car"?{bw:76,bh:44}:{bw:84,bh:70};
+  c.save();c.translate(cx,cy);c.rotate(-th);
+  // 輪
+  c.fillStyle="#2b3448";const wy=-8;[-sh.bw*.33,sh.bw*.33].forEach(x=>{c.beginPath();c.arc(x,wy,8,0,Math.PI*2);c.fill()});
+  if(S.veh==="train"){c.fillStyle="#8492aa";c.fillRect(-sh.bw*.33-12,-3,8,3);c.fillRect(sh.bw*.33+4,-3,8,3)}
+  c.fillStyle=S.veh==="car"?"#1f6f8b":"#e8edf6";c.strokeStyle="#43d6ff";c.lineWidth=1.5;
+  const by=-14-sh.bh;c.beginPath();c.roundRect?c.roundRect(-sh.bw/2,by,sh.bw,sh.bh,10):c.rect(-sh.bw/2,by,sh.bw,sh.bh);c.fill();c.stroke();
+  if(S.veh==="train"){c.fillStyle="#ff9f43";c.fillRect(-sh.bw/2,by+sh.bh*.62,sh.bw,5);c.fillStyle="#3a4a6a";c.fillRect(-sh.bw*.35,by+10,sh.bw*.7,sh.bh*.32)}
+  else{c.fillStyle="#0b2a38";c.fillRect(-sh.bw*.36,by+6,sh.bw*.72,sh.bh*.35)}
+  c.restore();
+  // 質心
+  const gy=-14-sh.bh/2;const G={x:cx+gy*Math.sin(th),y:cy+gy*Math.cos(th)}; // (0,gy) 旋轉 −θ
+  c.fillStyle="#fff";c.beginPath();c.arc(G.x,G.y,3.5,0,Math.PI*2);c.fill();
+  // 力（以 mg 為單位長度）
+  const U=Math.min(70,h*.2);
+  const mg={x:0,y:U};const Nv={x:-Math.sin(th)*r.N/g*U,y:-Math.cos(th)*r.N/g*U};
+  const fv={x:-Math.cos(th)*r.f/g*U,y:Math.sin(th)*r.f/g*U}; // f>0 沿斜面向下向內（左下）
+  arrow(c,G.x,G.y,G.x+mg.x,G.y+mg.y,"#43d6ff",3);label(c,"mg",G.x+6,G.y+mg.y-4,"#43d6ff");
+  arrow(c,G.x,G.y,G.x+Nv.x,G.y+Nv.y,"#ff5ca8",3);label(c,"N",G.x+Nv.x-14,G.y+Nv.y,"#ff5ca8");
+  if($("showComp").checked){const NL=r.N/g*U;arrow(c,G.x,G.y,G.x,G.y-NL*Math.cos(th),"rgba(255,92,168,.55)",1.6,[4,3]);arrow(c,G.x,G.y,G.x-NL*Math.sin(th),G.y,"rgba(255,92,168,.55)",1.6,[4,3]);}
+  if(Math.abs(r.f)>1e-4){const ok=Math.abs(r.f)<=S.mu*r.N+1e-9;arrow(c,G.x,G.y+sh.bh/2-2,G.x+fv.x,G.y+sh.bh/2-2+fv.y,ok?"#ff9f43":"#ff7a7a",3,ok?null:[6,4]);label(c,"f",G.x+fv.x+(fv.x<0?-10:6),G.y+sh.bh/2+fv.y,ok?"#ff9f43":"#ff7a7a")}
+  const Fc=r.ac/g*U;arrow(c,G.x,G.y-sh.bh*.8,G.x-Fc,G.y-sh.bh*.8,"#7dffc4",3,[6,4]);label(c,"mv²/R",G.x-Fc-6,G.y-sh.bh*.8-12,"#7dffc4","right");
+  // 力多邊形
+  if($("showPoly").checked){const ox=w-18-Math.max(30,U*1.1),oy=h*.12+8;let p={x:ox,y:oy};
+    label(c,"力的多邊形",w-10,h*.12-6,"#5b6880","right",11.5);
+    const seq=[[mg,"#43d6ff"],[Nv,"#ff5ca8"]];if(Math.abs(r.f)>1e-4)seq.push([fv,"#ff9f43"]);
+    seq.forEach(([v,col])=>{arrow(c,p.x,p.y,p.x+v.x*.6,p.y+v.y*.6,col,2);p={x:p.x+v.x*.6,y:p.y+v.y*.6}});
+    arrow(c,ox,oy,p.x,p.y,"#7dffc4",2,[4,3]);}
+}
+
+function drawTop(r,dt){const {c,w,h}=setupCanvas($("cvTop"));c.clearRect(0,0,w,h);
+  const st=stateOf(r,S.mu);
+  if(st==="out")drift=Math.min(drift+dt*0.35,1.2);else if(st==="in")drift=Math.max(drift-dt*0.25,-0.6);else drift*=Math.pow(0.02,dt);
+  const Rp=Math.min(w*.42,h*.95), ox=w*.5, oy=h*.08+Rp*1.02;
+  // 路面
+  c.lineWidth=34;c.strokeStyle="#1a2232";c.beginPath();c.arc(ox,oy,Rp,Math.PI*1.08,Math.PI*1.92);c.stroke();
+  c.lineWidth=1.5;c.strokeStyle="#5b6880";[Rp-17,Rp+17].forEach(rr=>{c.beginPath();c.arc(ox,oy,rr,Math.PI*1.08,Math.PI*1.92);c.stroke()});
+  c.setLineDash([8,8]);c.strokeStyle="#2f3b55";c.beginPath();c.arc(ox,oy,Rp,Math.PI*1.08,Math.PI*1.92);c.stroke();c.setLineDash([]);
+  c.fillStyle="#7dffc4";c.beginPath();c.arc(ox,Math.min(oy,h-6),3,0,7);c.fill();
+  if(oy<h)label(c,"圓心",ox+6,oy-8,"#7dffc4");
+  // 位置
+  const omega=(S.v/3.6)/S.R; phase+=dt*Math.max(0.15,Math.min(1.4,omega*25));
+  const span=Math.PI*.84, a=Math.PI*1.08+((phase%1.6)/1.6)*span;
+  const rr=Rp+drift*26, x=ox+rr*Math.cos(a), y=oy+rr*Math.sin(a);
+  c.save();c.translate(x,y);c.rotate(a+Math.PI/2);c.fillStyle=S.veh==="car"?"#1f6f8b":"#e8edf6";c.strokeStyle="#43d6ff";c.lineWidth=1.2;c.fillRect(-14,-8,28,16);c.strokeRect(-14,-8,28,16);c.restore();
+  const tx=-Math.sin(a),ty=Math.cos(a);arrow(c,x,y,x+tx*38,y+ty*38,"#ffcf6b",2.5);
+  arrow(c,x,y,x-Math.cos(a)*30,y-Math.sin(a)*30,"#7dffc4",2.5,[5,3]);
+  const t={eq:"設計速率：N 的水平分量剛好提供向心力",ok:"安全：側向力補足差額",out:"太快 → 往外側滑",in:"太慢 → 往內側滑"}[st];
+  label(c,t,10,h-14,st==="out"?"#ff7a7a":st==="in"?"#ff9f43":"#7dffc4","left",12.5);
+  $("topInfo").textContent="R = "+S.R+" m（示意，未依比例）";
+}
+
+function drawGraph(r){const {c,w,h}=setupCanvas($("cvGraph"));c.clearRect(0,0,w,h);
+  const L=46,Rm=12,T=12,B=30,pw=w-L-Rm,ph=h-T-B;const vmax=200;const th=S.th*D2R;
+  const F=v=>{const ac=(v/3.6)**2/S.R;return {f:(ac*Math.cos(th)-g*Math.sin(th))/g,n:(g*Math.cos(th)+ac*Math.sin(th))/g}};
+  let ymax=1,ymin=-1;for(let v=0;v<=vmax;v+=5){const q=F(v);ymax=Math.max(ymax,Math.min(3,Math.max(q.f,S.mu*q.n)));ymin=Math.min(ymin,Math.max(-3,Math.min(q.f,-S.mu*q.n)))}
+  ymax=Math.ceil(ymax*2)/2;ymin=Math.floor(ymin*2)/2;
+  const X=v=>L+v/vmax*pw,Y=y=>T+(ymax-y)/(ymax-ymin)*ph;
+  c.strokeStyle="#1b2336";c.lineWidth=1;c.font='11px "JetBrains Mono",monospace';c.fillStyle="#5b6880";c.textAlign="right";c.textBaseline="middle";
+  for(let y=ymin;y<=ymax+1e-9;y+=.5){c.beginPath();c.moveTo(L,Y(y));c.lineTo(L+pw,Y(y));c.stroke();c.fillText(y.toFixed(1),L-5,Y(y))}
+  c.textAlign="center";c.textBaseline="top";for(let v=0;v<=vmax;v+=40){c.beginPath();c.moveTo(X(v),T);c.lineTo(X(v),T+ph);c.stroke();c.fillText(v,X(v),T+ph+4)}
+  c.fillText("v (km/h)",L+pw-28,T+ph+16);
+  // 安全帶
+  c.fillStyle="rgba(91,227,125,.13)";c.beginPath();for(let v=0;v<=vmax;v+=2)c.lineTo(X(v),Y(Math.min(ymax,S.mu*F(v).n)));for(let v=vmax;v>=0;v-=2)c.lineTo(X(v),Y(Math.max(ymin,-S.mu*F(v).n)));c.closePath();c.fill();
+  c.strokeStyle="rgba(91,227,125,.6)";c.lineWidth=1.2;[1,-1].forEach(sg=>{c.beginPath();for(let v=0;v<=vmax;v+=2){const y=sg*S.mu*F(v).n;c.lineTo(X(v),Y(Math.max(ymin,Math.min(ymax,y))))}c.stroke()});
+  c.strokeStyle="#ff9f43";c.lineWidth=2.4;c.beginPath();for(let v=0;v<=vmax;v+=1){const y=F(v).f;c.lineTo(X(v),Y(Math.max(ymin,Math.min(ymax,y))))}c.stroke();
+  c.strokeStyle="#5b6880";c.beginPath();c.moveTo(L,Y(0));c.lineTo(L+pw,Y(0));c.stroke();
+  const vd=r.vd*3.6;if(vd<=vmax){c.fillStyle="#7dffc4";c.beginPath();c.arc(X(vd),Y(0),4,0,7);c.fill();label(c,"f = 0",X(vd)+5,Y(0)+12,"#7dffc4","left",11)}
+  const q=F(S.v);c.fillStyle="#fff";c.beginPath();c.arc(X(S.v),Y(Math.max(ymin,Math.min(ymax,q.f))),5,0,7);c.fill();
+  c.strokeStyle="rgba(255,255,255,.35)";c.setLineDash([3,3]);c.beginPath();c.moveTo(X(S.v),T);c.lineTo(X(S.v),T+ph);c.stroke();c.setLineDash([]);
+  label(c,"f／mg（+ 指向內側）",L+4,T+8,"#ff9f43","left",11);
+}
+
+/* ---------- ② 傾斜式列車 ---------- */
+const TS={mode:0};
+function tiltRead(){const R=+$("tR").value,th=+$("tTh").value,Dl=TS.mode?+$("tD").value:0,v=+$("tv").value/3.6,k=+$("tK").value;
+  $("tRV").textContent=R+" m";$("tThV").textContent=th.toFixed(1)+"°";$("tDV").textContent=(TS.mode?Dl.toFixed(1):"0.0")+"°";$("tD").disabled=!TS.mode;
+  $("tvV").textContent=$("tv").value+" km/h";$("tKV").textContent=k.toFixed(2)+" g";
+  const tp=(th+Dl)*D2R,lat=(v*v/R)*Math.cos(tp)-g*Math.sin(tp);
+  const vm=t=>{const T=Math.tan(t);return k*T<1?Math.sqrt(g*R*(T+k)/(1-k*T)):Infinity};
+  const vn=vm(th*D2R),vt=vm((th+(+$("tD").value))*D2R);
+  $("tLat").textContent=(lat/g).toFixed(3)+" g"+(lat>=0?"（向外）":"（向內）");
+  $("tTp").textContent=(th+Dl).toFixed(1)+"°";
+  $("tVn").textContent=(vn*3.6).toFixed(1)+" km/h";$("tVt").textContent=(vt*3.6).toFixed(1)+" km/h（Δ = "+(+$("tD").value).toFixed(1)+"°）";
+  const el=$("tState");const ok=Math.abs(lat)<=k*g+1e-9;
+  el.className="state "+(ok?"ok":"out");el.textContent=ok?`✓ 乘客側向感受 ${(Math.abs(lat)/g).toFixed(3)} g，在舒適上限 ${k.toFixed(2)} g 之內。`:`✗ 乘客側向感受 ${(Math.abs(lat)/g).toFixed(3)} g，超過舒適上限 ${k.toFixed(2)} g，${lat>0?"會被甩向外側（需減速）":"會滑向內側"}。`;
+  $("tiltInfo").textContent=TS.mode?"傾斜式列車":"一般列車";
+  return {R,th,Dl,v,k,lat};
+}
+function drawTilt(q){const {c,w,h}=setupCanvas($("cvTilt"));c.clearRect(0,0,w,h);
+  const EX=2.2; // 角度放大顯示
+  const th=q.th*D2R*EX, tp=(q.th+q.Dl)*D2R*EX;const cx=w*.5,cy=h*.80;
+  c.fillStyle="#141b2b";const L=w*.95;c.beginPath();c.moveTo(cx-L/2*Math.cos(th),cy+L/2*Math.sin(th));c.lineTo(cx+L/2*Math.cos(th),cy-L/2*Math.sin(th));c.lineTo(cx+L/2,h);c.lineTo(cx-L/2,h);c.closePath();c.fill();
+  c.strokeStyle="#5b6880";c.lineWidth=2;c.beginPath();c.moveTo(cx-L/2*Math.cos(th),cy+L/2*Math.sin(th));c.lineTo(cx+L/2*Math.cos(th),cy-L/2*Math.sin(th));c.stroke();
+  label(c,"← 彎道內側",10,16,"#7dffc4");label(c,"角度放大 "+EX+" 倍顯示",w-10,16,"#5b6880","right",11);
+  // 轉向架（隨軌道）
+  c.save();c.translate(cx,cy);c.rotate(-th);c.fillStyle="#2b3448";c.fillRect(-60,-22,120,16);[-38,38].forEach(x=>{c.beginPath();c.arc(x,-8,9,0,7);c.fill()});c.restore();
+  // 車廂（多傾 Δ）
+  const bw=Math.min(190,w*.5),bh=Math.min(150,h*.45);
+  c.save();c.translate(cx,cy-22);c.rotate(-tp);
+  c.fillStyle="#e8edf6";c.strokeStyle="#b49bff";c.lineWidth=2;c.beginPath();c.roundRect?c.roundRect(-bw/2,-bh,bw,bh,18):c.rect(-bw/2,-bh,bw,bh);c.fill();c.stroke();
+  c.fillStyle="#ff9f43";c.fillRect(-bw/2,-bh*.28,bw,6);c.fillStyle="#1b2336";c.fillRect(-bw/2+10,-bh+12,bw-20,bh*.55);
+  // 座椅
+  c.fillStyle="#2a5bd7";[-bw*.3,bw*.3].forEach(x=>c.fillRect(x-16,-bh*.5,32,18));
+  // 車底法線
+  c.strokeStyle="rgba(180,155,255,.6)";c.setLineDash([4,4]);c.beginPath();c.moveTo(0,-bh+14);c.lineTo(0,-6);c.stroke();c.setLineDash([]);
+  // 拉環：視重方向在車身座標中的偏角
+  const geff=Math.atan2(q.v*q.v/q.R, g); // 實際（未放大）視重偏離鉛直的角度（向外）
+  const rel=(geff - (q.th+q.Dl)*D2R)*EX; // 相對車身法線（放大顯示）
+  const hx=0,hy=-bh+14,len=bh*.42;
+  c.strokeStyle="#ffcf6b";c.lineWidth=2.5;c.beginPath();c.moveTo(hx,hy);const ex=hx+len*Math.sin(rel),ey=hy+len*Math.cos(rel);c.lineTo(ex,ey);c.stroke();
+  c.beginPath();c.arc(ex+6*Math.sin(rel),ey+6*Math.cos(rel),7,0,7);c.stroke();
+  // 乘客感受箭頭（沿車底）
+  const s=Math.max(-1,Math.min(1,q.lat/(0.2*g)));if(Math.abs(s)>0.01)arrow(c,0,-bh*.62,s*bw*.42,-bh*.62,"#ff7a7a",3);
+  c.restore();
+  label(c,"軌道 θ = "+q.th.toFixed(1)+"°　車底 θ′ = "+(q.th+q.Dl).toFixed(1)+"°",10,h-12,"#b49bff","left",12);
+}
+
+/* ---------- ③ 練習 ---------- */
+const QS=[
+ {p:"章末進階 2：汽車在傾斜角 θ 的路面轉彎，不依靠側向摩擦力即能安全過彎，曲率半徑 r，車速 v = ？",o:["√(gr tan θ)","√(gr cos θ)","√(gr sin θ)","√(gr／sin θ)","√(gr／cos θ)"],a:0,e:"N cos θ = mg、N sin θ = mv²／r，相除得 tan θ = v²／(gr)，v = √(gr tan θ)。"},
+ {p:"彎道半徑 R 固定，要讓列車以更快的速率安全通過（不靠側向力），路面傾斜角 θ 應該？",o:["變大","變小","不變"],a:0,e:"tan θ = v²／(gR)，θ 在 0～90° 內 tan θ 遞增，v 越大 θ 越大。"},
+ {p:"同一彎道，載滿乘客的列車（質量較大）的設計速率 √(gR tan θ) 會？",o:["變大","變小","不變"],a:2,e:"質量在 N cos θ = mg 與 N sin θ = mv²／R 中被消去，設計速率與質量無關。"},
+ {p:"車速超過設計速率時，需要沿路面的側向力指向哪裡？",o:["沿斜面向下（指向內側）","沿斜面向上（指向外側）","不需要"],a:0,e:"N 的水平分量不夠提供 mv²／R，需要沿斜面向下的摩擦力補足；不夠就往外滑。"},
+ {p:"下雨天路面 μ 變小，可安全通過的速率範圍會？",o:["變寬","變窄","不變"],a:1,e:"v_max 變小、v_min 變大（若 tan θ > μ），範圍向設計速率收窄；μ = 0 時只剩 √(gR tan θ) 一個速率。"},
+ {p:"傾斜式列車過彎時車身比路面多傾斜，主要的好處是？",o:["乘客感受到的側向推力變小，可用較快速率過彎","列車變輕","彎道半徑變大"],a:0,e:"車底傾角 θ′ 變大，沿車底的側向加速度 (v²／R) cos θ′ − g sin θ′ 變小，同樣的舒適度下速限可提高（圖 5-5(2)）。"}
+];
+function buildQuiz(){const box=$("quiz");box.innerHTML=QS.map((q,i)=>`<div class="q"><p>${i+1}. ${q.p}</p><div class="seg">${q.o.map((o,j)=>`<button type="button" data-q="${i}" data-j="${j}">${String.fromCharCode(65+j)} ${o}</button>`).join("")}</div><div class="fb" id="fb${i}"></div></div>`).join("");
+  box.addEventListener("click",e=>{const b=e.target.closest("button[data-q]");if(!b||b.disabled)return;const i=+b.dataset.q,j=+b.dataset.j,q=QS[i];const btns=box.querySelectorAll(`button[data-q="${i}"]`);
+    btns.forEach(x=>{x.disabled=true;if(+x.dataset.j===q.a)x.classList.add("good")});if(j!==q.a)b.classList.add("bad");
+    const fb=$("fb"+i);fb.className="fb "+(j===q.a?"ok":"no");fb.textContent=(j===q.a?"✓ 答對！":"✗ 再想想。")+q.e;});
+}
+let P={};
+function newP(){const Rs=[80,100,120,150,200,250,300,400,500,600];const vs=[36,54,60,72,80,90,100,108,120];
+  for(let k=0;k<50;k++){P.R=Rs[Math.floor(Math.random()*Rs.length)];P.v=vs[Math.floor(Math.random()*vs.length)];const t=(P.v/3.6)**2/(g*P.R);P.th=Math.atan(t)/D2R;if(P.th>3&&P.th<38)break}
+  $("pq").textContent=`彎道半徑 R = ${P.R} m，希望車輛以 ${P.v} km/h 不靠側向摩擦力過彎，路面傾斜角 θ 應為多少度？（g = 9.8 m/s²）`;$("pAns").value="";$("pFb").textContent="輸入答案後按「對答案」（誤差 0.3° 內算對）。"}
+$("pCheck").onclick=()=>{const a=parseFloat($("pAns").value);const v=P.v/3.6,t=v*v/(g*P.R);const s=`v = ${P.v}／3.6 = ${v.toFixed(2)} m/s<br>tan θ = v²／(gR) = ${(v*v).toFixed(1)}／(9.8 × ${P.R}) = <b>${t.toFixed(4)}</b><br>θ = tan⁻¹(${t.toFixed(4)}) ≈ <b>${P.th.toFixed(1)}°</b>`;
+  if(isNaN(a)){$("pFb").innerHTML="請先輸入數字。<br>"+s;return}$("pFb").innerHTML=(Math.abs(a-P.th)<=0.3?"<b>✓ 答對！</b><br>":"<span class='am'>✗ 差一點，看看算法：</span><br>")+s};
+$("pNew").onclick=newP;
+$("pShow").onclick=()=>{$("R").value=P.R;$("th").value=Math.round(P.th*2)/2;$("v").value=P.v;$("cvSec").scrollIntoView({behavior:"smooth",block:"center"});};
+
+/* ---------- 綁定 ---------- */
+let R1=null,Q2=null;
+["R","th","v","mu","m","showComp","showPoly"].forEach(id=>$(id).addEventListener("input",()=>{R1=readUI()}));
+$("vehSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.veh=b.dataset.v;$("vehSeg").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));
+  if(S.veh==="train"){$("m").value=40;$("mu").value=0.15;$("R").value=400;$("th").value=6;$("v").value=90}else{$("m").value=1.5;$("mu").value=0.3;$("R").value=200;$("th").value=10;$("v").value=60}R1=readUI()});
+$("toDesign").onclick=()=>{const r=solve(+$("R").value,+$("th").value,0,0);$("v").value=Math.min(200,Math.round(r.vd*3.6));R1=readUI()};
+$("rainy").onclick=()=>{$("mu").value=Math.max(0,(+$("mu").value*0.5)).toFixed(2);R1=readUI()};
+["tR","tTh","tD","tv","tK"].forEach(id=>$(id).addEventListener("input",()=>{Q2=tiltRead()}));
+$("trainSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;TS.mode=+b.dataset.t;$("trainSeg").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));$("tv").value=TS.mode?115:90;Q2=tiltRead()});
+
+R1=readUI();Q2=tiltRead();buildQuiz();newP();
+function loop(t){const dt=lastT==null?0:Math.min(.05,(t-lastT)/1000);lastT=t;drawSec(R1);drawTop(R1,dt);drawGraph(R1);drawTilt(Q2);requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
