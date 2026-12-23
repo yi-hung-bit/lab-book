@@ -1,5 +1,5 @@
 // 物理大樓 離線快取。更新內容時把 VERSION 加 1，學生下次開啟就會拿到新版。
-const VERSION="v131";
+const VERSION="v132";
 const CACHE="physics-building-"+VERSION;
 const FILES=[
  "./",
@@ -17,6 +17,7 @@ const FILES=[
  "sims/b-blackbody.html",
  "sims/b-bohr.html",
  "sims/b-brownian.html",
+ "sims/b-cathode-ray.html",
  "sims/b-coulomb-field.html",
  "sims/b-davisson.html",
  "sims/b-doppler-circle.html",
@@ -51,6 +52,7 @@ const FILES=[
  "sims/b-si-units.html",
  "sims/b-snell-refraction.html",
  "sims/b-spectra.html",
+ "sims/b-stm-afm.html",
  "sims/b-work-energy.html",
  "sims/comp-double-spring.html",
  "sims/comp-rubber-band.html",
@@ -103,6 +105,7 @@ const FILES=[
  "sims/j-pitch-loudness-timbre.html",
  "sims/j-plane-mirror.html",
  "sims/j-power-phase.html",
+ "sims/j-refraction-prism.html",
  "sims/j-ruler-reading.html",
  "sims/j-separation.html",
  "sims/j-sound-speed.html",

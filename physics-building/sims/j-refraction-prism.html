@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>光的折射與三稜鏡</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070a12;--bg2:#0c111d;--panel:#111726;--panel2:#161d2e;--line:#222c42;--txt:#e8edf6;--muted:#8492aa;--dim:#5b6880;--acc:#ffd166;--phos:#7dffc4;--cyan:#43d6ff;--red:#ff7a7a;--pink:#ff8fd0}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html,body{background:var(--bg);color:var(--txt);font-family:"Noto Sans TC",system-ui,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
+body{padding:clamp(12px,2.2vw,28px);background:radial-gradient(900px 500px at 80% -10%,rgba(67,214,255,.07),transparent 60%),var(--bg)}
+.wrap{max-width:1180px;margin:0 auto}
+.eyebrow{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.3em;color:var(--acc);text-transform:uppercase;margin-bottom:6px}
+h1{font-size:clamp(23px,3.3vw,36px);line-height:1.2}
+.lede{color:var(--muted);max-width:78ch;margin-top:6px;font-size:15px}
+.lede b{color:var(--acc);font-weight:500}
+.modebar{display:flex;flex-wrap:wrap;margin-top:16px;border:1px solid var(--line);border-radius:12px;overflow:hidden;width:max-content;max-width:100%}
+.modebar button{border:0;border-radius:0;padding:9px 16px;background:var(--panel2);font-size:14px}
+.modebar button[aria-pressed="true"]{background:var(--acc);color:#231a02;font-weight:700}
+.card{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:16px;overflow:hidden;min-width:0;margin-top:14px}
+.pad{padding:14px 16px}
+.head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;padding:12px 16px 4px}
+.head .t{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.16em;color:var(--dim);text-transform:uppercase}
+.head .n{font-size:12.5px;color:var(--muted)}
+.box{margin:6px 14px 12px;border-radius:10px;overflow:hidden;border:1px solid #1b2336;background:#04060b}
+canvas{display:block;width:100%;touch-action:pan-y}
+#cv{height:380px}
+@media(max-width:560px){#cv{height:300px}.modebar button{padding:8px 10px;font-size:13.5px}}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.lab{font-size:13px;color:var(--muted);margin:10px 0 6px}
+.lab:first-child{margin-top:0}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+button{font-family:inherit;font-size:13px;font-weight:500;border:1px solid var(--line);background:var(--panel2);color:var(--txt);padding:7px 12px;border-radius:9px;cursor:pointer}
+button:hover{border-color:var(--acc)}
+button.primary{background:var(--acc);border-color:var(--acc);color:#231a02;font-weight:700}
+.seg button[aria-pressed="true"]{border-color:var(--acc);color:var(--acc)}
+.sl{display:flex;align-items:center;gap:10px;margin-top:2px}
+.sl span{font-size:13.5px;min-width:52px}
+.sl input[type=range]{flex:1;accent-color:var(--acc);min-width:0}
+.sl b{font-family:"JetBrains Mono",monospace;font-size:13px;color:var(--muted);min-width:70px;text-align:right}
+.chk{display:flex;align-items:center;gap:6px;font-size:13.5px;margin-top:8px;color:var(--txt)}
+.chk input{accent-color:var(--acc)}
+.stat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 14px;margin-top:6px}
+@media(max-width:420px){.stat{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stat div{font-size:12.5px;color:var(--muted)}
+.stat b{display:block;font-family:"JetBrains Mono",monospace;font-size:16px;color:var(--phos);font-weight:700}
+.stat b.w{color:#fff}.stat b.c{color:var(--cyan)}.stat b.a{color:var(--acc)}.stat b.p{color:var(--pink)}.stat b.r{color:var(--red)}
+.stat b.s{font-family:"Noto Sans TC",sans-serif;font-size:15px}
+.note{margin-top:12px;padding:12px 14px;background:#0a0f1a;border:1px solid var(--line);border-radius:11px;font-size:13.5px;color:var(--muted)}
+.note:first-child{margin-top:0}
+.note b{color:var(--acc);font-weight:500}
+.note p+p{margin-top:6px}
+.q{border-top:1px dashed var(--line);padding:10px 0}
+.q:first-child{border-top:0;padding-top:0}
+.q p{font-size:14px;margin-bottom:6px}
+.fb{margin-top:6px;font-size:13.5px;min-height:1.6em;color:var(--muted)}
+.fb.ok{color:#bff5dc}.fb.bad{color:#ffc9c9}
+.q button{margin:2px 0}
+.q button.ok{border-color:#1f6f55;background:#071a14}
+.q button.bad{border-color:#7a2a2a;background:#1a0808}
+.opts{display:flex;flex-direction:column;gap:6px;align-items:stretch}
+.opts button{text-align:left}
+.score{font-family:"JetBrains Mono",monospace;font-size:13px;color:var(--phos)}
+footer{margin-top:18px;color:var(--dim);font-size:12.5px;line-height:1.7;max-width:84ch}
+footer b{color:var(--muted);font-weight:500}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">2上 4-3 · 光的折射與透鏡</div>
+  <h1>光的折射與三稜鏡</h1>
+  <p class="lede">光從一種介質斜射入另一種介質時，前進方向會偏折，稱為<b>光的折射</b>，原因是光在不同介質中的<b>傳播速率不同</b>。光由空氣射入水中變慢，折射線<b>偏向法線</b>；由水射入空氣變快，折射線<b>偏離法線</b>；垂直射入則<b>不偏折</b>。三稜鏡讓光偏折兩次，射出的光往<b>厚端</b>偏，兩個三稜鏡組合起來就像透鏡。</p>
+
+  <div class="modebar" role="group" aria-label="選擇模式">
+    <button type="button" data-m="A">① 雷射光的折射</button>
+    <button type="button" data-m="B">② 筷子折斷・硬幣浮上來</button>
+    <button type="button" data-m="C">③ 三稜鏡與透鏡</button>
+    <button type="button" data-m="D">④ 例題與練習</button>
+  </div>
+
+  <section class="card" id="cvCard">
+    <div class="head"><span class="t" id="cvT"></span><span class="n" id="cvN"></span></div>
+    <div class="box"><canvas id="cv" aria-label="光的折射示意圖"></canvas></div>
+    <div class="pad" style="padding-top:0"><div class="stat" id="stat"></div></div>
+  </section>
+
+  <div class="grid">
+    <section class="card"><div class="pad">
+      <!-- ① -->
+      <div id="setA">
+        <div class="lab">雷射光從哪裡射出？（也可以直接拖曳畫面中的雷射筆）</div>
+        <div class="seg" id="segFrom"><button type="button" data-v="top">由空氣射入下方介質</button><button type="button" data-v="bot">由下方介質射入空氣</button></div>
+        <div class="lab">下方的介質</div>
+        <div class="seg" id="segMed"><button type="button" data-v="water">水</button><button type="button" data-v="glass">玻璃</button><button type="button" data-v="air">空氣（同一種介質）</button></div>
+        <div class="lab">入射角（入射線與法線的夾角）</div>
+        <div class="sl"><span>入射角</span><input type="range" id="slTh" min="0" max="85" step="1" aria-label="入射角"><b id="vTh"></b></div>
+        <div class="seg" style="margin-top:8px"><button type="button" id="bPerp">垂直射入</button><button type="button" id="b30">30°</button><button type="button" id="b60">60°</button></div>
+        <label class="chk"><input type="checkbox" id="ckWave" checked> 顯示光波一圈一圈前進（間隔越密，光走得越慢）</label>
+        <label class="chk"><input type="checkbox" id="ckRefl" checked> 顯示反射光</label>
+        <label class="chk"><input type="checkbox" id="ckGhost"> 顯示「不偏折時」的路線（虛線）</label>
+      </div>
+      <!-- ② -->
+      <div id="setB" hidden>
+        <div class="lab">看哪一個現象？</div>
+        <div class="seg" id="segSub"><button type="button" data-v="stick">筷子在水中折成兩截（圖 4-17）</button><button type="button" data-v="coin">碗裡的硬幣浮上來（WARM UP）</button></div>
+        <div id="stickBox">
+          <div class="lab">拖曳筷子尖端 P 或眼睛，換位置看看</div>
+          <div class="sl"><span>水深</span><input type="range" id="slWD" min="4" max="8" step="0.5" aria-label="水深"><b id="vWD"></b></div>
+          <label class="chk"><input type="checkbox" id="ckRays" checked> 顯示 P 點射入眼睛的兩條光線與延長線</label>
+          <div class="seg" style="margin-top:8px"><button type="button" id="bTop">眼睛移到正上方</button><button type="button" id="bSide">眼睛斜看</button></div>
+        </div>
+        <div id="coinBox" hidden>
+          <div class="lab">眼睛先固定在剛好看不到硬幣的位置，再慢慢加水（也可以拖曳眼睛）</div>
+          <div class="sl"><span>水深</span><input type="range" id="slH" min="0" max="5.5" step="0.1" aria-label="碗中水深"><b id="vH"></b></div>
+          <div class="sl"><span>硬幣</span><input type="range" id="slCx" min="-5" max="4" step="0.1" aria-label="硬幣位置"><b id="vCx"></b></div>
+          <div class="seg" style="margin-top:8px"><button type="button" class="primary" id="bPour">慢慢倒水</button><button type="button" id="bEmpty">把水倒掉</button><button type="button" id="bEyeReset">眼睛回到原位</button></div>
+        </div>
+      </div>
+      <!-- ③ -->
+      <div id="setC" hidden>
+        <div class="lab">選擇光學元件（玻璃，光速約 2/3 c）</div>
+        <div class="seg" id="segPre"><button type="button" data-v="prism">一個三稜鏡</button><button type="button" data-v="thick">兩個三稜鏡：厚端相鄰</button><button type="button" data-v="tip">兩個三稜鏡：尖端相鄰</button><button type="button" data-v="convex">凸透鏡</button><button type="button" data-v="concave">凹透鏡</button></div>
+        <div class="lab">光源</div>
+        <div class="seg" id="segBeam"><button type="button" data-v="one">一道雷射光</button><button type="button" data-v="par">一排平行光</button></div>
+        <div id="prBox">
+          <div class="sl" style="margin-top:8px"><span>頂角</span><input type="range" id="slA" min="30" max="80" step="1" aria-label="三稜鏡頂角"><b id="vA"></b></div>
+          <div class="sl"><span>轉動</span><input type="range" id="slRot" min="-180" max="180" step="5" aria-label="三稜鏡轉動角度"><b id="vRot"></b></div>
+        </div>
+        <div id="oneBox">
+          <div class="sl" style="margin-top:8px"><span>高度</span><input type="range" id="slY" min="-5" max="5" step="0.1" aria-label="雷射光高度"><b id="vY"></b></div>
+          <div class="sl"><span>方向</span><input type="range" id="slDir" min="-20" max="20" step="1" aria-label="雷射光方向"><b id="vDir"></b></div>
+        </div>
+        <div id="parBox" hidden>
+          <div class="sl" style="margin-top:8px"><span>光線數</span><input type="range" id="slNR" min="3" max="11" step="2" aria-label="平行光數目"><b id="vNR"></b></div>
+        </div>
+        <label class="chk"><input type="checkbox" id="ckNorm" checked> 顯示每次折射處的法線</label>
+      </div>
+      <!-- ④ -->
+      <div id="setD" hidden>
+        <div class="lab">題型</div>
+        <div class="seg" id="segQ"><button type="button" data-v="ex">例 1：雷射光射出水面</button><button type="button" data-v="rand">隨機練習：折射光往哪走</button></div>
+        <div id="exBox" style="margin-top:10px">
+          <div class="q"><p>1. 右圖為雷射光從游泳池底部射出水中的示意圖，請預測雷射光射出水面後的路徑為何？</p>
+            <div class="seg" id="ex1"><button type="button" data-v="A">A</button><button type="button" data-v="B">B</button><button type="button" data-v="C">C</button><button type="button" data-v="D">D</button></div>
+            <div class="fb" id="fbEx1"></div></div>
+          <div class="q"><p>2. 判斷的依據是什麼？</p>
+            <div class="opts" id="ex2"></div>
+            <div class="fb" id="fbEx2"></div></div>
+        </div>
+        <div id="randBox" hidden style="margin-top:10px">
+          <div class="q"><p id="rqTxt"></p>
+            <div class="seg" id="rqOpts"></div>
+            <div class="fb" id="fbR"></div>
+            <div class="seg" style="margin-top:8px;align-items:center"><button type="button" class="primary" id="bNext">下一題</button><span class="score" id="score"></span></div></div>
+        </div>
+      </div>
+    </div></section>
+
+    <section class="card"><div class="pad" id="notePane"></div></section>
+  </div>
+
+  <section class="card" id="thinkCard"><div class="pad">
+    <div class="lab" style="margin-top:0">想一想（點選答案）</div>
+    <div id="think"></div>
+  </div></section>
+
+  <footer>
+    <b>模型說明：</b>折射方向依「光在兩種介質中的速率比」計算（表 4-1：水中約 3/4 c、玻璃中約 2/3 c、空氣中略小於 c，這裡當作 c）。這就是高中會學到的司乃耳定律，國中只要會判斷「變慢偏向法線、變快偏離法線」。由水或玻璃斜射入空氣、入射角太大時，光完全反射回去而沒有折射光（高中稱為全反射）。② 的視深是把射入眼睛的兩條光線往後延長、交點就是看到的位置（圖 4-17 的作法）；③ 的透鏡畫成兩個圓弧面，邊緣的光線會聚得稍微近一點。<br>
+    <b>來源：</b>國中自然 2 上 第 4 章 4-3 光的折射與透鏡 ① 折射、② 三稜鏡、③ 凸透鏡與凹透鏡（p.114–119 WARM UP、探索活動 光的折射現象、圖 4-16～4-23、例 1）；光速對照 4-1 表 4-1。
+  </footer>
+</div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const cv=$("cv");
+function fit(c){const d=Math.min(2,devicePixelRatio||1);const w=c.clientWidth,h=c.clientHeight;if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d);}const x=c.getContext("2d");x.setTransform(d,0,0,d,0,0);return {x,w:Math.max(w,120),h:Math.max(h,120)};}
+const C={grid:"#141b2b",axis:"#3a4560",ray:"#ff5a4e",rayG:"#ff8a65",refl:"#ffb199",norm:"#8fa0bd",ghost:"#5b6880",water:"rgba(67,150,255,.20)",waterTop:"#5fb4ff",glass:"rgba(170,230,255,.16)",glassE:"#bfe9ff",ang1:"#ffd166",ang2:"#7dffc4",img:"#ff8fd0",obj:"#7dffc4"};
+const MED={air:{name:"空氣",n:1,v:"約 3×10⁸",vc:"≈ c"},water:{name:"水",n:4/3,v:"2.25×10⁸",vc:"≈ 3/4 c"},glass:{name:"玻璃",n:1.5,v:"2×10⁸",vc:"≈ 2/3 c"}};
+const P={mode:"A",
+  from:"top",med:"water",th:40,side:-1,wave:true,refl:true,ghost:false,
+  sub:"stick",wd:6,Ptip:{x:-3.5,y:-5},E:{x:7.5,y:8},rays:true,h:0,cx:-1,Ec:{x:15.6,y:10.56},
+  pre:"prism",beam:"one",A:60,rot:0,y0:1.2,dir:0,nr:7,norm:true,
+  qt:"ex",ex1:null,ex2:null,rq:null,score:[0,0]};
+const R2D=180/Math.PI, D2R=Math.PI/180;
+const fmt=(v,n=1)=>(Math.abs(v)<1e-9?0:v).toFixed(n);
+
+/* ---------- 世界座標 ---------- */
+let V=null;
+function setView(w,h,x0,x1,y0,y1){const s=Math.min(w/(x1-x0),h/(y1-y0));V={s,ox:(w-(x1-x0)*s)/2-x0*s,oy:(h-(y1-y0)*s)/2+y1*s,w,h};}
+const X=x=>V.ox+x*V.s, Y=y=>V.oy-y*V.s, iX=px=>(px-V.ox)/V.s, iY=py=>(V.oy-py)/V.s;
+function line(x,a,b,col,wd=2,dash){x.strokeStyle=col;x.lineWidth=wd;x.setLineDash(dash||[]);x.beginPath();x.moveTo(X(a[0]),Y(a[1]));x.lineTo(X(b[0]),Y(b[1]));x.stroke();x.setLineDash([]);}
+function arrowHead(x,a,b,col,sz=8){const px=X(b[0]),py=Y(b[1]),qx=X(a[0]),qy=Y(a[1]);const an=Math.atan2(py-qy,px-qx);x.fillStyle=col;x.beginPath();x.moveTo(px,py);x.lineTo(px-sz*Math.cos(an-0.42),py-sz*Math.sin(an-0.42));x.lineTo(px-sz*Math.cos(an+0.42),py-sz*Math.sin(an+0.42));x.closePath();x.fill();}
+function midArrow(x,a,b,col,f=0.5){const m=[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f];const t=[m[0]+(b[0]-a[0])*0.001,m[1]+(b[1]-a[1])*0.001];arrowHead(x,m,t,col,8);}
+function dot(x,p,col,r=4){x.fillStyle=col;x.beginPath();x.arc(X(p[0]),Y(p[1]),r,0,7);x.fill();}
+function label(x,p,txt,col,dx=6,dy=-8,font="12px 'Noto Sans TC'",align="left"){x.fillStyle=col;x.font=font;x.textAlign=align;x.fillText(txt,X(p[0])+dx,Y(p[1])+dy);x.textAlign="left";}
+const nz=v=>{const L=Math.hypot(v[0],v[1])||1;return [v[0]/L,v[1]/L];};
+const dotp=(a,b)=>a[0]*b[0]+a[1]*b[1];
+/* 折射：u 入射方向（單位），nrm 指向入射那一側的法線（單位） */
+function refr(u,nrm,n1,n2){const ci=-dotp(nrm,u);const e=n1/n2;const k=1-e*e*(1-ci*ci);if(k<0)return null;const a=e*ci-Math.sqrt(k);return nz([e*u[0]+a*nrm[0],e*u[1]+a*nrm[1]]);}
+function reflv(u,nrm){const d=dotp(u,nrm);return [u[0]-2*d*nrm[0],u[1]-2*d*nrm[1]];}
+function toEdge(p,u){let t=1e4;const x0=iX(0),x1=iX(V.w),y0=iY(V.h),y1=iY(0);if(u[0]>1e-9)t=Math.min(t,(x1-p[0])/u[0]);if(u[0]<-1e-9)t=Math.min(t,(x0-p[0])/u[0]);if(u[1]>1e-9)t=Math.min(t,(y1-p[1])/u[1]);if(u[1]<-1e-9)t=Math.min(t,(y0-p[1])/u[1]);t=Math.max(t,0);return [p[0]+u[0]*t,p[1]+u[1]*t];}
+/* 角度弧：中心 o，從方向 a 到方向 b */
+function arc(x,o,a,b,r,col,txt,toff){const a1=Math.atan2(-a[1],a[0]),a2=Math.atan2(-b[1],b[0]);let d=a2-a1;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;x.strokeStyle=col;x.lineWidth=1.6;x.beginPath();x.arc(X(o[0]),Y(o[1]),r,a1,a1+d,d<0);x.stroke();
+  if(txt){const m=a1+d/2;const rr=r+(toff||14);x.fillStyle=col;x.font="bold 12px 'JetBrains Mono'";x.textAlign="center";x.fillText(txt,X(o[0])+rr*Math.cos(m),Y(o[1])+rr*Math.sin(m)+4);x.textAlign="left";}}
+function stat(items){$("stat").innerHTML=items.map(([k,v,c])=>`<div>${k}<b class="${c||""}">${v}</b></div>`).join("");}
+function heads(t,n){$("cvT").textContent=t;$("cvN").textContent=n;}
+
+/* ---------- ① 雷射光的折射 ---------- */
+let tAnim=0;
+function caseA(){const top=MED.air, bot=MED[P.med];const inc=P.from==="top"?top:bot, out=P.from==="top"?bot:top;
+  const th=P.th*D2R;const sgn=P.from==="top"?1:-1;
+  const L=8.4;const Lp=[P.side*L*Math.sin(th),sgn*L*Math.cos(th)];const u=nz([-Lp[0],-Lp[1]]);
+  const nrm=[0,sgn];const t=refr(u,nrm,inc.n,out.n);const r=reflv(u,nrm);
+  const thR=t?Math.asin(Math.min(1,Math.abs(t[0])))*R2D:null;
+  return {inc,out,Lp,u,t,r,thR,sgn};}
+function drawA(){const {x,w,h}=fit(cv);setView(w,h,-12,12,-8.2,8.2);x.clearRect(0,0,w,h);
+  const c=caseA();const bot=MED[P.med];
+  // 介質
+  if(P.med!=="air"){x.fillStyle=P.med==="water"?C.water:C.glass;x.fillRect(0,Y(0),w,h-Y(0));}
+  x.strokeStyle=P.med==="water"?C.waterTop:(P.med==="glass"?C.glassE:"#3a4560");x.lineWidth=1.6;x.beginPath();x.moveTo(0,Y(0));x.lineTo(w,Y(0));x.stroke();
+  x.fillStyle="#8492aa";x.font="13px 'Noto Sans TC'";x.fillText("空氣",10,Y(0)-10);x.fillText(bot.name+(P.med==="air"?"（同一種）":""),10,Y(0)+20);
+  // 法線
+  line(x,[0,8.2],[0,-8.2],C.norm,1.2,[5,5]);label(x,[0,7.6],"法線",C.norm,6,4);
+  const O=[0,0];
+  if(P.ghost){line(x,O,toEdge(O,c.u),C.ghost,1.5,[4,5]);}
+  // 光線
+  const pin=c.Lp, pt=c.t?toEdge(O,c.t):null, pr=toEdge(O,c.r);
+  x.save();x.shadowColor="rgba(255,80,70,.7)";x.shadowBlur=8;
+  line(x,pin,O,C.ray,3);
+  if(pt)line(x,O,pt,C.ray,3);
+  x.restore();
+  midArrow(x,pin,O,C.ray,0.55);if(pt)midArrow(x,O,pt,C.ray,0.45);
+  const showR=P.refl||!c.t;
+  if(showR&&P.th>0.5){x.globalAlpha=c.t?0.55:1;line(x,O,pr,c.t?C.refl:C.ray,c.t?2:3);midArrow(x,O,pr,c.t?C.refl:C.ray,0.45);x.globalAlpha=1;}
+  // 波前
+  if(P.wave){const lam1=1.35*(1/c.inc.n), lam2=1.35*(1/c.out.n);const ph=(tAnim*0.9)%1;x.strokeStyle="rgba(255,220,200,.75)";x.lineWidth=1.5;
+    const tick=(p,u,len)=>{const n=[-u[1],u[0]];x.beginPath();x.moveTo(X(p[0]+n[0]*len),Y(p[1]+n[1]*len));x.lineTo(X(p[0]-n[0]*len),Y(p[1]-n[1]*len));x.stroke();};
+    for(let k=0;k<40;k++){const d=(k+1-ph)*lam1;if(d>8.2)break;tick([O[0]-c.u[0]*d,O[1]-c.u[1]*d],c.u,0.45);}
+    if(c.t){for(let k=0;k<40;k++){const d=(k+ph)*lam2;if(d<0.05)continue;const p=[c.t[0]*d,c.t[1]*d];if(Math.abs(p[0])>12.5||Math.abs(p[1])>8.5)break;tick(p,c.t,0.45);}}
+  }
+  // 雷射筆
+  {const a=Math.atan2(-c.u[1],c.u[0]);x.save();x.translate(X(pin[0]),Y(pin[1]));x.rotate(a);x.fillStyle="#c9d2e3";x.fillRect(-34,-6,34,12);x.fillStyle="#ff5a4e";x.fillRect(-3,-4,4,8);x.fillStyle="#5b6880";x.fillRect(-30,-6,6,12);x.restore();
+    label(x,pin,"拖曳雷射筆",'#8492aa',c.u[0]>0?18:-80,c.sgn>0?14:-6,"11px 'Noto Sans TC'");}
+  // 角度
+  const nIn=[0,c.sgn], nOut=[0,-c.sgn];
+  if(P.th>0.5){arc(x,O,nIn,[-c.u[0],-c.u[1]],40,C.ang1,P.th+"°");
+    if(c.t)arc(x,O,nOut,c.t,52,C.ang2,fmt(c.thR,0)+"°");}
+  dot(x,O,"#fff",3);label(x,O,"O","#fff",6,c.sgn>0?16:-6);
+  // 文字
+  x.font="12px 'Noto Sans TC'";x.fillStyle="#ffd166";x.fillText("入射角",X(0)+(c.u[0]>0?-60:14),Y(c.sgn*4.6));
+  if(c.t){x.fillStyle="#7dffc4";x.fillText("折射角",X(0)+(c.t[0]>0?14:-60),Y(-c.sgn*6.6));}
+  if(!c.t){x.fillStyle="#ff7a7a";x.font="bold 13px 'Noto Sans TC'";x.textAlign="center";x.fillText("入射角太大：沒有折射光，全部反射回"+c.inc.name+"中",w/2,Y(-c.sgn*7.2)+4);x.textAlign="left";}
+  // 讀數
+  let dev,dc;if(P.th<0.5){dev="不偏折";dc="w";}else if(!c.t){dev="沒有折射光";dc="r";}else if(Math.abs(c.thR-P.th)<0.5){dev="不偏折";dc="w";}else if(c.thR<P.th){dev="偏向法線";dc="";}else{dev="偏離法線";dc="p";}
+  stat([["入射角",P.th+"°","a"],["反射角",P.th+"°","w"],["折射角",c.t?fmt(c.thR,0)+"°":"—",""],["偏折情形",dev,dc+" s"],["光速 入射介質",`${c.inc.name} ${c.inc.vc}`,"c s"],["光速 折射介質",`${c.out.name} ${c.out.vc}`,"c s"]]);
+  heads("① 雷射光的折射",`${c.inc.name} → ${c.out.name}`);
+  notes(P.from==="top"?(P.med==="air"?
+    `<p><b>同一種介質：</b>光速沒有改變，所以光一直直線前進、不會偏折，也看不到分界面。</p>`:
+    `<p><b>光由空氣斜射入${bot.name}：</b>傳播速率變慢（${MED[P.med].vc}），折射線<b>偏向法線</b>，折射角小於入射角。同時有一部分光在分界面<b>反射</b>，反射角 = 入射角。</p><p>入射角越大，折射角也越大，但折射角永遠比入射角小。垂直射入（入射角 0°）時不偏折，但光速仍然變慢。</p>`):
+    (P.med==="air"?`<p>上下都是空氣，光直線前進。</p>`:
+    `<p><b>光由${bot.name}斜射入空氣：</b>傳播速率變快，折射線<b>偏離法線</b>，折射角大於入射角。</p><p>把入射角慢慢加大，折射光越來越貼近水面；入射角超過大約 ${fmt(Math.asin(1/bot.n)*R2D,0)}° 時，光<b>全部反射</b>回${bot.name}中，看不到折射光。</p>`)+
+    `<p><b>教學提示：</b>看「波前」：光波一圈接一圈前進，走得慢的那一側間隔變密。光斜斜碰到水面時，先進水的一側先變慢，整排光就像車子一邊輪子先開進沙地一樣轉向法線。光的路徑也可逆：把雷射筆換到另一邊，光沿原路倒著走。</p>`);
+}
+/* ---------- ② 筷子與硬幣 ---------- */
+// 水面 y = ys；水中點 Q 射到眼睛 E 時，在水面上的折射點 x
+function surfX(Q,E,ys,n){let a=Math.min(Q[0],E[0]),b=Math.max(Q[0],E[0]);if(b-a<1e-9)return Q[0];
+  const g=s=>{const d1=Math.hypot(s-Q[0],ys-Q[1]),d2=Math.hypot(E[0]-s,E[1]-ys);return n*(s-Q[0])/d1-(E[0]-s)/d2;};
+  for(let i=0;i<60;i++){const m=(a+b)/2;if(g(m)>0)b=m;else a=m;}return (a+b)/2;}
+function lineInt(p1,d1,p2,d2){const den=d1[0]*d2[1]-d1[1]*d2[0];if(Math.abs(den)<1e-12)return null;const t=((p2[0]-p1[0])*d2[1]-(p2[1]-p1[1])*d2[0])/den;return [p1[0]+d1[0]*t,p1[1]+d1[1]*t];}
+// 看到的位置：射入眼睛（兩個靠得很近的點）的兩條光線往後延長的交點
+function apparent(Q,E,ys,n,dl){const S0=surfX(Q,E,ys,n);const dir=nz([E[0]-S0,E[1]-ys]);const pp=[-dir[1],dir[0]];
+  const E1=[E[0]+pp[0]*dl,E[1]+pp[1]*dl],E2=[E[0]-pp[0]*dl,E[1]-pp[1]*dl];
+  const s1=surfX(Q,E1,ys,n),s2=surfX(Q,E2,ys,n);const S1=[s1,ys],S2=[s2,ys];
+  const I=lineInt(S1,[S1[0]-E1[0],S1[1]-E1[1]],S2,[S2[0]-E2[0],S2[1]-E2[1]]);
+  return {I:I||[Q[0],Q[1]],S1,S2,E1,E2,S0};}
+function eye(x,p,dirTo){const a=Math.atan2(-(dirTo[1]-p[1]),dirTo[0]-p[0]);x.save();x.translate(X(p[0]),Y(p[1]));x.rotate(a);x.fillStyle="#e8edf6";x.beginPath();x.ellipse(0,0,13,8,0,0,7);x.fill();x.fillStyle="#1b2a44";x.beginPath();x.arc(4,0,5,0,7);x.fill();x.fillStyle="#fff";x.beginPath();x.arc(5.5,-1.5,1.5,0,7);x.fill();x.restore();}
+const TANK={x0:-10,x1:10,bot:-8.5};
+const STICK_TOP=[9.2,4.6];
+function drawB(){const {x,w,h}=fit(cv);x.clearRect(0,0,w,h);const n=4/3;
+  if(P.sub==="stick"){setView(w,h,-11,11.5,-9.2,9.6);
+    const ys=0, wb=-P.wd;
+    // 水箱
+    x.fillStyle=C.water;x.fillRect(X(TANK.x0),Y(ys),X(TANK.x1)-X(TANK.x0),Y(wb)-Y(ys));
+    x.strokeStyle="#7aa6d6";x.lineWidth=2;x.beginPath();x.moveTo(X(TANK.x0),Y(3));x.lineTo(X(TANK.x0),Y(wb));x.lineTo(X(TANK.x1),Y(wb));x.lineTo(X(TANK.x1),Y(3));x.stroke();
+    x.strokeStyle=C.waterTop;x.lineWidth=1.5;x.beginPath();x.moveTo(X(TANK.x0),Y(ys));x.lineTo(X(TANK.x1),Y(ys));x.stroke();
+    const Pt=[P.Ptip.x,Math.max(wb+0.3,Math.min(-0.4,P.Ptip.y))];P.Ptip.y=Pt[1];
+    const T=STICK_TOP;const tW=(0-Pt[1])/(T[1]-Pt[1]);const W=[Pt[0]+(T[0]-Pt[0])*tW,0];
+    const E=[P.E.x,P.E.y];
+    // 實際的筷子（水中部分淡）
+    const stick=(a,b,col,alpha,wd=9)=>{x.globalAlpha=alpha;x.strokeStyle=col;x.lineCap="round";x.lineWidth=wd;x.beginPath();x.moveTo(X(a[0]),Y(a[1]));x.lineTo(X(b[0]),Y(b[1]));x.stroke();x.globalAlpha=1;x.lineCap="butt";};
+    stick(W,T,"#c98a52",1);stick(Pt,W,"#c98a52",0.35);
+    // 看起來的筷子
+    x.strokeStyle="#e9a86a";x.lineWidth=9;x.lineCap="round";x.globalAlpha=0.9;x.beginPath();
+    let first=true,ok=true;for(let i=0;i<=24;i++){const f=i/24;const Q=[Pt[0]+(W[0]-Pt[0])*f,Pt[1]+(W[1]-Pt[1])*f-1e-4];if(Q[1]>=-1e-3){Q[1]=-1e-3;}const A=apparent(Q,E,ys,n,0.01).I;if(first){x.moveTo(X(A[0]),Y(A[1]));first=false;}else x.lineTo(X(A[0]),Y(A[1]));}
+    x.lineTo(X(W[0]),Y(W[1]));x.stroke();x.globalAlpha=1;x.lineCap="butt";
+    const ap=apparent(Pt,E,ys,n,0.01);const Pp=ap.I;
+    if(P.rays){const dr=apparent(Pt,E,ys,n,0.45);
+      [[dr.S1,dr.E1],[dr.S2,dr.E2]].forEach(([S,Ee])=>{line(x,Pt,S,C.ray,2.2);line(x,S,Ee,C.ray,2.2);midArrow(x,S,Ee,C.ray,0.5);midArrow(x,Pt,S,C.ray,0.55);line(x,S,Pp,"#ffc9c9",1.2,[4,4]);});
+      label(x,dr.S1,"A","#fff",-4,-8);label(x,dr.S2,"B","#fff",-4,-8);}
+    dot(x,Pt,C.obj,5);label(x,Pt,"實深 P",C.obj,-58,4);
+    dot(x,Pp,C.img,5);label(x,Pp,"視深 P′",C.img,-62,-4);
+    // 深度標尺
+    x.strokeStyle="#5b6880";x.lineWidth=1;x.setLineDash([3,4]);x.beginPath();x.moveTo(X(Pt[0]),Y(Pt[1]));x.lineTo(X(Pt[0]),Y(0));x.stroke();x.setLineDash([]);
+    eye(x,E,ap.S0===undefined?[0,0]:[ap.S0,0]);label(x,E,"眼睛（可拖曳）","#8492aa",-40,-16,"11px 'Noto Sans TC'");
+    label(x,Pt,"拖曳 P","#8492aa",8,18,"11px 'Noto Sans TC'");
+    x.fillStyle="#8492aa";x.font="13px 'Noto Sans TC'";x.fillText("空氣",X(TANK.x0)+6,Y(0)-8);x.fillText("水",X(TANK.x0)+6,Y(0)+18);
+    const real=-Pt[1],app=-Pp[1];
+    stat([["實深（P 到水面）",fmt(real,1)+" cm","w"],["視深（P′ 到水面）",fmt(app,1)+" cm","p"],["視深 ÷ 實深",fmt(app/real,2),"a"],["P 點光線出水",`偏離法線`,"s"],["筷子看起來",app<real-0.05?"在水面處折成兩截、變淺":"幾乎沒有折","s"],["從正上方看","視深 ≈ 3/4 實深","c s"]]);
+    heads("② 筷子在水中看起來折成兩截","水的光速約 3/4 c");
+    notes(`<p><b>為什麼筷子看起來折了？</b>水中 P 點反射的光線 PA、PB 由水射入空氣，傳播速率變快、<b>偏離法線</b>，再射入眼睛。眼睛以為光是直線來的，就把 AD、BC 往後延長，覺得光從交點 <b>P′</b> 發出，所以筷子尖端看起來比實際<b>淺</b>，整支筷子就像在水面處折成兩截。</p><p>把眼睛移到越斜的位置，P′ 越淺、筷子折得越明顯；從正上方看時，視深約為實深的 3/4。</p><p><b>教學提示：</b>水面以上的筷子不受影響，所以「折」的位置剛好在水面。叉魚要瞄準看到的魚的<b>下方</b>；游泳池看起來比實際淺，跳水前要特別小心。</p>`);
+  }else{setView(w,h,-9.5,19,-1.2,13);
+    const bowl=[[-8,6],[-6,0],[6,0],[8,6]];const Rr=[8,6];const hW=P.h;const E=[P.Ec.x,P.Ec.y];
+    const wx=y=>6+2*y/6; // 碗右壁 x(y)，左壁 −wx
+    // 水
+    if(hW>0.01){x.fillStyle=C.water;x.beginPath();x.moveTo(X(-wx(hW)),Y(hW));x.lineTo(X(-6),Y(0));x.lineTo(X(6),Y(0));x.lineTo(X(wx(hW)),Y(hW));x.closePath();x.fill();
+      x.strokeStyle=C.waterTop;x.lineWidth=1.5;x.beginPath();x.moveTo(X(-wx(hW)),Y(hW));x.lineTo(X(wx(hW)),Y(hW));x.stroke();}
+    // 碗（不透明）
+    x.strokeStyle="#cfd6e4";x.lineWidth=4;x.beginPath();bowl.forEach((p,i)=>i?x.lineTo(X(p[0]),Y(p[1])):x.moveTo(X(p[0]),Y(p[1])));x.stroke();
+    x.fillStyle="#2a3146";x.beginPath();x.moveTo(X(-8),Y(6));x.lineTo(X(-6),Y(0));x.lineTo(X(6),Y(0));x.lineTo(X(8),Y(6));x.lineTo(X(8.6),Y(6));x.lineTo(X(6.4),Y(-0.6));x.lineTo(X(-6.4),Y(-0.6));x.lineTo(X(-8.6),Y(6));x.closePath();x.fill();
+    // 硬幣
+    const Q=[P.cx,0.12];
+    // 最低的視線：從眼睛經過碗緣 R
+    const u0=nz([Rr[0]-E[0],Rr[1]-E[1]]);let hit;let sightPts=[E,Rr];
+    if(u0[1]>=0){hit=null;}else{
+      if(hW>0.01){const tS=(hW-Rr[1])/u0[1];const S=[Rr[0]+u0[0]*tS,hW];const t2=refr(u0,[0,1],1,n);const tb=(0-hW)/t2[1];hit=[S[0]+t2[0]*tb,0];sightPts=[E,Rr,S,hit];}
+      else{const tb=(0-Rr[1])/u0[1];hit=[Rr[0]+u0[0]*tb,0];sightPts=[E,Rr,hit];}}
+    const visible=hit&&Q[0]<=hit[0]+0.0&&Q[0]>=-6;
+    // 視線（虛線）
+    x.strokeStyle="#8fa0bd";x.lineWidth=1.3;x.setLineDash([5,5]);x.beginPath();sightPts.forEach((p,i)=>i?x.lineTo(X(p[0]),Y(p[1])):x.moveTo(X(p[0]),Y(p[1])));x.stroke();x.setLineDash([]);
+    if(hit){x.fillStyle="rgba(125,255,196,.18)";x.fillRect(X(-6),Y(0)-3,X(Math.min(6,Math.max(-6,hit[0])))-X(-6),6);label(x,[Math.max(-6,Math.min(6,hit[0])),0],"看得到的範圍到這裡","#7dffc4",-60,18,"11px 'Noto Sans TC'");}
+    // 硬幣本體
+    x.fillStyle="#e6b84a";x.beginPath();x.ellipse(X(Q[0]),Y(0.12),0.9*V.s,3,0,0,7);x.fill();label(x,Q,"硬幣","#e6b84a",-48,2);
+    let Pp=null;
+    if(visible){if(hW>0.01){const ap=apparent(Q,E,hW,n,0.01);Pp=ap.I;const S=[ap.S0,hW];line(x,Q,S,C.ray,2.4);line(x,S,E,C.ray,2.4);midArrow(x,S,E,C.ray,0.5);line(x,S,Pp,"#ffc9c9",1.2,[4,4]);
+        x.globalAlpha=0.75;x.fillStyle=C.img;x.beginPath();x.ellipse(X(Pp[0]),Y(Pp[1]),0.9*V.s,3,0,0,7);x.fill();x.globalAlpha=1;label(x,Pp,"看到的硬幣（像）",C.img,-50,-12);}
+      else{line(x,Q,E,C.ray,2.4);midArrow(x,Q,E,C.ray,0.6);}}
+    else{ // 被碗邊擋住
+      const u=nz([E[0]-Q[0],E[1]-Q[1]]);const tw=(()=>{for(let s=0;s<30;s+=0.02){const p=[Q[0]+u[0]*s,Q[1]+u[1]*s];if(p[1]>0&&p[0]>=wx(p[1])-0.02)return p;}return Rr;})();
+      if(hW<0.01){line(x,Q,tw,"#ff7a7a",2,[4,4]);label(x,tw,"✕ 被碗壁擋住","#ff7a7a",6,10,"12px 'Noto Sans TC'");}}
+    eye(x,E,Rr);label(x,E,"眼睛（可拖曳）","#8492aa",-40,-16,"11px 'Noto Sans TC'");
+    // 讀數
+    const need=(()=>{let lo=0,hi=5.5;const vis=hh=>{const tS=(hh-Rr[1])/u0[1];const S=[Rr[0]+u0[0]*tS,hh];if(hh<0.01)return (Rr[0]+u0[0]*(-Rr[1]/u0[1]))>=Q[0];const t2=refr(u0,[0,1],1,n);return S[0]+t2[0]*(-hh/t2[1])>=Q[0];};
+      if(u0[1]>=0)return null;if(vis(0))return 0;if(!vis(5.5))return null;for(let i=0;i<40;i++){const m=(lo+hi)/2;if(vis(m))hi=m;else lo=m;}return hi;})();
+    stat([["水深",fmt(hW,1)+" cm","w"],["看得到硬幣嗎？",visible?"看得到":"看不到",visible?"":"r"],["至少要加水到",need===null?"—":fmt(need,1)+" cm","a"],["硬幣的像",Pp?"升高 "+fmt(Pp[1]-Q[1],1)+" cm":"—","p"],["光從水射入空氣","偏離法線","s"],["碗底看起來","變淺",hW>0.01?"c s":"s"]]);
+    heads("② 碗裡的硬幣浮上來","眼睛不動，加水");
+    notes(`<p><b>沒加水時：</b>硬幣射向眼睛的直線被碗壁擋住，所以看不到。</p><p><b>加水後：</b>硬幣反射的光由水射入空氣時<b>偏離法線</b>，光線被「折」得比較平，就能越過碗緣進入眼睛。眼睛沿著進來的方向往回看，覺得硬幣在比較高的地方，好像<b>浮上來</b>了（視深變淺）。</p><p><b>教學提示：</b>綠色帶子是眼睛能看到的碗底範圍；水越深，範圍越大。可以讓學生先預測「要加多少水才看得到」，再拖曳水深驗證。</p>`);
+  }
+}
+/* ---------- ③ 三稜鏡與透鏡（光線追跡） ---------- */
+const NG=1.5;
+function ccw(poly){let a=0;for(let i=0;i<poly.length;i++){const p=poly[i],q=poly[(i+1)%poly.length];a+=p[0]*q[1]-q[0]*p[1];}return a<0?poly.slice().reverse():poly;}
+function rotP(p,a){const c=Math.cos(a),s=Math.sin(a);return [p[0]*c-p[1]*s,p[0]*s+p[1]*c];}
+function prismPoly(A,cx,cy,rot,H,flip){const b=H*Math.tan(A/2*D2R);let pts=[[0,2*H/3],[-b,-H/3],[b,-H/3]];if(flip)pts=pts.map(p=>[p[0],-p[1]]);return ccw(pts.map(p=>{const r=rotP(p,rot*D2R);return [r[0]+cx,r[1]+cy];}));}
+function lensPoly(type){const R=12,a=5,N=40,pts=[];const c=Math.sqrt(R*R-a*a);
+  if(type==="convex"){for(let i=0;i<=N;i++){const y=a-2*a*i/N;pts.push([-c+Math.sqrt(R*R-y*y),y]);}for(let i=0;i<=N;i++){const y=-a+2*a*i/N;pts.push([c-Math.sqrt(R*R-y*y),y]);}}
+  else{const e=0.25;for(let i=0;i<=N;i++){const y=a-2*a*i/N;pts.push([e+(R-Math.sqrt(R*R-y*y)),y]);}for(let i=0;i<=N;i++){const y=-a+2*a*i/N;pts.push([-e-(R-Math.sqrt(R*R-y*y)),y]);}}
+  return ccw(pts);}
+function shapesC(){switch(P.pre){
+  case "prism":return [prismPoly(P.A,0,0,P.rot,8.4,false)];
+  case "thick":return [ccw([[0,6.4],[-2.6,0.06],[2.6,0.06]]),ccw([[0,-6.4],[2.6,-0.06],[-2.6,-0.06]])];
+  case "tip":return [ccw([[0,0.06],[2.6,6.4],[-2.6,6.4]]),ccw([[0,-0.06],[-2.6,-6.4],[2.6,-6.4]])];
+  case "convex":return [lensPoly("convex")];
+  case "concave":return [lensPoly("concave")];}}
+function trace(p,u,shapes){const segs=[],hits=[];let inside=-1;let cur=p,dir=u;
+  for(let k=0;k<14;k++){let best=null;
+    shapes.forEach((poly,si)=>{for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length];const e=[b[0]-a[0],b[1]-a[1]];const den=dir[0]*e[1]-dir[1]*e[0];if(Math.abs(den)<1e-12)continue;
+      const t=((a[0]-cur[0])*e[1]-(a[1]-cur[1])*e[0])/den;const s=((a[0]-cur[0])*dir[1]-(a[1]-cur[1])*dir[0])/den;if(t>1e-6&&s>=-1e-9&&s<=1+1e-9&&(!best||t<best.t)){best={t,si,on:nz([e[1],-e[0]])};}}});
+    if(!best){segs.push({a:cur,b:null,dir,inG:inside>=0});break;}
+    const q=[cur[0]+dir[0]*best.t,cur[1]+dir[1]*best.t];segs.push({a:cur,b:q,dir,inG:inside>=0});
+    const entering=dotp(dir,best.on)<0;const n1=entering?1:NG,n2=entering?NG:1;const nrm=entering?best.on:[-best.on[0],-best.on[1]];
+    const t=refr(dir,nrm,n1,n2);hits.push({q,on:best.on});
+    if(t){dir=t;inside=entering?best.si:-1;}else{dir=nz(reflv(dir,nrm));}
+    cur=[q[0]+dir[0]*1e-5,q[1]+dir[1]*1e-5];}
+  return {segs,hits,out:dir};}
+function drawC(){const {x,w,h}=fit(cv);setView(w,h,-14,14,-8.2,8.2);x.clearRect(0,0,w,h);
+  const shapes=shapesC();
+  // 主軸
+  if(P.pre==="convex"||P.pre==="concave"||P.pre==="thick"||P.pre==="tip"){x.strokeStyle=C.axis;x.setLineDash([6,5]);x.lineWidth=1.2;x.beginPath();x.moveTo(0,Y(0));x.lineTo(w,Y(0));x.stroke();x.setLineDash([]);x.fillStyle="#5b6880";x.font="11px 'Noto Sans TC'";x.fillText("主軸",6,Y(0)-5);}
+  shapes.forEach(poly=>{x.fillStyle="rgba(170,230,255,.16)";x.strokeStyle=C.glassE;x.lineWidth=1.6;x.beginPath();poly.forEach((p,i)=>i?x.lineTo(X(p[0]),Y(p[1])):x.moveTo(X(p[0]),Y(p[1])));x.closePath();x.fill();x.stroke();});
+  // 光線
+  let rays=[];
+  if(P.beam==="one"){const d=nz([Math.cos(P.dir*D2R),Math.sin(P.dir*D2R)]);rays.push({p:[-14,P.y0-d[1]/d[0]*8],u:d});}
+  else{const N=P.nr,span=P.pre==="prism"?4:(P.pre==="convex"||P.pre==="concave"?6:8.4),yc=P.pre==="prism"?1.9:0;for(let i=0;i<N;i++){const y=yc-span/2+span*i/(N-1);rays.push({p:[-14,y],u:[1,0]});}}
+  const res=rays.map(r=>trace(r.p,r.u,shapes));
+  x.save();x.shadowColor="rgba(255,80,70,.6)";x.shadowBlur=6;
+  res.forEach(rs=>{rs.segs.forEach((s,i)=>{const b=s.b||toEdge(s.a,s.dir);line(x,s.a,b,s.inG?"#ff9a8c":C.ray,P.beam==="one"?3:2);});});
+  x.restore();
+  res.forEach(rs=>{rs.segs.forEach((s,i)=>{const b=s.b||toEdge(s.a,s.dir);if(!s.inG&&Math.hypot(b[0]-s.a[0],b[1]-s.a[1])>2)midArrow(x,s.a,b,C.ray,i===0?0.6:0.5);});});
+  if(P.norm&&P.beam==="one"){res[0].hits.forEach(hh=>{const L=2.2;line(x,[hh.q[0]-hh.on[0]*L,hh.q[1]-hh.on[1]*L],[hh.q[0]+hh.on[0]*L,hh.q[1]+hh.on[1]*L],C.norm,1.2,[4,4]);});}
+  // 焦點
+  let st=[],nt="";
+  if(P.pre==="convex"||P.pre==="concave"){const F=P.pre==="convex"?12.4:11.9;
+    [[F,0],[-F,0]].forEach(p=>{dot(x,p,"#43d6ff",4);label(x,p,"F","#43d6ff",-4,-8,"bold 12px 'JetBrains Mono'");});
+    dot(x,[0,0],"#fff",3);label(x,[0,0],"鏡心 O","#fff",4,16,"11px 'Noto Sans TC'");
+    if(P.pre==="concave"&&P.beam==="par"){res.forEach(rs=>{const s=rs.segs[rs.segs.length-1];if(Math.abs(s.dir[1])>1e-4)line(x,s.a,[s.a[0]-s.dir[0]*(s.a[0]+F)/s.dir[0],s.a[1]-s.dir[1]*(s.a[0]+F)/s.dir[0]],"#ffc9c9",1,[3,4]);});}
+    st=[["元件",P.pre==="convex"?"凸透鏡":"凹透鏡","w s"],["中央 vs 周圍",P.pre==="convex"?"中央較厚":"中央較薄","s"],["平行光通過後",P.pre==="convex"?"會聚":"發散",P.pre==="convex"?"":"p"],["焦距（約）",fmt(F,1)+" cm","c"],["焦點",P.pre==="convex"?"實際光線會聚":"延長線交會","s"],["每道光線","偏折兩次","s"]];}
+  if(P.pre==="prism"||P.pre==="thick"||P.pre==="tip"){
+    if(P.beam==="one"){const o=res[0].out,u=rays[0].u;const ang=Math.acos(Math.max(-1,Math.min(1,dotp(o,u))))*R2D;
+      let toward="—";if(P.pre==="prism"){const bd=rotP([0,-1],P.rot*D2R);const dv=[o[0]-u[0],o[1]-u[1]];toward=res[0].hits.length<2?"沒有射到":(dotp(dv,bd)>0?"往厚端（底部）":"往尖端");}
+      else{toward=res[0].hits.length<2?"沒有射到":(P.pre==="thick"?"往厚端（靠近主軸）":"往厚端（遠離主軸）");}
+      st=[["元件",P.pre==="prism"?"三稜鏡":(P.pre==="thick"?"厚端相鄰":"尖端相鄰"),"w s"],["折射次數",res[0].hits.length+" 次","a"],["偏折方向",toward,"s"],["總偏折角",res[0].hits.length?fmt(ang,0)+"°":"—","p"],["第 1 次：空氣→玻璃","偏向法線","s"],["第 2 次：玻璃→空氣","偏離法線","s"]];}
+    else st=[["元件",P.pre==="prism"?"三稜鏡":(P.pre==="thick"?"厚端相鄰":"尖端相鄰"),"w s"],["平行光通過後",P.pre==="prism"?"一起往底部偏":(P.pre==="thick"?"會聚":"發散"),P.pre==="tip"?"p":""],["像哪一種透鏡",P.pre==="prism"?"—":(P.pre==="thick"?"凸透鏡":"凹透鏡"),"c s"]];}
+  stat(st);
+  const nm={prism:"三稜鏡：光往厚端偏",thick:"厚端相鄰：會聚",tip:"尖端相鄰：發散",convex:"凸透鏡：會聚於焦點",concave:"凹透鏡：發散"}[P.pre];
+  heads("③ "+nm,"玻璃光速約 2/3 c");
+  const N={prism:`<p><b>三稜鏡：</b>光由空氣射入玻璃時變慢、偏向法線；由玻璃射出空氣時變快、偏離法線。兩次偏折的方向相同，所以射出的光線<b>往三稜鏡的厚端（底部）偏</b>（圖 4-19）。</p><p>試著轉動三稜鏡或改變頂角：頂角越大，偏得越多；不管怎麼轉，光都往厚端偏。頂角太大或光線太斜時，光在第二面射不出去，會在玻璃裡反射。</p>`,
+    thick:`<p><b>兩個三稜鏡厚端相鄰：</b>上面的光往下偏、下面的光往上偏，都偏向主軸，平行光就<b>會聚</b>在一起（圖 4-22A）。把兩個三稜鏡的表面磨成平滑的弧面，就成為中間厚、周圍薄的<b>凸透鏡</b>。</p>`,
+    tip:`<p><b>兩個三稜鏡尖端相鄰：</b>厚端在外側，上面的光往上偏、下面的光往下偏，平行光就<b>發散</b>開來。磨成弧面就是中間薄、周圍厚的<b>凹透鏡</b>。</p>`,
+    convex:`<p><b>凸透鏡</b>中間較厚、周圍較薄。平行主軸的光經兩次折射後偏向主軸，<b>會聚於焦點 F</b>（圖 4-22B）；焦點到鏡心的距離叫<b>焦距 f</b>。用放大鏡把陽光聚在紙上最小最亮的點，就是焦點（圖 4-21）。</p>`,
+    concave:`<p><b>凹透鏡</b>中間較薄、周圍較厚。平行光通過後<b>發散</b>，好像是從鏡前的一點射出來的：把折射光往回延長（虛線），會交在鏡前的焦點 F。</p>`}[P.pre];
+  notes(N+`<p><b>教學提示：</b>記法就一句：<b>光經過透鏡或三稜鏡，總是往厚的地方偏</b>。先用「一道雷射光」看兩次偏折與法線，再換「一排平行光」看整體會聚或發散。</p>`);
+}
+/* ---------- ④ 例題與練習 ---------- */
+function drawRayFig(x,w,h,o){ // o:{top,bot,from,th,cands:[{ang,lab}],side}
+  setView(w,h,-12,12,-8.2,8.2);x.clearRect(0,0,w,h);
+  const bm=MED[o.botMed],tm=MED.air;
+  x.fillStyle=o.botMed==="water"?C.water:C.glass;x.fillRect(0,Y(0),w,h-Y(0));
+  x.strokeStyle=o.botMed==="water"?C.waterTop:C.glassE;x.lineWidth=1.6;x.beginPath();x.moveTo(0,Y(0));x.lineTo(w,Y(0));x.stroke();
+  x.fillStyle="#8492aa";x.font="13px 'Noto Sans TC'";x.fillText("空氣",10,Y(0)-10);x.fillText(bm.name,10,Y(0)+20);
+  line(x,[0,8],[0,-8],C.norm,1.2,[5,5]);label(x,[0,7.5],"法線",C.norm,6,4);
+  const sg=o.from==="top"?1:-1;const L=8;const th=o.th*D2R;const Lp=[o.side*L*Math.sin(th),sg*L*Math.cos(th)];
+  x.save();x.shadowColor="rgba(255,80,70,.7)";x.shadowBlur=8;line(x,Lp,[0,0],C.ray,3);x.restore();midArrow(x,Lp,[0,0],C.ray,0.6);
+  label(x,Lp,o.from==="top"?"入射光":"雷射光",C.ray,-20,sg>0?-10:20);
+  o.cands.forEach(cd=>{const a=cd.ang*D2R;const d=[-o.side*Math.sin(a),-sg*Math.cos(a)];const e=[d[0]*7.5,d[1]*7.5];
+    const col=cd.state==="ok"?"#7dffc4":cd.state==="bad"?"#ff7a7a":"#e8edf6";line(x,[0,0],e,col,cd.state?2.6:1.8);arrowHead(x,[e[0]*0.9,e[1]*0.9],e,col,8);
+    label(x,e,cd.lab,col,d[0]>=0?4:-16,sg>0?16:-6,"bold 14px 'JetBrains Mono'");});
+  dot(x,[0,0],"#fff",3);
+}
+const EX={botMed:"water",from:"bot",th:25,side:-1};
+function exCands(){const tr=Math.asin(4/3*Math.sin(25*D2R))*R2D;return [{lab:"A",ang:0},{lab:"B",ang:13},{lab:"C",ang:25},{lab:"D",ang:tr}];}
+const EX2=["光從水中射入空氣時，因傳播速率變慢，折射線偏向法線","光從水中射入空氣時，因傳播速率變快，折射線偏離法線","光從水中射入空氣時，因傳播速率變快，折射線偏向法線","光從水中射入空氣時，因傳播速率變慢，折射線偏離法線"];
+function newRQ(){const cases=[["top","water"],["bot","water"],["top","glass"],["bot","glass"],["perp","water"],["perp","glass"]];const cs=cases[Math.floor(Math.random()*cases.length)];
+  let from=cs[0]==="perp"?(Math.random()<0.5?"top":"bot"):cs[0];const med=cs[1];const n=MED[med].n;let th,angs,correct;
+  if(cs[0]==="perp"){th=0;angs=[-16,0,16];correct=1;}
+  else{const mx=from==="bot"?(med==="water"?42:34):55;th=Math.round(22+Math.random()*(mx-22));const ni=from==="top"?1:n,no=from==="top"?n:1;const tr=Math.asin(ni/no*Math.sin(th*D2R))*R2D;
+    const other=Math.max(2,Math.min(80,2*th-tr));const list=[tr,th,other].sort((a,b)=>a-b);angs=list;correct=list.indexOf(tr);}
+  const labs=["甲","乙","丙"].sort(()=>Math.random()-0.5);
+  P.rq={from,med,th,side:Math.random()<0.5?-1:1,cands:angs.map((a,i)=>({ang:a,lab:labs[i],ok:i===correct})),answered:false};}
+function drawD(){const {x,w,h}=fit(cv);
+  if(P.qt==="ex"){const cs=exCands().map(c=>({...c,state:P.ex1?(c.lab==="D"?"ok":(c.lab===P.ex1?"bad":null)):null}));drawRayFig(x,w,h,{...EX,cands:cs});
+    heads("④ 例 1","雷射光從游泳池底部射出");
+    stat([["光的路徑","水 → 空氣","w s"],["入射角","25°","a"],["正確的折射角",P.ex1?fmt(exCands()[3].ang,0)+"°":"？",""]]);}
+  else{if(!P.rq)newRQ();const q=P.rq;const cs=q.cands.map(c=>({...c,state:q.answered?(c.ok?"ok":(c.lab===q.pick?"bad":null)):null}));
+    drawRayFig(x,w,h,{botMed:q.med,from:q.from,th:q.th,side:q.side,cands:cs});
+    const fromN=q.from==="top"?"空氣":MED[q.med].name,toN=q.from==="top"?MED[q.med].name:"空氣";
+    heads("④ 隨機練習",`${fromN} → ${toN}`);
+    stat([["光的路徑",`${fromN} → ${toN}`,"w s"],["入射角",q.th+"°","a"],["答對／作答",`${P.score[0]} / ${P.score[1]}`,"c"]]);}
+  notes(`<p><b>判斷步驟：</b>① 先畫法線（垂直分界面）。② 看光從哪裡射到哪裡：光速變慢（空氣→水、空氣→玻璃）就<b>偏向法線</b>；光速變快（水→空氣、玻璃→空氣）就<b>偏離法線</b>。③ 垂直射入不偏折。</p><p>畫面中「直直穿過去」的那一條是<b>不偏折</b>的路線，可以當作比較的基準：答案一定在它的某一側。</p><p><b>教學提示：</b>例 1 的雷射光由水射入空氣，傳播速率變快，折射線偏離法線，所以比直線延伸（C）更斜的 <b>D</b> 才對。</p>`);
+}
+function buildEx(){const b=$("ex1");[...b.children].forEach(btn=>{btn.className="";btn.onclick=()=>{P.ex1=btn.dataset.v;[...b.children].forEach(z=>z.className="");if(btn.dataset.v==="D"){btn.className="ok";$("fbEx1").className="fb ok";$("fbEx1").textContent="答對了！光從水射入空氣變快，偏離法線，比直線前進的 C 更斜。";}else{btn.className="bad";$("fbEx1").className="fb bad";$("fbEx1").textContent=btn.dataset.v==="C"?"C 是光不偏折、直線前進的路線；可是光從水進入空氣時會偏折喔。":(btn.dataset.v==="A"?"A 是沿著法線，只有垂直射入時才會這樣。":"B 是偏向法線，那是光變慢時的情形。");}draw();};});
+  const o=$("ex2");o.innerHTML="";EX2.forEach((t,i)=>{const btn=document.createElement("button");btn.type="button";btn.textContent=t;btn.onclick=()=>{[...o.children].forEach(z=>z.className="");const ok=i===1;btn.className=ok?"ok":"bad";$("fbEx2").className="fb "+(ok?"ok":"bad");$("fbEx2").textContent=ok?"正確！水中光速約 3/4 c，進入空氣變快，所以偏離法線。":"再想想：水中光速約 2.25×10⁸ m/s，空氣中約 3×10⁸ m/s，是變快還是變慢？";};o.appendChild(btn);});}
+function buildRQ(){const q=P.rq;const fromN=q.from==="top"?"空氣":MED[q.med].name,toN=q.from==="top"?MED[q.med].name:"空氣";
+  $("rqTxt").textContent=`雷射光由${fromN}${q.th===0?"垂直":"斜向"}射入${toN}，入射角 ${q.th}°。折射光是甲、乙、丙哪一條？`;
+  const box=$("rqOpts");box.innerHTML="";["甲","乙","丙"].forEach(l=>{const btn=document.createElement("button");btn.type="button";btn.textContent=l;btn.onclick=()=>{if(q.answered)return;q.answered=true;q.pick=l;const c=q.cands.find(z=>z.lab===l);P.score[1]++;
+    const slow=q.from==="top";const why=q.th===0?"垂直射入時不偏折，光直線前進（但速度還是會改變）。":(slow?`光由空氣進入${MED[q.med].name}，傳播速率變慢，折射線偏向法線。`:`光由${MED[q.med].name}進入空氣，傳播速率變快，折射線偏離法線。`);
+    if(c.ok){P.score[0]++;btn.className="ok";$("fbR").className="fb ok";$("fbR").textContent="答對了！"+why;}else{btn.className="bad";[...box.children].forEach(z=>{if(q.cands.find(k=>k.lab===z.textContent).ok)z.className="ok";});$("fbR").className="fb bad";$("fbR").textContent="不對喔。"+why;}
+    $("score").textContent=`答對 ${P.score[0]} / ${P.score[1]}`;draw();};box.appendChild(btn);});
+  $("fbR").textContent="";$("fbR").className="fb";$("score").textContent=`答對 ${P.score[0]} / ${P.score[1]}`;}
+/* ---------- 想一想 ---------- */
+const THINK=[
+ ["站在游泳池邊看池底，池水看起來比實際深度？",["比較深","比較淺","一樣"],1,"池底反射的光由水射入空氣偏離法線，眼睛往回延長，看到的池底（像）比較高，所以看起來比較淺。"],
+ ["在岸上用魚叉叉水中的魚，應該瞄準看到的魚的？",["上方","正中央","下方"],2,"看到的魚是比較淺的像，真正的魚在像的下方。"],
+ ["碗中的硬幣加水後「浮上來」，主要原因是？",["光由水射入空氣時偏離法線","光由空氣射入水中時偏向法線","水把硬幣托高了"],0,"硬幣反射的光從水中射出時偏離法線，才能越過碗緣進入眼睛。"],
+ ["雷射光垂直射入水面，會怎樣？",["偏向法線","不偏折，但速度變慢","不偏折，速度也不變"],1,"垂直射入時入射角 0°，不偏折；但光在水中的速率仍約為 3/4 c。"],
+ ["光從空氣射入玻璃，傳播速率約變為原來的？",["3/4","2/3","1/2"],1,"表 4-1：玻璃中約 2×10⁸ m/s ≈ 2/3 c。"],
+ ["光通過三稜鏡後，會往哪裡偏？",["往尖端（頂角）","往厚端（底部）","不偏"],1,"兩次折射偏折方向相同，都往厚端偏。"],
+ ["兩個三稜鏡厚端相鄰，平行光射入後會？類似哪一種透鏡？",["會聚，像凸透鏡","發散，像凹透鏡","會聚，像凹透鏡"],0,"上下兩道光都往厚端（主軸）偏，所以會聚，就像中間厚的凸透鏡。"],
+ ["中間薄、周圍厚的透鏡是？平行光通過後會？",["凸透鏡，會聚","凹透鏡，發散","凹透鏡，會聚"],1,"凹透鏡周圍較厚，光往外偏，所以發散。"]];
+function buildThink(){const box=$("think");box.innerHTML="";THINK.forEach((q,qi)=>{const d=document.createElement("div");d.className="q";d.innerHTML=`<p>${qi+1}. ${q[0]}</p><div class="seg"></div><div class="fb"></div>`;const seg=d.querySelector(".seg"),fb=d.querySelector(".fb");
+  q[1].forEach((t,i)=>{const b=document.createElement("button");b.type="button";b.textContent=t;b.onclick=()=>{[...seg.children].forEach(z=>z.className="");const ok=i===q[2];b.className=ok?"ok":"bad";fb.className="fb "+(ok?"ok":"bad");fb.textContent=(ok?"正確！":"再想想。")+q[3];};seg.appendChild(b);});box.appendChild(d);});}
+/* ---------- 共用 ---------- */
+function notes(html){$("notePane").innerHTML=`<div class="note">${html}</div>`;}
+function draw(){if(P.mode==="A")drawA();else if(P.mode==="B")drawB();else if(P.mode==="C")drawC();else drawD();}
+function press(seg,v){[...$(seg).children].forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===v)));}
+function syncUI(){[...document.querySelectorAll(".modebar button")].forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.m===P.mode)));
+  $("setA").hidden=P.mode!=="A";$("setB").hidden=P.mode!=="B";$("setC").hidden=P.mode!=="C";$("setD").hidden=P.mode!=="D";
+  press("segFrom",P.from);press("segMed",P.med);$("slTh").value=P.th;$("vTh").textContent=P.th+"°";$("ckWave").checked=P.wave;$("ckRefl").checked=P.refl;$("ckGhost").checked=P.ghost;
+  press("segSub",P.sub);$("stickBox").hidden=P.sub!=="stick";$("coinBox").hidden=P.sub!=="coin";$("slWD").value=P.wd;$("vWD").textContent=P.wd+" cm";$("ckRays").checked=P.rays;
+  $("slH").value=P.h;$("vH").textContent=fmt(P.h,1)+" cm";$("slCx").value=P.cx;$("vCx").textContent=fmt(P.cx,1)+" cm";
+  press("segPre",P.pre);press("segBeam",P.beam);$("prBox").hidden=P.pre!=="prism";$("oneBox").hidden=P.beam!=="one";$("parBox").hidden=P.beam!=="par";
+  $("slA").value=P.A;$("vA").textContent=P.A+"°";$("slRot").value=P.rot;$("vRot").textContent=P.rot+"°";$("slY").value=P.y0;$("vY").textContent=fmt(P.y0,1)+" cm";$("slDir").value=P.dir;$("vDir").textContent=(P.dir>0?"+":"")+P.dir+"°";$("slNR").value=P.nr;$("vNR").textContent=P.nr+" 條";$("ckNorm").checked=P.norm;
+  press("segQ",P.qt);$("exBox").hidden=P.qt!=="ex";$("randBox").hidden=P.qt!=="rand";}
+document.querySelectorAll(".modebar button").forEach(b=>b.onclick=()=>{P.mode=b.dataset.m;if(P.mode==="D"&&P.qt==="rand"&&!P.rq){newRQ();buildRQ();}syncUI();draw();loop();});
+const segH=(id,key,cb)=>$(id).querySelectorAll("button").forEach(b=>b.onclick=()=>{P[key]=b.dataset.v;if(cb)cb();syncUI();draw();});
+segH("segFrom","from");segH("segMed","med");segH("segSub","sub");segH("segPre","pre",()=>{if(P.pre==="prism"){P.y0=1.2;}else if(P.beam==="one"){P.y0=2.5;}});segH("segBeam","beam");
+segH("segQ","qt",()=>{if(P.qt==="rand"&&!P.rq){newRQ();buildRQ();}});
+const slH=(id,key,cb)=>$(id).oninput=e=>{P[key]=Number(e.target.value);if(cb)cb();syncUI();draw();};
+slH("slTh","th");slH("slWD","wd");slH("slH","h");slH("slCx","cx");slH("slA","A");slH("slRot","rot");slH("slY","y0");slH("slDir","dir");slH("slNR","nr");
+$("bPerp").onclick=()=>{P.th=0;syncUI();draw();};$("b30").onclick=()=>{P.th=30;syncUI();draw();};$("b60").onclick=()=>{P.th=60;syncUI();draw();};
+$("ckWave").onchange=e=>{P.wave=e.target.checked;draw();loop();};$("ckRefl").onchange=e=>{P.refl=e.target.checked;draw();};$("ckGhost").onchange=e=>{P.ghost=e.target.checked;draw();};
+$("ckRays").onchange=e=>{P.rays=e.target.checked;draw();};$("ckNorm").onchange=e=>{P.norm=e.target.checked;draw();};
+$("bTop").onclick=()=>{P.E={x:P.Ptip.x+0.6,y:8.6};draw();};$("bSide").onclick=()=>{P.E={x:7.5,y:8};draw();};
+let pourT=null;
+$("bPour").onclick=()=>{if(pourT){clearInterval(pourT);pourT=null;return;}pourT=setInterval(()=>{P.h=Math.min(5.5,Math.round((P.h+0.05)*100)/100);syncUI();draw();if(P.h>=5.5){clearInterval(pourT);pourT=null;}},50);};
+$("bEmpty").onclick=()=>{if(pourT){clearInterval(pourT);pourT=null;}P.h=0;syncUI();draw();};
+$("bEyeReset").onclick=()=>{P.Ec={x:15.6,y:10.56};draw();};
+$("bNext").onclick=()=>{newRQ();buildRQ();draw();};
+/* 拖曳 */
+let drag=null;
+function pos(e){const r=cv.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top];}
+cv.addEventListener("pointerdown",e=>{const [px,py]=pos(e);if(!V)return;
+  if(P.mode==="A"){const c=caseA();if(Math.hypot(px-X(c.Lp[0]),py-Y(c.Lp[1]))<34)drag="laser";}
+  else if(P.mode==="B"&&P.sub==="stick"){if(Math.hypot(px-X(P.Ptip.x),py-Y(P.Ptip.y))<26)drag="tip";else if(Math.hypot(px-X(P.E.x),py-Y(P.E.y))<28)drag="eye";}
+  else if(P.mode==="B"){if(Math.hypot(px-X(P.Ec.x),py-Y(P.Ec.y))<28)drag="eyec";}
+  if(drag){cv.setPointerCapture(e.pointerId);e.preventDefault();}});
+cv.addEventListener("pointermove",e=>{if(!drag)return;const [px,py]=pos(e);const wx=iX(px),wy=iY(py);
+  if(drag==="laser"){if(Math.abs(wy)<0.3&&Math.abs(wx)<0.3)return;P.from=wy>=0?"top":"bot";P.side=wx<0?-1:1;P.th=Math.min(85,Math.round(Math.atan2(Math.abs(wx),Math.abs(wy))*R2D));}
+  else if(drag==="tip"){P.Ptip={x:Math.max(-9.5,Math.min(7.5,wx)),y:Math.max(-P.wd+0.3,Math.min(-0.4,wy))};}
+  else if(drag==="eye"){P.E={x:Math.max(-10.5,Math.min(11,wx)),y:Math.max(2,Math.min(9.2,wy))};}
+  else if(drag==="eyec"){P.Ec={x:Math.max(9,Math.min(18.5,wx)),y:Math.max(6.5,Math.min(12.6,wy))};}
+  syncUI();draw();});
+const end=()=>{drag=null;};cv.addEventListener("pointerup",end);cv.addEventListener("pointercancel",end);
+/* 動畫（只有 ① 顯示波前時） */
+let raf=null,last=0;
+function loop(){if(raf)return;const step=t=>{if(P.mode!=="A"||!P.wave){raf=null;return;}if(last)tAnim+=Math.min(0.05,(t-last)/1000);last=t;drawA();raf=requestAnimationFrame(step);};last=0;raf=requestAnimationFrame(step);}
+addEventListener("resize",draw);
+buildEx();buildThink();syncUI();draw();loop();
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(draw);
+</script>
+</body>
+</html>
