@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>立體電場模擬</title>
+<meta name="claude:search" content="可旋轉的 3D 電場模擬。先顯示課本上的平面電力線圖，再繞軸展開成立體電力線；可切換點電荷組合與平行帶電板、拖曳電荷、顯示等位面，並放開試探電荷比較軌跡與電力線。白底、藍色電力線、紅藍電荷。Interactive 3D electric field lines and equipotential surfaces simulator.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15171b);--ink:light-dark(#14202e,#eef1f5);--soft:light-dark(#55616f,#a9b3bf);--rule:light-dark(#d5dbe2,#343a43);--hi:light-dark(#0f56b3,#6db1ff);--lo:light-dark(#8fa9c6,#4e6d92);--pos:light-dark(#d02a2a,#f0564f);--neg:light-dark(#1b63c6,#3f86ea);--test:light-dark(#c25a00,#ff9d3c);--on:light-dark(#ffffff,#0d1420)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}h1{font-size:clamp(24px,3.4vw,34px);line-height:1.1;font-weight:700}h2{font-size:16px;font-weight:700}
+button,input,summary{font:inherit}:focus-visible{outline:3px solid var(--test);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>.in h1{display:none}</style>
+<script>/* 在研究院教室裡開啟時：跟著院區的日夜模式，標題由教室上方的列顯示 */
+try{const P=window.parent;if(P!==window){const h=P.document.documentElement,r=document.documentElement,f=()=>{h.dataset.theme?r.dataset.theme=h.dataset.theme:delete r.dataset.theme};r.classList.add('in');f();const po=new P.MutationObserver(f);po.observe(h,{attributes:true,attributeFilter:['data-theme']});addEventListener('pagehide',()=>po.disconnect())}}catch(e){}
+</script>
+<style>
+main{display:grid;grid-template-columns:minmax(0,1fr) 350px;height:100%}
+#stage{position:relative;overflow:hidden;background:var(--bg);display:flex;flex-direction:column}
+#box{flex:1;min-height:0;position:relative}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#gl.drag{cursor:grabbing}#gl.over{cursor:move}
+.head{padding:16px 20px 10px}
+.head p{margin-top:6px;color:var(--soft);font-size:15px}
+#views{position:absolute;left:20px;bottom:16px;display:flex;flex-wrap:wrap;gap:8px}
+#views button{background:var(--bg)}
+#key{position:absolute;right:16px;bottom:20px;font-size:13px;color:var(--soft);width:170px}
+#key i{display:block;height:8px;border-radius:4px;margin-bottom:3px}#key span{display:flex;justify-content:space-between}
+#panel{border-left:1px solid var(--rule);overflow-y:auto;padding:18px 20px 28px}
+section{padding-block:14px;border-top:1px solid var(--rule)}section:first-child{border:0;padding-top:0}
+button{min-height:44px;padding:6px 14px;border:1px solid var(--rule);border-radius:8px;background:transparent;color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--hi)}button[aria-pressed=true]{background:var(--hi);border-color:var(--hi);color:var(--on);font-weight:500}
+button:disabled{opacity:.4;cursor:not-allowed}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.g2 button,.g3 button{padding-inline:4px}
+label.r{display:block;margin-top:10px;font-size:15px}label.r b{float:right;font-weight:500;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:32px;margin:0;accent-color:var(--hi);display:block}
+label.c{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}label.c input{width:20px;height:20px;accent-color:var(--hi);flex:none}
+.note{font-size:14px;color:var(--soft);margin-top:6px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:2px 14px;margin:6px 0 0;font-variant-numeric:tabular-nums}dt{color:var(--soft)}dd{margin:0;text-align:right;font-weight:500}
+summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700}summary::before{content:"＋";width:1.4em}details[open] summary::before{content:"－"}
+.q{border-top:1px solid var(--rule);padding:10px 0}.q header{display:flex;justify-content:space-between;align-items:center;font-weight:500}
+.q .g2{margin-top:0;gap:0 14px}.q label.r{margin-top:4px;font-size:14px}.q button{min-height:36px;padding:2px 10px;font-size:14px}
+[hidden]{display:none!important}
+@media(max-width:860px){html,body{height:auto}main{display:block;height:auto}#stage{height:64vh;min-height:420px;position:sticky;top:0;z-index:1;border-bottom:1px solid var(--rule)}#panel{border:0;overflow:visible;padding-inline:16px}.head{padding:12px 16px 8px}.head p{font-size:14px}#views{left:12px;bottom:10px;gap:6px}#views button{padding-inline:10px;font-size:14px}#key{width:130px;bottom:66px}}
+@media(max-width:480px){#stage{height:60vh}}
+</style>
+<main>
+<div id="stage">
+  <div class="head"><h1>立體電場模擬</h1><p id="cap">載入 3D 引擎中…</p></div>
+  <div id="box"><canvas id="gl" aria-label="可旋轉的立體電力線圖"></canvas></div>
+  <div id="views"><button data-v="front">課本視角</button><button data-v="iso">斜看</button><button data-v="axis">沿軸看</button><button id="spin" aria-pressed="false">自動旋轉</button></div>
+  <div id="key" hidden><i></i><span><b style="font-weight:400">30</b><b style="font-weight:400">10⁴ N/C</b></span></div>
+</div>
+<div id="panel">
+  <section><h2>電荷組合</h2><div class="g2" id="presets"></div></section>
+  <section><h2>從平面到立體</h2>
+    <div class="g2"><button id="m2">平面圖</button><button id="m3">立體</button></div>
+    <label class="r" id="sweepL">繞兩電荷連線旋轉 <b id="sweepV"></b><input type="range" id="sweep" min="0" max="180" step="1"></label>
+    <p class="note" id="sweepN">上、下兩半各轉 180°，合起來剛好掃過一整圈。</p>
+    <label class="c" id="pageL"><input type="checkbox" id="page">標出課本那一片切面</label>
+  </section>
+  <section><h2>電力線</h2>
+    <div class="g3" id="dens"><button data-n="8">疏</button><button data-n="12">中</button><button data-n="16">密</button></div>
+    <label class="c"><input type="checkbox" id="str">用顏色表示電場強弱</label>
+    <label class="c"><input type="checkbox" id="flow">箭頭沿電場方向移動</label>
+    <p class="note">立體圖中線越密，電場越強。平面圖只是其中一片，疏密不能直接換算成場強。</p>
+  </section>
+  <section><label class="c"><input type="checkbox" id="iso"><b>等位面</b></label>
+    <div id="isoB"><label class="r">電位大小 <b id="volV"></b><input type="range" id="vol" min="0" max="200" step="5"></label><p class="note" id="isoN"></p></div>
+  </section>
+  <section><label class="c"><input type="checkbox" id="prb"><b>試探電荷（正電）</b></label>
+    <div id="prbB"><p class="note" style="margin-top:0">拖曳橘色小球到任何位置。橘線是通過該點的電力線。</p>
+    <dl><dt>電場強度</dt><dd id="oE"></dd><dt>電位</dt><dd id="oV"></dd><dt>位置 (x, y, z)</dt><dd id="oP"></dd></dl>
+    <div class="g2"><button id="go">由靜止放開</button><button id="back">放回原位</button></div>
+    <p class="note" id="msg" aria-live="polite"></p></div>
+  </section>
+  <section><details id="edit"><summary>調整每個電荷</summary><p class="note" style="margin-top:0">也可以在圖上直接拖曳電荷。單位：電量 nC，座標 cm。</p><div id="list"></div><button id="add" style="width:100%">加一個電荷</button></details></section>
+</div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i), calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+// 長度 1 單位 = 10 cm，電量單位 nC：E = kq/r² → 899 N/C，V = kq/r → 89.9 V
+const KE=898.8, KV=89.88, R=4.7, RQ=.26;
+const P=(q,x,y=0,z=0)=>({q,x,y,z}), L=(q,x)=>({q,x,y:0,z:0,a:1.6});
+const PRE={
+ dip:['等量異性電荷',[P(1,-1.5),P(-1,1.5)],'把平面圖繞兩電荷的連線轉一圈，就是真正的電場。中垂面上電位為零，電場垂直穿過它。'],
+ like:['等量同性電荷',[P(1,-1.5),P(1,1.5)],'兩組電力線互相推開，不會穿過中垂面。兩電荷正中央電場為零，但電位不是零。'],
+ uneq:['+2 與 −1',[P(2,-1),P(-1,1)],'＋2 發出的線有一半進入 −1，另一半延伸到無窮遠。−1 外側約 2.41 倍間距處電場為零。'],
+ one:['單一正電荷',[P(1,0)],'電力線朝四面八方均勻射出。同樣數目的線穿過越來越大的球面，所以場強隨距離平方遞減。'],
+ quad:['四極（正方形）',[P(1,-1.2,1.2),P(-1,1.2,1.2),P(1,1.2,-1.2),P(-1,-1.2,-1.2)],'四個電荷正負相間，中心點的電場與電位都是零。這個電場不能靠旋轉平面圖得到。'],
+ plate:['平行帶電板',[L(1,-.8),L(-1,.8)],'兩片均勻帶電的方板，中間區域電場接近均勻，靠近邊緣時電力線向外彎。']};
+const def=()=>({pre:'dip',q:PRE.dip[1].map(o=>({...o})),t:0,page:true,n:12,str:false,flow:false,iso:false,vol:40,prb:true,p:[0,1.7,1.1],spin:false,cam:null});
+let S=def();
+
+/* ---------- 物理 ---------- */
+let ex,ey,ez,vv;
+const ln=(v,r,w)=>Math.log(v<0?(w+1e-12)/(r-v):v+r+1e-12);
+function field(x,y,z){ex=ey=ez=vv=0;
+  for(const c of S.q){const X=x-c.x,Y=y-c.y,Z=z-c.z;
+    if(c.a){const s=c.q/(4*c.a*c.a),h=X||1e-9; // 均勻帶電方板的解析解
+      for(const i of[1,-1])for(const j of[1,-1]){const u=Y+i*c.a,v=Z+j*c.a,r=Math.hypot(u,v,h),g=i*j*s,A=ln(v,r,u*u+h*h),B=ln(u,r,v*v+h*h),T=Math.atan(u*v/(h*r));
+        ey-=g*A;ez-=g*B;ex+=g*T;vv+=g*(u*A+v*B-h*T)}
+    }else{const r2=X*X+Y*Y+Z*Z+1e-9,r=Math.sqrt(r2),k=c.q/(r2*r);ex+=k*X;ey+=k*Y;ez+=k*Z;vv+=c.q/r}}
+}
+const eAt=p=>{field(p[0],p[1],p[2]);return[ex,ey,ez]};
+function near(x,y,z){let d=1e9;for(const c of S.q){let X=x-c.x,Y=y-c.y,Z=z-c.z;if(c.a){Y=Math.max(0,Math.abs(Y)-c.a);Z=Math.max(0,Math.abs(Z)-c.a)}d=Math.min(d,Math.hypot(X,Y,Z))}return d}
+// 沿電場單位向量做 RK4；超出畫面仍繼續追，這樣繞回來的線才不會漏
+function trace(p0,sg){
+  let[x,y,z]=p0,segs=[],cur=null,lx=0,ly=0,lz=0;
+  const dir=(a,b,c)=>{field(a,b,c);const m=Math.hypot(ex,ey,ez)||1e-30;return[sg*ex/m,sg*ey/m,sg*ez/m,m]};
+  for(let i=0;i<2600;i++){
+    const k1=dir(x,y,z),ro=Math.hypot(x,y,z);
+    if(i&&k1[0]*lx+k1[1]*ly+k1[2]*lz<0)break; // 抵達電場為零的點
+    [lx,ly,lz]=k1;
+    if(ro<=R){const l=cur&&cur[cur.length-1];if(!cur)segs.push(cur=[[x,y,z,k1[3]]]);else if(Math.hypot(x-l[0],y-l[1],z-l[2])>.07)cur.push([x,y,z,k1[3]])}else cur=null;
+    if(ro>400)break;
+    const d=near(x,y,z);
+    if(i>4&&S.q.some(c=>!c.a&&c.q*sg<0&&Math.hypot(x-c.x,y-c.y,z-c.z)<.07))break;
+    const h=Math.max(.02,Math.min(.09*d,ro>R?1e9:.09)),H=h/2;
+    const k2=dir(x+H*k1[0],y+H*k1[1],z+H*k1[2]),k3=dir(x+H*k2[0],y+H*k2[1],z+H*k2[2]),k4=dir(x+h*k3[0],y+h*k3[1],z+h*k3[2]);
+    const nx=x+h/6*(k1[0]+2*k2[0]+2*k3[0]+k4[0]),ny=y+h/6*(k1[1]+2*k2[1]+2*k3[1]+k4[1]),nz=z+h/6*(k1[2]+2*k2[2]+2*k3[2]+k4[2]);
+    const hit=S.q.find(c=>c.a&&i>1&&(x-c.x)*(nx-c.x)<=0&&Math.abs(ny-c.y)<c.a&&Math.abs(nz-c.z)<c.a);
+    x=nx;y=ny;z=nz;
+    if(hit){cur&&cur.push([hit.x,y,z,k1[3]]);break}
+  }
+  segs=segs.filter(s=>s.length>1);if(sg<0)segs.forEach(s=>s.reverse());return segs;
+}
+const isAxis=()=>S.q.length>0&&S.q.every(c=>!c.a&&Math.abs(c.y)<1e-6&&Math.abs(c.z)<1e-6);
+const isFlat=()=>S.q.every(c=>Math.abs(c.z)<1e-6);
+function seeds(){ // 從總電量較大的一方出發，每條線代表相同電通量
+  const sg=S.q.reduce((a,c)=>a+c.q,0)<0?-1:1,src=S.q.filter(c=>c.q*sg>0),half=[],ax=[],flat=[],full=[],N=S.n,r=.08;
+  for(const c of src){const w=Math.abs(c.q);
+    if(c.a){const e=.004,mean=s=>{let m=0;for(let i=-3;i<4;i++)for(let j=-3;j<4;j++){field(c.x+s*e,c.y+i/3.5*c.a,c.z+j/3.5*c.a);m+=Math.abs(ex)}return m};
+      const A=mean(1),B=mean(-1),M=Math.max(A,B);
+      for(const[s,m]of[[1,A],[-1,B]]){const n=Math.max(2,Math.round(N*.75*Math.sqrt(m/M))),f=i=>((i+.5)/n*2-1)*c.a;
+        for(let i=0;i<n;i++){flat.push([c.x+s*e,c.y+f(i),0]);for(let j=0;j<n;j++)full.push([c.x+s*e,c.y+f(i),c.z+f(j)])}}
+      continue}
+    const m=Math.round((N/2+1)*w);
+    for(let i=0;i<m;i++){const u=1-(2*i+1)/m,s=Math.sqrt(1-u*u);half.push([c.x+r*u,r*s,0])}
+    ax.push([c.x+r,0,0],[c.x-r,0,0]);
+    const a=Math.round(N*w);for(let i=0;i<a;i++){const h=(i+.5)/a*2*Math.PI;flat.push([c.x+r*Math.cos(h),c.y+r*Math.sin(h),c.z])}
+    const k=Math.round(N*(N/2+1)*w*.7);for(let i=0;i<k;i++){const u=1-(2*i+1)/k,s=Math.sqrt(1-u*u),h=i*2.399963;full.push([c.x+r*u,c.y+r*s*Math.cos(h),c.z+r*s*Math.sin(h)])}
+  }
+  return{sg,half,ax,flat,full};
+}
+
+/* ---------- 場景 ---------- */
+if(!window.THREE){$('cap').textContent='3D 引擎載入失敗，請檢查網路後重新整理。'}else{
+const T=THREE,cv=$('gl');let ren;
+try{ren=new T.WebGLRenderer({canvas:cv,antialias:true})}catch(e){$('cap').textContent='這個瀏覽器沒有開啟 WebGL，無法顯示立體圖。'}
+if(ren){
+const sc=new T.Scene(),cam=new T.PerspectiveCamera(34,1,.1,200),ctl=new T.OrbitControls(cam,cv);
+ctl.enableDamping=!calm;ctl.dampingFactor=.12;ctl.minDistance=3;ctl.maxDistance=40;
+sc.fog=new T.Fog(0xffffff,10,30);sc.add(new T.HemisphereLight(0xffffff,0x9aa4b0,.85));const sun=new T.DirectionalLight(0xffffff,.35);cam.add(sun);sun.position.set(-2,3,4);sc.add(cam);
+const mat=o=>new T.MeshLambertMaterial(o),M={hi:mat(),lo:mat(),str:mat({vertexColors:true}),pos:mat(),neg:mat(),test:mat()};
+const disc=new T.Mesh(new T.CircleGeometry(R,72),new T.MeshBasicMaterial({transparent:true,opacity:.07,side:T.DoubleSide,depthWrite:false}));
+const rim=new T.LineLoop(new T.BufferGeometry().setFromPoints([...Array(96)].map((_,i)=>new T.Vector3(R*Math.cos(i/48*Math.PI),R*Math.sin(i/48*Math.PI),0))),new T.LineBasicMaterial({transparent:true,opacity:.45}));
+sc.add(disc,rim);
+const gLines=new T.Group(),gQ=new T.Group(),gIso=new T.Group(),gP=new T.Group();sc.add(gLines,gQ,gIso,gP);
+let col={},dirty=true;
+const css=n=>{const e=document.createElement('i');e.style.color=`var(--${n})`;document.body.append(e);const m=getComputedStyle(e).color;e.remove();const c=document.createElement('canvas');c.width=c.height=1;const g=c.getContext('2d');g.fillStyle=m;g.fillRect(0,0,1,1);const d=g.getImageData(0,0,1,1).data;return new T.Color(d[0]/255,d[1]/255,d[2]/255)};
+function theme(){for(const n of['bg','hi','lo','pos','neg','test','soft'])col[n]=css(n);
+  ren.setClearColor(col.bg);sc.fog.color.copy(col.bg);for(const n of['hi','lo','pos','neg','test'])M[n].color.copy(col[n]);
+  disc.material.color.copy(col.hi);rim.material.color.copy(col.hi);
+  col.ramp=[col.lo.clone().lerp(col.bg,.35),col.hi.clone(),new T.Color(col.bg.r>.5?0x9b1fa8:0xff8ae8)];
+  $('key').firstElementChild.style.background=`linear-gradient(90deg,${col.ramp.map(c=>'#'+c.getHexString()).join()})`}
+const ramp=(m,o)=>{const t=Math.min(1,Math.max(0,Math.log10(m*KE/30)/Math.log10(1e4/30)))*2;return t<1?o.copy(col.ramp[0]).lerp(col.ramp[1],t):o.copy(col.ramp[1]).lerp(col.ramp[2],t-1)};
+
+function tubes(segs,rad){ // 平行移動標架的細管
+  const pos=[],nor=[],clr=[],idx=[],K=6,t=new T.Vector3(),n=new T.Vector3(),b=new T.Vector3(),c=new T.Color();
+  for(const s of segs){n.set(0,0,1);
+    s.forEach((p,i)=>{const a=s[Math.max(0,i-1)],d=s[Math.min(s.length-1,i+1)];t.set(d[0]-a[0],d[1]-a[1],d[2]-a[2]).normalize();
+      if(!i&&Math.abs(t.z)>.9)n.set(0,1,0);n.addScaledVector(t,-n.dot(t)).normalize();b.crossVectors(t,n);ramp(p[3],c);const o=pos.length/3;
+      for(let k=0;k<K;k++){const A=k/K*2*Math.PI,C=Math.cos(A),D=Math.sin(A),x=n.x*C+b.x*D,y=n.y*C+b.y*D,z=n.z*C+b.z*D;pos.push(p[0]+x*rad,p[1]+y*rad,p[2]+z*rad);nor.push(x,y,z);clr.push(c.r,c.g,c.b);
+        if(i){const q=(k+1)%K;idx.push(o-K+k,o+k,o-K+q,o-K+q,o+k,o+q)}}})}
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('normal',new T.Float32BufferAttribute(nor,3));g.setAttribute('color',new T.Float32BufferAttribute(clr,3));g.setIndex(idx);return g}
+const cone=new T.ConeGeometry(.06,.2,10),up=new T.Vector3(0,1,0),V1=new T.Vector3(),V2=new T.Vector3(),Q1=new T.Quaternion(),M1=new T.Matrix4(),one=new T.Vector3(1,1,1);
+function arrows(segs){const a=[];for(const s of segs){const l=[0];for(let i=1;i<s.length;i++)l.push(l[i-1]+Math.hypot(s[i][0]-s[i-1][0],s[i][1]-s[i-1][1],s[i][2]-s[i-1][2]));const len=l[l.length-1];if(len<.7)continue;const n=Math.max(1,Math.round(len/1.9));for(let i=0;i<n;i++)a.push({s,l,len,u:(i+.5)/n,n})}
+  const at=new T.InstancedBufferAttribute(new Float32Array(Math.max(1,a.length)*16),16);return{a,at}}
+function setArrows(A,ph){A.a.forEach((o,i)=>{const d=(o.u+ph/o.n)%1*o.len;let k=1;while(k<o.l.length-1&&o.l[k]<d)k++;const p=o.s[k-1],q=o.s[k],f=(d-o.l[k-1])/((o.l[k]-o.l[k-1])||1);
+  V1.set(p[0]+(q[0]-p[0])*f,p[1]+(q[1]-p[1])*f,p[2]+(q[2]-p[2])*f);V2.set(q[0]-p[0],q[1]-p[1],q[2]-p[2]).normalize();Q1.setFromUnitVectors(up,V2);M1.compose(V1,Q1,one).toArray(A.at.array,i*16)});A.at.needsUpdate=true}
+let sets=[],copies=[],axisym=true,phase=0;
+function bundle(segs,parent){const g=tubes(segs,.017),A=arrows(segs);setArrows(A,phase);sets.push(A);const make=()=>{const o=new T.Group(),m=new T.Mesh(g,M.hi),c=new T.InstancedMesh(cone,M.hi,Math.max(1,A.a.length));c.count=A.a.length;c.instanceMatrix=A.at;c.frustumCulled=false;o.add(m,c);parent.add(o);return o};make.geo=g;return make}
+let geos=[];
+function buildLines(){gLines.clear();geos.forEach(g=>g.dispose());geos=[];sets=[];copies=[];axisym=isAxis();
+  const s=seeds(),tr=a=>a.flatMap(p=>trace(p,s.sg));
+  if(axisym){const mk=bundle(tr(s.half),gLines);geos.push(mk.geo);for(let k=0;k<S.n;k++)copies.push(mk());const a=bundle(tr(s.ax),gLines);geos.push(a.geo);copies.axis=a()}
+  else{const a=bundle(isFlat()?tr(s.flat):[],gLines),b=bundle(tr(s.full),gLines);geos.push(a.geo,b.geo);copies.flat=a();copies.full=b()}
+  if(!axisym&&!isFlat())S.t=1;pose()}
+function pose(){const paint=(o,m)=>o.children.forEach(c=>c.material=S.str?(c.isInstancedMesh?M.hi:M.str):m);
+  if(axisym){const h=S.n/2,st=Math.PI/h,w=S.t*Math.PI;copies.forEach((o,k)=>{const j=k%h;o.rotation.x=Math.min(j*st,w)+(k>=h?Math.PI:0);o.visible=!j||w>(j-1)*st;paint(o,j===0||!S.page?M.hi:M.lo)});paint(copies.axis,M.hi)}
+  else{copies.flat.visible=S.t<.5;copies.full.visible=S.t>=.5;paint(copies.flat,M.hi);paint(copies.full,M.hi)}
+  disc.visible=rim.visible=S.page&&(axisym||S.t<.5);dirty=true}
+function label(q){const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';const s=(q>0?'+':q<0?'−':'')+(Math.abs(q)===1?'':Math.abs(q));g.font=`700 ${s.length>1?70:110}px "Noto Sans TC",sans-serif`;g.fillText(s,64,68);return new T.CanvasTexture(c)}
+const ball=new T.SphereGeometry(RQ,32,20);
+function buildQ(){gQ.traverse(o=>{if(o.isSprite){o.material.map.dispose();o.material.dispose()}});gQ.clear();
+  for(const c of S.q){const m=c.q<0?M.neg:M.pos;let o;if(c.a)o=new T.Mesh(new T.BoxGeometry(.05,2*c.a,2*c.a),m);else{o=new T.Mesh(ball,m);const s=new T.Sprite(new T.SpriteMaterial({map:label(c.q),depthTest:false,fog:false}));s.scale.setScalar(.42);s.renderOrder=5;o.add(s)}o.position.set(c.x,c.y,c.z);gQ.add(o)}dirty=true}
+
+/* 等位面：四面體切割，再用牛頓法把頂點修到正確電位 */
+const TET=[[0,5,1,6],[0,1,2,6],[0,2,3,6],[0,3,7,6],[0,7,4,6],[0,4,5,6]],CO=[[0,0,0],[1,0,0],[1,1,0],[0,1,0],[0,0,1],[1,0,1],[1,1,1],[0,1,1]];
+const shell=()=>new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,uniforms:{c:{value:new T.Color()}},vertexShader:'varying vec3 n,p;void main(){vec4 q=modelViewMatrix*vec4(position,1.);n=normalMatrix*normal;p=q.xyz;gl_Position=projectionMatrix*q;}',fragmentShader:'uniform vec3 c;varying vec3 n,p;void main(){float f=1.-abs(dot(normalize(n),normalize(p)));gl_FragColor=vec4(c,.13+.5*pow(f,1.8));}'});
+const shells=[shell(),shell(),shell()];
+function surf(G,n,a,lev){const N=n+1,h=2*a/n,pos=[],nor=[],at=(i,j,k)=>G[(k*N+j)*N+i]-lev,v=Array(8);
+  const cut=(o,A,B)=>{const f=v[A]/(v[A]-v[B]);let p=[0,1,2].map(d=>-a+h*(o[d]+CO[A][d]+f*(CO[B][d]-CO[A][d]))),m;
+    for(let i=0;i<4;i++){field(...p);m=ex*ex+ey*ey+ez*ez+1e-12;if(i===3)break;let s=(vv-lev)/m,w=Math.abs(s)*Math.sqrt(m);if(w>.12)s*=.12/w;p=[p[0]+s*ex,p[1]+s*ey,p[2]+s*ez]}m=Math.sqrt(m);return[p,[ex/m,ey/m,ez/m]]};
+  const tri=(...t)=>t.forEach(q=>{pos.push(...q[0]);nor.push(...q[1])});
+  for(let k=0;k<n;k++)for(let j=0;j<n;j++)for(let i=0;i<n;i++){let lo=0;for(let c=0;c<8;c++){v[c]=at(i+CO[c][0],j+CO[c][1],k+CO[c][2]);if(v[c]<0)lo++}if(!lo||lo===8)continue;const o=[i,j,k];
+    for(const t of TET){const A=t.filter(c=>v[c]<0),B=t.filter(c=>v[c]>=0);if(!A.length||!B.length)continue;
+      if(A.length===2){const p=cut(o,A[0],B[0]),q=cut(o,A[0],B[1]),r=cut(o,A[1],B[1]),s=cut(o,A[1],B[0]);tri(p,q,r);tri(p,r,s)}
+      else{const[x,y]=A.length===1?[A[0],B]:[B[0],A];tri(...y.map(w=>cut(o,x,w)))}}}
+  if(!pos.length)return null;const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('normal',new T.Float32BufferAttribute(nor,3));return g}
+function buildIso(fast){gIso.children.forEach(m=>m.geometry.dispose());gIso.clear();dirty=true;if(!S.iso)return;
+  const n=fast?22:44,N=n+1,a=4.2,G=new Float32Array(N**3);let i=0;for(let z=0;z<N;z++)for(let y=0;y<N;y++)for(let x=0;x<N;x++){field(-a+2*a*x/n,-a+2*a*y/n,-a+2*a*z/n);G[i++]=Math.max(-60,Math.min(60,vv))}
+  const l=S.vol/KV,got=[];for(const[lev,k,name]of l?[[l,'pos',`+${S.vol} V`],[-l,'neg',`−${S.vol} V`]]:[[1e-6,'soft','0 V']]){const g=surf(G,n,a,lev);if(!g)continue;const m=shells[['pos','neg','soft'].indexOf(k)];m.uniforms.c.value.copy(col[k]);gIso.add(new T.Mesh(g,m));got.push(name)}
+  $('isoN').textContent=got.length?`目前顯示 ${got.join(' 與 ')}。電力線處處垂直穿過等位面。`:'畫面範圍內沒有這個電位。'}
+
+/* 試探電荷 */
+const pb=new T.Mesh(new T.SphereGeometry(.11,24,16),M.test),stem=new T.Mesh(new T.CylinderGeometry(.035,.035,1,12),M.test),tip=new T.Mesh(new T.ConeGeometry(.1,.26,16),M.test),pl=new T.Mesh(new T.BufferGeometry(),M.test),dots=new T.InstancedMesh(new T.SphereGeometry(.055,12,8),M.test,400);
+dots.count=0;dots.frustumCulled=false;gP.add(pb,stem,tip,pl,dots);
+let run=null;const f=(n,d=0)=>n.toLocaleString('zh-TW',{maximumFractionDigits:d}).replace('-','−');
+function showP(p){const e=eAt(p),v=vv,m=Math.hypot(...e),E=m*KE,len=Math.min(1.7,Math.max(.15,.32*Math.log(1+E/30)));
+  pb.position.set(...p);V2.set(...e).normalize();Q1.setFromUnitVectors(up,V2);stem.scale.y=len;stem.quaternion.copy(Q1);tip.quaternion.copy(Q1);stem.position.set(...p).addScaledVector(V2,len/2);tip.position.set(...p).addScaledVector(V2,len);stem.visible=tip.visible=E>.5;
+  $('oE').textContent=f(E,E<100?1:0)+' N/C';$('oV').textContent=f(v*KV,1)+' V';$('oP').textContent='('+p.map(x=>f(x*10)).join(', ')+') cm';dirty=true}
+function buildP(){run=null;dots.count=0;gP.visible=S.prb;if(!S.prb){dirty=true;return}showP(S.p);pl.geometry.dispose();pl.geometry=near(...S.p)>.1?tubes([...trace(S.p,1),...trace(S.p,-1)],.024):new T.BufferGeometry();$('msg').textContent='放開後，看它會不會沿著橘線走。';$('go').disabled=false}
+function release(){dots.count=0;run={p:[...S.p],v:[0,0,0],t:0,next:0};$('go').disabled=true;$('msg').textContent='運動中…每顆小點的時間間隔相同。'}
+function step(dt){const o=run;let end='';
+  for(let left=dt;left>1e-6&&!end;){const e=eAt(o.p),a=Math.hypot(...e),h=Math.min(left,.004,.03/Math.sqrt(a+1));
+    for(let i=0;i<3;i++){o.v[i]+=e[i]*2*h/2;o.p[i]+=o.v[i]*h}const g=eAt(o.p);for(let i=0;i<3;i++)o.v[i]+=g[i]*2*h/2;left-=h;o.t+=h;
+    if(o.t>=o.next&&dots.count<400){o.next+=.12;M1.makeTranslation(...o.p);dots.setMatrixAt(dots.count++,M1);dots.instanceMatrix.needsUpdate=true}
+    if(near(...o.p)<RQ*.9)end='碰到電荷，停止。';else if(Math.hypot(...o.p)>R*1.25)end='離開畫面範圍。';else if(o.t>15)end='時間到，停止。'}
+  showP(o.p);if(end){run=null;$('go').disabled=false;$('msg').textContent=end+'點跡和橘線若不重合，正說明電力線不是運動軌跡，它只給出每一點的受力方向。'}}
+
+/* ---------- 視角與迴圈 ---------- */
+const VIEW={front:[0,0,1],iso:[.5,.36,.79],axis:[1,.0,.001]},base=()=>16.5*Math.max(1,1/cam.aspect*.92);
+let anim=[];const tween=(ms,fn,done)=>{const o={t0:performance.now(),ms:calm?1:ms,fn,done};anim.push(o);return o};
+function look(n,ms=900){S.spin=false;ui();const a=new T.Spherical().setFromVector3(cam.position.clone().sub(ctl.target)),b=new T.Spherical().setFromVector3(V1.set(...VIEW[n]).multiplyScalar(base())),t0=ctl.target.clone();let d=b.theta-a.theta;d=Math.atan2(Math.sin(d),Math.cos(d));anim=anim.filter(o=>o.k!=='cam');tween(ms,k=>{ctl.target.copy(t0).multiplyScalar(1-k);cam.position.setFromSphericalCoords(a.radius+(b.radius-a.radius)*k,a.phi+(b.phi-a.phi)*k,a.theta+d*k).add(ctl.target)}).k='cam'}
+function sweepTo(v,ms=1600){anim=anim.filter(o=>o.k!=='sw');const a=S.t;tween(axisym?ms:1,k=>{S.t=a+(v-a)*k;pose();ui()}).k='sw'}
+ctl.addEventListener('change',()=>dirty=true);ctl.addEventListener('start',()=>{anim=anim.filter(o=>o.k!=='cam')});
+let last=performance.now();
+function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(anim.length){const l=anim;for(const o of l){const k=Math.min(1,Math.max(0,(now-o.t0)/o.ms));o.fn(k*k*(3-2*k));if(k===1)o.x=1}anim=anim.filter(o=>!o.x);dirty=true}
+  if(S.spin){cam.position.sub(ctl.target).applyAxisAngle(up,dt*.35).add(ctl.target);dirty=true}
+  ctl.update();if(S.flow){phase=(phase+dt*.45)%1;sets.forEach(a=>setArrows(a,phase));dirty=true}
+  if(run)step(dt*1.1);if(dirty)draw()}
+function draw(){dirty=false;const d=cam.position.distanceTo(ctl.target);sc.fog.near=d-R*.7;sc.fog.far=d+R*2.1;ren.render(sc,cam)}
+function size(){const b=$('box').getBoundingClientRect();if(!b.width)return;const old=base();ren.setPixelRatio(Math.min(2,devicePixelRatio||1));ren.setSize(b.width,b.height,false);cam.aspect=b.width/b.height;cam.updateProjectionMatrix();cam.position.sub(ctl.target).multiplyScalar(base()/old).add(ctl.target);draw()}
+
+/* 拖曳電荷與試探電荷：在面向鏡頭的平面上移動 */
+let grab=null;const ray=new T.Raycaster(),pln=new T.Plane(),nd=new T.Vector2();
+const ptr=e=>{const b=cv.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top,b]};
+function pick(e){const[x,y,b]=ptr(e),r=e.pointerType==='touch'?30:18;let best=null;const tryIt=(p,o)=>{V1.set(...p).project(cam);const d=Math.hypot((V1.x+1)/2*b.width-x,(1-V1.y)/2*b.height-y);if(d<r&&(!best||d<best.d))best={d,...o}};
+  S.q.forEach((c,i)=>c.a||tryIt([c.x,c.y,c.z],{i}));if(S.prb&&!run)tryIt(S.p,{i:-1});return best}
+cv.addEventListener('pointerdown',e=>{if(e.button)return;grab=pick(e);if(!grab)return;e.stopImmediatePropagation();cv.setPointerCapture(e.pointerId);cv.classList.add('drag');const c=S.q[grab.i];V1.set(...(c?[c.x,c.y,c.z]:S.p));cam.getWorldDirection(V2);pln.setFromNormalAndCoplanarPoint(V2,V1)},true);
+let pend=0;
+cv.addEventListener('pointermove',e=>{if(!grab){if(e.pointerType!=='touch'&&!e.buttons)cv.classList.toggle('over',!!pick(e));return}
+  const[x,y,b]=ptr(e);nd.set(x/b.width*2-1,1-y/b.height*2);ray.setFromCamera(nd,cam);if(!ray.ray.intersectPlane(pln,V1))return;V1.clampLength(0,R*.9);const p=V1.toArray().map(v=>Math.round(v*20)/20),c=S.q[grab.i];
+  if(c){[c.x,c.y,c.z]=[p[0],Math.abs(p[1])<.2?0:p[1],Math.abs(p[2])<.2?0:p[2]];S.pre=''}else S.p=p;
+  if(!pend)pend=requestAnimationFrame(()=>{pend=0;c?refresh(true):buildP()})});
+const drop=()=>{if(!grab)return;const c=grab.i>=0;grab=null;cv.classList.remove('drag');if(c)refresh()};cv.addEventListener('pointerup',drop);cv.addEventListener('pointercancel',drop);
+
+/* ---------- 介面 ---------- */
+function refresh(fast){buildQ();buildLines();buildIso(fast);buildP();if(!fast)list();ui()}
+function ui(){const ax=axisym,fl=isFlat();
+  document.querySelectorAll('#presets button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===S.pre));document.querySelectorAll('#dens button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===S.n));
+  $('cap').textContent=S.pre?PRE[S.pre][2]:'自訂電荷。拖曳空白處旋轉，拖曳電荷改變位置，滾輪縮放。';
+  $('m2').setAttribute('aria-pressed',S.t<.01);$('m3').setAttribute('aria-pressed',S.t>.99);$('m2').disabled=!fl;
+  $('sweepL').hidden=!ax;$('sweepL').firstChild.data=S.q.length>1?'繞電荷連線旋轉 ':'繞水平軸旋轉 ';$('sweep').value=S.t*180;$('sweepV').textContent=Math.round(S.t*180)+'°';$('pageL').hidden=!(ax||fl&&S.t<.5);$('sweepN').hidden=!ax;
+  for(const k of['page','str','flow','iso','prb'])$(k).checked=S[k];$('spin').setAttribute('aria-pressed',S.spin);$('key').hidden=!S.str;$('isoB').hidden=!S.iso;$('prbB').hidden=!S.prb;$('vol').value=S.vol;$('volV').textContent=(S.vol?'±':'')+S.vol+' V'}
+$('presets').innerHTML=Object.entries(PRE).map(([k,v])=>`<button data-p="${k}">${v[0]}</button>`).join('');
+$('presets').onclick=e=>{const k=e.target.dataset.p;if(!k)return;anim=[];S.pre=k;S.q=PRE[k][1].map(o=>({...o}));S.p=k==='plate'?[0,1.1,.3]:k==='one'?[1.2,1,.8]:[0,1.7,1.1];S.t=1;refresh()};
+$('m2').onclick=()=>{look('front');sweepTo(0)};$('m3').onclick=()=>{look('iso',1400);sweepTo(1)};
+$('sweep').oninput=e=>{anim=anim.filter(o=>o.k!=='sw');S.t=e.target.value/180;pose();ui()};
+$('dens').onclick=e=>{const n=+e.target.dataset.n;if(n){S.n=n;buildLines();ui()}};
+$('page').onchange=e=>{S.page=e.target.checked;pose()};$('str').onchange=e=>{S.str=e.target.checked;pose();ui()};$('flow').onchange=e=>S.flow=e.target.checked;
+$('iso').onchange=e=>{S.iso=e.target.checked;buildIso();ui()};$('vol').oninput=e=>{S.vol=+e.target.value;ui();buildIso(true)};$('vol').onchange=()=>buildIso();
+$('prb').onchange=e=>{S.prb=e.target.checked;buildP();ui()};$('go').onclick=release;$('back').onclick=buildP;
+$('views').onclick=e=>{const v=e.target.dataset.v;if(v)look(v)};$('spin').onclick=()=>{S.spin=!S.spin;ui()};
+function list(){const pl=S.q.some(c=>c.a);$('add').hidden=pl;$('add').disabled=S.q.length>=6;
+  $('list').innerHTML=S.q.map((c,i)=>`<div class="q"><header><span>${c.a?(c.q>0?'正電板':'負電板'):'電荷 '+(i+1)}</span>${pl||S.q.length<2?'':`<button data-del="${i}">移除</button>`}</header><div class="g2">${(c.a?[['x','位置 x']]:[['q','電量'],['x','x'],['y','y'],['z','z']]).map(([k,n])=>`<label class="r">${n} <b id="v${i}${k}"></b><input type="range" id="s${i}${k}" data-i="${i}" data-k="${k}" min="-3" max="3" step="${k==='q'?1:.1}" value="${c[k]}"></label>`).join('')}</div></div>`).join('');vals()}
+const vals=()=>S.q.forEach((c,i)=>{for(const k of c.a?['x']:['q','x','y','z'])$('v'+i+k).textContent=k==='q'?(c.q>0?'+':'')+f(c.q)+' nC':f(c[k]*10)+' cm'});
+$('list').oninput=e=>{const{i,k}=e.target.dataset;S.q[i][k]=+e.target.value;S.pre='';vals();refresh(true)};$('list').onchange=()=>buildIso();
+$('list').onclick=e=>{const i=e.target.dataset.del;if(i!=null){S.q.splice(i,1);S.pre='';refresh()}};
+$('add').onclick=()=>{S.q.push(P(1,0,2));S.pre='';refresh()};
+addEventListener('keydown',e=>{if(e.key==='Escape')buildP()});
+
+function restyle(){theme();buildLines();buildIso();buildP();ui()}
+function start(d){const kept=d&&d.q;if(kept)S={...def(),...d};theme();refresh();cam.position.set(...VIEW.front).multiplyScalar(16.5);size();cam.position.set(...VIEW[kept?'iso':'front']).multiplyScalar(base());if(kept&&d.cam)cam.position.set(...d.cam);ctl.update();
+  const ro=new ResizeObserver(size);ro.observe($('box'));const mo=new MutationObserver(restyle);mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});matchMedia('(prefers-color-scheme:dark)').addEventListener('change',restyle);
+  if(!kept)setTimeout(()=>{if(S.t===0&&S.pre==='dip'&&!grab){look('iso',2600);sweepTo(1,2600)}},1300);
+  requestAnimationFrame(frame)}
+const hot=window.claude&&window.claude.hot;if(hot&&hot.snapshot)hot.snapshot(()=>({...S,cam:cam.position.toArray()}));
+window.sim={get S(){return S},trace,field,eAt,seeds,E:()=>[ex,ey,ez,vv],look};
+hot&&hot.ready?hot.ready(start):start(hot&&hot.data);
+}}
+}
+</script>
+</body>
+</html>
