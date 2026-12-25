@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>小角度單擺與簡諧近似</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070a12;--bg2:#0c111d;--panel:#111726;--panel2:#161d2e;--line:#222c42;--txt:#e8edf6;--muted:#8492aa;--dim:#5b6880;--acc:#43d6ff;--phos:#7dffc4;--amber:#ffcf6b;--red:#ff7a7a;--sec:#5be37d;--pink:#ff5ca8;--org:#ff9f43;--vio:#b49bff}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--txt);font-family:"Noto Sans TC",system-ui,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
+body{padding:clamp(12px,2.2vw,28px);background:radial-gradient(900px 500px at 80% -10%,rgba(67,214,255,.08),transparent 60%),var(--bg)}
+.wrap{max-width:1180px;margin:0 auto}
+.eyebrow{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.2em;color:var(--acc);margin-bottom:6px}
+h1{font-size:clamp(22px,3.2vw,34px);line-height:1.25}
+h2{font-size:18px;margin:26px 0 0;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+h2 small{font-size:13px;color:var(--muted);font-weight:400}
+.lede{color:var(--muted);max-width:82ch;margin-top:6px;font-size:15px}
+.lede strong{color:var(--txt);font-weight:500}
+.grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;margin-top:12px;align-items:start}
+@media(max-width:880px){.grid{grid-template-columns:minmax(0,1fr)}}
+.stack{display:flex;flex-direction:column;gap:16px;min-width:0}
+.card{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:16px;overflow:hidden;min-width:0}
+.pad{padding:14px 16px}
+.head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;padding:12px 16px 4px}
+.head .t{font-family:"JetBrains Mono","Noto Sans TC",monospace;font-size:12px;letter-spacing:.12em;color:var(--dim)}
+.head .n{font-size:12.5px;color:var(--muted)}
+.box{margin:6px 14px 14px;border-radius:10px;overflow:hidden;border:1px solid #1b2336;background:#04060b}
+canvas{display:block;width:100%;touch-action:none}
+#cvMain{height:440px}#cvT{height:220px}#cvF{height:250px}#cvR{height:230px}#cvC{height:330px}#cvB{height:380px}#cvFR{height:240px}#cvG{height:230px}
+@media(max-width:560px){#cvMain{height:400px}#cvT{height:200px}#cvF{height:230px}#cvR{height:210px}#cvC{height:300px}#cvB{height:340px}#cvFR{height:220px}#cvG{height:210px}}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+button,input[type=number],select{font-family:inherit;font-size:13px;font-weight:500;border:1px solid var(--line);background:var(--panel2);color:var(--txt);padding:7px 10px;border-radius:9px}
+button{cursor:pointer}
+button:hover{border-color:var(--acc)}
+button.primary{background:var(--acc);border-color:var(--acc);color:#04121a;font-weight:700}
+.seg button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#04121a;font-weight:700}
+.lab{font-size:12.5px;color:var(--dim);margin:12px 0 6px;letter-spacing:.08em}
+.ctl{margin-top:10px}
+.ctl .r{display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:5px;gap:8px}
+.ctl .r span{font-family:"JetBrains Mono",monospace;color:var(--acc);text-align:right}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:4px;outline:none;background:linear-gradient(90deg,#334155,#64748b)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid #0c1322;cursor:pointer}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid #0c1322;cursor:pointer}
+.chk{display:flex;flex-wrap:wrap;gap:8px 14px;font-size:13.5px;color:var(--muted);margin-top:10px}
+.chk label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.chk input{accent-color:var(--acc);width:16px;height:16px}
+.read{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.read div{background:#0a0f1a;border:1px solid var(--line);border-radius:10px;padding:7px 10px;min-width:0}
+.read small{display:block;font-size:11.5px;color:var(--dim)}
+.read b{font-family:"JetBrains Mono",monospace;font-size:14px;font-weight:700;word-break:break-word}
+.read .c1 b{color:var(--red)} .read .c2 b{color:var(--acc)} .read .c3 b{color:var(--phos)} .read .c4 b{color:var(--amber)} .read .c5 b{color:var(--org)} .read .c6 b{color:var(--vio)}
+.read .wide{grid-column:1/-1}
+.note{margin-top:12px;padding:11px 13px;background:#0a0f1a;border:1px solid var(--line);border-radius:11px;font-size:13.5px;color:var(--muted)}
+.note b{color:var(--amber);font-weight:500}
+.steps{margin-top:10px;font-family:"JetBrains Mono","Noto Sans TC",monospace;font-size:13px;line-height:1.85;color:var(--muted);background:#0a0f1a;border:1px solid var(--line);border-radius:10px;padding:10px 12px;word-break:break-word}
+.steps b{color:var(--phos)} .steps .am{color:var(--amber)}
+.legend{display:flex;flex-wrap:wrap;gap:10px 12px;font-size:12.5px;color:var(--muted);padding:0 16px 8px}
+.legend i{display:inline-block;width:14px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+footer{margin-top:22px;color:var(--dim);font-size:12.5px;line-height:1.75;max-width:92ch}
+footer b{color:var(--muted);font-weight:500}
+[hidden]{display:none!important}
+.q{border-top:1px solid var(--line);padding:12px 0}.q:first-child{border-top:0;padding-top:0}
+.q p{font-size:14px;margin-bottom:8px}.q .fb{font-size:13px;color:var(--muted);margin-top:8px}.q .fb.ok{color:var(--phos)}.q .fb.no{color:var(--org)}
+.seg button.good{background:#1e6b46;border-color:var(--phos);color:#eafff5}.seg button.bad{background:#6b2b2b;border-color:var(--red);color:#fff}
+.seg button:disabled,button:disabled{opacity:.45;cursor:default}.seg button.good:disabled,.seg button.bad:disabled{opacity:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">選修物理一 5-2 三　小角度的單擺運動</div>
+  <h1>小角度單擺與簡諧近似</h1>
+  <p class="lede">擺長 ℓ、質量 m 的單擺，擺錘在切線方向只受重力分量 <strong>F = −mg sin θ</strong>。擺角 θ 很小時，擺錘到鉛垂線的距離 d 與弧長 x 幾乎相等，<strong>sin θ = d／ℓ ≈ x／ℓ</strong>（公式 5.18），於是 <strong>F ≈ −(mg／ℓ)x</strong>（公式 5.19）、<strong>a = −(g／ℓ)x</strong>（公式 5.20），和彈簧的 a = −(k／m)x 同一個樣子，得到 <strong>T = 2π√(ℓ／g)</strong>（公式 5.21）：與擺錘質量無關、與擺長的平方根成正比。這裡把<strong>真正的擺動</strong>和<strong>簡諧近似</strong>放在一起，看「小角度」到底要多小。</p>
+
+  <h2>① 真正的擺動 vs 簡諧近似 <small>圖 5-11：擺角愈大，兩者愈錯開（想一想 1）</small></h2>
+  <div class="grid">
+    <section class="card">
+      <div class="head"><span class="t">同一個支點的兩個擺</span><span class="n" id="mainInfo"></span></div>
+      <div class="box"><canvas id="cvMain" aria-label="紅色擺錘是依 F = −mg sin θ 計算的真正單擺，藍色半透明擺錘是依簡諧近似 θ = θ₀ cos ωt 運動的擺，兩者從同一個支點同時放手；擺錘上畫出重力與其切線分量"></canvas></div>
+      <div class="legend"><span><i style="background:#ff7a7a"></i>真正的單擺（F = −mg sin θ）</span><span><i style="background:#43d6ff"></i>簡諧近似（F = −mgx／ℓ）</span><span><i style="background:#ffcf6b"></i>重力 mg</span><span><i style="background:#ff9f43"></i>切線分量 mg sin θ</span><span><i style="background:#7dffc4"></i>張力 T</span></div>
+    </section>
+    <section class="card"><div class="pad">
+      <div class="lab" style="margin-top:0">擺角（放手時）</div>
+      <div class="seg" id="angBtns"><button data-a="5">5°</button><button data-a="10">10°</button><button data-a="20">20°</button><button data-a="45">45°</button><button data-a="90">90°</button><button data-a="150">150°</button></div>
+      <div class="ctl"><div class="r">最大擺角 θ₀<span id="a0V"></span></div><input type="range" id="a0" min="1" max="170" step="1" value="20" aria-label="最大擺角"></div>
+      <div class="ctl"><div class="r">擺長 ℓ<span id="LV"></span></div><input type="range" id="L" min="0.1" max="15" step="0.05" value="1" aria-label="擺長"></div>
+      <div class="ctl"><div class="r">擺錘質量 m<span id="mV"></span></div><input type="range" id="m" min="0.1" max="5" step="0.1" value="1" aria-label="擺錘質量"></div>
+      <div class="lab">在哪裡擺</div>
+      <div class="seg" id="planBtns"><button data-g="9.8" aria-pressed="true">地球 9.8</button><button data-g="1.62">月球 1.62</button><button data-g="3.71">火星 3.71</button><button data-g="24.8">木星 24.8</button></div>
+      <div class="ctl"><div class="r">播放速度<span id="spV"></span></div><input type="range" id="sp" min="0.1" max="2" step="0.05" value="1" aria-label="播放速度"></div>
+      <div class="row"><button class="primary" id="play">暫停</button><button id="reset">重新放手</button></div>
+      <div class="chk"><label><input type="checkbox" id="showGhost" checked>簡諧近似擺</label><label><input type="checkbox" id="showForce" checked>受力</label><label><input type="checkbox" id="showArc" checked>弧長 x 與距離 d</label></div>
+      <div class="read">
+        <div class="c2"><small>簡諧近似週期 T₀ = 2π√(ℓ／g)</small><b id="rT0"></b></div>
+        <div class="c1"><small>真正的週期 T</small><b id="rT"></b></div>
+        <div class="c4"><small>T／T₀</small><b id="rRatio"></b></div>
+        <div class="c6"><small>已擺動時間／兩擺時間差</small><b id="rLag"></b></div>
+        <div class="c1"><small>此刻 θ（真正的擺）</small><b id="rTh"></b></div>
+        <div class="c5"><small>sin θ 與 x／ℓ = θ(rad)</small><b id="rSin"></b></div>
+        <div class="c5"><small>切線力 −mg sin θ／近似 −mgx／ℓ</small><b id="rF"></b></div>
+        <div class="c3"><small>張力 T = mg cos θ + mv²／ℓ</small><b id="rTen"></b></div>
+      </div>
+      <div class="note" id="note1"></div>
+    </div></section>
+  </div>
+
+  <div class="grid">
+    <section class="card">
+      <div class="head"><span class="t">θ–t 圖：兩個擺的角度</span><span class="n">紅：真正　藍虛線：簡諧近似</span></div>
+      <div class="box"><canvas id="cvT" aria-label="真正單擺與簡諧近似的角度對時間圖，擺角大時紅線週期較長而逐漸落後"></canvas></div>
+      <div class="head"><span class="t">切線力 F／mg 對弧長比 x／ℓ</span><span class="n">曲線 −sin(x／ℓ)　直線 −x／ℓ</span></div>
+      <div class="box"><canvas id="cvF" aria-label="切線方向受力與弧長的關係：真正的受力是正弦曲線，簡諧近似是通過原點的直線，小角度時兩者重合"></canvas></div>
+    </section>
+    <section class="card">
+      <div class="head"><span class="t">週期比 T／T₀ 對最大擺角 θ₀</span><span class="n" id="rInfo"></span></div>
+      <div class="box"><canvas id="cvR" aria-label="真正週期與簡諧近似週期的比值隨最大擺角增加的曲線，可點選或拖曳改變擺角"></canvas></div>
+      <div class="pad" style="padding-top:0">
+        <div class="steps" id="tbl1"></div>
+        <div class="note"><b>為什麼擺角大週期會變長？</b>把擺錘往回拉的力是 mg sin θ，而 sin θ 永遠<b>小於</b> θ（弧度）。擺角大時，真正的回復力比簡諧近似的直線小（上方左圖曲線在直線內側），擺錘回到中央比較慢，所以週期比 2π√(ℓ／g) 長。θ₀ = 10° 只長 0.19 %，伽利略看到的「等時性」在小角度才成立；θ₀ = 90° 時長了 18 %。單擺「作任意角度擺動」時，切線力不和 x 成正比，<b>不是</b>簡諧運動。</div>
+      </div>
+    </section>
+  </div>
+
+  <h2>② 改變條件比週期 <small>範例 5-6、想一想 2、章末進階 5</small></h2>
+  <div class="grid">
+    <section class="card">
+      <div class="head"><span class="t" id="cTitle">原本（左）與改變後（右）</span><span class="n" id="cInfo"></span></div>
+      <div class="box"><canvas id="cvC" aria-label="兩組週期比較：左邊是原本的裝置，右邊是改變擺長、質量、重力加速度或搬到其他星球後的裝置，同時放手比較擺動快慢與擺動次數"></canvas></div>
+    </section>
+    <section class="card"><div class="pad">
+      <div class="lab" style="margin-top:0">比較模式</div>
+      <div class="seg" id="cMode"><button data-c="ex" aria-pressed="true">範例 5-6</button><button data-c="moon">彈簧與單擺搬家</button></div>
+      <div id="exCtl">
+        <div class="lab">只改一個條件（小擺角）</div>
+        <div class="seg" id="exBtns"><button data-e="L">(1) 擺長 × 4</button><button data-e="m">(2) 質量 × 4</button><button data-e="g">(3) g × 4</button><button data-e="L4">擺長 × ¼</button><button data-e="g4">g × ¼</button></div>
+      </div>
+      <div id="moonCtl" hidden>
+        <div class="lab">在地球上週期相同的彈簧與單擺（T₁ = T₂），搬到：</div>
+        <div class="seg" id="moonBtns"><button data-g="1.62" aria-pressed="true">月球 g／6</button><button data-g="39.2">4g 的星球（進階 5）</button><button data-g="3.71">火星</button><button data-g="24.8">木星</button><button data-g="9.8">留在地球</button></div>
+      </div>
+      <div class="row"><button id="cReset">同時放手</button></div>
+      <div class="read">
+        <div class="c2"><small>左：週期</small><b id="cT1"></b></div>
+        <div class="c1"><small>右：週期</small><b id="cT2"></b></div>
+        <div class="c4 wide"><small>右／左</small><b id="cRat"></b></div>
+      </div>
+      <div class="steps" id="cSteps"></div>
+    </div></section>
+  </div>
+
+  <h2>③ 臺北 101 的大單擺：調諧質量阻尼器 <small>素養題 摩天大樓裡的單擺 p.155</small></h2>
+  <div class="grid">
+    <section class="card">
+      <div class="head"><span class="t">強風中的大樓與阻尼器</span><span class="n" id="bInfo"></span></div>
+      <div class="box"><canvas id="cvB" aria-label="受週期性風力推動的大樓與懸吊在樓頂附近的單擺阻尼器動畫，右側為大樓與阻尼器位移的時間圖"></canvas></div>
+      <div class="head"><span class="t">大樓的振幅放大倍數對風的角頻率</span><span class="n">灰：沒有阻尼器　紅：有阻尼器</span></div>
+      <div class="box"><canvas id="cvFR" aria-label="大樓穩定振幅對風力角頻率的共振曲線，比較沒有阻尼器與有阻尼器的情形，阻尼器把單一的高峰壓低並分成兩個較低的峰"></canvas></div>
+    </section>
+    <section class="card"><div class="pad">
+      <div class="steps" id="bCalc"></div>
+      <div class="ctl"><div class="r">阻尼器懸吊長度 ℓ<span id="bLV"></span></div><input type="range" id="bL" min="5" max="25" step="0.1" value="12.2" aria-label="阻尼器懸吊長度"></div>
+      <div class="row"><button id="bTune">ℓ = g／ω² 調諧</button><button id="bFloor">每層 4.2 m 換算</button></div>
+      <div class="ctl"><div class="r">風力的角頻率 ω（風）<span id="bWV"></span></div><input type="range" id="bW" min="0.5" max="1.4" step="0.0005" value="0.8963" aria-label="風力的角頻率"></div>
+      <div class="ctl"><div class="r">阻尼器質量／大樓等效質量 μ<span id="bMuV"></span></div><input type="range" id="bMu" min="0.5" max="6" step="0.1" value="2" aria-label="質量比"></div>
+      <div class="ctl"><div class="r">阻尼器的耗能（阻尼比）<span id="bZV"></span></div><input type="range" id="bZ" min="0" max="25" step="0.5" value="8" aria-label="阻尼比"></div>
+      <div class="ctl"><div class="r">播放速度<span id="bSpV"></span></div><input type="range" id="bSp" min="1" max="10" step="0.5" value="4" aria-label="播放速度"></div>
+      <div class="chk"><label><input type="checkbox" id="bOn" checked>裝上阻尼器（取消＝拿掉）</label></div>
+      <div class="row"><button class="primary" id="bPlay">暫停</button><button id="bReset">風從靜止開始吹</button></div>
+      <div class="read">
+        <div class="c3"><small>阻尼器角頻率 √(g／ℓ)</small><b id="bWd"></b></div>
+        <div class="c4"><small>穩定時大樓放大倍數</small><b id="bAmp"></b></div>
+        <div class="c1"><small>沒有阻尼器時</small><b id="bAmp0"></b></div>
+        <div class="c6"><small>阻尼器落後大樓的相位</small><b id="bPh"></b></div>
+      </div>
+      <div class="note"><b>為什麼能減振？</b>阻尼器的擺動頻率調成和大樓相同，風吹得大樓左右晃時，阻尼器和大樓錯開步調擺動（調諧時大約落後 90°，風頻再高一點就接近反向），透過懸吊鋼索把大樓往回拉，大樓的振動能量就轉移到阻尼器，再被油壓阻尼器變成熱散掉。關掉「耗能」只會把一個共振峰分成兩個高峰；把 ℓ 調離 12.2 m，減振效果就變差。工程上的最佳設定還要依質量比略微調整頻率與阻尼，這裡依課本用「頻率相同」估算。</div>
+    </div></section>
+  </div>
+
+  <h2>④ 摩杯發聲：水量與音高 <small>圖 5-12（定性分析）</small></h2>
+  <div class="grid">
+    <section class="card">
+      <div class="head"><span class="t">高腳杯</span><span class="n">示意：質量變大 → ω = √(k／m) 變小</span></div>
+      <div class="box"><canvas id="cvG" aria-label="三個裝不同水量的高腳杯，杯壁振動的示意與相對音高"></canvas></div>
+    </section>
+    <section class="card"><div class="pad">
+      <div class="ctl" style="margin-top:0"><div class="r">中間那杯的水量<span id="gWV"></span></div><input type="range" id="gW" min="0" max="90" step="1" value="50" aria-label="水量"></div>
+      <div class="row"><button id="gPlayA">摩左杯</button><button id="gPlayB" class="primary">摩中杯</button><button id="gPlayC">摩右杯</button></div>
+      <div class="note">手指沾溼沿杯緣摩擦，玻璃產生微小的振動而發聲。玻璃振動時會帶動一部分的水，水愈多，可視為「跟著玻璃一起振動的質量」愈大，由 ω = √(k／m)（公式 5.16）定性推論：<b>水愈多，音愈低；倒出一些水，音變高</b>。整個系統並不是單純的簡諧運動，這裡的音高只是示意，用來比較高低。</div>
+    </div></section>
+  </div>
+
+  <h2>⑤ 想一想與練習 <small>點選答案看說明</small></h2>
+  <section class="card"><div class="pad" id="quiz"></div></section>
+
+  <footer><b>對照課本：</b>選修物理一 第 5 章 5-2 三 小角度的單擺運動 p.146–149：圖 5-11、公式 5.18～5.21、想一想 1、2、KEY、圖 5-12 摩杯發聲、範例 5-6；章末進階 5（p.153）；素養題 摩天大樓裡的單擺（p.155）。真正的單擺以 RK4 數值積分 θ'' = −(g／ℓ) sin θ，週期以完全橢圓積分 T = 4√(ℓ／g) K(sin(θ₀／2)) 計算；簡諧近似擺為 θ = θ₀ cos(√(g／ℓ) t)。擺線質量不計、無空氣阻力。臺北 101 部分把大樓簡化成單一振動模態（角頻率 0.8963 1/s、本身阻尼比 1 %）、阻尼器簡化成單擺加上耗能，風力以單一頻率的週期力表示，數值只用來比較趨勢。</footer>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const C={acc:"#43d6ff",phos:"#7dffc4",amber:"#ffcf6b",red:"#ff7a7a",org:"#ff9f43",vio:"#b49bff",pink:"#ff5ca8",muted:"#8492aa",dim:"#5b6880",line:"#222c42",txt:"#e8edf6"};
+const TAU=Math.PI*2, DEG=Math.PI/180;
+function fmt(v,d=2){if(!isFinite(v))return "—";if(Math.abs(v)<5e-10)v=0;return v.toFixed(d).replace(/^-(0\.0+)$/,"$1");}
+function sig(v,n=3){if(!isFinite(v))return "—";if(Math.abs(v)<1e-9)return "0";const a=Math.abs(v);if(a>=1e4||a<1e-3)return v.toExponential(2);const d=Math.max(0,n-1-Math.floor(Math.log10(a)));return v.toFixed(Math.min(d,4));}
+function setupCanvas(cv,draw){
+  const ctx=cv.getContext("2d");const st={cv,ctx,w:0,h:0};
+  const fit=()=>{const r=cv.getBoundingClientRect(),d=Math.min(window.devicePixelRatio||1,2);cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);ctx.setTransform(d,0,0,d,0,0);st.w=r.width;st.h=r.height;if(st.w>20&&st.h>20)draw(st);};
+  new ResizeObserver(fit).observe(cv);st.fit=fit;st.draw=()=>{if(st.w>20&&st.h>20)draw(st);};return st;
+}
+function arrow(ctx,x0,y0,x1,y1,col,lw=3,dash=null){
+  const dx=x1-x0,dy=y1-y0,L=Math.hypot(dx,dy);if(L<1.5)return;
+  ctx.save();ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=lw;ctx.lineCap="round";
+  const hl=Math.min(11,L*.45),ux=dx/L,uy=dy/L;
+  if(dash)ctx.setLineDash(dash);
+  ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1-ux*hl*.8,y1-uy*hl*.8);ctx.stroke();ctx.setLineDash([]);
+  ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x1-ux*hl-uy*hl*.5,y1-uy*hl+ux*hl*.5);ctx.lineTo(x1-ux*hl+uy*hl*.5,y1-uy*hl-ux*hl*.5);ctx.closePath();ctx.fill();ctx.restore();
+}
+function txt(ctx,s,x,y,col=C.muted,size=12,align="left",base="alphabetic"){ctx.fillStyle=col;ctx.font=`${size}px "Noto Sans TC","JetBrains Mono",sans-serif`;ctx.textAlign=align;ctx.textBaseline=base;ctx.fillText(s,x,y);}
+function seg(container,attr,cb){container.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{container.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));cb(b.dataset[attr],b);}));}
+/* 完全橢圓積分 K(k)，用 AGM */
+function ellK(k){let a=1,b=Math.sqrt(1-k*k);for(let i=0;i<40;i++){const a2=(a+b)/2;b=Math.sqrt(a*b);a=a2;if(Math.abs(a-b)<1e-15)break;}return Math.PI/(2*a);}
+function periodRatio(th0){return 2*ellK(Math.sin(th0/2))/Math.PI;}
+
+/* ===================== ① 主模擬 ===================== */
+const S={a0:20*DEG,L:1,m:1,g:9.8,sp:1,run:true,t:0,th:20*DEG,w:0,hist:[]};
+function resetMain(){S.t=0;S.th=S.a0;S.w=0;S.hist=[{t:0,a:S.a0,b:S.a0}];}
+function deriv(th,w){return [w,-(S.g/S.L)*Math.sin(th)];}
+function stepRK(dt){const [a1,b1]=deriv(S.th,S.w),[a2,b2]=deriv(S.th+a1*dt/2,S.w+b1*dt/2),[a3,b3]=deriv(S.th+a2*dt/2,S.w+b2*dt/2),[a4,b4]=deriv(S.th+a3*dt,S.w+b3*dt);S.th+=dt*(a1+2*a2+2*a3+a4)/6;S.w+=dt*(b1+2*b2+2*b3+b4)/6;S.t+=dt;}
+function ghostTh(t){return S.a0*Math.cos(Math.sqrt(S.g/S.L)*t);}
+const T0=()=>TAU*Math.sqrt(S.L/S.g);
+const Treal=()=>T0()*periodRatio(S.a0);
+
+const stMain=setupCanvas($("cvMain"),st=>{
+  const {ctx,w,h}=st;ctx.clearRect(0,0,w,h);
+  const big=S.a0>Math.PI/2;
+  const py=big?h*0.46:34, Lpx=big?Math.min(w*0.42,h*0.46-24):Math.min(w*0.44/Math.max(Math.sin(S.a0),0.35),h-130);
+  const px=w/2;
+  // 天花板
+  ctx.fillStyle="#2a3550";ctx.fillRect(px-70,py-8,140,6);
+  // 鉛垂線
+  ctx.strokeStyle=C.dim;ctx.setLineDash([4,5]);ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(px,py+Lpx+16);ctx.stroke();ctx.setLineDash([]);
+  // 擺動範圍弧
+  ctx.strokeStyle="rgba(132,146,170,.25)";ctx.lineWidth=1;ctx.beginPath();ctx.arc(px,py,Lpx,Math.PI/2-S.a0,Math.PI/2+S.a0);ctx.stroke();
+  const pos=a=>[px+Lpx*Math.sin(a),py+Lpx*Math.cos(a)];
+  const rb=10+4*Math.cbrt(S.m);
+  if($("showGhost").checked){
+    const [gx,gy]=pos(ghostTh(S.t));
+    ctx.globalAlpha=.55;ctx.strokeStyle=C.acc;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(gx,gy);ctx.stroke();
+    ctx.fillStyle=C.acc;ctx.beginPath();ctx.arc(gx,gy,rb,0,TAU);ctx.fill();ctx.globalAlpha=1;
+  }
+  const [bx,by]=pos(S.th);
+  // 弧長 x 與距離 d
+  if($("showArc").checked&&Math.abs(S.th)>0.01){
+    ctx.strokeStyle=C.org;ctx.lineWidth=3;ctx.beginPath();
+    if(S.th>0)ctx.arc(px,py,Lpx+0.5,Math.PI/2-S.th,Math.PI/2);else ctx.arc(px,py,Lpx+0.5,Math.PI/2,Math.PI/2-S.th);ctx.stroke();
+    const dy=by;ctx.strokeStyle=C.vio;ctx.lineWidth=2;ctx.setLineDash([5,4]);ctx.beginPath();ctx.moveTo(px,dy);ctx.lineTo(bx,dy);ctx.stroke();ctx.setLineDash([]);
+    txt(ctx,"d",(px+bx)/2,dy-6,C.vio,13,"center");
+    const am=Math.PI/2-S.th/2;txt(ctx,"x",px+(Lpx+16)*Math.cos(am),py+(Lpx+16)*Math.sin(am)+4,C.org,13,"center");
+    // θ 角
+    ctx.strokeStyle=C.amber;ctx.lineWidth=1.5;ctx.beginPath();const ra=Math.min(40,Lpx*0.25);
+    if(S.th>0)ctx.arc(px,py,ra,Math.PI/2-S.th,Math.PI/2);else ctx.arc(px,py,ra,Math.PI/2,Math.PI/2-S.th);ctx.stroke();
+    txt(ctx,"θ",px+(ra+10)*Math.sin(S.th/2),py+(ra+10)*Math.cos(S.th/2)+4,C.amber,13,"center");
+  }
+  ctx.strokeStyle="#cbd5e1";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(bx,by);ctx.stroke();
+  ctx.fillStyle=C.red;ctx.beginPath();ctx.arc(bx,by,rb,0,TAU);ctx.fill();
+  ctx.fillStyle="#04060b";ctx.beginPath();ctx.arc(px,py,3.5,0,TAU);ctx.fill();ctx.strokeStyle="#cbd5e1";ctx.stroke();
+  if($("showForce").checked){
+    const sc=54; // mg 的箭頭長
+    arrow(ctx,bx,by,bx,by+sc,C.amber,3);txt(ctx,"mg",bx+6,by+sc,C.amber,12);
+    const s=Math.sin(S.th),c=Math.cos(S.th);
+    // 切線方向（θ 增加的方向）=(cos θ, −sin θ)，切線力 = −mg sin θ
+    const ft=-s*sc;arrow(ctx,bx,by,bx+ft*c,by-ft*s,C.org,3);
+    // 張力
+    const Ten=(c+S.w*S.w*S.L/S.g); // 以 mg 為單位
+    const tl=Math.max(-2,Math.min(3,Ten))*sc*0.6;arrow(ctx,bx,by,bx-s*tl,by-c*tl,C.phos,2.5);
+    // 法線分量
+    arrow(ctx,bx,by,bx+s*c*sc,by+c*c*sc,"rgba(132,146,170,.7)",1.5,[4,4]);
+  }
+  txt(ctx,`ℓ = ${fmt(S.L,2)} m　g = ${S.g} m/s²`,12,h-12,C.muted,12);
+  txt(ctx,`t = ${fmt(S.t,2)} s`,w-12,h-12,C.muted,12,"right");
+});
+
+const stT=setupCanvas($("cvT"),st=>{
+  const {ctx,w,h}=st;ctx.clearRect(0,0,w,h);
+  const L=44,R=w-12,Tp=16,B=h-26;const win=Math.max(3*Treal(),0.5);
+  const t1=Math.max(win,S.t),t0=t1-win;
+  const X=t=>L+(t-t0)/win*(R-L), Y=a=>(Tp+B)/2-a/S.a0*(B-Tp)/2*0.92;
+  ctx.strokeStyle=C.line;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(L,(Tp+B)/2);ctx.lineTo(R,(Tp+B)/2);ctx.moveTo(L,Tp);ctx.lineTo(L,B);ctx.stroke();
+  txt(ctx,`+${Math.round(S.a0/DEG)}°`,L-4,Y(S.a0)+4,C.dim,11,"right");txt(ctx,`−${Math.round(S.a0/DEG)}°`,L-4,Y(-S.a0)+4,C.dim,11,"right");txt(ctx,"0",L-4,(Tp+B)/2+4,C.dim,11,"right");
+  // 時間刻度：每個 T₀
+  const T0v=T0();for(let k=Math.ceil(t0/T0v);k*T0v<=t1;k++){const x=X(k*T0v);ctx.strokeStyle="rgba(67,214,255,.18)";ctx.beginPath();ctx.moveTo(x,Tp);ctx.lineTo(x,B);ctx.stroke();txt(ctx,k+"T₀",x,h-8,C.dim,10,"center");}
+  // 簡諧
+  ctx.strokeStyle=C.acc;ctx.lineWidth=2;ctx.setLineDash([6,5]);ctx.beginPath();
+  for(let i=0;i<=240;i++){const t=t0+win*i/240;if(t>S.t)break;const x=X(t),y=Y(ghostTh(t));i?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.stroke();ctx.setLineDash([]);
+  ctx.strokeStyle=C.red;ctx.lineWidth=2.2;ctx.beginPath();let f=true;
+  for(const p of S.hist){if(p.t<t0)continue;const x=X(p.t),y=Y(p.a);f?ctx.moveTo(x,y):ctx.lineTo(x,y);f=false;}ctx.stroke();
+  txt(ctx,"θ",L+6,Tp+10,C.dim,12);
+});
+
+const stF=setupCanvas($("cvF"),st=>{
+  const {ctx,w,h}=st;ctx.clearRect(0,0,w,h);
+  const xm=Math.max(S.a0*1.15,0.4),ym=Math.max(xm,1.05);
+  const cx=w/2,cy=h/2,sx=(w/2-28)/xm,sy=(h/2-18)/ym;
+  const X=v=>cx+v*sx,Y=v=>cy-v*sy;
+  ctx.strokeStyle=C.line;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(14,cy);ctx.lineTo(w-14,cy);ctx.moveTo(cx,8);ctx.lineTo(cx,h-8);ctx.stroke();
+  // 擺動範圍
+  ctx.fillStyle="rgba(255,122,122,.07)";ctx.fillRect(X(-S.a0),8,X(S.a0)-X(-S.a0),h-16);
+  ctx.strokeStyle=C.acc;ctx.lineWidth=2;ctx.setLineDash([6,5]);ctx.beginPath();ctx.moveTo(X(-xm),Y(xm));ctx.lineTo(X(xm),Y(-xm));ctx.stroke();ctx.setLineDash([]);
+  ctx.strokeStyle=C.red;ctx.lineWidth=2.2;ctx.beginPath();for(let i=0;i<=200;i++){const v=-xm+2*xm*i/200;const x=X(v),y=Y(-Math.sin(v));i?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.stroke();
+  const v=S.th;ctx.fillStyle=C.red;ctx.beginPath();ctx.arc(X(v),Y(-Math.sin(v)),5,0,TAU);ctx.fill();
+  ctx.fillStyle=C.acc;ctx.beginPath();ctx.arc(X(v),Y(-v),4,0,TAU);ctx.fill();
+  txt(ctx,"x／ℓ",w-16,cy-6,C.dim,11,"right");txt(ctx,"F／mg",cx+6,18,C.dim,11);
+  txt(ctx,`±${fmt(xm,2)}`,w-16,cy+16,C.dim,10,"right");
+});
+
+const stR=setupCanvas($("cvR"),st=>{
+  const {ctx,w,h}=st;ctx.clearRect(0,0,w,h);
+  const L=44,R=w-14,Tp=14,B=h-28,ymax=2.5;
+  const X=d=>L+d/180*(R-L),Y=r=>B-(r-1)/(ymax-1)*(B-Tp);
+  ctx.strokeStyle=C.line;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(L,B);ctx.lineTo(R,B);ctx.moveTo(L,Tp);ctx.lineTo(L,B);ctx.stroke();
+  for(const r of [1,1.5,2,2.5]){txt(ctx,r.toFixed(1),L-6,Y(r)+4,C.dim,10,"right");ctx.strokeStyle="rgba(34,44,66,.6)";ctx.beginPath();ctx.moveTo(L,Y(r));ctx.lineTo(R,Y(r));ctx.stroke();}
+  for(const d of [0,30,60,90,120,150,180])txt(ctx,d+"°",X(d),h-10,C.dim,10,"center");
+  ctx.strokeStyle=C.acc;ctx.setLineDash([6,5]);ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(X(0),Y(1));ctx.lineTo(R,Y(1));ctx.stroke();ctx.setLineDash([]);
+  ctx.strokeStyle=C.red;ctx.lineWidth=2.2;ctx.beginPath();let first=true;for(let d=0;d<=176;d+=1){const r=periodRatio(d*DEG);if(r>ymax)break;const x=X(d),y=Y(r);first?ctx.moveTo(x,y):ctx.lineTo(x,y);first=false;}ctx.stroke();
+  const d0=S.a0/DEG,r0=periodRatio(S.a0);
+  ctx.strokeStyle="rgba(255,207,107,.5)";ctx.setLineDash([3,4]);ctx.beginPath();ctx.moveTo(X(d0),B);ctx.lineTo(X(d0),Y(Math.min(r0,ymax)));ctx.stroke();ctx.setLineDash([]);
+  if(r0<=ymax){ctx.fillStyle=C.amber;ctx.beginPath();ctx.arc(X(d0),Y(r0),6,0,TAU);ctx.fill();}
+  txt(ctx,"θ₀",R,B-6,C.dim,11,"right");txt(ctx,"T／T₀",L+6,Tp+10,C.dim,11);
+  st.X=X;st.L=L;st.R=R;
+});
+(function(){const cv=$("cvR");let drag=false;const set=e=>{const r=cv.getBoundingClientRect();const x=(e.clientX-r.left);const d=Math.round(Math.max(1,Math.min(170,(x-stR.L)/(stR.R-stR.L)*180)));$("a0").value=d;onMain(true);};
+cv.addEventListener("pointerdown",e=>{drag=true;cv.setPointerCapture(e.pointerId);set(e);});cv.addEventListener("pointermove",e=>{if(drag)set(e);});cv.addEventListener("pointerup",()=>drag=false);})();
+
+function updReadMain(){
+  const t0=T0(),tr=Treal();
+  $("rT0").textContent=sig(t0,4)+" s";$("rT").textContent=sig(tr,4)+" s";
+  $("rRatio").textContent=fmt(periodRatio(S.a0),4)+"（+"+fmt((periodRatio(S.a0)-1)*100,2)+" %）";
+  const n=S.t/tr;$("rLag").textContent=`${fmt(S.t,1)} s／${sig(Math.floor(n)*(tr-t0)+0,3)} s`;
+  $("rTh").textContent=fmt(S.th/DEG,1)+"°";
+  $("rSin").textContent=fmt(Math.sin(S.th),4)+"／"+fmt(S.th,4);
+  const mg=S.m*S.g;$("rF").textContent=sig(-mg*Math.sin(S.th),3)+"／"+sig(-mg*S.th,3)+" N";
+  $("rTen").textContent=sig(S.m*S.g*Math.cos(S.th)+S.m*S.w*S.w*S.L,3)+" N";
+}
+function onMain(reset){
+  S.a0=+$("a0").value*DEG;S.L=+$("L").value;S.m=+$("m").value;S.sp=+$("sp").value;
+  $("a0V").textContent=$("a0").value+"°（"+fmt(S.a0,3)+" rad）";$("LV").textContent=fmt(S.L,2)+" m";$("mV").textContent=fmt(S.m,1)+" kg";$("spV").textContent="× "+fmt(S.sp,2);
+  document.querySelectorAll("#angBtns button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.a===+$("a0").value?"true":"false"));
+  if(reset)resetMain();
+  const r=periodRatio(S.a0),e=(1-Math.sin(S.a0)/S.a0)*100;
+  $("mainInfo").textContent=`T／T₀ = ${fmt(r,4)}`;
+  $("rInfo").textContent=`θ₀ = ${$("a0").value}° → ${fmt(r,4)}`;
+  let msg;
+  if(S.a0<=10*DEG+1e-9)msg=`<b>小角度：</b>θ₀ = ${$("a0").value}° 時 sin θ 與 θ 最多只差 ${fmt(e,2)} %，真正的週期只比 2π√(ℓ／g) 長 ${fmt((r-1)*100,3)} %，兩個擺幾乎完全重疊，簡諧近似很好用。`;
+  else if(S.a0<=30*DEG+1e-9)msg=`<b>還算小：</b>sin θ 比 θ 小 ${fmt(e,1)} %，週期長 ${fmt((r-1)*100,2)} %。擺個十幾次後，紅色擺會明顯落後藍色擺，θ–t 圖上可看到相位慢慢錯開。`;
+  else if(S.a0<=90*DEG+1e-9)msg=`<b>不算小角度：</b>週期長了 ${fmt((r-1)*100,1)} %，幾次擺動就錯開了。切線力圖上紅色曲線明顯在直線內側：真正的回復力比 mgx／ℓ 小，所以回來得慢。`;
+  else msg=`<b>擺角超過 90°：</b>需要細桿而不是細繩才擺得起來（繩子在高處會鬆掉，看張力讀數是否變成負值）。週期比簡諧近似長了 ${fmt((r-1)*100,0)} %，完全不是簡諧運動。`;
+  $("note1").innerHTML=msg;
+  const rows=[5,10,15,20,30,45,60,90].map(d=>`${String(d).padStart(3," ")}° → T／T₀ = <b>${fmt(periodRatio(d*DEG),4)}</b>　sin θ₀／θ₀ = ${fmt(Math.sin(d*DEG)/(d*DEG),4)}`);
+  $("tbl1").innerHTML=rows.join("<br>");
+  updReadMain();[stMain,stT,stF,stR].forEach(s=>s.draw());
+}
+["a0","L","m"].forEach(id=>$(id).addEventListener("input",()=>onMain(true)));
+$("sp").addEventListener("input",()=>onMain(false));
+["showGhost","showForce","showArc"].forEach(id=>$(id).addEventListener("change",()=>stMain.draw()));
+document.querySelectorAll("#angBtns button").forEach(b=>b.addEventListener("click",()=>{$("a0").value=b.dataset.a;onMain(true);}));
+seg($("planBtns"),"g",g=>{S.g=+g;onMain(true);});
+$("play").addEventListener("click",()=>{S.run=!S.run;$("play").textContent=S.run?"暫停":"繼續";});
+$("reset").addEventListener("click",()=>onMain(true));
+
+/* ===================== ② 比較 ===================== */
+const CP={mode:"ex",e:"L",gm:1.62,t:0};
+function cParams(){
+  if(CP.mode==="ex"){
+    const a={L:1,m:1,g:9.8},b={...a};
+    if(CP.e==="L")b.L=4;if(CP.e==="m")b.m=4;if(CP.e==="g")b.g=39.2;if(CP.e==="L4")b.L=0.25;if(CP.e==="g4")b.g=2.45;
+    return {kind:"pp",a,b,T1:TAU*Math.sqrt(a.L/a.g),T2:TAU*Math.sqrt(b.L/b.g)};
+  }
+  const L=9.8/Math.PI/Math.PI; // 地球上 T = 2 s
+  return {kind:"sp",L,g:CP.gm,T1:2,T2:TAU*Math.sqrt(L/CP.gm)};
+}
+const stC=setupCanvas($("cvC"),st=>{
+  const {ctx,w,h}=st;ctx.clearRect(0,0,w,h);const P=cParams();const th0=10*DEG;
+  ctx.strokeStyle=C.line;ctx.beginPath();ctx.moveTo(w/2,10);ctx.lineTo(w/2,h-10);ctx.stroke();
+  const n1=Math.floor(CP.t/P.T1),n2=Math.floor(CP.t/P.T2);
+  if(P.kind==="pp"){
+    const maxL=Math.max(P.a.L,P.b.L),avail=h-90;
+    const draw=(cx,p,T,col,label,n)=>{
+      const Lpx=Math.max(28,avail*Math.sqrt(p.L/maxL));const py=34;
+      const a=th0*Math.cos(TAU*CP.t/T);const bx=cx+Lpx*Math.sin(a),by=py+Lpx*Math.cos(a);
+      ctx.fillStyle="#2a3550";ctx.fillRect(cx-40,py-7,80,5);
+      ctx.strokeStyle="#cbd5e1";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(cx,py);ctx.lineTo(bx,by);ctx.stroke();
+      ctx.fillStyle=col;ctx.beginPath();ctx.arc(bx,by,8+5*Math.cbrt(p.m),0,TAU);ctx.fill();
+      txt(ctx,label,cx,18,C.txt,12,"center");
+      txt(ctx,`ℓ = ${p.L} m　m = ${p.m} kg　g = ${p.g}`,cx,h-30,C.muted,11,"center");
+      txt(ctx,`已擺 ${n} 次`,cx,h-12,col,12,"center");
+    };
+    draw(w/4,P.a,P.T1,C.acc,"原本",n1);draw(3*w/4,P.b,P.T2,C.red,"改變後",n2);
+  }else{
+    // 左：彈簧，右：單擺，都在選定的星球上；上方小字：地球上相同
+    const sx=w/4,cy=h*0.5,A=Math.min(w*0.08,34);
+    const x=A*Math.cos(TAU*CP.t/P.T1);
+    ctx.fillStyle="#2a3550";ctx.fillRect(sx-w*0.2,cy-30,6,60);
+    const x0=sx-w*0.2+6,x1=sx+x-16;ctx.strokeStyle=C.acc;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x0,cy);
+    const nC=12;for(let i=1;i<=nC*2;i++){const xx=x0+(x1-x0)*i/(nC*2);ctx.lineTo(xx,cy+(i%2?-9:9));}ctx.lineTo(x1,cy);ctx.stroke();
+    ctx.fillStyle=C.acc;ctx.fillRect(x1,cy-16,32,32);
+    ctx.strokeStyle=C.dim;ctx.beginPath();ctx.moveTo(sx-w*0.2,cy+18);ctx.lineTo(sx+w*0.2,cy+18);ctx.stroke();
+    txt(ctx,"彈簧 T₁ = 2π√(m／k)",sx,22,C.txt,12,"center");txt(ctx,`已振動 ${n1} 次`,sx,h-12,C.acc,12,"center");
+    const cx=3*w/4,py=40,Lpx=h-110;const a=th0*Math.cos(TAU*CP.t/P.T2);
+    ctx.fillStyle="#2a3550";ctx.fillRect(cx-40,py-7,80,5);
+    const bx=cx+Lpx*Math.sin(a),by=py+Lpx*Math.cos(a);ctx.strokeStyle="#cbd5e1";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(cx,py);ctx.lineTo(bx,by);ctx.stroke();
+    ctx.fillStyle=C.red;ctx.beginPath();ctx.arc(bx,by,12,0,TAU);ctx.fill();
+    txt(ctx,"單擺 T₂ = 2π√(ℓ／g)",cx,22,C.txt,12,"center");txt(ctx,`已擺 ${n2} 次`,cx,h-12,C.red,12,"center");
+    txt(ctx,`g = ${P.g} m/s²（地球上兩者都是 2 s）`,w/2,h-34,C.muted,11,"center");
+  }
+});
+function onC(){
+  const P=cParams();$("cT1").textContent=fmt(P.T1,3)+" s";$("cT2").textContent=fmt(P.T2,3)+" s";
+  const r=P.T2/P.T1;$("cRat").textContent=(Math.abs(r-1)<1e-9?"1 倍（不變）":fmt(r,3)+" 倍");
+  $("exCtl").hidden=CP.mode!=="ex";$("moonCtl").hidden=CP.mode!=="moon";
+  let s;
+  if(CP.mode==="ex"){
+    const m={L:"(1) T = 2π√(ℓ／g) ∝ √ℓ ⇒ 擺長變 4 倍，週期變 √4 = <b>2 倍</b>。",m:"(2) T = 2π√(ℓ／g) 與 m 無關 ⇒ 週期不變，為原來的 <b>1 倍</b>。擺錘重了，重力變大，但要加速的質量也變大，兩者抵消。",g:"(3) T ∝ √(1／g) ⇒ g 變 4 倍，週期變 √(1／4) = <b>½ 倍</b>。",L4:"擺長變 ¼ 倍 ⇒ 週期變 √(1／4) = <b>½ 倍</b>。要讓擺鐘變慢（週期變長），該加長擺長，不是加重擺錘。",g4:"g 變 ¼ 倍（像帶到高空或其他星球）⇒ 週期變 √4 = <b>2 倍</b>：同一個單擺帶到高空，重力場強度變小，週期變長。"};
+    s="<b>分析：</b>T = 2π√(ℓ／g) ∝ √(ℓ／g)，與擺錘質量無關。<br>"+m[CP.e];
+  }else{
+    const r2=Math.sqrt(9.8/P.g);
+    s=`<b>彈簧</b>：T₁ = 2π√(m／k)，m 與 k 都沒變 ⇒ 週期不變。<br><b>單擺</b>：T₂ = 2π√(ℓ／g) ∝ 1／√g ⇒ T₂′ = ${fmt(r2,3)} T₂。<br>`;
+    if(Math.abs(P.g-39.2)<1e-6)s+="進階 5：g 變 4g ⇒ T₁′ = T₁、T₂′ = ½T₂，而原本 T₁ = T₂，所以 <b>T₁′ = 2T₂′</b>（選 B）。";
+    else if(Math.abs(P.g-9.8)<1e-6)s+="留在地球：兩者週期相同，一直同步。";
+    else s+=`想一想 2：彈簧的週期不受重力影響，單擺會${P.g<9.8?"變慢（週期變長）":"變快（週期變短）"}，兩者不再同步。`;
+  }
+  $("cSteps").innerHTML=s;
+  $("cTitle").textContent=CP.mode==="ex"?"原本（左）與改變後（右）":"彈簧（左）與單擺（右）";
+  $("cInfo").textContent=CP.mode==="ex"?"擺長以平方根比例畫":"";
+  stC.draw();
+}
+seg($("cMode"),"c",c=>{CP.mode=c;CP.t=0;onC();});
+document.querySelectorAll("#exBtns button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("#exBtns button").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));CP.e=b.dataset.e;CP.t=0;onC();}));
+seg($("moonBtns"),"g",g=>{CP.gm=+g;CP.t=0;onC();});
+$("cReset").addEventListener("click",()=>{CP.t=0;onC();});
+document.querySelector('#exBtns button[data-e="L"]').setAttribute("aria-pressed","true");
+
+/* ===================== ③ 臺北 101 ===================== */
+const WB=0.8963, ZB=0.01, GB=9.80;
+const BD={L:12.2,wf:WB,mu:0.02,zd:0.08,on:true,run:true,sp:4,t:0,s:[0,0,0,0],hist:[]};
+function bSys(){const M=1,kb=WB*WB,cb=2*ZB*WB,m=BD.mu,wd=Math.sqrt(GB/BD.L),kd=m*wd*wd,cd=2*BD.zd*m*wd;return {M,kb,cb,m,kd,cd,wd};}
+function bDeriv(s,t){const p=bSys();const [x,v,y,u]=s;const F=Math.cos(BD.wf*t)*p.kb*0.02; // 靜態偏移 0.02（任意單位）
+  if(!BD.on){const a=(F-p.kb*x-p.cb*v)/p.M;return [v,a,v,a];}
+  const fd=p.kd*(x-y)+p.cd*(v-u);return [v,(F-p.kb*x-p.cb*v-fd)/p.M,u,fd/p.m];}
+function bStep(dt){const s=BD.s,t=BD.t;const k1=bDeriv(s,t),s2=s.map((v,i)=>v+k1[i]*dt/2),k2=bDeriv(s2,t+dt/2),s3=s.map((v,i)=>v+k2[i]*dt/2),k3=bDeriv(s3,t+dt/2),s4=s.map((v,i)=>v+k3[i]*dt),k4=bDeriv(s4,t+dt);BD.s=s.map((v,i)=>v+dt*(k1[i]+2*k2[i]+2*k3[i]+k4[i])/6);BD.t+=dt;}
+/* 穩態複數振幅（以靜態偏移 F0/kb 為 1） */
+function cdiv(a,b){const d=b[0]*b[0]+b[1]*b[1];return [(a[0]*b[0]+a[1]*b[1])/d,(a[1]*b[0]-a[0]*b[1])/d];}
+function cmul(a,b){return [a[0]*b[0]-a[1]*b[1],a[0]*b[1]+a[1]*b[0]];}
+function resp(w,on,p){p=p||bSys();
+  if(!on){const den=[p.kb-p.M*w*w,w*p.cb];const X=cdiv([p.kb,0],den);return {X,Y:X};}
+  const a=[p.kb+p.kd-p.M*w*w,w*(p.cb+p.cd)],b=[-p.kd,-w*p.cd],d=[p.kd-p.m*w*w,w*p.cd];
+  const det=[cmul(a,d)[0]-cmul(b,b)[0],cmul(a,d)[1]-cmul(b,b)[1]];
+  const X=cdiv(cmul([p.kb,0],d),det),Y=cdiv(cmul([p.kb,0],[-b[0],-b[1]]),det);return {X,Y};}
+const cab=z=>Math.hypot(z[0],z[1]);
+function bReset(){BD.t=0;BD.s=[0,0,0,0];BD.hist=[];}
+const stB=setupCanvas($("cvB"),st=>{
+  const {ctx,w,h}=st;ctx.clearRect(0,0,w,h);
+  const gw=Math.min(w*0.42,230);const bx0=gw*0.55,ground=h-24,topY=30;
+  const p=bSys();const amp0=cab(resp(WB,false,p).X)*0.02;const sc=gw*0.16/Math.max(amp0,1e-6);
+  const x=BD.s[0]*sc,y=(BD.on?BD.s[2]:BD.s[0])*sc;
+  ctx.fillStyle="#1a2235";ctx.fillRect(0,ground,gw*1.1,h-ground);
+  // 大樓：底部固定、頂部偏移 x（線性彎曲示意）
+  const bw=gw*0.34;ctx.fillStyle="#2b3a58";ctx.strokeStyle="#5b6f96";ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.moveTo(bx0-bw/2,ground);ctx.lineTo(bx0+bw/2,ground);ctx.lineTo(bx0+bw/2*0.7+x,topY);ctx.lineTo(bx0-bw/2*0.7+x,topY);ctx.closePath();ctx.fill();ctx.stroke();
+  for(let i=1;i<9;i++){const f=i/9,yy=ground-(ground-topY)*f,dx=x*f,ww=bw/2*(1-0.3*f);ctx.strokeStyle="rgba(91,111,150,.45)";ctx.beginPath();ctx.moveTo(bx0-ww+dx,yy);ctx.lineTo(bx0+ww+dx,yy);ctx.stroke();}
+  // 阻尼器：懸點在頂部附近
+  const hy=topY+18,hx=bx0+x*0.97,rodL=(ground-topY)*0.2;
+  const by=hy+rodL,bxx=bx0+(BD.on?y:x)*0.97;
+  if(BD.on){ctx.strokeStyle=C.amber;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(hx-8,hy);ctx.lineTo(bxx-6,by);ctx.moveTo(hx+8,hy);ctx.lineTo(bxx+6,by);ctx.stroke();
+  ctx.fillStyle=C.amber;ctx.beginPath();ctx.arc(bxx,by,Math.max(7,bw*0.17),0,TAU);ctx.fill();}
+  // 風
+  const F=Math.cos(BD.wf*BD.t);arrow(ctx,bx0-bw/2-46+(F<0?40:0),topY+60,bx0-bw/2-46+(F<0?0:40),topY+60,"rgba(125,255,196,"+(0.25+0.6*Math.abs(F))+")",3);
+  txt(ctx,"風",bx0-bw/2-26,topY+48,C.phos,12,"center");
+  // 時間圖
+  const L=gw*1.15+8,R=w-10,Tp=20,B=h-24;const mid=(Tp+B)/2;
+  ctx.strokeStyle=C.line;ctx.beginPath();ctx.moveTo(L,mid);ctx.lineTo(R,mid);ctx.moveTo(L,Tp);ctx.lineTo(L,B);ctx.stroke();
+  const win=80,t1=Math.max(win,BD.t),t0=t1-win;const X=t=>L+(t-t0)/win*(R-L);
+  const ymax=Math.max(amp0,1e-6)*1.08,Y=v=>mid-v/ymax*(B-Tp)/2;
+  ctx.strokeStyle="rgba(132,146,170,.35)";ctx.setLineDash([3,4]);ctx.beginPath();ctx.moveTo(L,Y(amp0));ctx.lineTo(R,Y(amp0));ctx.moveTo(L,Y(-amp0));ctx.lineTo(R,Y(-amp0));ctx.stroke();ctx.setLineDash([]);
+  const line=(k,col,lw)=>{ctx.strokeStyle=col;ctx.lineWidth=lw;ctx.beginPath();let f=true;for(const q of BD.hist){if(q[0]<t0)continue;const yy=Math.max(Tp,Math.min(B,Y(q[k])));f?ctx.moveTo(X(q[0]),yy):ctx.lineTo(X(q[0]),yy);f=false;}ctx.stroke();};
+  if(BD.on)line(2,"rgba(255,207,107,.55)",1.2);
+  line(1,C.red,2);
+  txt(ctx,"大樓頂（紅）"+(BD.on?"　阻尼器（黃）":""),L+6,Tp-6,C.muted,11);
+  txt(ctx,"虛線：無阻尼器共振的穩定振幅",R,B+16,C.dim,10,"right");
+});
+const stFR=setupCanvas($("cvFR"),st=>{
+  const {ctx,w,h}=st;ctx.clearRect(0,0,w,h);const p=bSys();
+  const L=40,R=w-12,Tp=14,B=h-26,w0=0.5,w1=1.4;
+  const yC=[];let ymax=0;for(let i=0;i<=300;i++){const ww=w0+(w1-w0)*i/300;const a=cab(resp(ww,false,p).X),b=cab(resp(ww,true,p).X);yC.push([ww,a,b]);ymax=Math.max(ymax,a,b);}
+  ymax=Math.min(ymax,60)*1.05;const X=v=>L+(v-w0)/(w1-w0)*(R-L),Y=v=>B-Math.min(v,ymax)/ymax*(B-Tp);
+  ctx.strokeStyle=C.line;ctx.beginPath();ctx.moveTo(L,B);ctx.lineTo(R,B);ctx.moveTo(L,Tp);ctx.lineTo(L,B);ctx.stroke();
+  for(const v of [0.6,0.8,1.0,1.2,1.4])txt(ctx,v.toFixed(1),X(v),h-10,C.dim,10,"center");
+  const st2=ymax>30?10:5;for(let v=0;v<=ymax;v+=st2){txt(ctx,String(v),L-5,Y(v)+4,C.dim,10,"right");}
+  ctx.strokeStyle="rgba(67,214,255,.35)";ctx.setLineDash([3,4]);ctx.beginPath();ctx.moveTo(X(WB),Tp);ctx.lineTo(X(WB),B);ctx.stroke();ctx.setLineDash([]);
+  txt(ctx,"大樓 0.8963",X(WB)+4,Tp+10,C.acc,10);
+  ctx.strokeStyle="#8492aa";ctx.lineWidth=1.6;ctx.beginPath();yC.forEach((q,i)=>i?ctx.lineTo(X(q[0]),Y(q[1])):ctx.moveTo(X(q[0]),Y(q[1])));ctx.stroke();
+  ctx.strokeStyle=C.red;ctx.lineWidth=2.2;ctx.beginPath();yC.forEach((q,i)=>i?ctx.lineTo(X(q[0]),Y(q[2])):ctx.moveTo(X(q[0]),Y(q[2])));ctx.stroke();
+  const cur=cab(resp(BD.wf,BD.on,p).X);ctx.fillStyle=C.amber;ctx.beginPath();ctx.arc(X(BD.wf),Y(cur),5.5,0,TAU);ctx.fill();
+  txt(ctx,"ω風 (1/s)",R,B-6,C.dim,10,"right");
+});
+function onB(reset){
+  BD.L=+$("bL").value;BD.wf=+$("bW").value;BD.mu=+$("bMu").value/100;BD.zd=+$("bZ").value/100;BD.sp=+$("bSp").value;BD.on=$("bOn").checked;
+  $("bLV").textContent=fmt(BD.L,1)+" m（約 "+fmt(BD.L/4.2,1)+" 層樓）";$("bWV").textContent=fmt(BD.wf,4)+" 1/s";$("bMuV").textContent=fmt(BD.mu*100,1)+" %";$("bZV").textContent=fmt(BD.zd*100,1)+" %";$("bSpV").textContent="× "+fmt(BD.sp,1);
+  const p=bSys();$("bWd").textContent=fmt(p.wd,4)+" 1/s";
+  const r=resp(BD.wf,BD.on,p),r0=resp(BD.wf,false,p);
+  $("bAmp").textContent=fmt(cab(r.X),1)+" 倍";$("bAmp0").textContent=fmt(cab(r0.X),1)+" 倍";
+  if(BD.on){let ph=(Math.atan2(r.X[1],r.X[0])-Math.atan2(r.Y[1],r.Y[0]))/DEG;ph=((ph%360)+360)%360;$("bPh").textContent=fmt(ph,0)+"°";}else $("bPh").textContent="沒有阻尼器";
+  $("bInfo").textContent=`風 ω = ${fmt(BD.wf,3)}　阻尼器 ω = ${fmt(p.wd,3)}`;
+  const l=GB/(WB*WB);
+  $("bCalc").innerHTML=`<b>估算懸吊長度</b>：ω = √(g／ℓ) ⇒ ℓ = g／ω²<br>= 9.80 ÷ 0.8963² = <span class="am">${fmt(l,1)} m</span><br>每層樓高約 4.2 m ⇒ ${fmt(l,1)} ÷ 4.2 ≈ ${fmt(l/4.2,1)} ≈ <span class="am">3 層樓</span>高`;
+  if(reset)bReset();stB.draw();stFR.draw();
+}
+["bL","bMu","bZ"].forEach(id=>$(id).addEventListener("input",()=>onB(false)));
+$("bW").addEventListener("input",()=>onB(false));$("bSp").addEventListener("input",()=>onB(false));
+$("bOn").addEventListener("change",()=>{if(!$("bOn").checked){BD.s[2]=BD.s[0];BD.s[3]=BD.s[1];}onB(false);});
+$("bTune").addEventListener("click",()=>{$("bL").value=(GB/(WB*WB)).toFixed(1);$("bW").value=WB;onB(true);});
+$("bFloor").addEventListener("click",()=>{$("bL").value=(4.2*3).toFixed(1);onB(false);});
+$("bPlay").addEventListener("click",()=>{BD.run=!BD.run;$("bPlay").textContent=BD.run?"暫停":"繼續";});
+$("bReset").addEventListener("click",()=>onB(true));
+
+/* ===================== ④ 高腳杯 ===================== */
+const GL={w:[20,50,80]};
+function glassF(fill){const h=fill/100;return 880/Math.sqrt(1+1.6*Math.pow(h,2.5));} // 示意
+let actx=null;
+function tone(f){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(0.0001,actx.currentTime);g.gain.exponentialRampToValueAtTime(0.18,actx.currentTime+0.05);g.gain.exponentialRampToValueAtTime(0.0001,actx.currentTime+1.6);o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+1.7);}catch(e){}}
+let glassHi=-1,glassHiT=0;
+const stG=setupCanvas($("cvG"),st=>{
+  const {ctx,w,h}=st;ctx.clearRect(0,0,w,h);
+  const fs=GL.w.map(glassF);
+  for(let i=0;i<3;i++){
+    const cx=w*(i+0.5)/3,top=34,bowlH=h*0.42,rw=Math.min(w/3*0.32,48);
+    const vib=(glassHi===i&&performance.now()-glassHiT<1500)?Math.sin(performance.now()/16)*2:0;
+    // 水
+    const fh=bowlH*GL.w[i]/100;ctx.fillStyle="rgba(67,214,255,.35)";
+    ctx.beginPath();const yl=top+bowlH-fh;const wl=rw*Math.sqrt(Math.max(0,1-Math.pow((yl-top)/bowlH,2)));
+    ctx.moveTo(cx-wl,yl);ctx.lineTo(cx+wl,yl);
+    for(let k=0;k<=20;k++){const yy=yl+(top+bowlH-yl)*k/20;const ww=rw*Math.sqrt(Math.max(0,1-Math.pow((yy-top)/bowlH,2)));ctx.lineTo(cx+ww,yy);}
+    for(let k=20;k>=0;k--){const yy=yl+(top+bowlH-yl)*k/20;const ww=rw*Math.sqrt(Math.max(0,1-Math.pow((yy-top)/bowlH,2)));ctx.lineTo(cx-ww,yy);}
+    ctx.closePath();ctx.fill();
+    // 杯身
+    ctx.strokeStyle="#cbd5e1";ctx.lineWidth=2;ctx.beginPath();
+    for(let k=0;k<=30;k++){const yy=top+bowlH*k/30;const ww=rw*Math.sqrt(Math.max(0,1-Math.pow(k/30,2)))+vib;k?ctx.lineTo(cx-ww,yy):ctx.moveTo(cx-ww,yy);}
+    ctx.stroke();ctx.beginPath();
+    for(let k=0;k<=30;k++){const yy=top+bowlH*k/30;const ww=rw*Math.sqrt(Math.max(0,1-Math.pow(k/30,2)))+vib;k?ctx.lineTo(cx+ww,yy):ctx.moveTo(cx+ww,yy);}
+    ctx.stroke();
+    ctx.beginPath();ctx.moveTo(cx,top+bowlH);ctx.lineTo(cx,top+bowlH+h*0.2);ctx.moveTo(cx-rw*0.7,top+bowlH+h*0.2);ctx.lineTo(cx+rw*0.7,top+bowlH+h*0.2);ctx.stroke();
+    txt(ctx,`水 ${GL.w[i]} %`,cx,h-30,C.muted,11,"center");
+    txt(ctx,`約 ${Math.round(fs[i])} Hz`,cx,h-12,i===1?C.amber:C.txt,12,"center");
+    txt(ctx,["左","中","右"][i],cx,18,C.dim,11,"center");
+  }
+});
+$("gW").addEventListener("input",()=>{GL.w[1]=+$("gW").value;$("gWV").textContent=$("gW").value+" %";stG.draw();});
+[["gPlayA",0],["gPlayB",1],["gPlayC",2]].forEach(([id,i])=>$(id).addEventListener("click",()=>{tone(glassF(GL.w[i]));glassHi=i;glassHiT=performance.now();}));
+
+/* ===================== ⑤ 練習 ===================== */
+const QZ=[
+ {p:"範例 5-6 (1)：作小擺角單擺實驗時，把擺長變為 4 倍，週期變為原來的幾倍？",o:["¼","½","1","2","4"],a:3,e:"T ∝ √ℓ，週期變 √4 = 2 倍。"},
+ {p:"範例 5-6 (2)：把擺錘質量變為 4 倍，週期變為原來的幾倍？",o:["¼","½","1","2","4"],a:2,e:"T = 2π√(ℓ／g) 與擺錘質量無關，週期不變。"},
+ {p:"範例 5-6 (3)：把單擺移到重力加速度變為 4 倍的地方，週期變為原來的幾倍？",o:["¼","½","1","2","4"],a:1,e:"T ∝ √(1／g)，週期變 √(1／4) = ½ 倍。"},
+ {p:"想一想 1：單擺作任意角度的擺動時，擺錘作簡諧運動嗎？",o:["是，任何角度都是","不是，只有小角度時近似簡諧運動"],a:1,e:"切線力 −mg sin θ 只有在 sin θ ≈ θ 時才與位移成正比；擺角大時回復力比 mgx／ℓ 小，週期變長（見 ① 的 T／T₀ 曲線）。"},
+ {p:"想一想 2：把一組彈簧裝置和一組單擺從地球搬到月球，週期如何變化？",o:["兩者都變長","兩者都不變","彈簧不變、單擺變長","彈簧變長、單擺不變"],a:2,e:"彈簧 T = 2π√(m／k) 與 g 無關；單擺 T = 2π√(ℓ／g)，月球 g 較小，週期變長（約 2.46 倍）。"},
+ {p:"進階 5：地球上彈簧週期 T₁ 與小角度單擺週期 T₂ 相等，改到 4g 的星球上測得 T₁′、T₂′，則？",o:["T₁′ = T₂′","T₁′ = 2T₂′","T₁′ = 4T₂′","2T₁′ = T₂′","4T₁′ = T₂′"],a:1,e:"T₁′ = T₁；T₂′ = T₂／2。因 T₁ = T₂，所以 T₁′ = 2T₂′。"},
+ {p:"要讓走得太快的擺鐘變慢（週期變長），應該怎麼調？",o:["換成較重的擺錘","把擺錘往下移，加長擺長","把擺錘往上移，縮短擺長"],a:1,e:"T ∝ √ℓ，加長擺長才能讓週期變長；擺錘質量與週期無關。"},
+ {p:"素養題 2：臺北 101 振盪的角頻率約 0.8963 1/s，g = 9.80 m/s²、每層樓約 4.2 m，阻尼器懸吊長度約為幾層樓高？",o:["1 層","2 層","3 層","5 層","12 層"],a:2,e:"ℓ = g／ω² = 9.80 ÷ 0.8963² ≈ 12.2 m，12.2 ÷ 4.2 ≈ 2.9，約 3 層樓。"},
+ {p:"素養題 1：阻尼器的頻率主要由懸吊長度決定，為什麼還需要這麼重（660 公噸）的擺錘？（選一個最主要的理由）",o:["擺錘質量可以調整擺動頻率","較重的擺錘可吸收、耗散較多的振盪能量，有效減低大樓振幅","可以降低大樓重心","可以改變大樓振盪的頻率"],a:1,e:"單擺頻率與擺錘質量無關，所以不是為了調頻率；質量愈大，阻尼器能從大樓接收並耗散的能量愈多，減振效果愈好（在 ③ 調大質量比 μ 看看）。"},
+ {p:"高腳杯裡的水倒掉一些後，摩擦杯緣發出的聲音？",o:["變高","變低","不變"],a:0,e:"跟著玻璃一起振動的質量變小，由 ω = √(k／m) 定性推論頻率變大，音變高。"}
+];
+(function(){const box=$("quiz");QZ.forEach((q,qi)=>{const d=document.createElement("div");d.className="q";d.innerHTML=`<p>${qi+1}. ${q.p}</p><div class="seg"></div><div class="fb"></div>`;const sg=d.querySelector(".seg"),fb=d.querySelector(".fb");
+ q.o.forEach((o,oi)=>{const b=document.createElement("button");b.textContent=o;b.addEventListener("click",()=>{sg.querySelectorAll("button").forEach((x,xi)=>{x.disabled=true;if(xi===q.a)x.classList.add("good");});if(oi!==q.a)b.classList.add("bad");fb.className="fb "+(oi===q.a?"ok":"no");fb.textContent=(oi===q.a?"答對了！":"再想想：")+q.e;});sg.appendChild(b);});
+ const rb=document.createElement("button");rb.textContent="重做";rb.style.marginLeft="auto";rb.addEventListener("click",()=>{sg.querySelectorAll("button").forEach(x=>{x.disabled=false;x.classList.remove("good","bad");});fb.textContent="";fb.className="fb";});sg.appendChild(rb);
+ box.appendChild(d);});})();
+
+/* ===================== 動畫迴圈 ===================== */
+let last=performance.now(),acc=0;
+function loop(now){
+  const dt=Math.min(0.05,(now-last)/1000);last=now;
+  if(S.run){let rem=dt*S.sp;const h=Math.min(0.002,T0()/400);while(rem>1e-12){const d=Math.min(h,rem);stepRK(d);rem-=d;}
+    S.hist.push({t:S.t,a:S.th});const win=3*Treal()+1;while(S.hist.length>2&&S.hist[0].t<S.t-win)S.hist.shift();
+    stMain.draw();stT.draw();stF.draw();updReadMain();}
+  CP.t+=dt;stC.draw();
+  if(BD.run){let rem=dt*BD.sp;while(rem>1e-9){const d=Math.min(0.02,rem);bStep(d);rem-=d;}BD.hist.push([BD.t,BD.s[0],BD.on?BD.s[2]:BD.s[0]]);while(BD.hist.length>2&&BD.hist[0][0]<BD.t-82)BD.hist.shift();stB.draw();}
+  if(glassHi>=0&&now-glassHiT<1600)stG.draw();
+  requestAnimationFrame(loop);
+}
+onMain(true);onC();onB(true);$("gWV").textContent=$("gW").value+" %";stG.draw();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
