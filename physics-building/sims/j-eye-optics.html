@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>眼睛、眼鏡與光學儀器</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070a12;--bg2:#0c111d;--panel:#111726;--panel2:#161d2e;--line:#222c42;--txt:#e8edf6;--muted:#8492aa;--dim:#5b6880;--acc:#ffd166;--phos:#7dffc4;--cyan:#43d6ff;--red:#ff7a7a;--pink:#ff8fd0}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html,body{background:var(--bg);color:var(--txt);font-family:"Noto Sans TC",system-ui,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
+body{padding:clamp(12px,2.2vw,28px);background:radial-gradient(900px 500px at 80% -10%,rgba(67,214,255,.07),transparent 60%),var(--bg)}
+.wrap{max-width:1180px;margin:0 auto}
+.eyebrow{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.3em;color:var(--acc);text-transform:uppercase;margin-bottom:6px}
+h1{font-size:clamp(23px,3.3vw,36px);line-height:1.2}
+.lede{color:var(--muted);max-width:78ch;margin-top:6px;font-size:15px}
+.lede b{color:var(--acc);font-weight:500}
+.modebar{display:flex;flex-wrap:wrap;margin-top:16px;border:1px solid var(--line);border-radius:12px;overflow:hidden;width:max-content;max-width:100%}
+.modebar button{border:0;border-radius:0;padding:9px 16px;background:var(--panel2);font-size:14px}
+.modebar button[aria-pressed="true"]{background:var(--acc);color:#231a02;font-weight:700}
+.card{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:16px;overflow:hidden;min-width:0;margin-top:14px}
+.pad{padding:14px 16px}
+.head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;padding:12px 16px 4px}
+.head .t{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.16em;color:var(--dim);text-transform:uppercase}
+.head .n{font-size:12.5px;color:var(--muted)}
+.box{margin:6px 14px 12px;border-radius:10px;overflow:hidden;border:1px solid #1b2336;background:#04060b}
+canvas{display:block;width:100%;touch-action:pan-y}
+#cv{height:360px}
+@media(max-width:560px){#cv{height:290px}.modebar button{padding:8px 10px;font-size:13.5px}}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.lab{font-size:13px;color:var(--muted);margin:10px 0 6px}
+.lab:first-child{margin-top:0}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+button{font-family:inherit;font-size:13px;font-weight:500;border:1px solid var(--line);background:var(--panel2);color:var(--txt);padding:7px 12px;border-radius:9px;cursor:pointer}
+button:hover{border-color:var(--acc)}
+button.primary{background:var(--acc);border-color:var(--acc);color:#231a02;font-weight:700}
+.seg button[aria-pressed="true"]{border-color:var(--acc);color:var(--acc)}
+.sl{display:flex;align-items:center;gap:10px;margin-top:2px}
+.sl span{font-size:13.5px;min-width:52px}
+.sl input[type=range]{flex:1;accent-color:var(--acc);min-width:0}
+.sl b{font-family:"JetBrains Mono",monospace;font-size:13px;color:var(--muted);min-width:78px;text-align:right}
+.chk{display:flex;align-items:center;gap:6px;font-size:13.5px;margin-top:8px;color:var(--txt)}
+.chk input{accent-color:var(--acc)}
+.stat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 14px;margin-top:6px}
+@media(max-width:420px){.stat{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stat div{font-size:12.5px;color:var(--muted)}
+.stat b{display:block;font-family:"JetBrains Mono",monospace;font-size:16px;color:var(--phos);font-weight:700}
+.stat b.w{color:#fff}.stat b.c{color:var(--cyan)}.stat b.a{color:var(--acc)}.stat b.p{color:var(--pink)}.stat b.r{color:var(--red)}
+.note{margin-top:12px;padding:12px 14px;background:#0a0f1a;border:1px solid var(--line);border-radius:11px;font-size:13.5px;color:var(--muted)}
+.note:first-child{margin-top:0}
+.note b{color:var(--acc);font-weight:500}
+.note p+p{margin-top:6px}
+.eyebox{display:flex;gap:12px;align-items:center;margin-top:10px}
+.eyebox canvas{width:132px;height:132px;flex:none;border:1px solid var(--line);border-radius:10px;background:#04060b}
+.eyebox p{font-size:13px;color:var(--muted)}
+.eyebox p b{color:var(--acc);font-weight:500}
+.meter{height:8px;border-radius:5px;background:#1a2236;overflow:hidden;margin-top:6px}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,#ff7a7a,#ffd166,#7dffc4);width:0}
+.tw{overflow-x:auto;max-width:100%}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
+th,td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:center}
+th{color:var(--muted);font-weight:500;font-size:12.5px}
+td.l{text-align:left}
+.q p{font-size:14px;margin-bottom:6px}
+.qrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px}
+.qrow>span{font-size:13px;color:var(--muted);min-width:76px}
+.qrow button{padding:5px 10px}
+.qrow button.ok{border-color:#1f6f55;background:#071a14;color:#bff5dc}
+.qrow button.bad{border-color:#7a2a2a;background:#1a0808;color:#ffc9c9}
+.pics{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:6px}
+@media(max-width:520px){.pics{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.pics button{padding:3px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.pics canvas{width:100%;height:auto;aspect-ratio:1/1;border-radius:6px;background:#04060b}
+.pics button[aria-pressed="true"]{border-color:var(--acc)}
+.pics button.ok{border-color:#1f6f55;background:#071a14}
+.pics button.bad{border-color:#7a2a2a;background:#1a0808}
+.fb{margin-top:8px;font-size:13.5px;min-height:1.6em;color:var(--muted)}
+.fb.ok{color:#bff5dc}.fb.bad{color:#ffc9c9}
+footer{margin-top:18px;color:var(--dim);font-size:12.5px;line-height:1.7;max-width:84ch}
+footer b{color:var(--muted);font-weight:500}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">2上 4-4 · 光學儀器與眼睛</div>
+  <h1>眼睛、眼鏡與光學儀器</h1>
+  <p class="lede">眼睛的<b>水晶體</b>就像一個凸透鏡，把物體成<b>倒立的實像</b>在視網膜上。眼睛靠<b>睫狀肌</b>改變水晶體的厚薄（焦距）來看遠看近；<b>照相機</b>則是改變鏡頭和感光元件的距離來對焦。<b>近視眼</b>的像落在視網膜前、要配<b>凹透鏡</b>，<b>遠視眼</b>與<b>老花眼</b>看近處時像落在視網膜後、要配<b>凸透鏡</b>。<b>複式顯微鏡</b>用物鏡和目鏡兩個凸透鏡，看到倒立放大的虛像。</p>
+
+  <div class="modebar" role="group" aria-label="選擇模式">
+    <button type="button" data-m="A">① 眼睛看遠看近</button>
+    <button type="button" data-m="B">② 近視、遠視與眼鏡</button>
+    <button type="button" data-m="C">③ 照相機</button>
+    <button type="button" data-m="D">④ 複式顯微鏡</button>
+    <button type="button" data-m="E">⑤ 想一想</button>
+  </div>
+
+  <section class="card" id="mainCard">
+    <div class="head"><span class="t" id="cvT"></span><span class="n" id="cvN"></span></div>
+    <div class="box"><canvas id="cv"></canvas></div>
+  </section>
+
+  <div class="grid">
+    <section class="card"><div class="pad" id="ctrl"></div></section>
+    <section class="card"><div class="pad">
+      <div class="stat" id="stat"></div>
+      <div id="extra"></div>
+      <div class="note" id="note"></div>
+    </div></section>
+  </div>
+
+  <section class="card" id="quizCard" hidden><div class="pad q" id="quiz"></div></section>
+
+  <footer>
+    <b>模型說明：</b>水晶體、眼鏡、鏡頭和顯微鏡的物鏡、目鏡都當作很薄的透鏡，只考慮靠近主軸的光線；像的位置由透鏡的成像規則算出（國中只要會用特殊光線作圖，計算公式高中才學）。① ② 的簡化眼睛：水晶體到視網膜約 2.0 cm，正常眼看遠處時睫狀肌放鬆、看近處最近約 25 cm（近點）；近視眼設為眼球較長（2.08 cm，看得清楚的最遠處約 52 cm），遠視眼設為眼球較短（1.94 cm），老花眼的眼球正常但水晶體調節能力只剩正常的 1/4。眼鏡貼近眼睛計算，度數 = 100 ÷ 焦距（m），例如凹透鏡 200 度的焦距是 50 cm。③ 照相機鏡頭焦距設為 5 cm。④ 顯微鏡的視野直徑設為 18 mm ÷ 物鏡倍率；為了看得清楚，畫面上物鏡的放大程度和光線的位置都只是示意。畫面距離不是按比例畫的（遠處被壓縮），高度方向也放大了。<br>
+    <b>來源：</b>國中自然 2 上 第 4 章 光與色的世界 4-4 光學儀器與眼睛（p.126–128 圖 4-27 複式顯微鏡、圖 4-28 照相機、圖 4-29、4-30 眼睛的構造與成像、圖 4-31 近視眼與遠視眼的矯正）。
+  </footer>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+const cv=$("#cv");
+function fit(c){const d=Math.min(2,devicePixelRatio||1);const w=c.clientWidth,h=c.clientHeight;if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d);}const x=c.getContext("2d");x.setTransform(d,0,0,d,0,0);return {x,w:Math.max(w,100),h:Math.max(h,100)};}
+const C={acc:"#ffd166",phos:"#7dffc4",cyan:"#43d6ff",red:"#ff7a7a",pink:"#ff8fd0",muted:"#8492aa",dim:"#5b6880",line:"#222c42",txt:"#e8edf6"};
+const f1=(v,n=1)=>Number.isFinite(v)?v.toFixed(n):"∞";
+
+/* ---------- 狀態 ---------- */
+let mode="A";
+const S={
+  vA:430,               // 距離滑桿 0..1000（對數）
+  typeB:"myo", deg:0, vB:640,
+  vC:560, dC:5.30,
+  objM:10, eyeM:10, focus:1, sx:0, sy:0
+};
+const PMIN=10, PMAX=5000;
+function vToP(v,pmin=PMIN){return v>=1000?Infinity:pmin*Math.pow(PMAX/pmin,v/1000);}
+function pTxt(p){return Number.isFinite(p)?(p>=100?f1(p/100,2)+" m":f1(p,p<20?1:0)+" cm"):"很遠（∞）";}
+
+/* ---------- 眼睛的模型 ---------- */
+const EYES={
+  normal:{name:"正常眼",L:2.00,Pr:50,Pm:54},
+  myo:{name:"近視眼",L:2.08,Pr:50,Pm:54},
+  hyper:{name:"遠視眼",L:1.94,Pr:50,Pm:54},
+  presby:{name:"老花眼",L:2.00,Pr:50,Pm:51}
+};
+// 屈光度 D（= 100 ÷ 焦距 cm）
+function eyeState(E,G,p){
+  const Vin=(Number.isFinite(p)?-100/p:0)+G;     // 進入眼睛時光線的會聚程度
+  const need=100/E.L-Vin;                          // 要清楚，水晶體需要的屈光度
+  const P=Math.min(E.Pm,Math.max(E.Pr,need));
+  const Vout=Vin+P;
+  const q=Vout>1e-9?100/Vout:Infinity;
+  const st=need<E.Pr-1e-6?"front":(need>E.Pm+1e-6?"back":"ok");
+  return {Vin,need,P,q,st};
+}
+function clearRange(E,G){
+  const a=G-(100/E.L-E.Pm), b=G-(100/E.L-E.Pr);
+  if(a<=1e-9) return null;                         // 沒有任何距離看得清楚
+  return {near:100/a, far:b>1e-9?100/b:Infinity};
+}
+
+/* ---------- 繪圖小工具 ---------- */
+function arrow(x,X0,Y0,X1,Y1,col,w=3){
+  x.strokeStyle=col;x.fillStyle=col;x.lineWidth=w;x.beginPath();x.moveTo(X0,Y0);x.lineTo(X1,Y1);x.stroke();
+  const a=Math.atan2(Y1-Y0,X1-X0),s=8;x.beginPath();x.moveTo(X1,Y1);x.lineTo(X1-s*Math.cos(a-.45),Y1-s*Math.sin(a-.45));x.lineTo(X1-s*Math.cos(a+.45),Y1-s*Math.sin(a+.45));x.closePath();x.fill();
+}
+function lensShape(x,X,cy,h,thick,col,concave){
+  x.save();x.fillStyle=col+"33";x.strokeStyle=col;x.lineWidth=1.6;x.beginPath();
+  if(!concave){x.moveTo(X,cy-h);x.quadraticCurveTo(X+thick*2,cy,X,cy+h);x.quadraticCurveTo(X-thick*2,cy,X,cy-h);}
+  else{const e=Math.max(4,thick*.9),m=1.2;x.moveTo(X-e,cy-h);x.lineTo(X+e,cy-h);x.quadraticCurveTo(X+2*m-e,cy,X+e,cy+h);x.lineTo(X-e,cy+h);x.quadraticCurveTo(X-2*m+e,cy,X-e,cy-h);}
+  x.closePath();x.fill();x.stroke();x.restore();
+}
+function label(x,t,X,Y,col,al="center",sz=12){x.fillStyle=col;x.font=`${sz}px "Noto Sans TC",sans-serif`;x.textAlign=al;x.textBaseline="middle";x.fillText(t,X,Y);}
+function tree(x,X,cy,h){ // 物體：直立的箭頭
+  arrow(x,X,cy,X,cy-h,C.acc,3);
+}
+// 直線與橢圓（中心 ex, 主軸, 半徑 rx, ry）求交點；從 (x0,Y0) 沿 (dx,dY) 前進
+function hitEllipse(x0,Y0,dx,dY,ex,rx,ry){
+  const ax=x0-ex;const A=(dx*dx)/(rx*rx)+(dY*dY)/(ry*ry),B=2*(ax*dx/(rx*rx)+Y0*dY/(ry*ry)),Cc=ax*ax/(rx*rx)+Y0*Y0/(ry*ry)-1;
+  const D=B*B-4*A*Cc;if(D<0) return null;const t=(-B+Math.sqrt(D))/(2*A);return t>0?{x:x0+t*dx,Y:Y0+t*dY}:null;
+}
+// 畫一個字母 F（看得出上下左右），可模糊
+function drawF(x,cx,cy,s,rot,blur,col,alpha=1){
+  const n=blur>0.6?12:0;const pts=[[0,0]];for(let i=0;i<n;i++){const a=i/n*Math.PI*2;pts.push([Math.cos(a)*blur,Math.sin(a)*blur]);if(blur>4){pts.push([Math.cos(a)*blur*.5,Math.sin(a)*blur*.5]);}}
+  x.save();x.globalAlpha=alpha/pts.length*(n?1.6:1);x.fillStyle=col;
+  for(const [ox,oy] of pts){x.save();x.translate(cx+ox,cy+oy);x.rotate(rot);x.fillRect(-s*.32,-s*.5,s*.18,s);x.fillRect(-s*.32,-s*.5,s*.62,s*.17);x.fillRect(-s*.32,-s*.08,s*.45,s*.16);x.restore();}
+  x.restore();
+}
+
+/* ---------- 共用：眼睛的光路圖 ---------- */
+function drawEyeScene(x,W,H,E,G,p,showGlass){
+  const cy=H*0.54;
+  const R=Math.min(H*0.36,W*0.2);
+  const cxN=W-R-16;                    // 正常眼的眼球中心
+  const lensX=cxN-0.62*R;
+  const sx=1.62*R/2.0;                 // 每 cm 的像素（眼內）
+  const Xr=lensX+E.L*sx;               // 視網膜（最後面）
+  const front=cxN-R;
+  const rx=(Xr-front)/2, ex=front+rx;
+  const st=eyeState(E,G,p);
+  // 主軸
+  x.strokeStyle="#1c2538";x.lineWidth=1;x.setLineDash([4,5]);x.beginPath();x.moveTo(8,cy);x.lineTo(W-6,cy);x.stroke();x.setLineDash([]);
+  // 眼球
+  x.save();x.fillStyle="#0b1424";x.strokeStyle="#5f7aa8";x.lineWidth=2;x.beginPath();x.ellipse(ex,cy,rx,R,0,0,Math.PI*2);x.fill();x.stroke();
+  // 角膜
+  x.strokeStyle="#9fc3ff";x.lineWidth=2;x.beginPath();x.arc(front+R*0.28,cy,R*0.42,Math.PI*0.72,Math.PI*1.28);x.stroke();
+  // 視網膜（後半圈）
+  x.strokeStyle=C.pink;x.lineWidth=4;x.beginPath();x.ellipse(ex,cy,rx-2,R-2,0,-Math.PI*0.42,Math.PI*0.42);x.stroke();
+  x.restore();
+  // 虹膜
+  const pup=0.2*R;
+  x.fillStyle="#4b6b8f";x.fillRect(lensX-3,cy-R*0.72,4,R*0.72-pup-2);x.fillRect(lensX-3,cy+pup+2,4,R*0.72-pup-2);
+  // 水晶體（越厚 → 屈光度越大、焦距越短）
+  const thick=R*0.06+(st.P-49)*R*0.022;
+  lensShape(x,lensX,cy,pup+R*0.12,thick,"#c7e3ff",false);
+  // 睫狀肌
+  const acc=(st.P-E.Pr)/Math.max(1e-6,E.Pm-E.Pr);
+  x.fillStyle=`rgba(255,${Math.round(150-90*acc)},${Math.round(120-60*acc)},0.9)`;
+  const mh=R*0.12+R*0.06*acc;
+  x.beginPath();x.ellipse(lensX,cy-pup-R*0.2,4+3*acc,mh*0.5,0,0,Math.PI*2);x.fill();
+  x.beginPath();x.ellipse(lensX,cy+pup+R*0.2,4+3*acc,mh*0.5,0,0,Math.PI*2);x.fill();
+  label(x,"睫狀肌",lensX,cy-pup-R*0.42,"#ffb08a","center",11);
+  label(x,"水晶體",lensX+2,cy+R*0.86,"#c7e3ff","center",11);
+  label(x,"視網膜",Xr-6,cy-R*0.97,C.pink,"right",11);
+
+  // 物體
+  const Xg=lensX-0.55*R;
+  const avail=lensX-24;
+  const gapMin=(showGlass?0.55*R:0)+34;
+  const mapD=pp=>{const t=Number.isFinite(pp)?Math.min(1,Math.max(0,Math.log(pp/PMIN)/Math.log(PMAX/PMIN))):1;return gapMin+(avail-gapMin)*Math.pow(t,0.9);};
+  const Xo=lensX-mapD(p);
+  const Yh=H*0.17;
+  tree(x,Xo,cy,Yh);
+  label(x,Number.isFinite(p)?pTxt(p):"∞",Xo,cy+14,C.acc,"center",11);
+
+  // 入射光線（含眼鏡）
+  const a=pup*0.9;
+  let hits=[],chief;
+  const rays=[];
+  if(showGlass&&Math.abs(G)>1e-9){
+    lensShape(x,Xg,cy,R*0.55,G>0?Math.min(8,2+G*1.2):Math.min(8,2-G*1.2),G>0?C.phos:C.cyan,G<0);
+    label(x,G>0?"凸透鏡":"凹透鏡",Xg,cy-R*0.62,G>0?C.phos:C.cyan,"center",11);
+    const V1=(Number.isFinite(p)?-100/p:0)+G;
+    let Xi1,Yi1,par=false;
+    if(V1<-1e-9){const p1=-100/V1;Xi1=lensX-mapD(p1);Yi1=Yh*(Xg-Xi1)/(Xg-Xo);}
+    else if(V1>1e-9){Xi1=lensX+(100/V1)*sx;Yi1=-Yh*(Xi1-Xg)/(Xg-Xo);}
+    else par=true;
+    chief=par?-Yh/(Xg-Xo):Yi1/(Xi1-lensX);
+    if(!par&&V1<0&&Xi1<Xg-2){ // 眼鏡形成的虛像（眼睛其實是看它）
+      x.save();x.globalAlpha=.6;x.setLineDash([4,4]);arrow(x,Xi1,cy,Xi1,cy-Yi1,"#b9a2ff",2);x.restore();
+    }
+    for(const yg of [a*1.25,0,-a*1.25]){
+      let dx,dY;if(par){dx=1;dY=(-Yh)/(Xg-Xo);} else if(V1<0){dx=Xg-Xi1;dY=yg-Yi1;} else {dx=Xi1-Xg;dY=Yi1-yg;}
+      const yl=yg+dY/dx*(lensX-Xg);
+      rays.push({segs:[[Xo,Yh,Xg,yg],[Xg,yg,lensX,yl]],yl});
+      if(!par&&V1<0){x.save();x.globalAlpha=.35;x.setLineDash([3,4]);x.strokeStyle="#b9a2ff";x.lineWidth=1;x.beginPath();x.moveTo(Xg,cy-yg);x.lineTo(Xi1,cy-Yi1);x.stroke();x.restore();}
+    }
+  }else{
+    chief=-Yh/(lensX-Xo);
+    for(const yl of [a,0,-a]) rays.push({segs:[[Xo,Yh,lensX,yl]],yl});
+  }
+  // 眼內光線
+  let Xi=null,Yi=null;
+  {const hr=hitEllipse(lensX,0,1,chief,ex,rx-3,R-3);const dret=hr?hr.x-lensX:E.L*sx;
+   if(Number.isFinite(st.q)&&st.q<200){Xi=lensX+dret*st.q/E.L;Yi=chief*(Xi-lensX);}}
+  x.lineWidth=1.6;
+  const ret=[];
+  for(const r of rays){
+    x.strokeStyle="rgba(255,209,102,.85)";x.beginPath();
+    for(const s of r.segs){x.moveTo(s[0],cy-s[1]);x.lineTo(s[2],cy-s[3]);}
+    x.stroke();
+    let dx,dY;if(Xi!==null){dx=Xi-lensX;dY=Yi-r.yl;}else{dx=1;dY=chief;}
+    const h=hitEllipse(lensX,r.yl,dx,dY,ex,rx-3,R-3);
+    if(h){x.strokeStyle="rgba(255,209,102,.95)";x.beginPath();x.moveTo(lensX,cy-r.yl);x.lineTo(h.x,cy-h.Y);x.stroke();ret.push(h);}
+  }
+  // 像點
+  if(Xi!==null&&Xi<Xr+R*0.6){x.fillStyle=st.st==="ok"?C.phos:C.red;x.beginPath();x.arc(Xi,cy-Yi,3.5,0,Math.PI*2);x.fill();}
+  let spot=0;if(ret.length===3){spot=Math.abs(ret[0].Y-ret[2].Y);}
+  return {st,spot,lensX,Xr,R,cy,acc};
+}
+
+/* ---------- 視網膜上的像（小圖） ---------- */
+function drawRetinaView(c,spot,ok,title){
+  const {x,w,h}=fit(c);x.clearRect(0,0,w,h);x.fillStyle="#04060b";x.fillRect(0,0,w,h);
+  x.fillStyle="#2a0f1f";x.beginPath();x.arc(w/2,h/2,Math.min(w,h)*0.44,0,Math.PI*2);x.fill();
+  drawF(x,w/2,h/2,Math.min(w,h)*0.42,Math.PI,Math.min(16,spot*0.55),ok?"#fff":"#ffe0e0");
+  label(x,title,w/2,h-9,C.muted,"center",10.5);
+}
+
+/* ---------- 模式 A：眼睛看遠看近 ---------- */
+function ctrlA(){
+  $("#ctrl").innerHTML=`
+  <div class="lab">物體到眼睛的距離（拖曳）</div>
+  <div class="sl"><span>距離</span><input type="range" id="sA" min="0" max="1000" value="${S.vA}"><b id="sAv"></b></div>
+  <div class="lab">快速選擇</div>
+  <div class="seg" id="qA">
+    <button data-v="1000">看遠山（∞）</button><button data-v="${pv(500)}">黑板 5 m</button><button data-v="${pv(40)}">課本 40 cm</button><button data-v="${pv(25)}">近點 25 cm</button><button data-v="${pv(12)}">貼太近 12 cm</button>
+  </div>
+  <div class="eyebox"><canvas id="rv"></canvas><p id="rvP"></p></div>`;
+  $("#sA").oninput=e=>{S.vA=+e.target.value;draw();};
+  $("#qA").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.vA=+b.dataset.v;$("#sA").value=S.vA;draw();};
+}
+function pv(p,pmin=PMIN){return Math.round(1000*Math.log(p/pmin)/Math.log(PMAX/pmin));}
+function drawA(x,w,h){
+  const E=EYES.normal,p=vToP(S.vA);
+  const r=drawEyeScene(x,w,h,E,0,p,false);
+  $("#sAv").textContent=pTxt(p);
+  const st=r.st,f=100/st.P;
+  const ok=st.st==="ok";
+  $("#stat").innerHTML=`
+    <div>物體距離<b class="a">${pTxt(p)}</b></div>
+    <div>水晶體焦距<b class="c">${f1(f,2)} cm</b></div>
+    <div>像距（到視網膜 2.00）<b class="${ok?"":"r"}">${f1(st.q,2)} cm</b></div>
+    <div>睫狀肌<b class="p">${st.P<=E.Pr+1e-6?"放鬆":"收縮 "+Math.round(r.acc*100)+"%"}</b></div>
+    <div>水晶體<b class="w">${r.acc<0.05?"最薄":(r.acc>0.97?"最厚":"變厚")}</b></div>
+    <div>視網膜上的像<b class="${ok?"":"r"}">${ok?"清楚":"模糊"}</b></div>`;
+  drawRetinaView($("#rv"),r.spot,ok,"視網膜上的像");
+  $("#rvP").innerHTML=ok?`視網膜上是<b>倒立縮小的實像</b>（約縮小 ${Number.isFinite(p)?Math.round(p/st.q):"很多"} 倍），大腦會把它解讀成正立的。`:`物體比近點（約 25 cm）還近，睫狀肌已經用盡全力，像仍落在<b>視網膜後</b>，看起來模糊。`;
+  $("#cvT").textContent="正常眼・圖 4-29、4-30";
+  $("#cvN").textContent="水晶體到視網膜的距離固定，靠改變焦距對焦";
+  $("#note").innerHTML=`<p><b>看遠處</b>：睫狀肌放鬆，水晶體變薄、焦距較長（約 2.0 cm），平行光剛好會聚在視網膜上。</p><p><b>看近處</b>：睫狀肌收縮，水晶體變厚、焦距變短，像仍然落在視網膜上；正常眼最近大約只能看清 25 cm 的物體。</p><p><b>教學提示</b>：長時間看近物，睫狀肌一直收縮會疲勞，所以讀書 30～40 分鐘要看看遠方讓睫狀肌放鬆。和照相機比一比：照相機的鏡頭焦距不變，改變的是距離（模式 ③）。</p>`;
+}
+
+/* ---------- 模式 B：近視、遠視與眼鏡 ---------- */
+function ctrlB(){
+  $("#ctrl").innerHTML=`
+  <div class="lab">眼睛的類型</div>
+  <div class="seg" id="tB">${Object.entries(EYES).map(([k,v])=>`<button data-k="${k}" aria-pressed="${S.typeB===k}">${v.name}</button>`).join("")}</div>
+  <div class="lab">物體距離</div>
+  <div class="sl"><span>距離</span><input type="range" id="sB" min="0" max="1000" value="${S.vB}"><b id="sBv"></b></div>
+  <div class="seg" style="margin-top:6px" id="qB"><button data-v="1000">遠處 ∞</button><button data-v="${pv(500)}">黑板 5 m</button><button data-v="${pv(30)}">看書 30 cm</button><button data-v="${pv(25)}">25 cm</button></div>
+  <div class="lab">眼鏡（負號為凹透鏡、正號為凸透鏡）</div>
+  <div class="sl"><span>度數</span><input type="range" id="gB" min="-400" max="400" step="25" value="${S.deg}"><b id="gBv"></b></div>
+  <div class="seg" style="margin-top:6px"><button id="noG">拿掉眼鏡</button><button id="fixG" class="primary">幫我配眼鏡</button></div>
+  <div class="eyebox"><canvas id="rv"></canvas><p id="rvP"></p></div>`;
+  $("#tB").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.typeB=b.dataset.k;S.deg=0;ctrlB();draw();};
+  $("#sB").oninput=e=>{S.vB=+e.target.value;draw();};
+  $("#qB").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.vB=+b.dataset.v;$("#sB").value=S.vB;draw();};
+  $("#gB").oninput=e=>{S.deg=+e.target.value;draw();};
+  $("#noG").onclick=()=>{S.deg=0;$("#gB").value=0;draw();};
+  $("#fixG").onclick=()=>{S.deg=bestDeg(S.typeB);$("#gB").value=S.deg;draw();};
+}
+function bestDeg(k){
+  const E=EYES[k];
+  if(k==="myo") return Math.round((100/E.L-E.Pr)*100/25)*25*1;          // 讓遠處看得清楚（約 −200 度）
+  if(k==="normal") return 0;
+  // 讓 25 cm 看得清楚：G ≥ 4 + 100/L − Pm
+  return Math.ceil((4+100/E.L-E.Pm)*100/25)*25;
+}
+function rangeTxt(rg){
+  if(!rg) return "任何距離都看不清楚";
+  return `${pTxt(rg.near)} ～ ${Number.isFinite(rg.far)?pTxt(rg.far):"很遠（∞）"}`;
+}
+function drawB(x,w,h){
+  const E=EYES[S.typeB],p=vToP(S.vB),G=S.deg/100;
+  const r=drawEyeScene(x,w,h,E,G,p,true);
+  $("#sBv").textContent=pTxt(p);
+  $("#gBv").textContent=S.deg===0?"沒戴":(S.deg<0?"凹 ":"凸 ")+Math.abs(S.deg)+" 度";
+  const st=r.st,ok=st.st==="ok";
+  const rg0=clearRange(E,0),rg=clearRange(E,G);
+  const pos=ok?"落在視網膜上":(st.st==="front"?"在視網膜前":"在視網膜後");
+  $("#stat").innerHTML=`
+    <div>眼睛<b class="a">${E.name}</b></div>
+    <div>眼鏡<b class="${G<0?"c":(G>0?"":"w")}">${S.deg===0?"沒戴":(G<0?"凹透鏡 ":"凸透鏡 ")+Math.abs(S.deg)+" 度"}</b></div>
+    <div>眼鏡焦距<b class="w">${S.deg===0?"—":f1(100/Math.abs(G),0)+" cm"}</b></div>
+    <div>像的位置<b class="${ok?"":"r"}">${pos}</b></div>
+    <div>睫狀肌<b class="p">${st.P<=E.Pr+1e-6?"放鬆":"收縮 "+Math.round(r.acc*100)+"%"}</b></div>
+    <div>看到的樣子<b class="${ok?"":"r"}">${ok?"清楚":"模糊"}</b></div>`;
+  drawRetinaView($("#rv"),r.spot,ok,"視網膜上的像");
+  $("#rvP").innerHTML=`不戴眼鏡時看得清楚：<b>${rangeTxt(rg0)}</b><br>${S.deg!==0?`戴這副眼鏡後：<b>${rangeTxt(rg)}</b>`:"拖曳度數試著配一副眼鏡。"}`;
+  $("#cvT").textContent=E.name+"・圖 4-31";
+  $("#cvN").textContent=S.deg===0?"沒戴眼鏡":"眼鏡先把光線發散或會聚，再進入眼睛";
+  const tips={
+    normal:`<p><b>正常眼</b>從很遠到約 25 cm 都看得清楚。試試戴上凹透鏡或凸透鏡：正常眼戴了別人的眼鏡反而看不清楚。</p>`,
+    myo:`<p><b>近視眼</b>：眼球前後太長（或水晶體太厚、焦距太短），看遠處時像落在<b>視網膜前</b>，即使睫狀肌完全放鬆也看不清楚；近處反而看得清楚。</p><p><b>矯正</b>：配戴<b>凹透鏡</b>，先讓光線稍微發散，像就往後移到視網膜上。凹透鏡把遠處的物體變成近處的虛像（紫色虛線），近視眼剛好看得清楚。</p>`,
+    hyper:`<p><b>遠視眼</b>：眼球前後太短（或水晶體太薄、焦距太長），看近處時像落在<b>視網膜後</b>；看遠處時要一直用力調節才看得清楚，容易疲勞。</p><p><b>矯正</b>：配戴<b>凸透鏡</b>，先讓光線會聚一些，像就往前移到視網膜上。</p>`,
+    presby:`<p><b>老花眼</b>：年紀大時水晶體彈性變差、睫狀肌的調節能力變弱，看遠處正常，但看近處（例如看書）時像落在<b>視網膜後</b>，要把書拿遠才看得清楚。</p><p><b>矯正</b>：看近處時配戴<b>凸透鏡</b>（老花眼鏡）；戴著它看遠處反而模糊。</p>`
+  };
+  $("#note").innerHTML=tips[S.typeB]+`<p><b>教學提示</b>：先不戴眼鏡，把物體從遠拉到近，找出看得清楚的範圍；再按「幫我配眼鏡」或自己拖曳度數，看像怎麼移回視網膜。度數 = 100 ÷ 焦距（m），凹透鏡 200 度的焦距是 50 cm。</p>`;
+}
+
+/* ---------- 模式 C：照相機 ---------- */
+const FC=5; // cm
+function ctrlC(){
+  $("#ctrl").innerHTML=`
+  <div class="lab">被拍物體的距離</div>
+  <div class="sl"><span>物距</span><input type="range" id="sC" min="0" max="1000" value="${S.vC}"><b id="sCv"></b></div>
+  <div class="seg" style="margin-top:6px" id="qC"><button data-v="1000">風景 ∞</button><button data-v="${pvC(300)}">人像 3 m</button><button data-v="${pvC(50)}">小花 50 cm</button><button data-v="${pvC(20)}">近拍 20 cm</button></div>
+  <div class="lab">轉動對焦環：鏡頭和感光元件的距離</div>
+  <div class="sl"><span>距離</span><input type="range" id="dC" min="5.00" max="7.50" step="0.01" value="${S.dC}"><b id="dCv"></b></div>
+  <div class="seg" style="margin-top:6px"><button id="afC" class="primary">自動對焦</button></div>
+  <div class="eyebox"><canvas id="rv"></canvas><p id="rvP"></p></div>`;
+  $("#sC").oninput=e=>{S.vC=+e.target.value;draw();};
+  $("#qC").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.vC=+b.dataset.v;$("#sC").value=S.vC;draw();};
+  $("#dC").oninput=e=>{S.dC=+e.target.value;draw();};
+  $("#afC").onclick=autoFocus;
+}
+const PMINC=15;
+function pvC(p){return pv(p,PMINC);}
+let afT=null;
+function autoFocus(){
+  const p=vToP(S.vC,PMINC);const q=Number.isFinite(p)?1/(1/FC-1/p):FC;const target=Math.min(7.5,Math.max(5,q));
+  cancelAnimationFrame(afT);const d0=S.dC,t0=performance.now();
+  const step=t=>{const k=Math.min(1,(t-t0)/600);S.dC=d0+(target-d0)*(1-Math.pow(1-k,3));const el=$("#dC");if(el)el.value=S.dC;draw();if(k<1&&mode==="C")afT=requestAnimationFrame(step);};
+  afT=requestAnimationFrame(step);
+}
+function drawC(x,w,h){
+  const p=vToP(S.vC,PMINC),d=S.dC;
+  const q=Number.isFinite(p)?1/(1/FC-1/p):FC;
+  const cy=h*0.54;
+  const sxc=Math.min(0.40*w,h*1.1)/7.5;
+  const sensorX=w-26;
+  const lensX=sensorX-d*sxc;
+  // 主軸
+  x.strokeStyle="#1c2538";x.lineWidth=1;x.setLineDash([4,5]);x.beginPath();x.moveTo(8,cy);x.lineTo(w-6,cy);x.stroke();x.setLineDash([]);
+  // 機身
+  const bodyL=sensorX-7.6*sxc;
+  x.fillStyle="#0d1322";x.strokeStyle="#3a4a6a";x.lineWidth=2;
+  x.beginPath();x.roundRect?x.roundRect(bodyL,cy-h*0.3,sensorX+12-bodyL,h*0.6,10):x.rect(bodyL,cy-h*0.3,sensorX+12-bodyL,h*0.6);x.fill();x.stroke();
+  // 鏡筒
+  x.fillStyle="#141c30";x.fillRect(lensX-10,cy-h*0.2,(bodyL-lensX)+12>0?(bodyL-lensX)+12:0,h*0.4);
+  label(x,"機身（暗箱）",(bodyL+sensorX)/2,cy-h*0.34,C.muted,"center",11);
+  // 感光元件
+  x.fillStyle=C.pink;x.fillRect(sensorX-2,cy-h*0.2,5,h*0.4);
+  label(x,"感光元件",sensorX-4,cy+h*0.25,C.pink,"right",11);
+  // 鏡頭
+  const ap=h*0.09;
+  lensShape(x,lensX,cy,h*0.16,7,"#c7e3ff",false);
+  label(x,"鏡頭",lensX,cy+h*0.22,"#c7e3ff","center",11);
+  // 焦點
+  for(const s of [-1,1]){x.fillStyle=C.cyan;x.beginPath();x.arc(lensX+s*FC*sxc,cy,3,0,Math.PI*2);x.fill();}
+  label(x,"F",lensX+FC*sxc,cy+12,C.cyan,"center",11);
+  // 物體
+  const avail=lensX-24,gapMin=FC*sxc+20;
+  const t=Number.isFinite(p)?Math.min(1,Math.log(p/PMINC)/Math.log(PMAX/PMINC)):1;
+  const Xo=lensX-(gapMin+(avail-gapMin)*Math.pow(t,0.9));
+  const Yh=h*0.2;
+  tree(x,Xo,cy,Yh);label(x,pTxt(p),Xo,cy+14,C.acc,"center",11);
+  const chief=-Yh/(lensX-Xo);
+  const Xi=lensX+q*sxc,Yi=chief*q*sxc;
+  x.lineWidth=1.6;
+  const hit=[];
+  for(const y of [ap,0,-ap]){
+    x.strokeStyle="rgba(255,209,102,.85)";x.beginPath();x.moveTo(Xo,cy-Yh);x.lineTo(lensX,cy-y);x.stroke();
+    const dx=Xi-lensX,dY=Yi-y;const tS=(sensorX-lensX)/dx;const Ys=y+dY*tS;
+    x.strokeStyle="rgba(255,209,102,.95)";x.beginPath();x.moveTo(lensX,cy-y);x.lineTo(sensorX,cy-Ys);x.stroke();
+    if(Xi>sensorX){x.save();x.setLineDash([3,4]);x.globalAlpha=.4;x.beginPath();x.moveTo(sensorX,cy-Ys);x.lineTo(Xi,cy-Yi);x.stroke();x.restore();}
+    hit.push(Ys);
+  }
+  const ok=Math.abs(d-q)<0.03;
+  if(Xi<w){x.fillStyle=ok?C.phos:C.red;x.beginPath();x.arc(Xi,cy-Yi,3.5,0,Math.PI*2);x.fill();}
+  // 像（在感光元件上）
+  if(ok){arrow(x,sensorX-10,cy,sensorX-10,cy-Yi,C.phos,3);}
+  const spot=Math.abs(hit[0]-hit[2]);
+  $("#sCv").textContent=pTxt(p);$("#dCv").textContent=f1(d,2)+" cm";
+  const m=Number.isFinite(p)?q/p:0;
+  $("#stat").innerHTML=`
+    <div>物距<b class="a">${pTxt(p)}</b></div>
+    <div>鏡頭焦距<b class="c">${FC} cm</b></div>
+    <div>清楚的像距<b class="w">${f1(q,2)} cm</b></div>
+    <div>鏡頭到感光元件<b class="p">${f1(d,2)} cm</b></div>
+    <div>對焦<b class="${ok?"":"r"}">${ok?"清楚":(d<q?"像在感光元件後":"像在感光元件前")}</b></div>
+    <div>像的大小<b class="w">${Number.isFinite(p)?(m<0.01?"縮小很多":"縮小 "+f1(1/m,1)+" 倍"):"縮小很多"}</b></div>`;
+  drawRetinaView($("#rv"),spot,ok,"感光元件上的像");
+  $("#rvP").innerHTML=ok?`感光元件上是<b>倒立縮小的實像</b>（物體在 2 倍焦距外）。`:`像沒有落在感光元件上，照片模糊。轉動對焦環或按「自動對焦」。`;
+  $("#cvT").textContent="照相機・圖 4-28";
+  $("#cvN").textContent="鏡頭焦距固定，前後移動鏡頭來對焦";
+  $("#note").innerHTML=`<p><b>照相機</b>：鏡頭是凸透鏡，物體在 2 倍焦距以外，在感光元件（以前是底片）上形成<b>倒立縮小的實像</b>。</p><p><b>對焦</b>：物體越近，像距越大，鏡頭要往前伸、離感光元件遠一點；拍遠景時鏡頭和感光元件的距離約等於焦距。</p><p><b>和眼睛比一比</b>：照相機改變<b>鏡頭與感光元件的距離</b>；眼睛的水晶體到視網膜距離固定，改變的是<b>水晶體的厚薄（焦距）</b>。機身像眼球、鏡頭像水晶體、感光元件像視網膜、光圈像瞳孔。</p>`;
+}
+
+/* ---------- 模式 D：複式顯微鏡 ---------- */
+const MD={4:1.6,10:2.2,40:3.0};
+function ctrlD(){
+  $("#ctrl").innerHTML=`
+  <div class="lab">物鏡倍率</div>
+  <div class="seg" id="oD">${[4,10,40].map(m=>`<button data-m="${m}" aria-pressed="${S.objM===m}">${m}×</button>`).join("")}</div>
+  <div class="lab">目鏡倍率</div>
+  <div class="seg" id="eD">${[10,15].map(m=>`<button data-m="${m}" aria-pressed="${S.eyeM===m}">${m}×</button>`).join("")}</div>
+  <div class="lab">轉動調節輪對焦（改變玻片與物鏡的距離）</div>
+  <div class="sl"><span>調節輪</span><input type="range" id="fD" min="-1" max="1" step="0.01" value="${S.focus}"><b id="fDv"></b></div>
+  <div class="lab">移動玻片（看目鏡中的像往哪邊跑）</div>
+  <div class="seg" id="mD"><button data-d="L">玻片往左</button><button data-d="R">玻片往右</button><button data-d="U">玻片往上</button><button data-d="D">玻片往下</button><button data-d="C">回到中央</button></div>
+  <div class="eyebox" style="flex-wrap:wrap"><canvas id="slv" style="width:132px;height:132px"></canvas><canvas id="rv"></canvas><p id="rvP" style="flex:1;min-width:150px"></p></div>`;
+  $("#oD").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.objM=+b.dataset.m;S.focus=1;ctrlD();draw();};
+  $("#eD").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.eyeM=+b.dataset.m;ctrlD();draw();};
+  $("#fD").oninput=e=>{S.focus=+e.target.value;draw();};
+  $("#mD").onclick=e=>{const b=e.target.closest("button");if(!b)return;const st=Math.max(0.03,0.6/S.objM);
+    const d=b.dataset.d;if(d==="L")S.sx-=st;if(d==="R")S.sx+=st;if(d==="U")S.sy-=st;if(d==="D")S.sy+=st;if(d==="C"){S.sx=0;S.sy=0;}
+    S.sx=Math.max(-2,Math.min(2,S.sx));S.sy=Math.max(-2,Math.min(2,S.sy));draw();};
+}
+function microGeo(w,h){
+  const cy=h*0.5;
+  const Xo=w*0.30,Xe=w*0.72;
+  const fe=w*0.13*Math.sqrt(10/S.eyeM);
+  const Xint=Xe-0.75*fe;
+  const qo=Xint-Xo, md=MD[S.objM];
+  const po0=qo/md, fo=po0*qo/(po0+qo);
+  const k=S.focus>0?1+0.10*S.focus:1+0.035*S.focus;
+  const po=po0*k;
+  return {cy,Xo,Xe,fe,fo,po,po0};
+}
+function microFocus(g){
+  const qo=1/(1/g.fo-1/g.po);
+  const XI=g.Xo+qo;
+  const pe=g.Xe-XI;
+  // 眼睛看得清楚：最後的虛像在 25 cm 到很遠之間 ⇔ 中間像在目鏡焦點內側的一小段
+  const lo=0.62*g.fe, hi=g.fe;
+  let bad=0;if(pe<lo)bad=(lo-pe)/g.fe;else if(pe>hi)bad=(pe-hi)/g.fe;
+  return {qo,XI,pe,bad};
+}
+function drawD(x,w,h){
+  const g=microGeo(w,h),cy=g.cy;
+  const fm=microFocus(g);
+  // 主軸
+  x.strokeStyle="#1c2538";x.lineWidth=1;x.setLineDash([4,5]);x.beginPath();x.moveTo(8,cy);x.lineTo(w-6,cy);x.stroke();x.setLineDash([]);
+  // 鏡筒
+  x.fillStyle="#0e1526";x.strokeStyle="#2c3a58";x.lineWidth=1.5;x.fillRect(g.Xo,cy-h*0.2,g.Xe-g.Xo,h*0.4);x.strokeRect(g.Xo,cy-h*0.2,g.Xe-g.Xo,h*0.4);
+  label(x,"鏡筒",(g.Xo+g.Xe)/2,cy-h*0.24,C.dim,"center",11);
+  // 玻片
+  const Xs=g.Xo-g.po;
+  x.fillStyle="#9fc3ff33";x.fillRect(Xs-3,cy-h*0.13,4,h*0.26);
+  label(x,"玻片",Xs,cy+h*0.17,"#9fc3ff","center",11);
+  const Ys=h*0.05;
+  arrow(x,Xs,cy,Xs,cy-Ys,C.acc,3);
+  // 透鏡
+  lensShape(x,g.Xo,cy,h*0.085,5,"#c7e3ff",false);label(x,"物鏡",g.Xo,cy+h*0.25,"#c7e3ff","center",11);
+  lensShape(x,g.Xe,cy,h*0.15,7,"#c7e3ff",false);label(x,"目鏡",g.Xe,cy+h*0.25,"#c7e3ff","center",11);
+  for(const [X,f] of [[g.Xo,g.fo],[g.Xe,g.fe]]){for(const s of [-1,1]){x.fillStyle=C.cyan;x.beginPath();x.arc(X+s*f,cy,2.6,0,Math.PI*2);x.fill();}}
+  // 眼睛
+  const ex=Math.min(w-14,g.Xe+g.fe*0.9);
+  x.strokeStyle="#5f7aa8";x.lineWidth=2;x.beginPath();x.arc(ex+12,cy,13,Math.PI*0.6,Math.PI*1.4);x.stroke();
+  label(x,"眼",ex+14,cy,C.muted,"center",11);
+  // 中間像
+  const YI=-Ys*fm.qo/g.po;
+  const inside=fm.XI<g.Xe;
+  // 目鏡成像
+  const pe=g.Xe-fm.XI;
+  const qe=1/(1/g.fe-1/pe);
+  const XV=g.Xe+qe, YV=YI*(XV-g.Xe)/(fm.XI-g.Xe);
+  x.lineWidth=1.5;
+  const ap=h*0.05;
+  for(const y of [ap,0,-ap]){
+    // 玻片 → 物鏡 → 中間像 → 目鏡
+    x.strokeStyle="rgba(255,209,102,.85)";x.beginPath();x.moveTo(Xs,cy-Ys);x.lineTo(g.Xo,cy-y);
+    const dx=fm.XI-g.Xo,dY=YI-y;const ye=y+dY*(g.Xe-g.Xo)/dx;
+    x.lineTo(g.Xe,cy-ye);x.stroke();
+    // 目鏡之後
+    let ddx,ddY;
+    if(Math.abs(qe)>1e5){ddx=1;ddY=-YI/(g.Xe-fm.XI);} else if(qe<0){ddx=g.Xe-XV;ddY=ye-YV;} else {ddx=XV-g.Xe;ddY=YV-ye;}
+    const tt=(w-4-g.Xe)/ddx;
+    x.strokeStyle="rgba(255,209,102,.95)";x.beginPath();x.moveTo(g.Xe,cy-ye);x.lineTo(w-4,cy-(ye+ddY*tt));x.stroke();
+    if(qe<0&&Math.abs(qe)<1e5){x.save();x.setLineDash([3,4]);x.globalAlpha=.45;x.strokeStyle="#b9a2ff";x.beginPath();x.moveTo(g.Xe,cy-ye);x.lineTo(XV,cy-YV);x.stroke();x.restore();}
+  }
+  // 中間的實像
+  arrow(x,fm.XI,cy,fm.XI,cy-YI,C.phos,2.5);
+  label(x,"倒立放大實像",fm.XI,cy-YI+(YI<0?14:-12),C.phos,"center",11);
+  // 虛像
+  if(qe<0&&Math.abs(qe)<1e5){
+    x.save();x.setLineDash([5,4]);x.globalAlpha=.9;arrow(x,XV,cy,XV,cy-YV,"#b9a2ff",2.5);x.restore();
+    const ly=Math.max(14,Math.min(h-10,cy-YV+(YV<0?14:-12)));
+    label(x,"最後看到：倒立放大虛像",XV,ly,"#b9a2ff","center",11);
+  }
+  // 視窗
+  const total=S.objM*S.eyeM;
+  const ok=fm.bad<0.02;
+  $("#fDv").textContent=ok?"清楚":(fm.pe>0.62*g.fe&&fm.pe>g.fe?"太遠":"太近");
+  drawSlide();
+  drawScope(fm.bad);
+  const fov=18/S.objM;
+  $("#stat").innerHTML=`
+    <div>物鏡<b class="a">${S.objM}×</b></div>
+    <div>目鏡<b class="a">${S.eyeM}×</b></div>
+    <div>總放大倍率<b class="p">${total} 倍</b></div>
+    <div>視野直徑<b class="c">${f1(fov,fov<1?2:1)} mm</b></div>
+    <div>視野亮度<b class="w">${S.objM===4?"亮":(S.objM===10?"較暗":"暗")}</b></div>
+    <div>對焦<b class="${ok?"":"r"}">${ok?"清楚":"模糊"}</b></div>`;
+  $("#rvP").innerHTML=`左：玻片上 1 mm 高的字「F」與視野範圍（黃圈）。右：目鏡中看到的像——<b>上下左右都顛倒</b>。玻片往左移，像會往右跑。`;
+  $("#cvT").textContent="複式顯微鏡・圖 4-27";
+  $("#cvN").textContent="物鏡成實像，目鏡再把它放大成虛像";
+  $("#note").innerHTML=`<p><b>物鏡</b>：玻片放在物鏡焦點外一點點，先形成<b>倒立放大的實像</b>（綠色）。<b>目鏡</b>：這個實像落在目鏡焦點內，目鏡像放大鏡一樣，再形成<b>放大的虛像</b>（紫色），所以最後看到的是<b>倒立放大的虛像</b>。</p><p><b>總放大倍率 = 物鏡倍率 × 目鏡倍率</b>，例如 ${S.objM}× × ${S.eyeM}× = ${total} 倍。倍率越高，看到的範圍（視野）越小、也越暗。</p><p><b>教學提示</b>：換到高倍物鏡前，要先把想看的東西移到視野中央；像在視野的左上方時，玻片要往<b>左上方</b>移才會回到中央。</p>`;
+}
+function drawSlide(){
+  const c=$("#slv");if(!c)return;const {x,w,h}=fit(c);x.clearRect(0,0,w,h);
+  x.fillStyle="#cfe3ff";x.fillRect(0,0,w,h);
+  const mm=w/5; // 畫面寬 5 mm
+  // 字 F 高 1 mm（玻片移動 → 字跟著動）
+  drawF(x,w/2+S.sx*mm,h/2+S.sy*mm,1.0*mm,0,0,"#1b2a52");
+  // 視野（固定在中央）
+  const r=18/S.objM/2*mm;
+  x.strokeStyle="#c58a00";x.lineWidth=2;x.beginPath();x.arc(w/2,h/2,r,0,Math.PI*2);x.stroke();
+  label(x,"玻片（5 mm 寬）",w/2,h-8,"#33456b","center",10);
+}
+function drawScope(bad){
+  const c=$("#rv");if(!c)return;const {x,w,h}=fit(c);x.clearRect(0,0,w,h);
+  x.fillStyle="#000";x.fillRect(0,0,w,h);
+  const R0=Math.min(w,h)*0.46;
+  x.save();x.beginPath();x.arc(w/2,h/2,R0,0,Math.PI*2);x.clip();
+  const bright=S.objM===4?1:(S.objM===10?0.85:0.65);
+  x.fillStyle=`rgba(${Math.round(225*bright)},${Math.round(236*bright)},${Math.round(255*bright)},1)`;x.fillRect(0,0,w,h);
+  const fov=18/S.objM;const k=2*R0/fov; // 每 mm 的像素
+  // 上下左右顛倒：旋轉 180°
+  const blur=Math.min(18,bad*60);
+  drawF(x,w/2-S.sx*k,h/2-S.sy*k,1.0*k,Math.PI,blur,`rgb(${Math.round(27*bright)},${Math.round(42*bright)},${Math.round(82*bright)})`);
+  x.restore();
+  x.strokeStyle="#333";x.lineWidth=3;x.beginPath();x.arc(w/2,h/2,R0,0,Math.PI*2);x.stroke();
+  label(x,"目鏡中的像",w/2,h-6,C.muted,"center",10);
+}
+
+/* ---------- 模式 E：想一想 ---------- */
+const QS=[
+  {q:"看近處的書時，睫狀肌和水晶體怎麼變化？",o:["睫狀肌收縮，水晶體變厚","睫狀肌放鬆，水晶體變薄","睫狀肌收縮，水晶體變薄","水晶體不變，眼球變長"],a:0,e:"看近處時睫狀肌收縮、水晶體變厚、焦距變短，像才會落在視網膜上。"},
+  {q:"視網膜上形成的是什麼樣的像？",o:["倒立縮小的實像","正立縮小的虛像","正立放大的虛像","倒立放大的實像"],a:0,e:"水晶體像凸透鏡，物體在 2 倍焦距外，成倒立縮小的實像，大腦再解讀成正立。"},
+  {q:"近視眼看遠處時，像落在哪裡？要配戴哪一種透鏡？",o:["視網膜前，凹透鏡","視網膜後，凹透鏡","視網膜前，凸透鏡","視網膜後，凸透鏡"],a:0,e:"近視眼的眼球太長或水晶體太厚，像落在視網膜前；凹透鏡先讓光線發散，像就往後移到視網膜上。"},
+  {q:"遠視眼看近處時，像落在哪裡？要配戴哪一種透鏡？",o:["視網膜後，凸透鏡","視網膜前，凸透鏡","視網膜後，凹透鏡","視網膜前，凹透鏡"],a:0,e:"遠視眼的眼球太短或水晶體太薄，像落在視網膜後，凸透鏡先讓光線會聚，像往前移。"},
+  {q:"爺爺看報紙要把報紙拿得很遠，最可能的原因是？",o:["老花眼，水晶體調節能力變差","近視眼，眼球太長","色盲","瞳孔太大"],a:0,e:"老花眼的水晶體彈性變差，看近處時像落在視網膜後，要配戴凸透鏡（老花眼鏡）。"},
+  {q:"照相機要拍更近的物體時，鏡頭要怎麼調？",o:["離感光元件遠一點","離感光元件近一點","換成凹透鏡","不用調整"],a:0,e:"物體越近、像距越大，所以鏡頭要往前伸，離感光元件遠一點。"},
+  {q:"眼睛和照相機對焦的方法有什麼不同？",o:["眼睛改變水晶體的厚薄，照相機改變鏡頭到感光元件的距離","眼睛改變眼球長度，照相機改變鏡頭厚薄","兩者都改變距離","兩者都改變透鏡厚薄"],a:0,e:"水晶體到視網膜的距離固定，眼睛靠睫狀肌改變水晶體焦距；照相機鏡頭焦距固定，改變距離。"},
+  {q:"顯微鏡的物鏡是 40×、目鏡是 15×，總放大倍率是多少？",o:["600 倍","55 倍","25 倍","2.7 倍"],a:0,e:"總放大倍率 = 物鏡倍率 × 目鏡倍率 = 40 × 15 = 600 倍。"},
+  {q:"顯微鏡下看到的像在視野的右下方，要把它移到中央，玻片要往哪裡移？",o:["右下方","左上方","右上方","左下方"],a:0,e:"顯微鏡的像上下左右顛倒，像在哪個方向，玻片就往那個方向移，像才會回到中央。"},
+  {q:"由低倍物鏡換成高倍物鏡後，視野會怎樣？",o:["範圍變小、變暗","範圍變大、變亮","範圍變小、變亮","不變"],a:0,e:"倍率越高，看到的實際範圍越小，進入眼睛的光也較少，視野變暗。"}
+];
+let qOrder=null;
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function buildQuiz(){
+  qOrder=QS.map(q=>({...q,ord:shuffle(q.o.map((_,i)=>i))}));
+  $("#quiz").innerHTML=`<p><b style="color:var(--acc)">想一想</b>：點選答案，答錯可以再選。<span id="score" style="color:var(--muted);font-size:13px"></span> <button id="reQ" style="margin-left:6px">重新排列</button></p>`+
+    qOrder.map((q,i)=>`<div style="margin-top:12px"><p>${i+1}. ${q.q}</p><div class="qrow" data-i="${i}">${q.ord.map(k=>`<button data-k="${k}">${q.o[k]}</button>`).join("")}</div><div class="fb" id="fb${i}"></div></div>`).join("");
+  $("#reQ").onclick=buildQuiz;
+  $("#quiz").querySelectorAll(".qrow").forEach(r=>r.onclick=e=>{const b=e.target.closest("button");if(!b)return;const i=+r.dataset.i,q=qOrder[i];const k=+b.dataset.k;
+    if(k===q.a){b.className="ok";r.dataset.done=r.dataset.done||(r.dataset.tried?"2":"1");$("#fb"+i).className="fb ok";$("#fb"+i).textContent="答對了！"+q.e;}
+    else{b.className="bad";r.dataset.tried="1";$("#fb"+i).className="fb bad";$("#fb"+i).textContent="再想想。";}
+    const done=[...$("#quiz").querySelectorAll(".qrow")].filter(r=>r.dataset.done);const first=done.filter(r=>r.dataset.done==="1").length;
+    $("#score").textContent=` 已完成 ${done.length}／${QS.length}，一次就答對 ${first} 題。`;});
+}
+
+/* ---------- 切換與繪圖 ---------- */
+function setMode(m){
+  mode=m;
+  document.querySelectorAll(".modebar button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===m));
+  const quiz=m==="E";
+  $("#mainCard").hidden=quiz;document.querySelector(".grid").hidden=quiz;$("#quizCard").hidden=!quiz;
+  if(quiz){if(!qOrder)buildQuiz();return;}
+  ({A:ctrlA,B:ctrlB,C:ctrlC,D:ctrlD})[m]();$("#extra").innerHTML="";
+  draw();
+}
+function draw(){
+  if(mode==="E")return;
+  const {x,w,h}=fit(cv);x.clearRect(0,0,w,h);
+  ({A:drawA,B:drawB,C:drawC,D:drawD})[mode](x,w,h);
+}
+document.querySelector(".modebar").onclick=e=>{const b=e.target.closest("button");if(b)setMode(b.dataset.m);};
+addEventListener("resize",draw);
+setMode("A");
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(draw);
+</script>
+</body>
+</html>
