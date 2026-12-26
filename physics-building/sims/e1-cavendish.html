@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>卡文迪西扭秤實驗與秤地球</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070a12;--bg2:#0c111d;--panel:#111726;--panel2:#161d2e;--line:#222c42;--txt:#e8edf6;--muted:#8492aa;--dim:#5b6880;--acc:#43d6ff;--phos:#7dffc4;--amber:#ffcf6b;--red:#ff7a7a;--sec:#5be37d;--pink:#ff5ca8;--org:#ff9f43;--vio:#b49bff}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--txt);font-family:"Noto Sans TC",system-ui,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
+body{padding:clamp(12px,2.2vw,28px);background:radial-gradient(900px 500px at 80% -10%,rgba(67,214,255,.08),transparent 60%),var(--bg)}
+.wrap{max-width:1180px;margin:0 auto}
+.eyebrow{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.2em;color:var(--acc);margin-bottom:6px}
+h1{font-size:clamp(22px,3.2vw,34px);line-height:1.25}
+h2{font-size:18px;margin:26px 0 0;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+h2 small{font-size:13px;color:var(--muted);font-weight:400}
+.lede{color:var(--muted);max-width:82ch;margin-top:6px;font-size:15px}
+.lede strong{color:var(--txt);font-weight:500}
+.grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;margin-top:12px;align-items:start}
+@media(max-width:880px){.grid{grid-template-columns:minmax(0,1fr)}}
+.stack{display:flex;flex-direction:column;gap:16px;min-width:0}
+.card{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:16px;overflow:hidden;min-width:0}
+.pad{padding:14px 16px}
+.head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;padding:12px 16px 4px}
+.head .t{font-family:"JetBrains Mono","Noto Sans TC",monospace;font-size:12px;letter-spacing:.12em;color:var(--dim)}
+.head .n{font-size:12.5px;color:var(--muted)}
+.box{margin:6px 14px 14px;border-radius:10px;overflow:hidden;border:1px solid #1b2336;background:#04060b}
+canvas{display:block;width:100%;touch-action:none}
+#cvTop{height:400px}#cvLever{height:230px}#cvGraph{height:250px}#cvEarth{height:300px}
+@media(max-width:560px){#cvTop{height:320px}#cvLever{height:210px}#cvGraph{height:220px}#cvEarth{height:250px}}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+button,input[type=number],select{font-family:inherit;font-size:13px;font-weight:500;border:1px solid var(--line);background:var(--panel2);color:var(--txt);padding:7px 10px;border-radius:9px}
+button{cursor:pointer}
+button:hover{border-color:var(--acc)}
+button.primary{background:var(--acc);border-color:var(--acc);color:#04121a;font-weight:700}
+.seg button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#04121a;font-weight:700}
+.lab{font-size:12.5px;color:var(--dim);margin:12px 0 6px;letter-spacing:.08em}
+.ctl{margin-top:10px}
+.ctl .r{display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:5px;gap:8px}
+.ctl .r span{font-family:"JetBrains Mono",monospace;color:var(--acc);text-align:right}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:4px;outline:none;background:linear-gradient(90deg,#334155,#64748b)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid #0c1322;cursor:pointer}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid #0c1322;cursor:pointer}
+.read{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.read div{background:#0a0f1a;border:1px solid var(--line);border-radius:10px;padding:7px 10px;min-width:0}
+.read small{display:block;font-size:11.5px;color:var(--dim)}
+.read b{font-family:"JetBrains Mono",monospace;font-size:14px;font-weight:700;word-break:break-word}
+.read .c1 b{color:var(--red)} .read .c2 b{color:var(--acc)} .read .c3 b{color:var(--phos)} .read .c4 b{color:var(--amber)} .read .c5 b{color:var(--pink)} .read .c6 b{color:var(--vio)}
+.read .wide{grid-column:1/-1}
+.note{margin-top:12px;padding:11px 13px;background:#0a0f1a;border:1px solid var(--line);border-radius:11px;font-size:13.5px;color:var(--muted)}
+.note b{color:var(--amber);font-weight:500}
+.steps{margin-top:10px;font-family:"JetBrains Mono","Noto Sans TC",monospace;font-size:13px;line-height:1.85;color:var(--muted);background:#0a0f1a;border:1px solid var(--line);border-radius:10px;padding:10px 12px;word-break:break-word}
+.steps b{color:var(--phos)} .steps .am{color:var(--amber)}
+.legend{display:flex;flex-wrap:wrap;gap:10px 12px;font-size:12.5px;color:var(--muted);padding:0 16px 8px}
+.legend i{display:inline-block;width:14px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+footer{margin-top:22px;color:var(--dim);font-size:12.5px;line-height:1.75;max-width:92ch}
+footer b{color:var(--muted);font-weight:500}
+[hidden]{display:none!important}
+.q{border-top:1px solid var(--line);padding:12px 0}.q:first-child{border-top:0;padding-top:0}
+.q p{font-size:14px;margin-bottom:8px}.q .fb{font-size:13px;color:var(--muted);margin-top:8px}.q .fb.ok{color:var(--phos)}.q .fb.no{color:var(--org)}
+.seg button.good{background:#1e6b46;border-color:var(--phos);color:#eafff5}.seg button.bad{background:#6b2b2b;border-color:var(--red);color:#fff}
+.seg button:disabled,button:disabled{opacity:.45;cursor:default}.seg button.good:disabled,.seg button.bad:disabled{opacity:1}
+.tp{font-family:"JetBrains Mono",monospace;font-size:12.5px;color:var(--muted);margin-top:8px;word-break:break-word}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">選修物理一 6-1　萬有引力定律・卡文迪西實驗裝置</div>
+  <h1>卡文迪西扭秤實驗與秤地球</h1>
+  <p class="lede">日常物體之間的引力小到感覺不到。卡文迪西（1798）用細扭線吊起一根掛著兩顆小鉛球 m 的輕桿，旁邊放兩顆大鉛球 M：微小的引力讓桿子扭轉一個極小的角度，固定在扭線上的<strong>平面鏡把光線反射到遠處刻度上</strong>，把偏轉放大到看得見（圖 6-4），由此算出<strong>重力常數 G</strong>。知道 G 之後，由 <strong>mg₀ = GM<sub>E</sub>m／R<sub>E</sub>²</strong> 就能求出<strong>地球質量 M<sub>E</sub> = g₀R<sub>E</sub>²／G</strong>（公式 6.2、6.3）——所以這個實驗又叫「秤地球」。</p>
+
+  <h2>① 扭秤實驗 <small>圖 6-4：大球 M 吸引小球 m，扭線扭轉、光點移動</small></h2>
+  <div class="grid">
+    <div class="stack">
+      <section class="card">
+        <div class="head"><span class="t">俯視圖（扭轉角放大顯示）</span><span class="n" id="topInfo"></span></div>
+        <div class="box"><canvas id="cvTop" aria-label="扭秤俯視圖：輕桿兩端小鉛球、旁邊兩顆大鉛球，中央扭線上的平面鏡"></canvas></div>
+        <div class="legend"><span><i style="background:#9fb3d1"></i>大鉛球 M</span><span><i style="background:#43d6ff"></i>小鉛球 m 與輕桿</span><span><i style="background:#ff9f43"></i>引力（放大顯示）</span><span><i style="background:#7dffc4"></i>平衡位置</span></div>
+      </section>
+      <section class="card">
+        <div class="head"><span class="t">光槓桿：鏡子轉 θ，反射光轉 2θ</span><span class="n" id="leverInfo"></span></div>
+        <div class="box"><canvas id="cvLever" aria-label="光源射向扭線上的平面鏡，反射光落在遠處刻度上的光點"></canvas></div>
+      </section>
+      <section class="card">
+        <div class="head"><span class="t">光點位置 – 時間圖</span><span class="n">轉折點以 ● 標示</span></div>
+        <div class="box"><canvas id="cvGraph" aria-label="刻度上光點位置隨時間的變化，阻尼振盪後停在新的平衡位置"></canvas></div>
+      </section>
+    </div>
+    <section class="card"><div class="pad">
+      <div class="lab" style="margin-top:0">大鉛球的位置</div>
+      <div class="seg" id="posSeg">
+        <button type="button" data-p="0" aria-pressed="false">移開</button>
+        <button type="button" data-p="1" aria-pressed="true">位置 A（順時針拉）</button>
+        <button type="button" data-p="-1" aria-pressed="false">位置 B（逆時針拉）</button>
+      </div>
+      <div class="ctl"><div class="r">大鉛球質量 M<span id="MV"></span></div><input type="range" id="M" min="10" max="300" step="1" value="158" aria-label="大鉛球質量"></div>
+      <div class="ctl"><div class="r">小鉛球質量 m<span id="mV"></span></div><input type="range" id="m" min="0.1" max="2" step="0.01" value="0.73" aria-label="小鉛球質量"></div>
+      <div class="ctl"><div class="r">球心距離 d<span id="dV"></span></div><input type="range" id="d" min="0.10" max="0.60" step="0.005" value="0.225" aria-label="大小球球心距離"></div>
+      <div class="ctl"><div class="r">輕桿長度 L<span id="LV"></span></div><input type="range" id="L" min="0.3" max="2" step="0.01" value="1.86" aria-label="輕桿長度"></div>
+      <div class="ctl"><div class="r">扭線強弱 κ（扭轉常數）<span id="kV"></span></div><input type="range" id="k" min="0.3" max="12" step="0.1" value="2.8" aria-label="扭轉常數"></div>
+      <div class="ctl"><div class="r">鏡子到刻度距離 D<span id="DV"></span></div><input type="range" id="D" min="1" max="10" step="0.1" value="5" aria-label="鏡子到刻度距離"></div>
+      <div class="ctl"><div class="r">空氣阻尼<span id="zV"></span></div><input type="range" id="z" min="0" max="0.4" step="0.01" value="0.12" aria-label="阻尼比"></div>
+      <div class="ctl"><div class="r">時間快轉<span id="spV"></span></div><input type="range" id="sp" min="1" max="300" step="1" value="60" aria-label="時間快轉倍率"></div>
+      <div class="row"><button type="button" class="primary" id="play">❚❚ 暫停</button><button type="button" id="ff">快轉 3 個週期</button><button type="button" id="reset">重新開始</button><button type="button" id="cav">卡文迪西數值</button></div>
+      <div class="read">
+        <div class="c1"><small>一對球之間的引力 F = GMm／d²</small><b id="rF"></b></div>
+        <div class="c4"><small>小球的重量 mg（比較）</small><b id="rW"></b></div>
+        <div class="c2"><small>引力力矩 τ = 2F·(L／2)</small><b id="rTau"></b></div>
+        <div class="c3"><small>平衡扭轉角 θ = τ／κ</small><b id="rTh"></b></div>
+        <div class="c5"><small>擺動週期 T = 2π√(I／κ)</small><b id="rT"></b></div>
+        <div class="c6"><small>光點偏移 ≈ 2Dθ</small><b id="rS"></b></div>
+        <div class="wide c4"><small>現在：時間／扭轉角／光點</small><b id="rNow"></b></div>
+      </div>
+      <div class="note"><b>為什麼這麼難量？</b>引力只有小球重量的 <span id="ratio"></span>，扭轉角約千分之一弧度。卡文迪西把整個裝置關在房間裡，從牆外用望遠鏡讀刻度，避免體溫與氣流干擾。</div>
+    </div></section>
+  </div>
+
+  <h2>② 從光點反推 G <small>像卡文迪西一樣：量週期、量偏移、算 G</small></h2>
+  <div class="grid">
+    <section class="card"><div class="pad">
+      <div class="steps" id="gSteps"></div>
+      <div class="tp" id="tpList"></div>
+    </div></section>
+    <section class="card"><div class="pad">
+      <div class="lab" style="margin-top:0">實驗步驟</div>
+      <div class="note" style="margin-top:0">1. 大球放在<b>位置 A</b>，等光點擺盪幾次（可按「快轉」）。<br>2. 由<b>轉折點</b>量週期 T，並用最後三個轉折點估平衡位置：y<sub>平衡</sub> ≈ (y₁ + 2y₂ + y₃)／4。<br>3. 把大球換到<b>位置 B</b>，重複步驟 2。<br>4. 兩平衡點相差 Δy 對應扭轉 2θ，光線轉 4θ：θ = Δy／(4D)。</div>
+      <div class="read">
+        <div class="c3"><small>位置 A 平衡點</small><b id="eqA">—</b></div>
+        <div class="c2"><small>位置 B 平衡點</small><b id="eqB">—</b></div>
+        <div class="c6"><small>移開時平衡點</small><b id="eq0">—</b></div>
+        <div class="c5"><small>量得週期 T</small><b id="Tmeas">—</b></div>
+        <div class="wide c1"><small>由實驗算出的 G</small><b id="Gmeas">—</b></div>
+      </div>
+      <div class="row"><button type="button" id="useG">把量到的 G 拿去秤地球 ↓</button></div>
+    </div></section>
+  </div>
+
+  <h2>③ 秤地球 <small>公式 6.3 M<sub>E</sub> = g₀R<sub>E</sub>²／G、範例 6-1 ρ = 3g／(4πGR)</small></h2>
+  <div class="grid">
+    <section class="card">
+      <div class="head"><span class="t">地表上質量 m 的物體：重力 = 萬有引力</span><span class="n" id="earthInfo"></span></div>
+      <div class="box"><canvas id="cvEarth" aria-label="地球剖面與地表上的物體，比較平均密度與水、岩石、鐵的密度"></canvas></div>
+    </section>
+    <section class="card"><div class="pad">
+      <div class="lab" style="margin-top:0">星球</div>
+      <div class="seg" id="plSeg">
+        <button type="button" data-pl="earth" aria-pressed="true">地球</button>
+        <button type="button" data-pl="moon" aria-pressed="false">月球</button>
+        <button type="button" data-pl="mars" aria-pressed="false">火星</button>
+      </div>
+      <div class="lab">用哪個 G</div>
+      <div class="seg" id="gSeg">
+        <button type="button" data-g="now" aria-pressed="true">現代值 6.67 × 10⁻¹¹</button>
+        <button type="button" data-g="cav" aria-pressed="false">卡文迪西 6.74 × 10⁻¹¹</button>
+        <button type="button" data-g="meas" aria-pressed="false">你量的 G</button>
+      </div>
+      <div class="ctl"><div class="r">表面重力加速度 g₀<span id="g0V"></span></div><input type="range" id="g0" min="1" max="12" step="0.01" value="9.8" aria-label="表面重力加速度"></div>
+      <div class="ctl"><div class="r">星球半徑 R<span id="RV"></span></div><input type="range" id="R" min="1000" max="8000" step="1" value="6370" aria-label="星球半徑（公里）"></div>
+      <div class="steps" id="eSteps"></div>
+      <div class="note"><b>想一想：</b>地表岩石密度約 2.7 g/cm³，地球平均密度卻約 5.5 g/cm³，表示地球內部有密度更大的物質（鐵鎳地核）。只要 G 量準，就連「看不見的地心」也能推論。</div>
+    </div></section>
+  </div>
+
+  <h2>④ 觀念檢查 <small>點選答案看說明</small></h2>
+  <section class="card" style="margin-top:12px"><div class="pad" id="quiz"></div></section>
+
+  <footer><b>模型說明：</b>扭秤以 Iθ'' = −κθ − bθ' + τ 計算（I = 2m(L／2)²），只計入每顆小球與鄰近大球之間的引力，忽略大球對另一端小球的較遠引力與輕桿質量；鉛球大小依鉛的密度 11.34 g/cm³ 由質量算出，d 不能小於兩球半徑和。卡文迪西實際裝置約 m = 0.73 kg、M = 158 kg、桿長 1.86 m、週期約 7 分鐘；他量得 G 約 6.74 × 10⁻¹¹ m³/kg·s²，推得地球平均密度是水的 5.48 倍。<br><b>來源：</b>選修物理一 Ch06 萬有引力 6-1 二 卡文迪西實驗裝置 p.160–161 圖 6-4、公式 6.2、6.3、知識延長線、範例 6-1。</footer>
+</div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const G_TRUE=6.674e-11, RHO_PB=11340;
+const C={acc:"#43d6ff",phos:"#7dffc4",amber:"#ffcf6b",red:"#ff7a7a",org:"#ff9f43",vio:"#b49bff",pink:"#ff5ca8",muted:"#8492aa",dim:"#5b6880",line:"#222c42",txt:"#e8edf6",big:"#9fb3d1"};
+function fmtE(x,d=2){if(!isFinite(x))return"—";if(x===0)return"0";const e=Math.floor(Math.log10(Math.abs(x)));const m=x/Math.pow(10,e);if(e>=-2&&e<=3)return x.toFixed(Math.max(0,d-e));return m.toFixed(d)+" × 10"+sup(e);}
+function sup(n){const s="⁰¹²³⁴⁵⁶⁷⁸⁹";return(n<0?"⁻":"")+String(Math.abs(n)).split("").map(c=>s[+c]).join("");}
+function setupCanvas(cv){const r=cv.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,2);cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);const c=cv.getContext("2d");c.setTransform(dpr,0,0,dpr,0,0);return{c,w:r.width,h:r.height};}
+function arrow(c,x1,y1,x2,y2,col,w=2.5){const a=Math.atan2(y2-y1,x2-x1),L=Math.hypot(x2-x1,y2-y1);if(L<1)return;const h=Math.min(10,L*.45);c.strokeStyle=col;c.fillStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2-h*Math.cos(a)*.8,y2-h*Math.sin(a)*.8);c.stroke();c.beginPath();c.moveTo(x2,y2);c.lineTo(x2-h*Math.cos(a-.4),y2-h*Math.sin(a-.4));c.lineTo(x2-h*Math.cos(a+.4),y2-h*Math.sin(a+.4));c.closePath();c.fill();}
+
+/* ---------------- state ---------------- */
+const P={M:158,m:.73,d:.225,L:1.86,k:2.8e-4,D:5,z:.12,sp:60};
+let pos=1;            // 0 移開, 1 位置 A, -1 位置 B
+let th=0, om=0, t=0;  // 扭轉角(rad)、角速度、時間(s)
+let playing=true;
+let hist=[];          // {t,y}
+let tps=[];           // 本段的轉折點 {t,y}
+let eq={"1":null,"-1":null,"0":null}, Tm={"1":null,"-1":null,"0":null};
+let lastOmSign=0, Gmeas=null;
+
+const rad=mass=>Math.cbrt(3*mass/(4*Math.PI*RHO_PB));
+function dMin(){return rad(P.M)+rad(P.m)+0.003;}
+function I(){return 2*P.m*(P.L/2)**2;}
+function F(){return G_TRUE*P.M*P.m/P.d**2;}
+function tau(){return 2*F()*(P.L/2);}
+function thEq(p){return p*tau()/P.k;}
+function Tper(){return 2*Math.PI*Math.sqrt(I()/P.k);}
+function spot(theta){return P.D*Math.tan(2*theta);} // m
+
+function readInputs(){
+  P.M=+$("M").value;P.m=+$("m").value;P.L=+$("L").value;P.k=+$("k").value*1e-4;P.D=+$("D").value;P.z=+$("z").value;P.sp=+$("sp").value;
+  let d=+$("d").value; const dm=dMin(); if(d<dm){d=Math.ceil(dm*200)/200;$("d").value=d;} P.d=d;
+  $("MV").textContent=P.M+" kg";$("mV").textContent=P.m.toFixed(2)+" kg";$("dV").textContent=(P.d*100).toFixed(1)+" cm";
+  $("LV").textContent=P.L.toFixed(2)+" m";$("kV").textContent=(P.k*1e4).toFixed(1)+" × 10⁻⁴ N·m/rad";$("DV").textContent=P.D.toFixed(1)+" m";
+  $("zV").textContent=P.z.toFixed(2);$("spV").textContent="× "+P.sp;
+}
+function clearMeas(){eq={"1":null,"-1":null,"0":null};Tm={"1":null,"-1":null,"0":null};tps=[];Gmeas=null;}
+function paramChanged(){readInputs();clearMeas();updateStatic();updateMeas();}
+
+function step(dt){
+  const w0=2*Math.PI/Tper(), te=thEq(pos);
+  // 半隱式歐拉，dt 小
+  const a=-w0*w0*(th-te)-2*P.z*w0*om;
+  om+=a*dt; th+=om*dt; t+=dt;
+  const s=Math.sign(om);
+  if(lastOmSign!==0&&s!==0&&s!==lastOmSign){tps.push({t,y:spot(th)});if(tps.length>12)tps.shift();onTP();}
+  if(s!==0)lastOmSign=s;
+}
+function advance(simSec){
+  const T=Tper(), h=T/400; let n=Math.ceil(simSec/h); const dt=simSec/n;
+  for(let i=0;i<n;i++){step(dt); if(i%Math.max(1,Math.floor(n/60))===0) pushHist();}
+  pushHist();
+}
+function pushHist(){const y=spot(th);const l=hist[hist.length-1];if(!l||t-l.t>Tper()/120){hist.push({t,y});}const keep=6*Tper();while(hist.length&&hist[0].t<t-keep)hist.shift();}
+function onTP(){
+  if(tps.length>=3){
+    const n=tps.length, y1=tps[n-3].y,y2=tps[n-2].y,y3=tps[n-1].y;
+    eq[pos]=(y1+2*y2+y3)/4;
+    const dts=[];for(let i=1;i<n;i++)dts.push(tps[i].t-tps[i-1].t);
+    const half=dts.slice(-4).reduce((a,b)=>a+b,0)/Math.min(4,dts.length);
+    Tm[pos]=2*half;
+  }
+  updateMeas();
+}
+function setPos(p){pos=p;tps=[];lastOmSign=0;document.querySelectorAll("#posSeg button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.p===p?"true":"false"));updateMeas();}
+
+/* ---------------- readings ---------------- */
+function updateStatic(){
+  const f=F(),W=P.m*9.8;
+  $("rF").textContent=fmtE(f)+" N";
+  $("rW").textContent=W.toFixed(2)+" N";
+  $("rTau").textContent=fmtE(tau())+" N·m";
+  $("rTh").textContent=fmtE(tau()/P.k)+" rad";
+  const T=Tper();$("rT").textContent=T.toFixed(0)+" s ≈ "+(T/60).toFixed(1)+" min";
+  $("rS").textContent=(spot(tau()/P.k)*1000).toFixed(2)+" mm";
+  $("ratio").textContent="1／"+fmtE(W/f,1)+"（約 "+fmtE(f/W,1)+" 倍）";
+}
+function updateMeas(){
+  const mm=v=>v==null?"—":(v*1000).toFixed(2)+" mm";
+  $("eqA").textContent=mm(eq["1"]);$("eqB").textContent=mm(eq["-1"]);$("eq0").textContent=mm(eq["0"]);
+  const Tv=Tm["1"]||Tm["-1"]||Tm["0"];
+  $("Tmeas").textContent=Tv?Tv.toFixed(1)+" s":"—";
+  let dy=null,fac=null,how="";
+  if(eq["1"]!=null&&eq["-1"]!=null){dy=Math.abs(eq["1"]-eq["-1"]);fac=4;how="A ↔ B：Δy 對應扭轉 2θ，光線轉 4θ";}
+  else if(eq["0"]!=null&&(eq["1"]!=null||eq["-1"]!=null)){dy=Math.abs((eq["1"]!=null?eq["1"]:eq["-1"])-eq["0"]);fac=2;how="移開 ↔ A（或 B）：Δy 對應扭轉 θ，光線轉 2θ";}
+  const L=P.L,d=P.d,M=P.M,D=P.D;
+  let s=`<b>κ 由週期求：</b>T = 2π√(I／κ)、I = 2m(L／2)² = mL²／2 ⇒ κ = 2π²mL²／T²<br>`+
+        `<b>力矩平衡：</b>κθ = 2·(GMm／d²)·(L／2) = GMmL／d²<br>`+
+        `⇒ <span class="am">G = κθd²／(MmL) = 2π²Lθd²／(MT²)</span>　（小球質量 m 消去！）<br>`;
+  if(dy!=null&&Tv){
+    const theta=Math.atan(dy/D)/fac; // tan(fac*θ)=dy/D
+    Gmeas=2*Math.PI**2*L*theta*d*d/(M*Tv*Tv);
+    const err=(Gmeas/G_TRUE-1)*100;
+    s+=`<br>${how}<br>Δy = ${(dy*1000).toFixed(2)} mm、D = ${D.toFixed(1)} m ⇒ θ = Δy／(${fac}D) = ${fmtE(theta,3)} rad<br>`+
+       `T = ${Tv.toFixed(1)} s、L = ${L.toFixed(2)} m、d = ${d.toFixed(3)} m、M = ${M} kg<br>`+
+       `G = 2π² × ${L.toFixed(2)} × ${fmtE(theta,3)} × ${d.toFixed(3)}² ／ (${M} × ${Tv.toFixed(1)}²)<br>`+
+       `<b>G ≈ ${fmtE(Gmeas,3)} m³/kg·s²</b>（和 6.674 × 10⁻¹¹ 差 ${err>=0?"+":""}${err.toFixed(1)} %）`+
+       (P.z>0.02?`<br><span class="am">誤差來源：</span>有阻尼時量到的擺動週期比 2π√(I／κ) 略長（約 1／√(1 − ζ²) 倍），算出的 G 偏小；把「空氣阻尼」調到 0 再量一次比較。`:``);
+    $("Gmeas").textContent=fmtE(Gmeas,3)+" m³/kg·s²";
+  }else{
+    Gmeas=null;$("Gmeas").textContent="—";
+    s+=`<br><span class="am">還缺數據：</span>需要兩個位置的平衡點（各至少 3 個轉折點）。`;
+  }
+  $("gSteps").innerHTML=s;
+  $("tpList").textContent=tps.length?"本段轉折點（光點 mm）："+tps.slice(-6).map(p=>(p.y*1000).toFixed(2)).join("、"):"本段轉折點：尚未出現";
+  $("useG").disabled=Gmeas==null;
+  if(gMode==="meas")updateEarth();
+}
+
+/* ---------------- drawing: top view ---------------- */
+const cvTop=$("cvTop"),cvLever=$("cvLever"),cvGraph=$("cvGraph"),cvEarth=$("cvEarth");
+function visK(){ // 視覺放大倍率：平衡時小球位移 = 間隙 × 0.2
+  const te=Math.abs(tau()/P.k); const gap=P.d-rad(P.M)-rad(P.m);
+  return Math.max(1,(0.28*gap/(P.L/2))/te);
+}
+function drawTop(){
+  const {c,w,h}=setupCanvas(cvTop); c.clearRect(0,0,w,h);
+  const cx=w/2,cy=h/2; const span=P.L+2*(rad(P.M)+0.1); const sc=Math.min((w-30)/span,(h-60)/(2*P.d+2*rad(P.M)+0.2));
+  // grid
+  c.strokeStyle="#0f1627";c.lineWidth=1;for(let x=cx%40;x<w;x+=40){c.beginPath();c.moveTo(x,0);c.lineTo(x,h);c.stroke();}for(let y=cy%40;y<h;y+=40){c.beginPath();c.moveTo(0,y);c.lineTo(w,y);c.stroke();}
+  const K=visK(); const phi=th*K; const phiEq=thEq(pos)*K;
+  const half=P.L/2, rM=rad(P.M), rm=rad(P.m);
+  // 大球位置（A：右端在 +y、左端在 −y，畫面 y 向下 → 順時針）
+  const bigs=[];
+  if(pos!==0){bigs.push([half,pos*P.d]);bigs.push([-half,-pos*P.d]);}
+  // ghost positions for the other placement
+  [[half,P.d],[-half,-P.d],[half,-P.d],[-half,P.d]].forEach(([x,y])=>{c.strokeStyle="rgba(159,179,209,.15)";c.setLineDash([4,4]);c.beginPath();c.arc(cx+x*sc,cy+y*sc,rM*sc,0,7);c.stroke();});
+  c.setLineDash([]);
+  bigs.forEach(([x,y])=>{const g=c.createRadialGradient(cx+x*sc-rM*sc*.35,cy+y*sc-rM*sc*.35,2,cx+x*sc,cy+y*sc,rM*sc);g.addColorStop(0,"#d9e4f5");g.addColorStop(1,"#4d5d78");c.fillStyle=g;c.beginPath();c.arc(cx+x*sc,cy+y*sc,rM*sc,0,7);c.fill();c.fillStyle="#0b1020";c.font="600 13px Noto Sans TC";c.textAlign="center";c.textBaseline="middle";c.fillText("M",cx+x*sc,cy+y*sc);});
+  // 平衡位置虛線
+  c.strokeStyle="rgba(125,255,196,.55)";c.setLineDash([6,5]);c.lineWidth=1.5;c.beginPath();c.moveTo(cx-half*sc*Math.cos(phiEq),cy-half*sc*Math.sin(phiEq));c.lineTo(cx+half*sc*Math.cos(phiEq),cy+half*sc*Math.sin(phiEq));c.stroke();c.setLineDash([]);
+  // 原始方向
+  c.strokeStyle="rgba(132,146,170,.35)";c.beginPath();c.moveTo(cx-half*sc,cy);c.lineTo(cx+half*sc,cy);c.stroke();
+  // rod
+  const ex=Math.cos(phi),ey=Math.sin(phi);
+  c.strokeStyle="#7fa6c7";c.lineWidth=4;c.beginPath();c.moveTo(cx-half*sc*ex,cy-half*sc*ey);c.lineTo(cx+half*sc*ex,cy+half*sc*ey);c.stroke();
+  const smalls=[[half*ex,half*ey],[-half*ex,-half*ey]];
+  smalls.forEach(([x,y])=>{c.fillStyle=C.acc;c.beginPath();c.arc(cx+x*sc,cy+y*sc,Math.max(5,rm*sc),0,7);c.fill();c.fillStyle="#04121a";c.font="600 11px Noto Sans TC";c.textAlign="center";c.textBaseline="middle";c.fillText("m",cx+x*sc,cy+y*sc);});
+  // 引力箭頭
+  if(pos!==0){smalls.forEach(([x,y],i)=>{const [bx,by]=bigs[i];const dx=bx-x,dy=by-y,L=Math.hypot(dx,dy);const len=34;arrow(c,cx+x*sc,cy+y*sc,cx+x*sc+dx/L*len,cy+y*sc+dy/L*len,C.org,3);});}
+  // 中央扭線與鏡子
+  c.fillStyle="#cfd8e6";c.beginPath();c.arc(cx,cy,4,0,7);c.fill();
+  c.save();c.translate(cx,cy);c.rotate(phi+Math.PI/2);c.fillStyle="#e8f3ff";c.fillRect(-14,-3,28,6);c.restore();
+  // 旋轉箭頭
+  if(Math.abs(phiEq)>1e-6){c.strokeStyle=C.amber;c.fillStyle=C.amber;c.lineWidth=2;const r=38,a0=pos>0?-0.5:0.5,a1=-a0;c.beginPath();c.arc(cx,cy,r,a0,a1,pos<0);c.stroke();const hx=cx+r*Math.cos(a1),hy=cy+r*Math.sin(a1),tx=-Math.sin(a1)*pos,ty=Math.cos(a1)*pos;c.beginPath();c.moveTo(hx+tx*8,hy+ty*8);c.lineTo(hx-ty*5,hy+tx*5);c.lineTo(hx+ty*5,hy-tx*5);c.closePath();c.fill();}
+  c.fillStyle=C.muted;c.font="12px Noto Sans TC";c.textAlign="left";c.textBaseline="top";
+  c.fillText("扭轉角放大約 "+fmtE(K,1)+" 倍顯示",10,8);
+  c.fillText(pos===0?"大球移開：扭線回到不扭轉的位置":pos>0?"位置 A：引力使桿順時針扭轉":"位置 B：引力使桿逆時針扭轉",10,26);
+  $("topInfo").textContent="實際扭轉角 "+fmtE(th,2)+" rad";
+}
+/* ---------------- light lever ---------------- */
+function drawLever(){
+  const {c,w,h}=setupCanvas(cvLever); c.clearRect(0,0,w,h);
+  // 示意：左邊鏡子，右邊刻度（垂直放），光源在下方
+  const mx=Math.max(54,w*.14), my=h*.55; const scX=w-70;
+  const rng=Math.max(2*Math.abs(spot(3*tau()/P.k)),Math.abs(spot(th))*1.2,1e-4); // m
+  const pxPerM=(h*.42)/rng;
+  // 刻度
+  c.strokeStyle="#c6a36a";c.lineWidth=12;c.beginPath();c.moveTo(scX,10);c.lineTo(scX,h-10);c.stroke();
+  const stepCands=[1e-4,2e-4,5e-4,1e-3,2e-3,5e-3,1e-2,2e-2,5e-2,.1,.2,.5];let st=stepCands.find(s=>s*pxPerM>=22)||.5;
+  c.fillStyle="#3a2a10";c.font="10px JetBrains Mono";c.textAlign="left";c.textBaseline="middle";
+  for(let v=-Math.floor(rng*1.3/st)*st;v<=rng*1.3;v+=st){const y=my-v*pxPerM;if(y<12||y>h-12)continue;c.strokeStyle="#3a2a10";c.lineWidth=1;c.beginPath();c.moveTo(scX-6,y);c.lineTo(scX+(Math.abs(v)<1e-12?6:2),y);c.stroke();c.fillStyle=C.muted;c.fillText((v*1000).toFixed(st<1e-3?1:0),scX+10,y);}
+  c.fillStyle=C.dim;c.textAlign="right";c.fillText("mm",w-4,h-8);
+  // 光源
+  const lx=mx+ (scX-mx)*.45, ly=h-14;
+  c.fillStyle="#2e7d5b";c.fillRect(lx-14,ly-8,28,14);c.fillStyle=C.muted;c.font="11px Noto Sans TC";c.textAlign="center";c.fillText("光源",lx,ly-16);
+  // 鏡子：法線方向示意，入射光 → 鏡 → 刻度光點（示意幾何，偏移為真實值依刻度比例）
+  const yS=my-spot(th)*pxPerM;
+  c.strokeStyle="rgba(255,159,67,.85)";c.lineWidth=2;c.beginPath();c.moveTo(lx,ly-8);c.lineTo(mx,my);c.lineTo(scX-6,yS);c.stroke();
+  c.strokeStyle="rgba(125,255,196,.35)";c.setLineDash([4,4]);c.lineWidth=1.2;c.beginPath();c.moveTo(mx,my);c.lineTo(scX-6,my);c.stroke();c.setLineDash([]);
+  // mirror
+  const vis=Math.atan2(my-yS,scX-mx)/2; // 鏡面轉角（示意，與刻度一致）
+  c.save();c.translate(mx,my);c.rotate(-vis);c.fillStyle="#e8f3ff";c.fillRect(-4,-16,5,32);c.restore();
+  c.fillStyle=C.muted;c.textAlign="left";c.fillText("平面鏡",mx-26,my-26);
+  c.fillStyle=C.amber;c.beginPath();c.arc(scX-6,yS,5,0,7);c.fill();
+  c.fillStyle=C.muted;c.font="11px Noto Sans TC";c.textAlign="left";c.fillText("D = "+P.D.toFixed(1)+" m（未依比例）",mx+10,14);
+  $("leverInfo").textContent="光點 "+(spot(th)*1000).toFixed(2)+" mm";
+}
+/* ---------------- graph ---------------- */
+function drawGraph(){
+  const {c,w,h}=setupCanvas(cvGraph); c.clearRect(0,0,w,h);
+  const l=52,r=12,tp=12,b=28,W=w-l-r,H=h-tp-b;
+  const T=Tper(), win=6*T, t0=Math.max(0,t-win);
+  let ymax=Math.max(1e-5,...hist.map(p=>Math.abs(p.y)),Math.abs(spot(3*tau()/P.k))*.8)*1.1;
+  const X=tt=>l+(tt-t0)/win*W, Y=y=>tp+H/2-y/ymax*H/2;
+  c.strokeStyle=C.line;c.lineWidth=1;c.strokeRect(l,tp,W,H);
+  c.beginPath();c.moveTo(l,Y(0));c.lineTo(l+W,Y(0));c.stroke();
+  c.fillStyle=C.dim;c.font="10.5px JetBrains Mono";c.textAlign="right";c.textBaseline="middle";
+  [-1,-.5,0,.5,1].forEach(f=>c.fillText((f*ymax*1000).toFixed(ymax*1000<2?2:1),l-5,Y(f*ymax)));
+  c.textAlign="center";c.textBaseline="top";
+  const tStep=T/60>4?Math.ceil(T/60/2)*120:60*Math.max(1,Math.round(T/60/2));
+  for(let s=Math.ceil(t0/tStep)*tStep;s<=t0+win;s+=tStep){c.fillText((s/60).toFixed(0)+" min",X(s),tp+H+6);}
+  c.save();c.translate(12,tp+H/2);c.rotate(-Math.PI/2);c.textAlign="center";c.fillText("光點 (mm)",0,0);c.restore();
+  // 平衡線
+  [["1",C.phos],["-1",C.acc],["0",C.vio]].forEach(([k,col])=>{if(eq[k]!=null){c.strokeStyle=col;c.globalAlpha=.6;c.setLineDash([5,4]);c.beginPath();c.moveTo(l,Y(eq[k]));c.lineTo(l+W,Y(eq[k]));c.stroke();c.setLineDash([]);c.globalAlpha=1;}});
+  c.strokeStyle=C.amber;c.lineWidth=2;c.beginPath();let f=true;
+  hist.forEach(p=>{if(p.t<t0)return;const x=X(p.t),y=Y(p.y);if(f){c.moveTo(x,y);f=false;}else c.lineTo(x,y);});c.stroke();
+  c.fillStyle=C.pink;tps.forEach(p=>{if(p.t>=t0){c.beginPath();c.arc(X(p.t),Y(p.y),3.5,0,7);c.fill();}});
+}
+/* ---------------- earth ---------------- */
+const PL={earth:{g:9.8,R:6370,name:"地球"},moon:{g:1.62,R:1737,name:"月球"},mars:{g:3.71,R:3390,name:"火星"}};
+let gMode="now", plKey="earth";
+function Guse(){return gMode==="cav"?6.74e-11:gMode==="meas"&&Gmeas?Gmeas:6.67e-11;}
+function updateEarth(){
+  const g0=+$("g0").value,R=+$("R").value*1000,Gu=Guse();
+  $("g0V").textContent=g0.toFixed(2)+" m/s²";$("RV").textContent=(R/1000).toFixed(0)+" km";
+  const ME=g0*R*R/Gu, rho=3*g0/(4*Math.PI*Gu*R);
+  const name=Object.values(PL).find(p=>Math.abs(p.g-g0)<1e-9&&Math.abs(p.R*1000-R)<1)?.name||"星球";
+  $("eSteps").innerHTML=
+   `<b>重力 = 萬有引力：</b>mg₀ = GMm／R²（公式 6.2）<br>`+
+   `⇒ M = g₀R²／G = ${g0.toFixed(2)} × (${fmtE(R,3)})² ／ ${fmtE(Gu,3)}<br>`+
+   `<b>${name}質量 M ≈ ${fmtE(ME,3)} kg</b><br>`+
+   `<b>範例 6-1：</b>M = ρ·(4／3)πR³ ⇒ ρ = 3g₀／(4πGR)<br>`+
+   `ρ = 3 × ${g0.toFixed(2)} ／ (4π × ${fmtE(Gu,3)} × ${fmtE(R,3)})<br>`+
+   `<b>平均密度 ≈ ${fmtE(rho,3)} kg/m³ = ${(rho/1000).toFixed(2)} g/cm³</b>（水的 <span class="am">${(rho/1000).toFixed(2)}</span> 倍）`;
+  $("earthInfo").textContent=name+"：M ≈ "+fmtE(ME,2)+" kg";
+  drawEarth(rho/1000,R,name);
+}
+function drawEarth(rhoG,R,name){
+  const {c,w,h}=setupCanvas(cvEarth); c.clearRect(0,0,w,h);
+  const narrow=w<520; const cx=narrow?w*.32:w*.3, cy=h*.55, rr=Math.min(narrow?w*.26:w*.22,h*.38)*Math.sqrt(R/6.37e6)**.5;
+  const g=c.createRadialGradient(cx-rr*.3,cy-rr*.3,4,cx,cy,rr);g.addColorStop(0,name==="火星"?"#e08a5a":name==="月球"?"#b9bcc4":"#4aa3df");g.addColorStop(1,name==="火星"?"#6b2e18":name==="月球"?"#4d5058":"#123a66");
+  c.fillStyle=g;c.beginPath();c.arc(cx,cy,rr,0,7);c.fill();
+  // 剖面：核
+  if(name==="地球"){c.fillStyle="rgba(255,159,67,.85)";c.beginPath();c.moveTo(cx,cy);c.arc(cx,cy,rr*.55,-Math.PI/2,0);c.closePath();c.fill();c.fillStyle="rgba(255,207,107,.95)";c.beginPath();c.moveTo(cx,cy);c.arc(cx,cy,rr*.19,-Math.PI/2,0);c.closePath();c.fill();
+    c.fillStyle=C.txt;c.font="11px Noto Sans TC";c.textAlign="left";c.fillText("鐵鎳地核",cx+rr*.12,cy-rr*.32);}
+  // 物體與箭頭
+  const ox=cx,oy=cy-rr-10;c.fillStyle=C.acc;c.fillRect(ox-8,oy-8,16,16);arrow(c,ox,oy+8,ox,oy+40,C.org,3);
+  c.fillStyle=C.muted;c.font="12px Noto Sans TC";c.textAlign="left";c.fillText("m",ox+12,oy);c.fillStyle=C.org;c.fillText("mg₀ = GMm／R²",8,16);
+  // 密度長條
+  const bx=narrow?w*.66:w*.62, bw=w-bx-14, items=[["水",1,"#43d6ff"],["地殼岩石",2.7,"#8492aa"],[name+"平均",rhoG,"#ff5ca8"],["鐵",7.87,"#ffcf6b"]];
+  const maxv=Math.max(8.5,rhoG*1.1); const rowH=Math.min(46,(h-50)/items.length);
+  c.font="12px Noto Sans TC";c.fillStyle=C.dim;c.textAlign="left";c.fillText("密度 (g/cm³)",bx,18);
+  items.forEach(([n,v,col],i)=>{const y=32+i*rowH;c.fillStyle=C.muted;c.fillText(n,bx,y+10);c.fillStyle=col;c.fillRect(bx,y+16,Math.max(2,(bw-38)*v/maxv),12);c.fillStyle=C.txt;c.font="11px JetBrains Mono";c.textBaseline="middle";c.fillText(v.toFixed(2),bx+(bw-38)*v/maxv+4,y+22);c.textBaseline="alphabetic";c.font="12px Noto Sans TC";});
+}
+
+/* ---------------- quiz ---------------- */
+const QZ=[
+ {q:"平面鏡跟著扭線轉了一個小角度 θ，反射光線轉了多少？",o:["θ／2","θ","2θ","4θ"],a:2,e:"入射光方向不變，鏡面（法線）轉 θ，入射角與反射角各改變 θ，反射光轉 2θ。鏡子離刻度愈遠，光點移動 ≈ 2Dθ 愈大——這就是光槓桿的放大。"},
+ {q:"把大球從位置 A 換到位置 B，扭秤的平衡角改變多少？",o:["θ","2θ","4θ","不變"],a:1,e:"A 時平衡在 +θ，B 時平衡在 −θ，相差 2θ，光線相差 4θ。換邊可以讓訊號加倍，也能抵消扭線本身不在零點的誤差。"},
+ {q:"改用扭轉常數只有原來 1／4 的細扭線，其他不變，平衡扭轉角與週期如何？",o:["角度 4 倍、週期 2 倍","角度 2 倍、週期 4 倍","角度 1／4、週期 1／2","角度 4 倍、週期不變"],a:0,e:"θ = τ／κ ∝ 1／κ → 4 倍；T = 2π√(I／κ) ∝ 1／√κ → 2 倍。細線比較靈敏，但要等更久、也更容易受氣流干擾。"},
+ {q:"由 G = 2π²Lθd²／(MT²)，計算 G 時不需要知道哪一個量？",o:["大球質量 M","小球質量 m","週期 T","桿長 L"],a:1,e:"引力力矩與小球質量成正比，轉動慣量也與 m 成正比，m 互相消去。只要量 L、d、M、T 與偏轉 θ 就夠了。"},
+ {q:"若量得的 G 比真實值大了 2 %，用 M_E = g₀R_E²／G 算出的地球質量會？",o:["大 2 %","小約 2 %","大 4 %","不受影響"],a:1,e:"M_E ∝ 1／G，G 偏大 2 % 時 M_E 約偏小 2 %（1／1.02 ≈ 0.98）。卡文迪西的 6.74 × 10⁻¹¹ 比現代值大約 1 %，所以他算出的地球略輕。"},
+ {q:"範例 6-1：兩個星球表面重力加速度 g 相同，乙的半徑是甲的 2 倍，乙的平均密度是甲的幾倍？",o:["2 倍","1 倍","1／2 倍","1／4 倍"],a:2,e:"ρ = 3g／(4πGR) ∝ 1／R（g 相同），半徑 2 倍 → 密度 1／2。可以在第 ③ 部分把 R 調成兩倍驗證。"}
+];
+function buildQuiz(){
+  const box=$("quiz");box.innerHTML="";
+  QZ.forEach((z,i)=>{const d=document.createElement("div");d.className="q";d.innerHTML=`<p>${i+1}. ${z.q}</p><div class="seg">${z.o.map((o,j)=>`<button type="button" data-j="${j}">${o}</button>`).join("")}</div><div class="fb"></div>`;
+    d.querySelectorAll("button").forEach(b=>b.onclick=()=>{const j=+b.dataset.j;d.querySelectorAll("button").forEach(x=>{x.disabled=true;if(+x.dataset.j===z.a)x.classList.add("good");});if(j!==z.a)b.classList.add("bad");const fb=d.querySelector(".fb");fb.className="fb "+(j===z.a?"ok":"no");fb.textContent=(j===z.a?"✓ 正確。":"✗ 再想想。")+z.e;});
+    box.appendChild(d);});
+  const r=document.createElement("div");r.className="row";r.innerHTML=`<button type="button" id="qReset">重新作答</button>`;box.appendChild(r);$("qReset").onclick=buildQuiz;
+}
+
+/* ---------------- events ---------------- */
+["M","m","d","L","k","D"].forEach(id=>$(id).addEventListener("input",paramChanged));
+["z","sp"].forEach(id=>$(id).addEventListener("input",readInputs));
+document.querySelectorAll("#posSeg button").forEach(b=>b.onclick=()=>setPos(+b.dataset.p));
+$("play").onclick=()=>{playing=!playing;$("play").textContent=playing?"❚❚ 暫停":"▶ 播放";};
+$("ff").onclick=()=>{advance(3*Tper());drawAll();};
+$("reset").onclick=()=>{th=0;om=0;t=0;hist=[];lastOmSign=0;clearMeas();setPos(1);updateMeas();drawAll();};
+$("cav").onclick=()=>{$("M").value=158;$("m").value=.73;$("d").value=.225;$("L").value=1.86;$("k").value=2.8;$("D").value=5;paramChanged();};
+document.querySelectorAll("#plSeg button").forEach(b=>b.onclick=()=>{plKey=b.dataset.pl;document.querySelectorAll("#plSeg button").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));$("g0").value=PL[plKey].g;$("R").value=PL[plKey].R;updateEarth();});
+function setG(m){gMode=m;document.querySelectorAll("#gSeg button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.g===m?"true":"false"));updateEarth();}
+document.querySelectorAll("#gSeg button").forEach(b=>b.onclick=()=>{if(b.dataset.g==="meas"&&!Gmeas){$("eSteps").insertAdjacentHTML("afterbegin",'<span class="am">還沒有量到 G：先完成第 ② 部分。</span><br>');return;}setG(b.dataset.g);});
+$("useG").onclick=()=>{if(Gmeas){setG("meas");$("cvEarth").scrollIntoView({behavior:"smooth",block:"center"});}};
+["g0","R"].forEach(id=>$(id).addEventListener("input",()=>{document.querySelectorAll("#plSeg button").forEach(x=>x.setAttribute("aria-pressed","false"));updateEarth();}));
+
+function drawAll(){drawTop();drawLever();drawGraph();const n=t;$("rNow").textContent=(n/60).toFixed(1)+" min／"+fmtE(th,2)+" rad／"+(spot(th)*1000).toFixed(2)+" mm";}
+let last=performance.now();
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(playing){advance(dt*P.sp);}drawAll();requestAnimationFrame(loop);}
+let rz;window.addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{drawAll();updateEarth();},80);});
+
+readInputs();updateStatic();updateMeas();updateEarth();buildQuiz();pushHist();requestAnimationFrame(loop);
+</script>
+</body>
+</html>
