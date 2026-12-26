@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>色散・色光與物體的顏色</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070a12;--bg2:#0c111d;--panel:#111726;--panel2:#161d2e;--line:#222c42;--txt:#e8edf6;--muted:#8492aa;--dim:#5b6880;--acc:#ffd166;--phos:#7dffc4;--cyan:#43d6ff;--red:#ff7a7a;--pink:#ff8fd0}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html,body{background:var(--bg);color:var(--txt);font-family:"Noto Sans TC",system-ui,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
+body{padding:clamp(12px,2.2vw,28px);background:radial-gradient(900px 500px at 80% -10%,rgba(255,143,208,.07),transparent 60%),var(--bg)}
+.wrap{max-width:1180px;margin:0 auto}
+.eyebrow{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.3em;color:var(--acc);text-transform:uppercase;margin-bottom:6px}
+h1{font-size:clamp(23px,3.3vw,36px);line-height:1.2}
+.lede{color:var(--muted);max-width:78ch;margin-top:6px;font-size:15px}
+.lede b{color:var(--acc);font-weight:500}
+.modebar{display:flex;flex-wrap:wrap;margin-top:16px;border:1px solid var(--line);border-radius:12px;overflow:hidden;width:max-content;max-width:100%}
+.modebar button{border:0;border-radius:0;padding:9px 16px;background:var(--panel2);font-size:14px}
+.modebar button[aria-pressed="true"]{background:var(--acc);color:#231a02;font-weight:700}
+.card{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:16px;overflow:hidden;min-width:0;margin-top:14px}
+.pad{padding:14px 16px}
+.head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;padding:12px 16px 4px}
+.head .t{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.16em;color:var(--dim);text-transform:uppercase}
+.head .n{font-size:12.5px;color:var(--muted)}
+.box{margin:6px 14px 12px;border-radius:10px;overflow:hidden;border:1px solid #1b2336;background:#04060b}
+canvas{display:block;width:100%;touch-action:pan-y}
+#cv{height:390px}
+#cv2{height:120px}
+@media(max-width:560px){#cv{height:310px}.modebar button{padding:8px 10px;font-size:13.5px}}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.lab{font-size:13px;color:var(--muted);margin:10px 0 6px}
+.lab:first-child{margin-top:0}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+button{font-family:inherit;font-size:13px;font-weight:500;border:1px solid var(--line);background:var(--panel2);color:var(--txt);padding:7px 12px;border-radius:9px;cursor:pointer}
+button:hover{border-color:var(--acc)}
+button.primary{background:var(--acc);border-color:var(--acc);color:#231a02;font-weight:700}
+.seg button[aria-pressed="true"]{border-color:var(--acc);color:var(--acc)}
+.sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px;border:1px solid rgba(255,255,255,.25)}
+.sl{display:flex;align-items:center;gap:10px;margin-top:2px}
+.sl span{font-size:13.5px;min-width:52px}
+.sl input[type=range]{flex:1;accent-color:var(--acc);min-width:0}
+.sl b{font-family:"JetBrains Mono",monospace;font-size:13px;color:var(--muted);min-width:62px;text-align:right}
+.sl.r input{accent-color:#ff4b4b}.sl.g input{accent-color:#3ddc5a}.sl.b input{accent-color:#4b7bff}
+.chk{display:flex;align-items:center;gap:6px;font-size:13.5px;margin-top:8px;color:var(--txt)}
+.chk input{accent-color:var(--acc)}
+.stat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 14px;margin-top:6px}
+@media(max-width:420px){.stat{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stat div{font-size:12.5px;color:var(--muted)}
+.stat b{display:block;font-family:"JetBrains Mono",monospace;font-size:16px;color:var(--phos);font-weight:700}
+.stat b.w{color:#fff}.stat b.c{color:var(--cyan)}.stat b.a{color:var(--acc)}.stat b.p{color:var(--pink)}.stat b.r{color:var(--red)}
+.stat b.s{font-family:"Noto Sans TC",sans-serif;font-size:15px}
+.note{margin-top:12px;padding:12px 14px;background:#0a0f1a;border:1px solid var(--line);border-radius:11px;font-size:13.5px;color:var(--muted)}
+.note:first-child{margin-top:0}
+.note b{color:var(--acc);font-weight:500}
+.note p+p{margin-top:6px}
+.tblw{overflow-x:auto;margin-top:6px}
+table.res{border-collapse:collapse;font-size:12.5px;width:100%;min-width:0}
+table.res th,table.res td{border:1px solid var(--line);padding:4px 3px;text-align:center;white-space:nowrap}
+table.res th{color:var(--muted);font-weight:500;background:#0a0f1a}
+table.res td.u{color:var(--dim)}
+.q{border-top:1px dashed var(--line);padding:10px 0}
+.q:first-child{border-top:0;padding-top:0}
+.q p{font-size:14px;margin-bottom:6px}
+.fb{margin-top:6px;font-size:13.5px;min-height:1.6em;color:var(--muted)}
+.fb.ok{color:#bff5dc}.fb.bad{color:#ffc9c9}
+.q button{margin:2px 0}
+.q button.ok{border-color:#1f6f55;background:#071a14}
+.q button.bad{border-color:#7a2a2a;background:#1a0808}
+footer{margin-top:18px;color:var(--dim);font-size:12.5px;line-height:1.7;max-width:84ch}
+footer b{color:var(--muted);font-weight:500}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">2上 4-5 · 光與顏色</div>
+  <h1>色散・色光與物體的顏色</h1>
+  <p class="lede">白光經過三稜鏡，會分成<b>紅、橙、黃、綠、藍、靛、紫</b>各種色光，這種現象稱為<b>色散</b>（牛頓，1666 年）。<b>紅、綠、藍</b>三種色光以不同強度疊加，可以混出各種顏色。不透明物體的顏色，是它<b>反射</b>的色光；透明物體的顏色，是能<b>通過</b>它的色光，其他色光都被吸收了。</p>
+
+  <div class="modebar" role="group" aria-label="選擇模式">
+    <button type="button" data-m="A">① 三稜鏡色散</button>
+    <button type="button" data-m="B">② 色光三原色</button>
+    <button type="button" data-m="C">③ 色光照色紙</button>
+    <button type="button" data-m="D">④ 透明玻璃紙</button>
+  </div>
+
+  <section class="card">
+    <div class="head"><span class="t" id="cvT"></span><span class="n" id="cvN"></span></div>
+    <div class="box"><canvas id="cv" aria-label="色光示意圖"></canvas></div>
+    <div class="pad" style="padding-top:0"><div class="stat" id="stat"></div></div>
+  </section>
+
+  <div class="grid">
+    <section class="card"><div class="pad">
+      <!-- ① -->
+      <div id="setA">
+        <div class="lab">光源</div>
+        <div class="seg" id="segSrc"><button type="button" data-v="white">白光（陽光）</button><button type="button" data-v="650">只有紅光</button><button type="button" data-v="530">只有綠光</button><button type="button" data-v="460">只有藍光</button></div>
+        <div class="lab">三稜鏡後面放什麼？</div>
+        <div class="seg" id="segAfter"><button type="button" data-v="none">白色光屏</button><button type="button" data-v="slit">開一條狹縫，只讓一種色光通過第二個三稜鏡</button><button type="button" data-v="inv">倒放第二個三稜鏡</button></div>
+        <div id="slitBox">
+          <div class="sl" style="margin-top:8px"><span>狹縫</span><input type="range" id="slSlit" min="0" max="6" step="1" aria-label="狹縫讓哪一種色光通過"><b id="vSlit"></b></div>
+        </div>
+        <div class="sl" style="margin-top:8px"><span>入射角</span><input type="range" id="slI" min="25" max="80" step="1" aria-label="光射入三稜鏡的入射角"><b id="vI"></b></div>
+        <div class="sl"><span>頂角</span><input type="range" id="slA" min="40" max="70" step="1" aria-label="三稜鏡頂角"><b id="vA"></b></div>
+        <label class="chk"><input type="checkbox" id="ckX" checked> 把色光分開的角度放大 3 倍（示意，比較好看清楚）</label>
+        <label class="chk"><input type="checkbox" id="ckNorm"> 顯示折射處的法線</label>
+      </div>
+      <!-- ② -->
+      <div id="setB" hidden>
+        <div class="lab">三盞色光燈的強度（也可以拖曳畫面中的光圈）</div>
+        <div class="sl r"><span><i class="sw" style="background:#f00"></i>紅光</span><input type="range" id="slR" min="0" max="100" step="5" aria-label="紅光強度"><b id="vR"></b></div>
+        <div class="sl g"><span><i class="sw" style="background:#0f0"></i>綠光</span><input type="range" id="slG" min="0" max="100" step="5" aria-label="綠光強度"><b id="vG"></b></div>
+        <div class="sl b"><span><i class="sw" style="background:#00f"></i>藍光</span><input type="range" id="slB" min="0" max="100" step="5" aria-label="藍光強度"><b id="vB"></b></div>
+        <div class="lab">試試看</div>
+        <div class="seg" id="segMix"><button type="button" data-v="100,100,100">三色全開</button><button type="button" data-v="100,100,0">紅＋綠</button><button type="button" data-v="0,100,100">綠＋藍</button><button type="button" data-v="100,0,100">紅＋藍</button><button type="button" data-v="100,50,0">橙色</button><button type="button" data-v="100,60,75">粉紅色</button><button type="button" data-v="40,40,40">三色都調暗</button></div>
+        <div class="seg" style="margin-top:8px"><button type="button" id="bOverlap">三個光圈疊在一起</button><button type="button" id="bSpread">三個光圈分開一點</button></div>
+        <div class="lab">把手機螢幕放大來看：每個像素都由紅、綠、藍三個小點組成（圖 4-32）</div>
+        <div class="box" style="margin:0"><canvas id="cv2" aria-label="螢幕像素放大圖"></canvas></div>
+      </div>
+      <!-- ③ -->
+      <div id="setC" hidden>
+        <div class="lab">手電筒前面換成什麼色光？</div>
+        <div class="seg" id="segLight"><button type="button" data-v="W">白光</button><button type="button" data-v="R">紅光</button><button type="button" data-v="G">綠光</button><button type="button" data-v="B">藍光</button><button type="button" data-v="Y">黃光</button></div>
+        <div class="lab">點畫面中的色紙，看它反射和吸收哪些色光</div>
+        <div class="seg" id="segPaper"></div>
+        <label class="chk"><input type="checkbox" id="ckPred"> 先預測再開燈（換色光時先把燈關掉）</label>
+        <div class="seg" style="margin-top:8px"><button type="button" class="primary" id="bOn">開燈</button><button type="button" id="bAll">填滿整張表</button><button type="button" id="bClr">清空表格</button></div>
+        <div class="lab">探索活動記錄表（照過的色光才會填上）</div>
+        <div class="tblw"><table class="res" id="tbl"></table></div>
+      </div>
+      <!-- ④ -->
+      <div id="setD" hidden>
+        <div class="lab">光源</div>
+        <div class="seg" id="segSrcD"><button type="button" data-v="W">白光</button><button type="button" data-v="R">紅光</button><button type="button" data-v="G">綠光</button><button type="button" data-v="B">藍光</button></div>
+        <div class="lab">第一張透明玻璃紙</div>
+        <div class="seg" id="segF1"><button type="button" data-v="N">不放</button><button type="button" data-v="R">紅色</button><button type="button" data-v="G">綠色</button><button type="button" data-v="B">藍色</button><button type="button" data-v="Y">黃色</button></div>
+        <div class="lab">第二張透明玻璃紙</div>
+        <div class="seg" id="segF2"><button type="button" data-v="N">不放</button><button type="button" data-v="R">紅色</button><button type="button" data-v="G">綠色</button><button type="button" data-v="B">藍色</button><button type="button" data-v="Y">黃色</button></div>
+        <div class="lab">課本的例子</div>
+        <div class="seg" id="segPreD"><button type="button" data-v="W,R,N">白光＋紅色玻璃紙</button><button type="button" data-v="R,G,N">紅光＋綠色玻璃紙（圖 4-35）</button><button type="button" data-v="W,R,G">白光＋紅＋綠兩張</button><button type="button" data-v="W,Y,G">白光＋黃＋綠兩張</button></div>
+      </div>
+    </div></section>
+
+    <section class="card"><div class="pad" id="notePane"></div></section>
+  </div>
+
+  <section class="card"><div class="pad">
+    <div class="lab" style="margin-top:0">想一想（點選答案）</div>
+    <div id="think"></div>
+  </div></section>
+
+  <footer>
+    <b>模型說明：</b>① 用常見的玻璃：紫光在玻璃中的速率比紅光慢一點（約慢 2%），所以紫光偏折最多、紅光最少；每一次折射的方向都依光在兩種介質中的速率比計算。真實的三稜鏡只把各色光分開幾度，勾選「放大 3 倍」時是把這個差異放大來看。② 光圈重疊處是各色光的強度相加（螢幕與舞臺燈的混色）。③④ 用理想化的色紙與玻璃紙：紅色只反射（或只讓通過）紅光、黃色反射紅光和綠光、白色反射全部、黑色全部吸收；真實的色紙會反射一點其他色光，看起來不會完全是黑的。<br>
+    <b>來源：</b>國中自然 2 上 第 4 章 4-5 光與顏色（p.129–131 圖 4-32～4-35、探索活動 色光與顏色的關係）。
+  </footer>
+</div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const cv=$("cv"),cv2=$("cv2");
+function fit(c){const d=Math.min(2,devicePixelRatio||1);const w=c.clientWidth,h=c.clientHeight;if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d);}const x=c.getContext("2d");x.setTransform(d,0,0,d,0,0);return {x,w:Math.max(w,120),h:Math.max(h,80)};}
+const R2D=180/Math.PI,D2R=Math.PI/180;
+const fmt=(v,n=1)=>(Math.abs(v)<1e-9?0:v).toFixed(n);
+const P={mode:"A",
+  src:"white",after:"none",slit:0,inc:52,A:60,exag:true,norm:false,
+  r:100,g:100,b:100,cR:null,cG:null,cB:null,
+  light:"W",paper:0,pred:false,on:true,seen:{},
+  srcD:"R",f1:"G",f2:"N"};
+let V=null;
+function setView(w,h,x0,x1,y0,y1){const s=Math.min(w/(x1-x0),h/(y1-y0));V={s,ox:(w-(x1-x0)*s)/2-x0*s,oy:(h-(y1-y0)*s)/2+y1*s,w,h};}
+const X=x=>V.ox+x*V.s,Y=y=>V.oy-y*V.s,iX=px=>(px-V.ox)/V.s,iY=py=>(V.oy-py)/V.s;
+function stat(items){$("stat").innerHTML=items.map(([k,v,c])=>`<div>${k}<b class="${c||""}">${v}</b></div>`).join("");}
+function heads(t,n){$("cvT").textContent=t;$("cvN").textContent=n;}
+function notes(html){$("notePane").innerHTML=`<div class="note">${html}</div>`;}
+function txt(x,s,px,py,col,font="12px 'Noto Sans TC'",al="left"){x.fillStyle=col;x.font=font;x.textAlign=al;x.fillText(s,px,py);x.textAlign="left";}
+
+/* ---------- 波長 → 顏色 ---------- */
+function wl2rgb(l){let r=0,g=0,b=0;
+  if(l<440){r=-(l-440)/40;b=1;}else if(l<490){g=(l-440)/50;b=1;}else if(l<510){g=1;b=-(l-510)/20;}else if(l<580){r=(l-510)/70;g=1;}else if(l<645){r=1;g=-(l-645)/65;}else{r=1;}
+  let f=1;if(l<420)f=0.45+0.55*(l-400)/20;else if(l>680)f=0.45+0.55*(700-l)/20;
+  const c=v=>Math.round(255*Math.pow(Math.max(0,v*f),0.8));return [c(r),c(g),c(b)];}
+const rgbs=a=>`rgb(${a[0]},${a[1]},${a[2]})`;
+const BANDS=[["紅",660,620],["橙",605,590],["黃",580,570],["綠",530,495],["藍",470,450],["靛",440,430],["紫",412,400]];
+function wlName(l){if(l>=620)return "紅";if(l>=590)return "橙";if(l>=570)return "黃";if(l>=495)return "綠";if(l>=450)return "藍";if(l>=430)return "靛";return "紫";}
+
+/* ---------- ① 光線追跡 ---------- */
+// 玻璃中光速 v = c / n，n 隨波長變化（紫光大、紅光小）
+function nGlass(l){const um=l/1000;const base=1.62+0.0080/(um*um);const ref=1.62+0.0080/(0.55*0.55);return P.exag?ref+3*(base-ref):base;}
+const nz=v=>{const L=Math.hypot(v[0],v[1])||1;return [v[0]/L,v[1]/L];};
+const dotp=(a,b)=>a[0]*b[0]+a[1]*b[1];
+function refr(u,nrm,n1,n2){const ci=-dotp(nrm,u);const e=n1/n2;const k=1-e*e*(1-ci*ci);if(k<0)return null;const a=e*ci-Math.sqrt(k);return nz([e*u[0]+a*nrm[0],e*u[1]+a*nrm[1]]);}
+function reflv(u,nrm){const d=dotp(u,nrm);return [u[0]-2*d*nrm[0],u[1]-2*d*nrm[1]];}
+function segHit(p,u,a,b){const ex=b[0]-a[0],ey=b[1]-a[1];const den=u[0]*(-ey)-u[1]*(-ex);if(Math.abs(den)<1e-12)return null;const dx=a[0]-p[0],dy=a[1]-p[1];const t=(dx*(-ey)-dy*(-ex))/den;const s=(u[0]*dy-u[1]*dx)/den;if(t<1e-7||s<0||s>1)return null;return t;}
+function prismPts(cx,A,up){const H=6,hb=H*Math.tan(A/2*D2R);return up?[[cx,3],[cx+hb,-3],[cx-hb,-3]]:[[cx-hb,3],[cx+hb,3],[cx,-3]];}
+const rot=(v,a)=>[v[0]*Math.cos(a)-v[1]*Math.sin(a),v[0]*Math.sin(a)+v[1]*Math.cos(a)];
+const SLITW=[660,605,580,530,470,440,412];
+function perpSeg(c,d,half){const n=[-d[1],d[0]];return [[c[0]+n[0]*half,c[1]+n[1]*half],[c[0]-n[0]*half,c[1]-n[1]*half]];}
+function baseLay(){const pts=prismPts(0,P.A,true);const a=pts[2],b=pts[0];const hit=[a[0]+(b[0]-a[0])*0.45,a[1]+(b[1]-a[1])*0.45];
+  const fa=Math.atan2(b[1]-a[1],b[0]-a[0]);const back=fa+Math.PI/2+P.inc*D2R;
+  return {objs:[{k:"prism",pts}],hit,src:[hit[0]+8*Math.cos(back),hit[1]+8*Math.sin(back)],u0:nz([-Math.cos(back),-Math.sin(back)])};}
+function layoutA(){const lay=baseLay();const A=P.A;
+  const c=trace(lay,550);const E=c.path[c.path.length-2],d=c.u;
+  if(P.after==="none"){lay.objs.push({k:"screen",seg:perpSeg([E[0]+d[0]*12,E[1]+d[1]*12],d,4.6)});}
+  else if(P.after==="inv"){const hb=6*Math.tan(A/2*D2R);lay.objs.push({k:"prism",pts:prismPts(hb+0.06,A,false)});
+    const c2=trace(lay,550);const E2=c2.path[c2.path.length-2];lay.objs.push({k:"screen",seg:perpSeg([E2[0]+c2.u[0]*7,E2[1]+c2.u[1]*7],c2.u,3.2)});}
+  else{const bc=[E[0]+d[0]*5,E[1]+d[1]*5];const seg=perpSeg(bc,d,3.4);
+    const l=SLITW[P.slit];const cs=trace(lay,l);const Es=cs.path[cs.path.length-2],ds=cs.u;
+    // 狹縫位置：選取色光與擋板的交點
+    const t=segHit(Es,ds,seg[0],seg[1])||5;const sp=[Es[0]+ds[0]*t,Es[1]+ds[1]*t];
+    lay.objs.push({k:"barrier",seg,slit:sp,tol:P.exag?0.05:0.02});
+    const th=Math.atan2(ds[1],ds[0])-Math.atan2(lay.u0[1],lay.u0[0]);const Q=[sp[0]+ds[0]*3,sp[1]+ds[1]*3];
+    const pts2=lay.objs[0].pts.map(p=>{const r=rot([p[0]-lay.hit[0],p[1]-lay.hit[1]],th);return [Q[0]+r[0],Q[1]+r[1]];});
+    lay.objs.push({k:"prism",pts:pts2});
+    const c2=trace(lay,l);const E2=c2.path[c2.path.length-2];
+    lay.objs.push({k:"screen",seg:perpSeg([E2[0]+c2.u[0]*5,E2[1]+c2.u[1]*5],c2.u,2.6)});}
+  return lay;}
+function trace(lay,l){let p=lay.src.slice(),u=lay.u0.slice();const path=[p.slice()];let inside=-1;const nrms=[];let screenP=null,blocked=false;
+  for(let it=0;it<16;it++){let best=1e9,bi=null;
+    lay.objs.forEach((o,oi)=>{if(o.k==="prism"){if(inside>=0&&inside!==oi)return;for(let e=0;e<3;e++){const t=segHit(p,u,o.pts[e],o.pts[(e+1)%3]);if(t!==null&&t<best){best=t;bi={oi,e};}}}
+      else if(inside<0){const t=segHit(p,u,o.seg[0],o.seg[1]);if(t!==null&&t<best){best=t;bi={oi};}}});
+    if(!bi){p=[p[0]+u[0]*40,p[1]+u[1]*40];path.push(p);break;}
+    p=[p[0]+u[0]*best,p[1]+u[1]*best];path.push(p.slice());const o=lay.objs[bi.oi];
+    if(o.k==="screen"){screenP=p.slice();break;}
+    if(o.k==="barrier"){if(Math.hypot(p[0]-o.slit[0],p[1]-o.slit[1])>o.tol){blocked=true;break;}continue;}
+    const a=o.pts[bi.e],b=o.pts[(bi.e+1)%3];let nr=nz([-(b[1]-a[1]),b[0]-a[0]]);
+    const cxm=(o.pts[0][0]+o.pts[1][0]+o.pts[2][0])/3,cym=(o.pts[0][1]+o.pts[1][1]+o.pts[2][1])/3;
+    if(dotp(nr,[a[0]-cxm,a[1]-cym])<0)nr=[-nr[0],-nr[1]];// nr 朝外
+    const n=nGlass(l);nrms.push({p:p.slice(),n:nr});
+    if(inside<0){const t=refr(u,nr,1,n);if(t){u=t;inside=bi.oi;}else u=reflv(u,nr);}
+    else{const m=[-nr[0],-nr[1]];const t=refr(u,m,n,1);if(t){u=t;inside=-1;}else u=reflv(u,m);}
+  }
+  return {path,u,screenP,blocked,nrms};}
+function devAng(u0,u){let d=(Math.atan2(u[1],u[0])-Math.atan2(u0[1],u0[0]))*R2D;while(d>180)d-=360;while(d<-180)d+=360;return d;}
+function drawA(){const {x,w,h}=fit(cv);x.clearRect(0,0,w,h);
+  const lay=layoutA();
+  let bx=[lay.src[0]],by=[lay.src[1]];lay.objs.forEach(o=>(o.pts||o.seg).forEach(q=>{bx.push(q[0]);by.push(q[1]);}));
+  const x0=Math.min(...bx)-1.2,x1=Math.max(...bx)+1.6,y0=Math.min(...by)-1,y1=Math.max(...by)+1.2;setView(w,h,x0,x1,y0,y1);
+  const sw=Math.max(6,Math.min(10,0.3*V.s));
+  lay.objs.forEach(o=>{if(o.k==="prism"){x.fillStyle="rgba(170,230,255,.13)";x.strokeStyle="#bfe9ff";x.lineWidth=1.5;x.beginPath();o.pts.forEach((q,i)=>i?x.lineTo(X(q[0]),Y(q[1])):x.moveTo(X(q[0]),Y(q[1])));x.closePath();x.fill();x.stroke();}
+    else{x.strokeStyle=o.k==="screen"?"#262d40":"#3a435c";x.lineWidth=o.k==="screen"?sw:5;x.lineCap="butt";x.beginPath();x.moveTo(X(o.seg[0][0]),Y(o.seg[0][1]));x.lineTo(X(o.seg[1][0]),Y(o.seg[1][1]));x.stroke();
+      if(o.k==="barrier"){x.strokeStyle="#04060b";x.lineWidth=7;const d=nz([o.seg[1][0]-o.seg[0][0],o.seg[1][1]-o.seg[0][1]]);const g=Math.max(o.tol,0.06);x.beginPath();x.moveTo(X(o.slit[0]-d[0]*g),Y(o.slit[1]-d[1]*g));x.lineTo(X(o.slit[0]+d[0]*g),Y(o.slit[1]+d[1]*g));x.stroke();}}});
+  const wls=P.src==="white"?Array.from({length:61},(_,i)=>400+i*5):[Number(P.src)];
+  const res=wls.map(l=>({l,r:trace(lay,l)}));
+  x.save();x.lineCap="round";
+  x.strokeStyle=P.src==="white"?"#ffffff":rgbs(wl2rgb(Number(P.src)));x.lineWidth=4;x.shadowColor=x.strokeStyle;x.shadowBlur=8;
+  x.beginPath();x.moveTo(X(lay.src[0]),Y(lay.src[1]));x.lineTo(X(lay.hit[0]),Y(lay.hit[1]));x.stroke();x.restore();
+  x.save();x.globalCompositeOperation="lighter";x.lineWidth=P.src==="white"?2.2:3.2;x.lineJoin="round";
+  res.forEach(({l,r})=>{x.strokeStyle=rgbs(wl2rgb(l));x.beginPath();r.path.slice(1).forEach((q,i)=>i?x.lineTo(X(q[0]),Y(q[1])):x.moveTo(X(q[0]),Y(q[1])));x.stroke();});
+  const scr=lay.objs.find(o=>o.k==="screen");const hits=res.filter(z=>z.r.screenP).map(z=>({l:z.l,p:z.r.screenP}));
+  x.lineCap="butt";x.lineWidth=sw;
+  if(hits.length===1){const d=nz([scr.seg[1][0]-scr.seg[0][0],scr.seg[1][1]-scr.seg[0][1]]);const q=hits[0].p;x.strokeStyle=rgbs(wl2rgb(hits[0].l));x.beginPath();x.moveTo(X(q[0]-d[0]*0.15),Y(q[1]-d[1]*0.15));x.lineTo(X(q[0]+d[0]*0.15),Y(q[1]+d[1]*0.15));x.stroke();}
+  else for(let i=0;i<hits.length;i++){const q=hits[i].p,a=i?[(hits[i-1].p[0]+q[0])/2,(hits[i-1].p[1]+q[1])/2]:q,b=i<hits.length-1?[(hits[i+1].p[0]+q[0])/2,(hits[i+1].p[1]+q[1])/2]:q;
+    x.strokeStyle=rgbs(wl2rgb(hits[i].l));x.beginPath();x.moveTo(X(a[0]),Y(a[1]));x.lineTo(X(b[0]),Y(b[1]));x.lineTo(X(b[0])+0.01,Y(b[1])+0.6);x.stroke();}
+  x.restore();
+  if(P.after==="inv"&&P.src==="white"){const pm=res[Math.floor(res.length/2)].r.path;const a=pm[pm.length-2],b=pm[pm.length-1];x.save();x.strokeStyle="#fff";x.lineWidth=5;x.shadowColor="#fff";x.shadowBlur=8;x.lineCap="round";x.beginPath();x.moveTo(X(a[0]),Y(a[1]));x.lineTo(X(b[0]),Y(b[1]));x.stroke();x.restore();}
+  if(P.norm){const r0=res[Math.floor(res.length/2)].r;r0.nrms.forEach(q=>{x.strokeStyle="#8fa0bd";x.setLineDash([4,4]);x.lineWidth=1;x.beginPath();x.moveTo(X(q.p[0]-q.n[0]*1.6),Y(q.p[1]-q.n[1]*1.6));x.lineTo(X(q.p[0]+q.n[0]*1.6),Y(q.p[1]+q.n[1]*1.6));x.stroke();x.setLineDash([]);});}
+  // 光屏標籤（放在光屏朝向光的一側）
+  const sd=nz([scr.seg[1][0]-scr.seg[0][0],scr.seg[1][1]-scr.seg[0][1]]);let sn=[-sd[1],sd[0]];const mid=[(scr.seg[0][0]+scr.seg[1][0])/2,(scr.seg[0][1]+scr.seg[1][1])/2];
+  if(dotp(sn,[lay.src[0]-mid[0],lay.src[1]-mid[1]])<0)sn=[-sn[0],-sn[1]];
+  const lab=(s,q,k)=>{const px=X(q[0])+sn[0]*k,py=Y(q[1])-sn[1]*k;txt(x,s,px,py+4,"#e8edf6","12px 'Noto Sans TC'",sn[0]<-0.3?"right":(sn[0]>0.3?"left":"center"));};
+  if(hits.length>1&&P.after==="slit")lab(wlName(SLITW[P.slit])+"光",hits[Math.floor(hits.length/2)].p,sw/2+20);
+  else if(hits.length>1&&P.after!=="inv"){const marks=BANDS.map(b=>{const z=hits.reduce((m,q)=>Math.abs(q.l-b[1])<Math.abs(m.l-b[1])?q:m,hits[0]);return {n:b[0],p:z.p};});
+    let last=null;marks.forEach(m=>{if(last&&Math.hypot(X(m.p[0])-X(last[0]),Y(m.p[1])-Y(last[1]))<12)return;lab(m.n,m.p,sw/2+16);last=m.p;});}
+  else if(hits.length===1)lab(wlName(hits[0].l)+"光",hits[0].p,sw/2+20);
+  else if(hits.length>1)lab("白光",hits[Math.floor(hits.length/2)].p,sw/2+20);
+  txt(x,P.src==="white"?"白光":"單色光",X(lay.src[0]),Y(lay.src[1])-10,"#8492aa");
+  txt(x,"光屏",X(scr.seg[0][0]),Y(scr.seg[0][1])-8,"#8492aa","12px 'Noto Sans TC'","center");
+  const bar=lay.objs.find(o=>o.k==="barrier");if(bar)txt(x,"有狹縫的擋板",X(bar.seg[0][0]),Y(bar.seg[0][1])-8,"#8492aa","12px 'Noto Sans TC'","center");
+  // 讀數（第一個三稜鏡的偏折）
+  const L1=baseLay();const first=l=>Math.abs(devAng(L1.u0,trace(L1,l).u));
+  const fr=first(700),fv=first(400);
+  const vR=1/nGlass(700),vV=1/nGlass(400);
+  let order="—";
+  if(P.src==="white"){order=P.after==="inv"?"再合成白光":(P.after==="slit"?`只剩${wlName(SLITW[P.slit])}光`:"紅橙黃綠藍靛紫");}
+  else order=wlName(Number(P.src))+"光（不再分散）";
+  stat([["紅光偏折角",fmt(fr,1)+"°","r"],["紫光偏折角",fmt(fv,1)+"°","p"],["相差",fmt(fv-fr,1)+"°","a"],["玻璃中光速：紅",fmt(vR,3)+" c",""],["玻璃中光速：紫",fmt(vV,3)+" c","c"],["光屏上看到",order,"w s"]]);
+  heads("① 三稜鏡色散",P.after==="none"?"白光 → 三稜鏡 → 光屏":(P.after==="slit"?"牛頓：只讓一種色光再通過三稜鏡":"倒放的三稜鏡把色光合回來"));
+  let N="";
+  if(P.src!=="white")N=`<p><b>單色光：</b>${wlName(Number(P.src))}光通過三稜鏡只會<b>偏折</b>，不會再分成其他顏色。色散不是三稜鏡「把顏色加上去」，而是白光本來就是由各種色光混合而成的。</p>`;
+  else if(P.after==="none")N=`<p><b>色散：</b>白光射入三稜鏡，各種色光都往厚端（底部）偏，但偏折程度不同：<b>紫光偏折最多、紅光偏折最少</b>，在光屏上由上到下排成紅、橙、黃、綠、藍、靛、紫（可見光譜）。</p><p>為什麼？各色光在空氣中速率一樣，但在玻璃中速率<b>稍微不同</b>：紫光較慢，偏向法線較多；紅光較快，偏得較少。</p>`;
+  else if(P.after==="slit")N=`<p><b>牛頓的實驗：</b>在光屏上開一條狹縫，只讓${wlName(SLITW[P.slit])}光通過，再射入第二個三稜鏡。這道光仍然偏折，但<b>不會再分成別的顏色</b>，所以各色光是白光裡原本就有的「成分」。拖曳狹縫換顏色看看。</p>`;
+  else N=`<p><b>合成白光：</b>把第二個相同的三稜鏡倒過來放，第一個三稜鏡往下偏的色光，又被往上偏回來，各色光重新疊在一起，又變回白光。這證明白光是由各種色光<b>混合</b>而成的。</p>`;
+  notes(N+`<p><b>生活中的色散：</b>雨後陽光照進空中的小水滴，水滴就像三稜鏡，把陽光分成各色光，形成<b>彩虹</b>；鑽石、水晶與 CD 片上也看得到彩色光。</p><p><b>教學提示：</b>先讓學生預測「紅光和紫光誰偏得多」，再開「放大 3 倍」看清楚；接著把光源換成單色光，或用狹縫只留一種色光，說明色散是把白光「分開」而不是「染色」。</p>`);
+}
+
+/* ---------- ② 色光三原色 ---------- */
+function circles(){const r=Math.min(V.w,V.h)*0.3;return {r,c:[P.cR,P.cG,P.cB]};}
+function defaultCircles(sp){const {w,h}=fit(cv);const r=Math.min(w,h)*0.3;const cx=w/2,cy=h/2+8;const d=r*(sp?0.62:0.06);
+  P.cR=[cx-d*0.87,cy-d*0.5];P.cG=[cx+d*0.87,cy-d*0.5];P.cB=[cx,cy+d];}
+function mixName(R,G,B){const m=Math.max(R,G,B);if(m<0.04)return "黑（沒有光）";
+  const on=[R,G,B].map(v=>v>m*0.55);const k=on.map(Number).join("");
+  const bright=m<0.55?"暗":"";
+  if(k==="111"){const mn=Math.min(R,G,B);if(mn/m>0.85)return m<0.6?"灰":"白";
+    const top=[R,G,B].indexOf(m);return "偏"+["紅","綠","藍"][top]+"的淺色";}
+  if(k==="110"){if(G<R*0.75)return "橙";if(R<G*0.75)return "黃綠";return bright+"黃";}
+  if(k==="011"){return bright+"青（藍綠）";}
+  if(k==="101"){if(B<R*0.75)return "桃紅";if(R<B*0.75)return "紫";return bright+"洋紅（紫紅）";}
+  if(k==="100")return (G>0.25*m||B>0.25*m)?"淡紅":bright+"紅";
+  if(k==="010")return bright+"綠";return bright+"藍";}
+function drawB(){const {x,w,h}=fit(cv);V={w,h,s:1,ox:0,oy:0};if(!P.cR)defaultCircles(true);
+  x.fillStyle="#000";x.fillRect(0,0,w,h);
+  const {r}=circles();
+  x.save();x.globalCompositeOperation="lighter";
+  [[P.cR,[P.r,0,0]],[P.cG,[0,P.g,0]],[P.cB,[0,0,P.b]]].forEach(([c,v])=>{const col=v.map(t=>Math.round(t*2.55));
+    const gr=x.createRadialGradient(c[0],c[1],r*0.82,c[0],c[1],r);gr.addColorStop(0,rgbs(col));gr.addColorStop(1,"rgba(0,0,0,0)");
+    x.fillStyle=gr;x.beginPath();x.arc(c[0],c[1],r,0,7);x.fill();});
+  x.restore();
+  [["紅光燈",P.cR,"#ff8a8a"],["綠光燈",P.cG,"#8aff9a"],["藍光燈",P.cB,"#9ab4ff"]].forEach(([n,c,col])=>{txt(x,n,c[0],c[1]-r-6,col,"12px 'Noto Sans TC'","center");});
+  // 標示重疊區名稱
+  const R=P.r/100,G=P.g/100,B=P.b/100;
+  const inC=(p,c)=>Math.hypot(p[0]-c[0],p[1]-c[1])<r*0.8;
+  const cen=[(P.cR[0]+P.cG[0]+P.cB[0])/3,(P.cR[1]+P.cG[1]+P.cB[1])/3];
+  if(inC(cen,P.cR)&&inC(cen,P.cG)&&inC(cen,P.cB)){const nm=mixName(R,G,B);x.font="bold 13px 'Noto Sans TC'";const tw=x.measureText(nm).width;x.fillStyle="rgba(0,0,0,.55)";x.fillRect(cen[0]-tw/2-5,cen[1]-11,tw+10,19);txt(x,nm,cen[0],cen[1]+3,"#fff","bold 13px 'Noto Sans TC'","center");}
+  const pair=(a,b,nm,v)=>{const m=[(a[0]+b[0])/2,(a[1]+b[1])/2];const far=[m[0]+(m[0]-cen[0])*0.9,m[1]+(m[1]-cen[1])*0.9];if(inC(far,a)&&inC(far,b)&&Math.hypot(far[0]-cen[0],far[1]-cen[1])>r*0.25){const s=mixName(...v);x.font="12px 'Noto Sans TC'";const tw=x.measureText(s).width;x.fillStyle="rgba(0,0,0,.5)";x.fillRect(far[0]-tw/2-4,far[1]-10,tw+8,16);txt(x,s,far[0],far[1]+3,"#fff","12px 'Noto Sans TC'","center");}};
+  pair(P.cR,P.cG,"",[R,G,0]);pair(P.cG,P.cB,"",[0,G,B]);pair(P.cR,P.cB,"",[R,0,B]);
+  txt(x,"拖曳光圈移動",10,h-10,"#5b6880");
+  drawPix();
+  const hex="#"+[P.r,P.g,P.b].map(v=>Math.round(v*2.55).toString(16).padStart(2,"0")).join("").toUpperCase();
+  stat([["紅光強度",P.r+"%","r"],["綠光強度",P.g+"%",""],["藍光強度",P.b+"%","c"],["三光圈重疊處",mixName(R,G,B),"w s"],["網頁色碼",hex,"a"],["亮度（三色加總）",Math.round((P.r+P.g+P.b)/3)+"%","p"]]);
+  heads("② 色光三原色","紅、綠、藍三盞燈照在黑牆上");
+  notes(`<p><b>色光疊加：</b>紅光 + 綠光 → <b>黃光</b>；綠光 + 藍光 → <b>青（藍綠）光</b>；紅光 + 藍光 → <b>洋紅（紫紅）光</b>；紅 + 綠 + 藍三色光都照到的地方 → <b>白光</b>（圖 4-32）。</p><p>改變三種色光的<b>強度比例</b>，就能混出橙色、粉紅色等各種顏色。手機、電視和電腦螢幕的每一個像素，都是由紅、綠、藍三個小發光點組成，靠的就是這個原理。</p><p><b>注意：</b>這是「色光」相加，和顏料混合不一樣（顏料愈混愈暗）。</p><p><b>教學提示：</b>先只開兩盞燈讓學生預測重疊處的顏色，再三盞全開；把三色都調暗會得到灰色，說明白與灰只差在亮度。</p>`);}
+function drawPix(){const {x,w,h}=fit(cv2);x.fillStyle="#000";x.fillRect(0,0,w,h);
+  const sw=Math.min(110,w*0.3);const cols=Math.max(4,Math.floor((w-sw-24)/30));const pw=(w-sw-24)/cols;const rows=3,ph=(h-16)/rows;
+  for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){const x0=8+i*pw,y0=8+j*ph;const sub=pw/3;
+    [[P.r,[255,40,40]],[P.g,[40,255,60]],[P.b,[60,90,255]]].forEach(([v,c],k)=>{const f=v/100;x.fillStyle=`rgb(${Math.round(c[0]*f+8)},${Math.round(c[1]*f+8)},${Math.round(c[2]*f+8)})`;x.fillRect(x0+k*sub+1,y0+2,sub-2.5,ph-4);});}
+  const sx=w-sw-8;x.fillStyle=`rgb(${Math.round(P.r*2.55)},${Math.round(P.g*2.55)},${Math.round(P.b*2.55)})`;x.fillRect(sx,8,sw,h-30);x.strokeStyle="#3a4560";x.strokeRect(sx,8,sw,h-30);
+  txt(x,"遠看的顏色",sx+sw/2,h-8,"#8492aa","11.5px 'Noto Sans TC'","center");}
+
+/* ---------- ③ 色光照色紙 ---------- */
+const LIGHTS={W:{n:"白光",v:[1,1,1]},R:{n:"紅光",v:[1,0,0]},G:{n:"綠光",v:[0,1,0]},B:{n:"藍光",v:[0,0,1]},Y:{n:"黃光",v:[1,1,0]}};
+const PAPERS=[{n:"紅色紙",s:"紅",v:[1,0,0]},{n:"綠色紙",s:"綠",v:[0,1,0]},{n:"藍色紙",s:"藍",v:[0,0,1]},{n:"黃色紙",s:"黃",v:[1,1,0]},{n:"黑色紙",s:"黑",v:[0,0,0]},{n:"白色紙",s:"白",v:[1,1,1]}];
+const CH=["紅","綠","藍"],CHC=["#ff4b4b","#3ddc5a","#5b86ff"];
+function seen3(v){const k=v.map(t=>t>0.5?1:0).join("");return {"000":"黑","100":"紅","010":"綠","001":"藍","110":"黃","011":"青","101":"洋紅","111":"白"}[k];}
+const showCol=v=>`rgb(${v.map(t=>Math.round(t*235+(t>0?20:22))).join(",")})`;
+function drawC(){const {x,w,h}=fit(cv);setView(w,h,-12,12,-6.8,6.8);x.clearRect(0,0,w,h);
+  const L=LIGHTS[P.light],lit=P.on;
+  // 紙箱
+  x.fillStyle="#141a28";x.strokeStyle="#5a4a33";x.lineWidth=2;x.fillRect(X(-11.3),Y(1.2),X(11.3)-X(-11.3),Y(-6.4)-Y(1.2));
+  x.beginPath();x.moveTo(X(-11.3),Y(1.2));x.lineTo(X(-11.3),Y(-6.4));x.lineTo(X(11.3),Y(-6.4));x.lineTo(X(11.3),Y(1.2));x.stroke();
+  txt(x,"暗室中的紙箱（只有手電筒的光）",X(-11),Y(1.2)+16,"#8492aa","11.5px 'Noto Sans TC'");
+  const F=[-8.6,5.6],E=[8.6,5.6];
+  // 光錐
+  if(lit){x.save();x.globalAlpha=0.16;x.fillStyle=showCol(L.v);x.beginPath();x.moveTo(X(F[0]),Y(F[1]));x.lineTo(X(10.6),Y(-3));x.lineTo(X(10.6),Y(-5.2));x.lineTo(X(-10.6),Y(-5.2));x.closePath();x.fill();x.restore();}
+  // 手電筒
+  x.save();x.translate(X(F[0]),Y(F[1]));x.rotate(Math.atan2(-(-4-F[1]),0-F[0])*-1);x.fillStyle="#9aa6bd";x.fillRect(-34,-8,30,16);x.fillStyle=lit?showCol(L.v):"#333";x.fillRect(-6,-10,8,20);x.restore();
+  txt(x,"手電筒＋"+(P.light==="W"?"不加色片":L.n.replace("光","")+"色玻璃紙"),Math.max(4,X(F[0])-60),Y(F[1])-16,"#e8edf6","12px 'Noto Sans TC'");
+  // 眼睛
+  x.strokeStyle="#e8edf6";x.lineWidth=1.6;x.beginPath();x.ellipse(X(E[0]),Y(E[1]),11,7,0,0,7);x.stroke();x.fillStyle="#e8edf6";x.beginPath();x.arc(X(E[0])-2,Y(E[1])+1,3.2,0,7);x.fill();
+  txt(x,"眼睛",X(E[0]),Y(E[1])-12,"#e8edf6","12px 'Noto Sans TC'","center");
+  // 色紙
+  const pw=2.7,ph=1.9,y0=-5.1;
+  PAPERS.forEach((pp,i)=>{const cx=-8.25+3.3*i;const out=pp.v.map((t,k)=>t*L.v[k]);
+    x.fillStyle=lit?showCol(out):"#262c3a";x.fillRect(X(cx-pw/2),Y(y0+ph),pw*V.s,ph*V.s);
+    x.strokeStyle=i===P.paper?"#ffd166":"#3a4560";x.lineWidth=i===P.paper?2.4:1;x.strokeRect(X(cx-pw/2),Y(y0+ph),pw*V.s,ph*V.s);
+    const lab=pp.n.replace("色紙","");txt(x,lab,X(cx),Y(y0)+15,"#8492aa","12px 'Noto Sans TC'","center");
+    if(!lit)txt(x,"？",X(cx),Y(y0+ph/2)+6,"#8492aa","bold 16px 'Noto Sans TC'","center");});
+  // 選取的紙：入射與反射
+  const pp=PAPERS[P.paper],cx=-8.25+3.3*P.paper,top=[cx,y0+ph];
+  if(lit){const inc=[0,1,2].filter(k=>L.v[k]>0),refl=inc.filter(k=>pp.v[k]>0),abs=inc.filter(k=>pp.v[k]===0);
+    inc.forEach((k,j)=>{const off=(j-(inc.length-1)/2)*0.28;x.strokeStyle=CHC[k];x.lineWidth=2;x.beginPath();x.moveTo(X(F[0]+0.3),Y(F[1]-0.3+off));x.lineTo(X(top[0]-0.5+off),Y(top[1]));x.stroke();});
+    refl.forEach((k,j)=>{const off=(j-(refl.length-1)/2)*0.28;x.strokeStyle=CHC[k];x.lineWidth=2;const a=[top[0]+0.5+off,top[1]],b=[E[0]-0.4,E[1]-0.4+off];x.beginPath();x.moveTo(X(a[0]),Y(a[1]));x.lineTo(X(b[0]),Y(b[1]));x.stroke();
+      const an=Math.atan2(Y(b[1])-Y(a[1]),X(b[0])-X(a[0]));x.fillStyle=CHC[k];x.beginPath();x.moveTo(X(b[0]),Y(b[1]));x.lineTo(X(b[0])-9*Math.cos(an-0.4),Y(b[1])-9*Math.sin(an-0.4));x.lineTo(X(b[0])-9*Math.cos(an+0.4),Y(b[1])-9*Math.sin(an+0.4));x.fill();});
+    if(abs.length){txt(x,"吸收："+abs.map(k=>CH[k]).join("、")+"光",X(cx),Y(y0+ph)-8,"#ffc9c9","12px 'Noto Sans TC'","center");}
+    P.seen[P.light]=true;}
+  const inc=[0,1,2].filter(k=>L.v[k]>0),refl=inc.filter(k=>pp.v[k]>0),abs=inc.filter(k=>pp.v[k]===0);
+  const res=seen3(pp.v.map((t,k)=>t*L.v[k]));
+  stat([["照射的色光",L.n,"w s"],["選取的色紙",pp.n,"a s"],["色紙會反射",pp.v.some(t=>t)?pp.v.map((t,k)=>t?CH[k]:"").filter(Boolean).join("、")+"光":"都不反射","s"],["反射進眼睛",lit?(refl.length?refl.map(k=>CH[k]).join("、")+"光":"沒有光"):"？","c s"],["被吸收",lit?(abs.length?abs.map(k=>CH[k]).join("、")+"光":"沒有"):"？","r s"],["看起來是",lit?res+"色":"？（先預測）","p s"]]);
+  heads("③ 色光照色紙",lit?L.n+"照進紙箱":"燈還沒開：先預測每張紙的顏色");
+  buildTbl();
+  notes(`<p><b>不透明物體的顏色</b>由它<b>反射</b>的色光決定（圖 4-33、4-34）：紅色紙只反射紅光、吸收其他色光，所以在白光下是紅色；改用綠光照它，沒有紅光可以反射，綠光又被吸收，看起來就是<b>黑色</b>。</p><p><b>白色紙</b>反射所有色光，什麼色光照它就呈現什麼顏色；<b>黑色紙</b>吸收所有色光，怎麼照都是黑色。黃色紙反射紅光與綠光，所以在紅光下是紅色、在藍光下是黑色。</p><p><b>教學提示：</b>勾選「先預測再開燈」，讓學生在記錄表上先寫下預測，再一次開燈對答案；舞臺上穿紅衣服的演員被綠光照射時，衣服看起來是黑的。</p>`);}
+function buildTbl(){const t=$("tbl");let s="<tr><th>色光＼色紙</th>"+PAPERS.map(p=>`<th>${p.s}</th>`).join("")+"</tr>";
+  Object.keys(LIGHTS).forEach(k=>{s+=`<tr><th>${LIGHTS[k].n}</th>`;PAPERS.forEach(p=>{if(P.seen[k]){const r=seen3(p.v.map((t,i)=>t*LIGHTS[k].v[i]));const v=p.v.map((t,i)=>t*LIGHTS[k].v[i]);s+=`<td><i class="sw" style="background:${showCol(v)}"></i>${r}</td>`;}else s+=`<td class="u">？</td>`;});s+="</tr>";});
+  t.innerHTML=s;}
+
+/* ---------- ④ 透明玻璃紙 ---------- */
+const FIL={N:{n:"不放",v:[1,1,1]},R:{n:"紅色",v:[1,0,0]},G:{n:"綠色",v:[0,1,0]},B:{n:"藍色",v:[0,0,1]},Y:{n:"黃色",v:[1,1,0]}};
+function drawD(){const {x,w,h}=fit(cv);setView(w,h,-12,12,-6,6);x.clearRect(0,0,w,h);
+  const S=LIGHTS[P.srcD].v,f1=FIL[P.f1].v,f2=FIL[P.f2].v;const xs=-10.2,x1=-4.2,x2=1.4,xp=8.4;
+  const a1=S.map((t,k)=>t*f1[k]),a2=a1.map((t,k)=>t*f2[k]);
+  // 燈
+  x.fillStyle="#9aa6bd";x.fillRect(X(xs-1.6),Y(0.9),1.6*V.s,1.8*V.s);x.fillStyle=showCol(S);x.fillRect(X(xs),Y(1.1),0.35*V.s,2.2*V.s);
+  txt(x,"光源："+LIGHTS[P.srcD].n,X(xs-0.8),Y(1.1)-10,"#e8edf6","12px 'Noto Sans TC'","center");
+  // 光束：三條
+  const ys=[0.55,0,-0.55];
+  x.save();x.lineCap="round";
+  [0,1,2].forEach(k=>{if(!S[k])return;let end=xp;let stop=null;if(!f1[k]){end=x1;stop=1;}else if(!f2[k]){end=x2;stop=2;}
+    x.strokeStyle=CHC[k];x.lineWidth=4;x.shadowColor=CHC[k];x.shadowBlur=6;x.beginPath();x.moveTo(X(xs+0.4),Y(ys[k]));x.lineTo(X(end-0.15),Y(ys[k]));x.stroke();});
+  x.restore();
+  // 玻璃紙
+  [[x1,P.f1,"第一張"],[x2,P.f2,"第二張"]].forEach(([xx,f,nm])=>{if(f==="N"){x.setLineDash([4,5]);x.strokeStyle="#3a4560";x.lineWidth=1;x.strokeRect(X(xx)-4,Y(2.6),8,5.2*V.s);x.setLineDash([]);txt(x,nm+"：不放",X(xx),Y(2.6)-8,"#5b6880","12px 'Noto Sans TC'","center");return;}
+    x.save();x.globalAlpha=0.55;x.fillStyle=showCol(FIL[f].v);x.fillRect(X(xx)-5,Y(2.6),10,5.2*V.s);x.restore();x.strokeStyle=showCol(FIL[f].v);x.lineWidth=1.2;x.strokeRect(X(xx)-5,Y(2.6),10,5.2*V.s);
+    txt(x,nm+"："+FIL[f].n+"玻璃紙",X(xx),Y(2.6)-8,"#e8edf6","12px 'Noto Sans TC'","center");});
+  // 被擋下的記號
+  [0,1,2].forEach(k=>{if(!S[k])return;let xx=null;if(!f1[k])xx=x1;else if(!f2[k])xx=x2;if(xx!==null){txt(x,"×",X(xx)-16,Y(ys[k])+5,CHC[k],"bold 14px 'JetBrains Mono'","center");}});
+  // 白紙
+  x.fillStyle=showCol(a2);x.fillRect(X(xp),Y(3),0.8*V.s,6*V.s);x.strokeStyle="#5b6880";x.strokeRect(X(xp),Y(3),0.8*V.s,6*V.s);
+  txt(x,"白紙",X(xp+0.4),Y(3)-8,"#e8edf6","12px 'Noto Sans TC'","center");
+  txt(x,"看起來："+seen3(a2)+"色",X(xp+0.4),Y(-3)+18,"#ffd166","bold 13px 'Noto Sans TC'","center");
+  const pass=v=>{const c=[0,1,2].filter(k=>v[k]>0);return c.length?c.map(k=>CH[k]).join("、")+"光":"沒有光";};
+  stat([["光源含有",pass(S),"w s"],["通過第一張後",pass(a1),"a s"],["通過第二張後",pass(a2),"c s"],["白紙看起來",seen3(a2)+"色","p s"],["被第一張吸收",pass(S.map((t,k)=>t&&!f1[k]?1:0)).replace("沒有光","沒有"),"r s"],["被第二張吸收",pass(a1.map((t,k)=>t&&!f2[k]?1:0)).replace("沒有光","沒有"),"r s"]]);
+  heads("④ 透明玻璃紙","光源 → 玻璃紙 → 白紙");
+  notes(`<p><b>透明物體的顏色</b>由能<b>通過</b>它的色光決定：紅色玻璃紙只讓紅光通過，其他色光被吸收，所以白光透過它照在白紙上是紅色。</p><p><b>圖 4-35：</b>紅光照射綠色玻璃紙，綠色玻璃紙只讓綠光通過，紅光被吸收，沒有光照到白紙，白紙看起來是<b>黑色</b>的。</p><p>疊兩張時，只有<b>兩張都能通過</b>的色光才能照到白紙：紅＋綠兩張什麼都過不去；黃色玻璃紙讓紅光和綠光通過，再疊綠色只剩綠光。</p><p><b>教學提示：</b>先問「透過紅色玻璃紙看綠色的字會看到什麼顏色」（黑色），再用這裡的光路驗證；舞臺燈、紅綠燈的燈罩也是同樣的原理。</p>`);}
+
+/* ---------- 想一想 ---------- */
+const THINK=[
+ ["白光通過三稜鏡後，哪一種色光偏折得最多？",["紅光","綠光","紫光"],2,"紫光在玻璃中速率最慢，偏折最多；紅光偏折最少。"],
+ ["三稜鏡的頂角朝上，光屏上由上到下的顏色順序是？",["紅橙黃綠藍靛紫","紫靛藍綠黃橙紅","白黑白黑"],0,"各色光都往底部偏，紫光偏最多、在最下面，所以由上到下是紅、橙、黃、綠、藍、靛、紫。"],
+ ["只讓紅光通過狹縫，再射入第二個三稜鏡，會看到？",["又分成七種顏色","仍然是紅光，只是方向偏折","變成白光"],1,"單色光不會再色散，只會偏折，這證明各色光是白光原本就有的成分。"],
+ ["雨後出現彩虹，空中的什麼東西扮演了三稜鏡的角色？",["雲","小水滴","灰塵"],1,"陽光射入小水滴時折射，各色光偏折不同，就分開成彩虹。"],
+ ["紅光與綠光疊加在白牆上，會看到？",["黃色","褐色","青色"],0,"紅光 + 綠光 → 黃光（色光相加，和顏料混合不同）。"],
+ ["手機螢幕顯示白色時，每個像素的紅、綠、藍小點？",["只有綠點亮","三個都亮","三個都不亮"],1,"紅 + 綠 + 藍三種色光一起亮，遠看就是白色。"],
+ ["樹葉在陽光下看起來是綠色，是因為？",["樹葉會發出綠光","樹葉反射綠光、吸收其他色光","樹葉吸收綠光"],1,"不透明物體的顏色是它反射的色光。"],
+ ["穿紅色衣服的演員被綠色舞臺燈照射，衣服看起來是？",["紅色","綠色","黑色"],2,"紅衣服只反射紅光，綠光被吸收，沒有光反射進眼睛，所以看起來是黑的。"],
+ ["白紙放在藍光下，看起來是？",["白色","藍色","黑色"],1,"白紙反射所有色光，照到什麼色光就呈現什麼顏色。"],
+ ["黃色紙放在藍光下，看起來是？",["黃色","綠色","黑色"],2,"黃色紙反射紅光與綠光、吸收藍光，藍光照它時沒有光被反射。"],
+ ["透過紅色玻璃紙看白紙上的綠色字，字看起來是？",["黑色","綠色","紅色"],0,"綠字只反射綠光，綠光被紅色玻璃紙吸收；白紙部分則透過紅光，所以看到紅底黑字。"],
+ ["夏天穿白色衣服比黑色衣服涼快，原因是？",["白色反射大部分的光","白色吸收大部分的光","白色比較薄"],0,"黑色吸收所有色光、溫度升高較多；白色把大部分的光反射掉。"]];
+function buildThink(){const box=$("think");box.innerHTML="";THINK.forEach((q,qi)=>{const d=document.createElement("div");d.className="q";d.innerHTML=`<p>${qi+1}. ${q[0]}</p><div class="seg"></div><div class="fb"></div>`;const seg=d.querySelector(".seg"),fb=d.querySelector(".fb");
+  q[1].forEach((t,i)=>{const b=document.createElement("button");b.type="button";b.textContent=t;b.onclick=()=>{[...seg.children].forEach(z=>z.className="");const ok=i===q[2];b.className=ok?"ok":"bad";fb.className="fb "+(ok?"ok":"bad");fb.textContent=(ok?"正確！":"再想想。")+q[3];};seg.appendChild(b);});box.appendChild(d);});}
+
+/* ---------- 共用 ---------- */
+function draw(){if(P.mode==="A")drawA();else if(P.mode==="B")drawB();else if(P.mode==="C")drawC();else drawD();}
+function press(seg,v){[...$(seg).children].forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===v)));}
+function syncUI(){[...document.querySelectorAll(".modebar button")].forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.m===P.mode)));
+  ["A","B","C","D"].forEach(m=>$("set"+m).hidden=P.mode!==m);
+  press("segSrc",P.src);press("segAfter",P.after);$("slitBox").hidden=P.after!=="slit";$("slSlit").value=P.slit;$("vSlit").textContent=wlName(SLITW[P.slit])+"光";
+  $("slI").value=P.inc;$("vI").textContent=P.inc+"°";$("slA").value=P.A;$("vA").textContent=P.A+"°";$("ckX").checked=P.exag;$("ckNorm").checked=P.norm;
+  $("slR").value=P.r;$("vR").textContent=P.r+"%";$("slG").value=P.g;$("vG").textContent=P.g+"%";$("slB").value=P.b;$("vB").textContent=P.b+"%";
+  press("segMix",[P.r,P.g,P.b].join(","));
+  press("segLight",P.light);press("segPaper",String(P.paper));$("ckPred").checked=P.pred;$("bOn").hidden=P.on;
+  press("segSrcD",P.srcD);press("segF1",P.f1);press("segF2",P.f2);press("segPreD",[P.srcD,P.f1,P.f2].join(","));}
+$("segPaper").innerHTML=PAPERS.map((p,i)=>`<button type="button" data-v="${i}"><i class="sw" style="background:${p.s==="黑"?"#111":showCol(p.v)}"></i>${p.n}</button>`).join("");
+document.querySelectorAll(".modebar button").forEach(b=>b.onclick=()=>{P.mode=b.dataset.m;syncUI();draw();});
+const segH=(id,key,cb,num)=>$(id).querySelectorAll("button").forEach(b=>b.onclick=()=>{P[key]=num?Number(b.dataset.v):b.dataset.v;if(cb)cb();syncUI();draw();});
+segH("segSrc","src");segH("segAfter","after");
+segH("segLight","light",()=>{if(P.pred)P.on=false;});segH("segPaper","paper",null,true);
+segH("segSrcD","srcD");segH("segF1","f1");segH("segF2","f2");
+$("segMix").querySelectorAll("button").forEach(b=>b.onclick=()=>{[P.r,P.g,P.b]=b.dataset.v.split(",").map(Number);syncUI();draw();});
+$("segPreD").querySelectorAll("button").forEach(b=>b.onclick=()=>{[P.srcD,P.f1,P.f2]=b.dataset.v.split(",");syncUI();draw();});
+const slH=(id,key)=>$(id).oninput=e=>{P[key]=Number(e.target.value);syncUI();draw();};
+slH("slSlit","slit");slH("slI","inc");slH("slA","A");slH("slR","r");slH("slG","g");slH("slB","b");
+$("ckX").onchange=e=>{P.exag=e.target.checked;draw();};$("ckNorm").onchange=e=>{P.norm=e.target.checked;draw();};
+$("ckPred").onchange=e=>{P.pred=e.target.checked;if(P.pred)P.on=false;else P.on=true;syncUI();draw();};
+$("bOn").onclick=()=>{P.on=true;syncUI();draw();};
+$("bAll").onclick=()=>{Object.keys(LIGHTS).forEach(k=>P.seen[k]=true);draw();};
+$("bClr").onclick=()=>{P.seen={};if(P.pred)P.on=false;syncUI();draw();};
+$("bOverlap").onclick=()=>{defaultCircles(false);draw();};$("bSpread").onclick=()=>{defaultCircles(true);draw();};
+/* 拖曳與點選 */
+let drag=null;
+function pos(e){const r=cv.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top];}
+cv.addEventListener("pointerdown",e=>{const [px,py]=pos(e);
+  if(P.mode==="B"){const {r}=circles();const c=[["cR",P.cR],["cG",P.cG],["cB",P.cB]].map(([k,c])=>({k,d:Math.hypot(px-c[0],py-c[1])})).sort((a,b)=>a.d-b.d)[0];if(c.d<r){drag={k:c.k,dx:px-P[c.k][0],dy:py-P[c.k][1]};cv.setPointerCapture(e.pointerId);e.preventDefault();}}
+  else if(P.mode==="C"&&V){const wx=iX(px),wy=iY(py);PAPERS.forEach((p,i)=>{const cx=-8.25+3.3*i;if(Math.abs(wx-cx)<1.5&&wy>-6&&wy<-2.6){P.paper=i;syncUI();draw();}});}});
+cv.addEventListener("pointermove",e=>{if(!drag)return;const [px,py]=pos(e);const {w,h}=fit(cv);P[drag.k]=[Math.max(0,Math.min(w,px-drag.dx)),Math.max(0,Math.min(h,py-drag.dy))];draw();});
+const end=()=>{drag=null;};cv.addEventListener("pointerup",end);cv.addEventListener("pointercancel",end);
+let lastW=0;window.addEventListener("resize",()=>{if(cv.clientWidth!==lastW){lastW=cv.clientWidth;if(P.mode==="B")defaultCircles(true);else P.cR=null;}draw();});
+buildThink();syncUI();lastW=cv.clientWidth;draw();
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>draw());
+</script>
+</body>
+</html>
