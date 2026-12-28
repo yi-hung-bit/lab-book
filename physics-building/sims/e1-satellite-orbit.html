@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>人造衛星的軌道半徑、速率與週期</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+
+:root{--bg:#070a12;--bg2:#0c111d;--panel:#111726;--panel2:#161d2e;--line:#222c42;--txt:#e8edf6;--muted:#8492aa;--dim:#5b6880;--acc:#43d6ff;--phos:#7dffc4;--amber:#ffcf6b;--red:#ff7a7a;--sec:#5be37d;--pink:#ff5ca8;--org:#ff9f43;--vio:#b49bff}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+html,body{background:var(--bg);color:var(--txt);font-family:"Noto Sans TC",system-ui,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:clip}
+body{padding:clamp(12px,2.2vw,28px);background:radial-gradient(900px 500px at 80% -10%,rgba(67,214,255,.08),transparent 60%),var(--bg)}
+.wrap{max-width:1180px;margin:0 auto}
+.eyebrow{font-size:12.5px;letter-spacing:.06em;color:var(--acc);margin-bottom:6px}
+h1{font-size:clamp(22px,3.2vw,34px);line-height:1.25}
+h2{font-size:18px;margin:26px 0 0;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+h2 small{font-size:13px;color:var(--muted);font-weight:400}
+.lede{color:var(--muted);max-width:82ch;margin-top:6px;font-size:15px}
+.lede strong{color:var(--txt);font-weight:500}
+.grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;margin-top:12px;align-items:start}
+@media(max-width:880px){.grid{grid-template-columns:minmax(0,1fr)}}
+.stack{display:flex;flex-direction:column;gap:16px;min-width:0}
+.card{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:16px;overflow:hidden;min-width:0}
+.pad{padding:14px 16px}
+.head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;padding:12px 16px 4px}
+.head .t{font-size:12.5px;letter-spacing:.06em;color:var(--dim)}
+.head .n{font-size:12.5px;color:var(--muted)}
+.box{margin:6px 14px 14px;border-radius:10px;overflow:hidden;border:1px solid #1b2336;background:#04060b}
+canvas{display:block;width:100%;touch-action:none}
+#cvSky{height:470px}#cvChart{height:260px}#cvShip{height:320px}#cvRing{height:300px}
+@media(max-width:560px){#cvSky{height:360px}#cvChart{height:230px}#cvShip{height:270px}#cvRing{height:260px}}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+button,input[type=number],select{font-family:inherit;font-size:13px;font-weight:500;border:1px solid var(--line);background:var(--panel2);color:var(--txt);padding:8px 11px;border-radius:9px;min-height:38px}
+button{cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button.primary{background:var(--acc);border-color:var(--acc);color:#04121a;font-weight:700}
+.seg button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#04121a;font-weight:700}
+.lab{font-size:12.5px;color:var(--dim);margin:14px 0 6px;letter-spacing:.06em}
+.ctl{margin-top:10px}
+.ctl .r{display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:5px;gap:8px}
+.ctl .r span{font-family:"JetBrains Mono",monospace;color:var(--acc);text-align:right}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:4px;outline:none;background:linear-gradient(90deg,#334155,#64748b)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid #0c1322;cursor:pointer}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid #0c1322;cursor:pointer}
+.read{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.read div{background:#0a0f1a;border:1px solid var(--line);border-radius:10px;padding:7px 10px;min-width:0}
+.read small{display:block;font-size:11.5px;color:var(--dim)}
+.read b{font-family:"JetBrains Mono",monospace;font-size:14px;font-weight:700;word-break:break-word}
+.read .c1 b{color:var(--red)} .read .c2 b{color:var(--acc)} .read .c3 b{color:var(--phos)} .read .c4 b{color:var(--amber)} .read .c5 b{color:var(--pink)} .read .c6 b{color:var(--vio)}
+.read .wide{grid-column:1/-1}
+.note{margin-top:12px;padding:11px 13px;background:#0a0f1a;border:1px solid var(--line);border-radius:11px;font-size:13.5px;color:var(--muted)}
+.note b{color:var(--amber);font-weight:500}
+.steps{margin-top:10px;font-family:"JetBrains Mono","Noto Sans TC",monospace;font-size:13px;line-height:1.85;color:var(--muted);background:#0a0f1a;border:1px solid var(--line);border-radius:10px;padding:10px 12px;word-break:break-word}
+.steps b{color:var(--phos)} .steps .am{color:var(--amber)}
+.legend{display:flex;flex-wrap:wrap;gap:10px 12px;font-size:12.5px;color:var(--muted);padding:0 16px 10px}
+.legend i{display:inline-block;width:14px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:700;background:#16263a;color:var(--acc);border:1px solid #24405e}
+footer{margin-top:22px;color:var(--dim);font-size:12.5px;line-height:1.75;max-width:92ch}
+footer b{color:var(--muted);font-weight:500}
+[hidden]{display:none!important}
+.q{border-top:1px solid var(--line);padding:12px 0}.q:first-child{border-top:0;padding-top:0}
+.q p{font-size:14px;margin-bottom:8px}.q .fb{font-size:13px;color:var(--muted);margin-top:8px}.q .fb.ok{color:var(--phos)}.q .fb.no{color:var(--org)}
+.seg button.good{background:#1e6b46;border-color:var(--phos);color:#eafff5}.seg button.bad{background:#6b2b2b;border-color:var(--red);color:#fff}
+.seg button:disabled,button:disabled{opacity:.45;cursor:default}.seg button.good:disabled,.seg button.bad:disabled{opacity:1}
+.chk{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px}
+.chk label{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;background:#0a0f1a;border:1px solid var(--line);border-radius:9px;padding:8px 10px;cursor:pointer}
+.chk input{margin-top:4px;width:16px;height:16px;flex:none}
+.chk label.good{border-color:var(--phos);background:#0f2a20}.chk label.bad{border-color:var(--red);background:#2a1212}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+#cvOrbit{height:470px}#cvChart{height:270px}#cvCmp{height:300px}#cvKep{height:290px}
+@media(max-width:560px){#cvOrbit{height:380px}#cvChart{height:240px}#cvCmp{height:250px}#cvKep{height:250px}}
+.ctl .r i.lb{font-style:normal}
+table.tb{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
+table.tb th,table.tb td{border:1px solid var(--line);padding:5px 6px;text-align:right;font-family:"JetBrains Mono","Noto Sans TC",monospace}
+table.tb th{color:var(--dim);font-weight:500;background:#0a0f1a}
+table.tb td:first-child,table.tb th:first-child{text-align:left;font-family:"Noto Sans TC",sans-serif}
+table.tb tr.hi td{color:var(--acc)}
+.tbw{overflow-x:auto;max-width:100%}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">選修物理一 6-3　行星與人造衛星・公式 6.9～6.16</div>
+  <h1>人造衛星的軌道半徑、速率與週期</h1>
+  <p class="lede">衛星繞地球作等速圓周運動時，<strong>地球的引力就是向心力</strong>：GM<sub>E</sub>m／r² = mv²／r。所以 <strong>v = √(GM<sub>E</sub>／r)</strong>、<strong>T = 2πr／v = 2π√(r³／GM<sub>E</sub>)</strong>，r³／T² = GM<sub>E</sub>／4π² 是定值（克卜勒第三定律）。注意 r 是<strong>軌道半徑 = R<sub>E</sub> + h</strong>，不是離地高度；而且結果和衛星質量 m 無關。軌道愈低，速率愈快、週期愈短。</p>
+
+  <h2>① 拖曳衛星改變圓軌道 <small>地球、軌道依比例；可切換「從太空看」或「從地面看」</small></h2>
+  <div class="grid">
+    <div class="stack">
+      <section class="card">
+        <div class="head"><span class="t" id="orbTitle">從太空看（地球自轉一圈 = 1 恆星日）</span><span class="n" id="orbInfo"></span></div>
+        <div class="box"><canvas id="cvOrbit" aria-label="地球與衛星的圓軌道，可拖曳衛星改變軌道半徑"></canvas></div>
+        <div class="legend"><span><i style="background:#43d6ff"></i>衛星與軌道</span><span><i style="background:#ffcf6b"></i>同步衛星軌道</span><span><i style="background:#ff5ca8"></i>地面觀測站</span><span><i style="background:#7dffc4"></i>速度 v</span><span><i style="background:#ff7a7a"></i>引力 = 向心力</span></div>
+      </section>
+      <section class="card">
+        <div class="head"><span class="t" id="chTitle">週期 T – 軌道半徑 r（雙對數）</span><span class="n">● 目前的衛星</span></div>
+        <div class="box"><canvas id="cvChart" aria-label="週期或速率對軌道半徑的關係圖"></canvas></div>
+        <div class="pad" style="padding-top:0"><div class="seg" id="chMode"><button type="button" data-m="T" aria-pressed="true">T – r</button><button type="button" data-m="v" aria-pressed="false">v – r</button><button type="button" data-m="a" aria-pressed="false">a – r</button></div></div>
+      </section>
+    </div>
+    <section class="card"><div class="pad">
+      <div class="lab" style="margin-top:0">快速選擇</div>
+      <div class="seg" id="presets"></div>
+      <div class="ctl"><div class="r"><i class="lb">離地高度 h</i><span id="hV"></span></div><input type="range" id="h" min="0" max="1000" step="1" value="0" aria-label="離地高度（對數刻度）"></div>
+      <div class="ctl"><div class="r">衛星質量 m<span id="mV"></span></div><input type="range" id="m" min="50" max="5000" step="50" value="500" aria-label="衛星質量"></div>
+      <div class="ctl"><div class="r">時間快轉<span id="spV"></span></div><input type="range" id="sp" min="1" max="4.7" step="0.01" value="3" aria-label="時間快轉倍數（對數刻度）"></div>
+      <div class="lab">視角與顯示</div>
+      <div class="seg" id="frame"><button type="button" data-f="space" aria-pressed="true">從太空看</button><button type="button" data-f="ground" aria-pressed="false">從地面看</button></div>
+      <div class="seg" style="margin-top:6px" id="zoom"><button type="button" data-z="1.5" aria-pressed="false">低軌道</button><button type="button" data-z="8" aria-pressed="false">到同步軌道</button><button type="button" data-z="66" aria-pressed="false">到月球</button></div>
+      <div class="row"><button type="button" id="pause">暫停</button><button type="button" id="vecBtn" aria-pressed="true">顯示向量</button></div>
+      <div class="read">
+        <div class="c2"><small>軌道半徑 r = R<sub>E</sub> + h</small><b id="rR"></b></div>
+        <div class="c2"><small>r／R<sub>E</sub></small><b id="rRE"></b></div>
+        <div class="c3"><small>速率 v = √(GM／r)</small><b id="rv"></b></div>
+        <div class="c4"><small>週期 T = 2π√(r³／GM)</small><b id="rT"></b></div>
+        <div class="c1"><small>向心加速度 = g(r) = GM／r²</small><b id="ra"></b></div>
+        <div class="c1"><small>引力 F = GMm／r²</small><b id="rF"></b></div>
+        <div class="c6"><small>角速度 ω = 2π／T</small><b id="rw"></b></div>
+        <div class="c5"><small>一天繞幾圈</small><b id="rn"></b></div>
+        <div class="c6 wide"><small>r³／T²（應為 GM／4π² ≈ 1.02 × 10¹³ m³/s²）</small><b id="rk"></b></div>
+      </div>
+      <div class="note" id="orbNote"></div>
+    </div></section>
+  </div>
+
+  <h2>② 範例 6-6、6-7：比例推理 <small>同一顆主星用 r³ ∝ T²；不同主星要把 M 留在式子裡</small></h2>
+  <div class="grid">
+    <section class="card">
+      <div class="head"><span class="t" id="cmpTitle"></span><span class="n" id="cmpInfo"></span></div>
+      <div class="box"><canvas id="cvCmp" aria-label="兩顆衛星的軌道比較動畫"></canvas></div>
+      <div class="legend" id="cmpLegend"></div>
+    </section>
+    <section class="card"><div class="pad">
+      <div class="seg" id="cmpMode"><button type="button" data-c="66" aria-pressed="true">範例 6-6 同一主星</button><button type="button" data-c="67" aria-pressed="false">範例 6-7 不同主星</button></div>
+      <div id="c66">
+        <div class="ctl"><div class="r">新衛星週期 T<span id="tNV"></span></div><input type="range" id="tN" min="1.5" max="48" step="0.5" value="3" aria-label="新衛星週期（小時）"></div>
+        <div class="ctl"><div class="r">新衛星質量 ÷ 同步衛星質量<span id="mNV"></span></div><input type="range" id="mN" min="0.5" max="4" step="0.5" value="1" aria-label="質量比"></div>
+      </div>
+      <div id="c67" hidden>
+        <div class="ctl"><div class="r"><i class="lb">M<sub>甲</sub>／M<sub>乙</sub></i><span id="mRV"></span></div><input type="range" id="mR" min="1" max="100" step="1" value="25" aria-label="主星質量比"></div>
+        <div class="ctl"><div class="r"><i class="lb">R<sub>甲</sub>／R<sub>乙</sub>（軌道半徑比）</i><span id="rRV"></span></div><input type="range" id="rRr" min="0.25" max="9" step="0.25" value="4" aria-label="軌道半徑比"></div>
+      </div>
+      <div class="steps" id="cmpSteps"></div>
+      <div class="note" id="cmpNote"></div>
+    </div></section>
+  </div>
+
+  <h2>③ 圖 6-7 行星的測量數據 <small>以地球為基準：R 用天文單位 AU、T 用年</small></h2>
+  <div class="grid">
+    <section class="card">
+      <div class="head"><span class="t">R³ – T²（雙對數）</span><span class="n">斜率 1 的直線：R³／T² = 常數</span></div>
+      <div class="box"><canvas id="cvKep" aria-label="八大行星與地球衛星的 R 立方對 T 平方雙對數圖"></canvas></div>
+      <div class="pad" style="padding-top:0"><div class="seg" id="kepMode"><button type="button" data-k="sun" aria-pressed="true">繞太陽：八大行星</button><button type="button" data-k="earth" aria-pressed="false">繞地球：衛星與月球</button></div></div>
+    </section>
+    <section class="card"><div class="pad">
+      <div class="tbw"><table class="tb" id="kepTab"></table></div>
+      <div class="note" id="kepNote"></div>
+    </div></section>
+  </div>
+
+  <h2>④ 想一想與章末練習 <small>習題 13–14、進階 9–12</small></h2>
+  <section class="card"><div class="pad" id="quiz"></div></section>
+
+  <footer>
+    <b>數值與模型：</b>和課本一致取地球半徑 R<sub>E</sub> = 6.4 × 10⁶ m、地表 g = 9.8 m/s²，GM<sub>E</sub> = gR<sub>E</sub>² ≈ 4.01 × 10¹⁴ m³/s²（公式 6.16 的寫法），地球自轉週期取 86164 s（恆星日）。軌道都當作圓形，忽略空氣阻力、地球扁率與月球、太陽的影響，所以福衛五號 725 km 算得約 99.4 min，課本寫 99.3 min；真實的國際太空站高度會因大氣阻力慢慢下降。<br>
+    <b>來源：</b>選修物理一 第 6 章 萬有引力：6-3 行星與人造衛星 p.168–173 公式 6.9～6.16、圖 6-7、圖 6-8、想一想、範例 6-6、6-7；章末習題 10–14 p.176、進階 9–12 p.177–178、探究實作題 (1) p.178。
+  </footer>
+</div>
+<script>
+"use strict";
+{
+const $=id=>document.getElementById(id);
+const g0=9.8,RE=6.4e6,GM=g0*RE*RE,TS=86164,TAU=2*Math.PI;
+const K=GM/(4*Math.PI*Math.PI);
+const Tof=r=>TAU*Math.sqrt(r*r*r/GM), vof=r=>Math.sqrt(GM/r), aof=r=>GM/(r*r);
+const rOfT=T=>Math.cbrt(GM*T*T/(4*Math.PI*Math.PI));
+const RG=rOfT(TS);
+const HMIN=160e3,HMAX=400e6,HL=Math.log(HMAX/HMIN);
+function setupCanvas(cv){const r=cv.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);const w=Math.max(10,Math.round(r.width)),h=Math.max(10,Math.round(r.height));if(cv.width!==w*dpr||cv.height!==h*dpr){cv.width=w*dpr;cv.height=h*dpr;}const c=cv.getContext("2d");c.setTransform(dpr,0,0,dpr,0,0);return {c,w,h};}
+const sup=n=>String(n).replace(/-/g,"⁻").replace(/\d/g,d=>"⁰¹²³⁴⁵⁶⁷⁸⁹"[d]);
+function sci(x,d=2){if(x===0)return"0";const e=Math.floor(Math.log10(Math.abs(x)));const m=x/Math.pow(10,e);if(e>=-2&&e<=4)return x.toLocaleString("zh-TW",{maximumSignificantDigits:d+1});return m.toFixed(d)+" × 10"+sup(e);}
+const fx=(x,d)=>Number(x).toLocaleString("zh-TW",{minimumFractionDigits:d,maximumFractionDigits:d});
+function fmtT(s){if(s<7200)return fx(s/60,1)+" min";if(s<3*86400)return fx(s/3600,2)+" h";return fx(s/86400,2)+" 天";}
+function fmtKm(m){const k=m/1000;return k<10000?fx(k,0)+" km":fx(k,0)+" km";}
+function arrow(c,x1,y1,x2,y2,col,w=2.4){const a=Math.atan2(y2-y1,x2-x1),L=Math.hypot(x2-x1,y2-y1);if(L<2)return;c.strokeStyle=col;c.fillStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2-Math.cos(a)*7,y2-Math.sin(a)*7);c.stroke();c.beginPath();c.moveTo(x2,y2);c.lineTo(x2-Math.cos(a-.42)*11,y2-Math.sin(a-.42)*11);c.lineTo(x2-Math.cos(a+.42)*11,y2-Math.sin(a+.42)*11);c.closePath();c.fill();}
+
+/* ---------- ① 圓軌道 ---------- */
+const PRE=[
+ {n:"太空站 350 km",h:350e3,z:1.5},
+ {n:"福衛七號 550 km",h:550e3,z:1.5},
+ {n:"福衛五號 725 km",h:725e3,z:1.5},
+ {n:"週期 3 h（範例 6-6）",h:RG/4-RE,z:8},
+ {n:"週期 800 min（進階 11）",h:rOfT(800*60)-RE,z:8},
+ {n:"GPS 20200 km",h:20200e3,z:8},
+ {n:"同步衛星",h:RG-RE,z:8},
+ {n:"月球 38.4 萬 km",h:3.84e8-RE,z:66}
+];
+const S={h:725e3,m:500,sp:1000,frame:"space",zoom:1.5,thS:Math.PI/2,thE:0,t:0,paused:false,vec:true,trail:[],chart:"T"};
+const pb=$("presets");
+PRE.forEach((p,i)=>{const b=document.createElement("button");b.type="button";b.textContent=p.n;b.onclick=()=>{S.zoom=p.z;setH(p.h);};pb.appendChild(b);});
+function hToSl(h){return Math.round(1000*Math.log(h/HMIN)/HL);}
+function setH(h,fromSlider){S.h=Math.min(HMAX,Math.max(HMIN,h));if(!fromSlider)$("h").value=hToSl(S.h);
+  const r=RE+S.h;if(r>0.96*S.zoom*RE){S.zoom=[1.5,8,66].find(z=>r<=0.96*z*RE)||66;}
+  S.trail=[];S.t=0;updOrbit();drawChart();}
+$("h").oninput=e=>{setH(HMIN*Math.exp(HL*e.target.value/1000),true);};
+$("m").oninput=e=>{S.m=+e.target.value;updOrbit();};
+$("sp").oninput=e=>{S.sp=Math.pow(10,+e.target.value);$("spV").textContent="× "+(S.sp<100?fx(S.sp,0):sci(S.sp,1).replace(/,/g,""));};
+$("sp").oninput({target:$("sp")});
+function segGroup(id,attr,fn){const g=$(id);g.querySelectorAll("button").forEach(b=>b.onclick=()=>{g.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));fn(b.dataset[attr]);});}
+segGroup("frame","f",f=>{S.frame=f;S.trail=[];$("orbTitle").textContent=f==="space"?"從太空看（地球自轉一圈 = 1 恆星日）":"從地面看（跟著地球一起轉，觀測站固定在上方）";});
+$("zoom").querySelectorAll("button").forEach(b=>b.onclick=()=>{const z=+b.dataset.z,r=RE+S.h;S.zoom=z;if(r>0.96*z*RE){setH(0.9*z*RE-RE);}S.trail=[];updZoomBtns();});
+function updZoomBtns(){$("zoom").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.z===S.zoom?"true":"false"));}
+$("pause").onclick=()=>{S.paused=!S.paused;$("pause").textContent=S.paused?"繼續":"暫停";};
+$("vecBtn").onclick=()=>{S.vec=!S.vec;$("vecBtn").setAttribute("aria-pressed",String(S.vec));};
+segGroup("chMode","m",m=>{S.chart=m;$("chTitle").textContent={T:"週期 T – 軌道半徑 r（雙對數）",v:"速率 v – 軌道半徑 r（r 取對數）",a:"向心加速度 g(r) – 軌道半徑 r（r 取對數）"}[m];drawChart();});
+
+function updOrbit(){
+  const r=RE+S.h,v=vof(r),T=Tof(r),a=aof(r);
+  $("hV").textContent=fmtKm(S.h);$("mV").textContent=fx(S.m,0)+" kg";
+  $("rR").textContent=sci(r,3)+" m";$("rRE").textContent=fx(r/RE,r/RE<10?3:1)+" R_E";
+  $("rv").textContent=fx(v/1000,2)+" km/s";$("rT").textContent=fmtT(T);
+  $("ra").textContent=(a>=0.1?fx(a,2):sci(a,2))+" m/s²";$("rF").textContent=(S.m*a>=10?fx(S.m*a,0):fx(S.m*a,2))+" N";
+  $("rw").textContent=sci(TAU/T,2)+" rad/s";$("rn").textContent=fx(TS/T,TS/T<2?3:1)+" 圈／恆星日";
+  $("rk").textContent=sci(r*r*r/(T*T),3)+" m³/s²";
+  updZoomBtns();
+  let n="";
+  if(Math.abs(r-RG)/RG<0.004) n="<b>同步衛星</b>：r = (gR<sub>E</sub>²T²／4π²)<sup>⅓</sup> ≈ 4.2 × 10⁷ m ≈ 6.6 R<sub>E</sub>（公式 6.16），離地 3.6 × 10⁷ m ≈ 5.6 R<sub>E</sub>。週期等於地球自轉週期，放在赤道正上空時，切到「從地面看」它一動也不動，最適合當通訊衛星。";
+  else if(S.h<1.2e6) n="<b>低軌道</b>：離地只有幾百 km，r 和 R<sub>E</sub> 差不多，所以 v 都接近 7.5～7.9 km/s、週期約 90～100 分鐘。福衛五號 725 km → r = 7125 km、T ≈ 99.4 min（課本 99.3 min），一天約繞地球 14.5 圈。代公式時記得用 r = R<sub>E</sub> + h，不是 h。";
+  else if(S.h>3e8) n="<b>月球</b>也是地球的「衛星」：r ≈ 60 R<sub>E</sub>，T ≈ 27.4 天（實際恆星月 27.3 天），速率只有約 1 km/s。牛頓就是比較月球的向心加速度 g(60R<sub>E</sub>) ≈ g／3600 與地表的 g，確認重力是平方反比。";
+  else if(r<RG) n="比同步軌道低：週期 <b>短於</b> 1 恆星日，從地面看衛星由西往東慢慢超過觀測站。範例 6-6：週期 3 h 的衛星，r 是同步衛星的 (3／24)<sup>⅔</sup> = 1／4。";
+  else n="比同步軌道高：週期 <b>長於</b> 1 恆星日，從地面看衛星落後、往西退。軌道愈高，v 愈小、T 愈長、向心加速度愈小。";
+  n+="<br>改變衛星質量 m：只有引力 F = GMm／r² 跟著變，<b>v、T、a 都不變</b>（想一想：m 與 2m 的衛星在同一軌道一樣快）。";
+  $("orbNote").innerHTML=n;
+}
+const cvO=$("cvOrbit");
+function orbitGeom(){const {c,w,h}=setupCanvas(cvO);const cx=w/2,cy=h/2,sc=(Math.min(w,h)/2-10)/(S.zoom*RE);return {c,w,h,cx,cy,sc};}
+let drag=false;
+function pointerSet(e){const b=cvO.getBoundingClientRect(),G=orbitGeom();const x=e.clientX-b.left-G.cx,y=e.clientY-b.top-G.cy;let r=Math.hypot(x,y)/G.sc;r=Math.min(0.97*S.zoom*RE,Math.max(RE+HMIN,r));const ang=Math.atan2(-y,x);S.thS=S.frame==="ground"?ang+S.thE:ang;S.h=r-RE;$("h").value=hToSl(S.h);S.trail=[];S.t=0;updOrbit();drawChart();}
+cvO.addEventListener("pointerdown",e=>{drag=true;cvO.setPointerCapture(e.pointerId);pointerSet(e);});
+cvO.addEventListener("pointermove",e=>{if(drag)pointerSet(e);});
+["pointerup","pointercancel"].forEach(t=>cvO.addEventListener(t,()=>{drag=false;}));
+function drawOrbit(){
+  const {c,w,h,cx,cy,sc}=orbitGeom();const r=RE+S.h,T=Tof(r);
+  c.clearRect(0,0,w,h);
+  // stars
+  c.fillStyle="#1c2740";for(let i=0;i<70;i++){const x=(i*137.5%1)*w,y=((i*71.3)%97)/97*h;c.fillRect((i*53)%w,y,1.4,1.4);}
+  const rot=S.frame==="ground"?-S.thE:0; // rotate whole scene so that Earth fixed
+  const Rpx=RE*sc;
+  // geo ring
+  const rg=RG*sc;if(rg<Math.max(w,h)){c.setLineDash([5,6]);c.strokeStyle="rgba(255,207,107,.55)";c.lineWidth=1.3;c.beginPath();c.arc(cx,cy,rg,0,TAU);c.stroke();c.setLineDash([]);c.fillStyle="#ffcf6b";c.font="11.5px 'Noto Sans TC',sans-serif";const gl="同步軌道 6.6 R_E",gw=c.measureText(gl).width;c.fillText(gl,cx-gw/2,cy-rg-6>12?cy-rg-6:cy-rg+16);}
+  // moon orbit hint
+  if(S.zoom>=66){c.strokeStyle="rgba(180,155,255,.35)";c.beginPath();c.arc(cx,cy,3.84e8*sc,0,TAU);c.stroke();}
+  // orbit
+  c.strokeStyle="rgba(67,214,255,.7)";c.lineWidth=1.6;c.beginPath();c.arc(cx,cy,r*sc,0,TAU);c.stroke();
+  // earth
+  const er=Math.max(Rpx,3);const gr=c.createRadialGradient(cx-er*.35,cy-er*.35,er*.1,cx,cy,er);gr.addColorStop(0,"#5fb4ff");gr.addColorStop(.7,"#1d5fae");gr.addColorStop(1,"#0d2d5a");c.fillStyle=gr;c.beginPath();c.arc(cx,cy,er,0,TAU);c.fill();
+  // meridians (rotate with earth)
+  const eAng=S.thE+rot;
+  if(er>14){c.strokeStyle="rgba(170,220,255,.28)";c.lineWidth=1;for(let k=0;k<6;k++){const a=eAng+k*Math.PI/6;c.beginPath();c.moveTo(cx-Math.cos(a)*er,cy+Math.sin(a)*er);c.lineTo(cx+Math.cos(a)*er,cy-Math.sin(a)*er);c.stroke();}
+    // green patches
+    c.fillStyle="rgba(91,227,125,.35)";[[.5,.55,.3],[2.4,.4,.25],[4.1,.6,.22]].forEach(([a0,rr,s])=>{const a=eAng+a0;c.beginPath();c.arc(cx+Math.cos(a)*er*rr,cy-Math.sin(a)*er*rr,er*s,0,TAU);c.fill();});}
+  // station
+  const stA=eAng+Math.PI/2;const sx=cx+Math.cos(stA)*er,sy=cy-Math.sin(stA)*er;c.fillStyle="#ff5ca8";c.beginPath();c.arc(sx,sy,4.5,0,TAU);c.fill();
+  // satellite
+  const sA=S.thS+rot;const px=cx+Math.cos(sA)*r*sc,py=cy-Math.sin(sA)*r*sc;
+  S.trail.push([sA,r]);if(S.trail.length>260)S.trail.shift();
+  if(S.frame==="ground"&&S.trail.length>2){c.strokeStyle="rgba(67,214,255,.35)";c.lineWidth=2;c.beginPath();S.trail.forEach(([a,rr],i)=>{const x=cx+Math.cos(a)*rr*sc,y=cy-Math.sin(a)*rr*sc;i?c.lineTo(x,y):c.moveTo(x,y);});c.stroke();}
+  // line from station to sat (ground view)
+  if(S.frame==="ground"){c.setLineDash([3,4]);c.strokeStyle="rgba(255,92,168,.45)";c.beginPath();c.moveTo(sx,sy);c.lineTo(px,py);c.stroke();c.setLineDash([]);}
+  if(S.vec){const v=vof(r),a=aof(r);const Lv=16+46*v/8000,La=12+46*Math.sqrt(a/g0);
+    arrow(c,px,py,px-Math.sin(sA)*Lv,py-Math.cos(sA)*Lv,"#7dffc4");
+    arrow(c,px,py,px-Math.cos(sA)*La,py+Math.sin(sA)*La,"#ff7a7a");}
+  c.save();c.translate(px,py);c.rotate(-sA);c.fillStyle="#43d6ff";c.fillRect(-3,-4,6,8);c.fillStyle="#9fdcff";c.fillRect(-3,-12,6,6);c.fillRect(-3,6,6,6);c.restore();
+  $("orbInfo").textContent=`t = ${fmtT(S.t)}・已繞 ${fx(S.t/T,1)} 圈`;
+}
+/* chart */
+function drawChart(){
+  const cv=$("cvChart"),{c,w,h}=setupCanvas(cv);c.clearRect(0,0,w,h);
+  const L=52,R=12,Tp=12,B=34,W=w-L-R,H=h-Tp-B;
+  const x0=Math.log10(RE),x1=Math.log10(70*RE);const X=r=>L+(Math.log10(r)-x0)/(x1-x0)*W;
+  let Y,ticks,f,lab;
+  if(S.chart==="T"){const y0=Math.log10(60*60),y1=Math.log10(40*86400);Y=s=>Tp+H-(Math.log10(s)-y0)/(y1-y0)*H;f=Tof;ticks=[[3600,"1 h"],[3*3600,"3 h"],[12*3600,"12 h"],[86400,"1 d"],[7*86400,"7 d"],[30*86400,"30 d"]];lab="T";}
+  else if(S.chart==="v"){Y=v=>Tp+H-v/8500*H;f=vof;ticks=[0,2000,4000,6000,8000].map(v=>[v,v/1000+" km/s"]);lab="v";}
+  else {Y=a=>Tp+H-a/10*H;f=aof;ticks=[0,2,4,6,8,10].map(a=>[a,a+""]);lab="g(r) m/s²";}
+  c.font="11px 'JetBrains Mono',monospace";c.strokeStyle="#1b2336";c.fillStyle="#5b6880";c.lineWidth=1;
+  ticks.forEach(([v,t])=>{const y=Y(v);c.beginPath();c.moveTo(L,y);c.lineTo(L+W,y);c.stroke();c.fillText(t,4,y+4);});
+  [1,2,5,10,20,50].forEach(n=>{const x=X(n*RE);c.beginPath();c.moveTo(x,Tp);c.lineTo(x,Tp+H);c.stroke();c.fillText(n+"R",x-8,Tp+H+15);});
+  c.fillText("r（R_E）",L+W-56,Tp+H+29);
+  if(S.chart==="T"){const y=Y(TS);c.setLineDash([4,5]);c.strokeStyle="rgba(255,207,107,.6)";c.beginPath();c.moveTo(L,y);c.lineTo(L+W,y);c.stroke();c.setLineDash([]);c.fillStyle="#ffcf6b";c.fillText("地球自轉 1 恆星日",L+6,y-5);}
+  c.strokeStyle="#43d6ff";c.lineWidth=2;c.beginPath();for(let i=0;i<=200;i++){const r=RE*Math.pow(70,i/200);const x=X(r),y=Y(f(r));i?c.lineTo(x,y):c.moveTo(x,y);}c.stroke();
+  c.fillStyle="#7dffc4";PRE.forEach(p=>{const r=RE+p.h;if(r<=70*RE){c.beginPath();c.arc(X(r),Y(f(r)),3,0,TAU);c.fill();}});
+  const r=RE+S.h;if(r<=70*RE){c.fillStyle="#ff9f43";c.beginPath();c.arc(X(r),Y(f(r)),6,0,TAU);c.fill();}
+  c.fillStyle="#8492aa";c.fillText(S.chart==="T"?"斜率 3/2：T ∝ r^1.5":S.chart==="v"?"v ∝ 1/√r":"g ∝ 1/r²",L+W-150,Tp+14);
+}
+
+/* ---------- ② 比例 ---------- */
+const C={mode:"66",tN:3,mN:1,mR:25,rR:4,ph1:0,ph2:0};
+segGroup("cmpMode","c",m=>{C.mode=m;$("c66").hidden=m!=="66";$("c67").hidden=m!=="67";updCmp();});
+$("tN").oninput=e=>{C.tN=+e.target.value;updCmp();};$("mN").oninput=e=>{C.mN=+e.target.value;updCmp();};
+$("mR").oninput=e=>{C.mR=+e.target.value;updCmp();};$("rRr").oninput=e=>{C.rR=+e.target.value;updCmp();};
+function frac(x){for(const d of [1,2,3,4,5,6,8,9,10,12,16,25]){const n=Math.round(x*d);if(n>0&&Math.abs(n/d-x)<1e-9)return d===1?String(n):n+"／"+d;}return null;}
+function nice(x){const f=frac(x);const s=x>=100?fx(x,0):x>=10?fx(x,1):fx(x,3).replace(/0+$/,"").replace(/\.$/,"");return f&&f!==s?f+" = "+s:s;}
+function updCmp(){
+  let st="",note="";
+  if(C.mode==="66"){
+    $("tNV").textContent=fx(C.tN,1)+" h";$("mNV").textContent=fx(C.mN,1)+" 倍";
+    const rr=Math.pow(C.tN/24,2/3),Fr=C.mN/(rr*rr),vr=1/Math.sqrt(rr);
+    C.r1=1;C.r2=rr;C.T1=24;C.T2=C.tN;
+    $("cmpTitle").textContent="同一顆地球：同步衛星（橘）與新衛星（藍）";
+    $("cmpLegend").innerHTML='<span><i style="background:#ff9f43"></i>同步衛星 T = 24 h</span><span><i style="background:#43d6ff"></i>新衛星</span>';
+    st=`<b>(1) 克卜勒第三定律</b>（繞同一主星，r³／T² 相同）<br>r新³／T新² = r同³／T同² → r新／r同 = (T新／T同)<sup>⅔</sup> = (${fx(C.tN,1)}／24)<sup>⅔</sup> = <span class="am">${nice(rr)}</span><br><b>(2) 重力 F = GMm／r² ∝ m／r²</b><br>F新／F同 = (m新／m同) ÷ (r新／r同)² = ${fx(C.mN,1)} ÷ (${nice(rr)})² = <span class="am">${nice(Fr)}</span><br>（順便：v新／v同 = √(r同／r新) = ${nice(vr)}）`;
+    note=C.tN===3&&C.mN===1?"課本答案：r新 = r同／4、F新 = 16 F同。質量相同時引力只看 1／r²。":"兩顆衛星繞<b>同一顆</b>主星，GM 相同，所以可以直接用 r³ ∝ T²；週期 24 h 時兩者重合。";
+    $("cmpInfo").textContent=`r 比 ${nice(rr).split(" = ").pop()}`;
+  }else{
+    $("mRV").textContent=fx(C.mR,0)+" 倍";$("rRV").textContent=fx(C.rR,2)+" 倍";
+    const Tr=Math.sqrt(C.rR**3/C.mR),vr=Math.sqrt(C.mR/C.rR);
+    C.r1=C.rR;C.r2=1;C.T1=Tr;C.T2=1;
+    $("cmpTitle").textContent="甲行星（左）與乙行星（右）各有一顆衛星";
+    $("cmpLegend").innerHTML='<span><i style="background:#ff9f43"></i>甲的衛星</span><span><i style="background:#43d6ff"></i>乙的衛星</span>';
+    st=`<b>重力 = 向心力</b>：GMm／r² = mv²／r = m·4π²r／T²<br><b>(1)</b> T = 2π√(r³／GM) ∝ √(r³／M)<br>T甲／T乙 = √(${fx(C.rR,2)}³ ÷ ${fx(C.mR,0)}) = <span class="am">${nice(Tr)}</span><br><b>(2)</b> v = √(GM／r) ∝ √(M／r)<br>v甲／v乙 = √(${fx(C.mR,0)} ÷ ${fx(C.rR,2)}) = <span class="am">${nice(vr)}</span>`;
+    note=C.mR===25&&C.rR===4?"課本答案：T甲／T乙 = 8／5 = 1.6、v甲／v乙 = 5／2 = 2.5。不同主星時 r³／T² 不相等（= GM／4π²，跟主星質量成正比），不能直接用 r³ ∝ T²。":"r³／T² = GM／4π²：主星質量 M 不同，這個「定值」就不同。甲的 r³／T² 是乙的 "+fx(C.mR,0)+" 倍。";
+    $("cmpInfo").textContent=`T 比 ${fx(Tr,2)}`;
+  }
+  $("cmpSteps").innerHTML=st;$("cmpNote").innerHTML=note;
+}
+function drawCmp(dt){
+  const {c,w,h}=setupCanvas($("cvCmp"));c.clearRect(0,0,w,h);
+  const base=6; // seconds for the shorter period
+  const Tmin=Math.min(C.T1,C.T2);
+  C.ph1+=dt*TAU/(base*C.T1/Tmin);C.ph2+=dt*TAU/(base*C.T2/Tmin);
+  const sat=(x,y,col)=>{c.fillStyle=col;c.beginPath();c.arc(x,y,5,0,TAU);c.fill();};
+  if(C.mode==="66"){
+    const cx=w/2,cy=h/2,sc=(Math.min(w,h)/2-14)/Math.max(C.r1,C.r2);
+    c.fillStyle="#1d5fae";c.beginPath();c.arc(cx,cy,Math.max(5,Math.min(sc*0.152,24)),0,TAU);c.fill();
+    [[C.r1,C.ph1,"#ff9f43"],[C.r2,C.ph2,"#43d6ff"]].forEach(([r,p,col])=>{c.setLineDash([4,5]);c.strokeStyle=col;c.lineWidth=1.4;c.beginPath();c.arc(cx,cy,r*sc,0,TAU);c.stroke();c.setLineDash([]);sat(cx+Math.cos(p)*r*sc,cy-Math.sin(p)*r*sc,col);});
+  }else{
+    const half=w/2,cy=h/2,sc=Math.min(half/2-8,h/2-14)/Math.max(C.r1,C.r2);
+    const pl=(cx,M,col,name)=>{const pr=Math.max(5,Math.min(30,7*Math.cbrt(M)));c.fillStyle=col;c.beginPath();c.arc(cx,cy,pr,0,TAU);c.fill();c.fillStyle="#e8edf6";c.font="13px 'Noto Sans TC',sans-serif";c.fillText(name,cx-6,cy+pr+16);};
+    const xa=half/2,xb=half+half/2;
+    pl(xa,C.mR,"#1d8f5a","甲");pl(xb,1,"#8a5a32","乙");
+    [[xa,C.r1,C.ph1,"#ff9f43"],[xb,C.r2,C.ph2,"#43d6ff"]].forEach(([cx,r,p,col])=>{const rp=Math.max(10,r*sc);c.setLineDash([4,5]);c.strokeStyle=col;c.lineWidth=1.4;c.beginPath();c.arc(cx,cy,rp,0,TAU);c.stroke();c.setLineDash([]);sat(cx+Math.cos(p)*rp,cy-Math.sin(p)*rp,col);});
+    c.strokeStyle="#222c42";c.beginPath();c.moveTo(half,8);c.lineTo(half,h-8);c.stroke();
+  }
+}
+
+/* ---------- ③ 克卜勒表 ---------- */
+const SUN=[["水星",0.241,0.387],["金星",0.615,0.723],["地球",1.000,1.000],["火星",1.881,1.524],["木星",11.862,5.203],["土星",29.458,9.555],["天王星",84.022,19.218],["海王星",164.774,30.110]];
+const EARTH=[["國際太空站（約 420 km）",6371e3+420e3,92.9*60],["福衛五號（725 km）",6371e3+725e3,99.3*60],["GPS（20200 km）",6371e3+20200e3,11.967*3600],["同步衛星（35786 km）",6371e3+35786e3,86164],["月球（38.44 萬 km）",3.844e8,27.32*86400]];
+let KM="sun";
+segGroup("kepMode","k",k=>{KM=k;updKep();});
+function updKep(){
+  const t=$("kepTab");
+  if(KM==="sun"){t.innerHTML="<tr><th>行星</th><th>週期 T (y)</th><th>平均半徑 R (AU)</th><th>R³／T² (AU³/y²)</th></tr>"+SUN.map(([n,T,R])=>`<tr${n==="地球"?' class="hi"':""}><td>${n}</td><td>${fx(T,3)}</td><td>${fx(R,3)}</td><td>${fx(R**3/T**2,3)}</td></tr>`).join("");
+    $("kepNote").innerHTML="每一顆行星的 R³／T² 都約等於 1（地球是基準：1 AU、1 年）。由 r³／T² = GM<sub>S</sub>／4π²，這個定值只和<b>太陽質量</b>有關。想一想：週期最短的是最靠近太陽的<b>水星</b>（0.241 年 ≈ 88 天）。";}
+  else{t.innerHTML="<tr><th>繞地球</th><th>r (m)</th><th>T</th><th>r³／T² (m³/s²)</th></tr>"+EARTH.map(([n,r,T])=>`<tr><td>${n}</td><td>${sci(r,3)}</td><td>${fmtT(T)}</td><td>${sci(r**3/T**2,3)}</td></tr>`).join("");
+    $("kepNote").innerHTML="用真實測量的週期（地球平均半徑 6371 km）：r³／T² 都約等於 1.01 × 10¹³ m³/s² = GM<sub>E</sub>／4π²，比繞太陽的定值小得多，因為地球質量只有太陽的 1／333000。";}
+  drawKep();
+}
+function drawKep(){
+  const {c,w,h}=setupCanvas($("cvKep"));c.clearRect(0,0,w,h);
+  const L=54,R=14,Tp=14,B=34,W=w-L-R,H=h-Tp-B;
+  let pts,ex0,ex1,ey0,ey1,xl,yl,kc;
+  if(KM==="sun"){pts=SUN.map(([n,T,Rr])=>[n,T*T,Rr**3]);ex0=-2;ex1=5;ey0=-2;ey1=5;xl="T² (y²)";yl="R³ (AU³)";kc=1;}
+  else{pts=EARTH.map(([n,r,T])=>[n.split("（")[0],T*T,r**3]);ex0=7;ex1=13;ey0=20;ey1=26;xl="T² (s²)";yl="r³ (m³)";kc=GM/(4*Math.PI**2)*3.986/4.014;}
+  const X=v=>L+(Math.log10(v)-ex0)/(ex1-ex0)*W,Y=v=>Tp+H-(Math.log10(v)-ey0)/(ey1-ey0)*H;
+  c.font="11px 'JetBrains Mono',monospace";c.strokeStyle="#1b2336";c.fillStyle="#5b6880";c.lineWidth=1;
+  for(let e=ex0;e<=ex1;e++){const x=X(10**e);c.beginPath();c.moveTo(x,Tp);c.lineTo(x,Tp+H);c.stroke();c.fillText("10"+sup(e),x-10,Tp+H+15);}
+  for(let e=ey0;e<=ey1;e++){const y=Y(10**e);c.beginPath();c.moveTo(L,y);c.lineTo(L+W,y);c.stroke();c.fillText("10"+sup(e),6,y+4);}
+  c.fillText(xl,L+W-60,Tp+H+29);c.fillText(yl,L+4,Tp+11);
+  c.strokeStyle="#ff9f43";c.lineWidth=2;c.beginPath();c.moveTo(X(10**ex0),Y(kc*10**ex0));c.lineTo(X(10**ex1),Y(kc*10**ex1));c.stroke();
+  c.font="11.5px 'Noto Sans TC',sans-serif";
+  pts.forEach(([n,x,y],i)=>{const px=X(x),py=Y(y);c.fillStyle=n==="地球"?"#43d6ff":"#7dffc4";c.beginPath();c.arc(px,py,n==="地球"?6:4,0,TAU);c.fill();c.fillStyle="#e8edf6";const tw=c.measureText(n).width;let lx=i%2?px+8:px-8-tw;lx=Math.max(L+2,Math.min(w-tw-2,lx));c.fillText(n,lx,py+(i%2?14:-7));});
+}
+
+/* ---------- ④ 練習 ---------- */
+const QZ=[
+ {q:"想一想（p.170）：質量 m 與 2m 的兩顆人造衛星，以相等的軌道半徑繞地球，公轉速率何者較快？",o:["m 較快","2m 較快","一樣快"],a:2,e:"GMm／r² = mv²／r 兩邊的 m 消掉，v = √(GM／r) 與衛星質量無關。2m 的衛星受的引力較大，但需要的向心力也較大。"},
+ {q:"想一想（p.168）：太陽系的八大行星中，哪一顆的公轉週期最短？",o:["水星","金星","地球","海王星"],a:0,e:"T ∝ R^1.5，離太陽最近的水星 R = 0.387 AU，T = 0.241 年 ≈ 88 天。"},
+ {q:"習題 13：地球與小行星繞太陽作等速圓周運動，軌道半徑比 1 : 4，切線速率之比（地球 : 小行星）為？",o:["1 : 1","1 : 2","2 : 1","2 : 3","沒有行星的質量無法計算"],a:2,e:"同一主星 v ∝ 1／√r：v地／v小 = √(4／1) = 2，答 2 : 1。行星質量會消掉，不需要知道。"},
+ {q:"習題 14：承上題，小行星繞太陽的週期應為？",o:["1 年","2 年","4 年","6 年","8 年"],a:4,e:"T ∝ r^1.5：T = 1 年 × 4^1.5 = 8 年。也可在 ③ 的圖上找 R = 4 AU。"},
+ {q:"進階 9：福衛七號把軌道由 720 km 降到 550 km，軌道愈低時，衛星的哪個物理量也愈小？",o:["繞地球週期","速率","向心力","向心加速度","所受的重力"],a:0,e:"r 變小：T ∝ r^1.5 變小；v ∝ 1／√r、a = GM／r²、F = GMm／r² 都變大。在 ① 選 550 km 與 725 km 比較：95.8 min 與 99.4 min。"},
+ {q:"進階 10：甲為同步衛星，軌道半徑比乙大。下列何者正確？",o:["甲的速率較大","甲的向心加速度較大","甲的週期和地球的「公轉」週期相同","甲與地心連線在單位時間內掃過的面積較大","以上皆非"],a:3,e:"單位時間掃過面積 = ½rv = ½√(GMr) ∝ √r，r 大的甲較大。同步衛星週期等於地球「自轉」週期（1 天），不是公轉週期（1 年）；r 大則 v、a 都較小。"},
+ {q:"進階 11：福衛五號在 720 km 高度週期約 100 min，R_E = 6400 km。若新衛星週期約 800 min，離地高度約為多少 km？",o:["22000","16000","2800","920","150"],a:0,e:"T 變 8 倍 → r 變 8^⅔ = 4 倍：r = 4 × (6400 + 720) = 28480 km，h = 28480 − 6400 ≈ 22000 km。注意要先換成軌道半徑再乘 4。"},
+ {q:"進階 12：同步衛星離地 36000 km、GPS 衛星離地 20200 km（R_E = 6400 km），GPS 衛星的週期約為？",o:["6 h","8 h","12 h","18 h","24 h"],a:2,e:"r₁ = 42400 km、r₂ = 26600 km、T₁ = 24 h：T₂ = 24 × (26600／42400)^1.5 ≈ 11.9 h ≈ 12 h。GPS 衛星一天繞地球兩圈。"},
+ {q:"探究實作 (1)：太空站軌道高度約 350 km，視為等速圓周運動，要算出切線速率需要哪一組數值？",o:["地球半徑、地球質量、重力常數","地球半徑、地球自轉週期","太空站質量、地球質量","地球自轉週期、重力常數"],a:0,e:"v = √(GM_E／(R_E + h))，需要 R_E、M_E、G（或用 GM_E = gR_E²）。和太空站質量、地球自轉週期都無關。"}
+];
+function buildQuiz(){
+  const box=$("quiz");box.innerHTML="";
+  QZ.forEach((z,i)=>{
+    const d=document.createElement("div");d.className="q";
+    d.innerHTML=`<p>${i+1}. ${z.q}</p><div class="seg">${z.o.map((o,j)=>`<button type="button" data-j="${j}">${o}</button>`).join("")}</div><div class="fb"></div>`;
+    d.querySelectorAll("button").forEach(b=>b.onclick=()=>{const j=+b.dataset.j;d.querySelectorAll("button").forEach(x=>{x.disabled=true;if(+x.dataset.j===z.a)x.classList.add("good");});if(j!==z.a)b.classList.add("bad");const fb=d.querySelector(".fb");fb.className="fb "+(j===z.a?"ok":"no");fb.textContent=(j===z.a?"✓ 正確。":"✗ 再想想。")+z.e;});
+    box.appendChild(d);
+  });
+  const r=document.createElement("div");r.className="row";r.innerHTML=`<button type="button" id="qReset">重新作答</button>`;box.appendChild(r);$("qReset").onclick=buildQuiz;
+}
+
+/* ---------- loop ---------- */
+let last=performance.now();
+function loop(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(!S.paused){const r=RE+S.h,ds=dt*S.sp;S.t+=ds;S.thS+=ds*TAU/Tof(r);S.thE+=ds*TAU/TS;}
+  drawOrbit();drawCmp(S.paused?0:dt);
+  requestAnimationFrame(loop);
+}
+let rz;window.addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{drawChart();drawKep();},80);});
+setH(725e3);updCmp();updKep();buildQuiz();
+requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
