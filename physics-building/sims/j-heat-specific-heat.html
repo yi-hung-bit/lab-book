@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>熱量與比熱</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070a12;--bg2:#0c111d;--panel:#111726;--panel2:#161d2e;--line:#222c42;--txt:#e8edf6;--muted:#8492aa;--dim:#5b6880;--acc:#ffd166;--phos:#7dffc4;--cyan:#43d6ff;--red:#ff7a7a;--pink:#ff8fd0;--hot:#ff9a5c;--cold:#6fb8ff}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html,body{background:var(--bg);color:var(--txt);font-family:"Noto Sans TC",system-ui,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
+body{padding:clamp(12px,2.2vw,28px);background:radial-gradient(900px 500px at 80% -10%,rgba(255,154,92,.08),transparent 60%),var(--bg)}
+.wrap{max-width:1180px;margin:0 auto}
+.eyebrow{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.3em;color:var(--acc);text-transform:uppercase;margin-bottom:6px}
+h1{font-size:clamp(23px,3.3vw,36px);line-height:1.2}
+.lede{color:var(--muted);max-width:78ch;margin-top:6px;font-size:15px}
+.lede b{color:var(--acc);font-weight:500}
+.modebar{display:flex;flex-wrap:wrap;margin-top:16px;border:1px solid var(--line);border-radius:12px;overflow:hidden;width:max-content;max-width:100%}
+.modebar button{border:0;border-radius:0;padding:9px 16px;background:var(--panel2);font-size:14px}
+.modebar button[aria-pressed="true"]{background:var(--acc);color:#231a02;font-weight:700}
+.card{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:16px;overflow:hidden;min-width:0;margin-top:14px}
+.pad{padding:14px 16px}
+.head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;padding:12px 16px 4px}
+.head .t{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.16em;color:var(--dim);text-transform:uppercase}
+.head .n{font-size:12.5px;color:var(--muted)}
+.box{margin:6px 14px 12px;border-radius:10px;overflow:hidden;border:1px solid #1b2336;background:#04060b}
+canvas{display:block;width:100%;touch-action:pan-y}
+#cv{height:390px}
+#gv{height:280px}
+@media(max-width:560px){#cv{height:330px}#gv{height:240px}.modebar button{padding:8px 10px;font-size:13.5px}}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.lab{font-size:13px;color:var(--muted);margin:10px 0 6px}
+.lab:first-child{margin-top:0}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+button{font-family:inherit;font-size:13px;font-weight:500;border:1px solid var(--line);background:var(--panel2);color:var(--txt);padding:7px 12px;border-radius:9px;cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:disabled{opacity:.4;cursor:default;border-color:var(--line)}
+button.primary{background:var(--acc);border-color:var(--acc);color:#231a02;font-weight:700}
+.seg button[aria-pressed="true"]{border-color:var(--acc);color:var(--acc)}
+.sl{display:flex;align-items:center;gap:10px;margin-top:2px}
+.sl span{font-size:13.5px;min-width:64px}
+.sl input[type=range]{flex:1;accent-color:var(--acc);min-width:0}
+.sl b{font-family:"JetBrains Mono",monospace;font-size:13px;color:var(--muted);min-width:70px;text-align:right}
+.stat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 14px;margin-top:6px}
+@media(max-width:420px){.stat{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stat div{font-size:12.5px;color:var(--muted)}
+.stat b{display:block;font-family:"JetBrains Mono",monospace;font-size:16px;color:var(--phos);font-weight:700}
+.stat b.w{color:#fff}.stat b.c{color:var(--cyan)}.stat b.a{color:var(--acc)}.stat b.h{color:var(--hot)}.stat b.k{color:var(--cold)}.stat b.r{color:var(--red)}
+.stat b.s{font-family:"Noto Sans TC",sans-serif;font-size:15px}
+.note{margin-top:12px;padding:12px 14px;background:#0a0f1a;border:1px solid var(--line);border-radius:11px;font-size:13.5px;color:var(--muted)}
+.note:first-child{margin-top:0}
+.note b{color:var(--acc);font-weight:500}
+.note p+p{margin-top:6px}
+.note ol,.note ul{padding-left:1.3em}
+.slot{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-top:8px;background:#0b101c}
+.slot .top{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13.5px}
+.slot .tag{font-weight:700;min-width:2em}
+select{font-family:inherit;font-size:13.5px;background:#0a0f1a;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:5px 8px;max-width:100%}
+label.ck{display:flex;align-items:center;gap:6px;font-size:13.5px;cursor:pointer}
+.inrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:6px;font-size:14px}
+.inrow input{width:92px;font-family:"JetBrains Mono",monospace;font-size:15px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:#0a0f1a;color:var(--txt)}
+.inrow input:disabled{color:var(--phos);border-color:#1f6f55;opacity:1}
+.inrow .u{color:var(--muted);font-size:13px}
+.inrow .k{min-width:4.6em;font-size:13.5px}
+.frm{font-family:"JetBrains Mono",monospace;font-size:13.5px;color:var(--txt);line-height:1.9;overflow-wrap:anywhere}
+.frm i{font-style:normal;color:var(--acc)}
+.q{border-top:1px dashed var(--line);padding:10px 0}
+.q:first-child{border-top:0;padding-top:0}
+.q p{font-size:14px;margin-bottom:6px}
+.fb{margin-top:6px;font-size:13.5px;min-height:1.6em;color:var(--muted)}
+.fb.ok{color:#bff5dc}.fb.bad{color:#ffc9c9}
+.q button{margin:2px 0}
+.q button.ok{border-color:#1f6f55;background:#071a14}
+.q button.bad{border-color:#7a2a2a;background:#1a0808}
+.tbl{width:100%;border-collapse:collapse;table-layout:fixed;font-family:"JetBrains Mono",monospace;font-size:12px}
+.tbl th,.tbl td{border:1px solid var(--line);padding:3px 2px;text-align:center;overflow:hidden;text-overflow:clip;white-space:nowrap}
+.tbl th{color:var(--muted);font-weight:500;font-family:"Noto Sans TC",sans-serif}
+.tbl td.na{color:var(--dim)}
+.tblwrap{margin:0 14px 14px}
+.cards4{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.cards4 button{text-align:left;font-size:13px;line-height:1.45}
+.cards4 button[aria-pressed="true"]{border-color:var(--acc);color:var(--acc)}
+footer{margin-top:18px;color:var(--dim);font-size:12.5px;line-height:1.7;max-width:84ch}
+footer b{color:var(--muted);font-weight:500}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">2上 5-2 · 熱量與比熱</div>
+  <h1>熱量與比熱</h1>
+  <p class="lede">因為溫度差異而傳遞的能量稱為<b>熱量</b>，常用單位是<b>卡</b>：1 卡就是使 1 公克的水溫度上升 1 ℃ 所需的熱量；1 大卡 = 1000 卡。不同物質吸收相同熱量，溫度變化不一樣，和物質的一種特性有關，稱為<b>比熱</b>：<b>H = M × S × ΔT</b>。</p>
+
+  <div class="modebar" role="group" aria-label="選擇模式">
+    <button type="button" data-m="A">① 實驗 5-1 加熱比較</button>
+    <button type="button" data-m="B">② 比熱與 H = M×S×ΔT</button>
+    <button type="button" data-m="C">③ 例題練習</button>
+    <button type="button" data-m="D">④ 水的比熱大</button>
+  </div>
+
+  <section class="card">
+    <div class="head"><span class="t" id="cvT"></span><span class="n" id="cvN"></span></div>
+    <div class="box"><canvas id="cv" aria-label="熱量與比熱示意圖"></canvas></div>
+    <div class="pad" style="padding-top:0"><div class="stat" id="stat"></div></div>
+  </section>
+
+  <section class="card" id="gCard">
+    <div class="head"><span class="t" id="gT"></span><span class="n" id="gN"></span></div>
+    <div class="box"><canvas id="gv" aria-label="關係圖"></canvas></div>
+    <div class="tblwrap" id="tblA"></div>
+  </section>
+
+  <div class="grid">
+    <section class="card"><div class="pad">
+      <!-- ① -->
+      <div id="setA">
+        <div class="lab">課本的圖（一鍵設定）</div>
+        <div class="seg" id="presets">
+          <button type="button" data-p="all">實驗 5-1 三杯</button>
+          <button type="button" data-p="53">圖 5-3</button>
+          <button type="button" data-p="54">圖 5-4</button>
+          <button type="button" data-p="55">圖 5-5</button>
+        </div>
+        <div class="lab">三個燒杯（相同的酒精燈，每分鐘提供相同熱量）</div>
+        <div id="slots"></div>
+        <div class="sl" style="margin-top:10px"><span>初溫</span><input type="range" id="slT0" min="15" max="30" step="1" aria-label="初溫"><b id="vT0"></b></div>
+        <div class="seg" style="margin-top:10px">
+          <button type="button" class="primary" id="bRun">點燃酒精燈・開始加熱</button>
+          <button type="button" id="bFast">快轉 ×4</button>
+          <button type="button" id="bReset">重新實驗</button>
+        </div>
+      </div>
+      <!-- ② -->
+      <div id="setB" hidden>
+        <div class="lab">長條圖比較什麼？</div>
+        <div class="seg" id="segB">
+          <button type="button" data-b="dT">吸收相同熱量 → 溫度變化</button>
+          <button type="button" data-b="H">升高相同溫度 → 需要的熱量</button>
+        </div>
+        <div class="sl"><span>質量 M</span><input type="range" id="slBM" min="10" max="500" step="10" aria-label="質量"><b id="vBM"></b></div>
+        <div class="sl" id="rowBH"><span>熱量 H</span><input type="range" id="slBH" min="100" max="3000" step="100" aria-label="熱量"><b id="vBH"></b></div>
+        <div class="sl" id="rowBdT"><span>溫度變化 ΔT</span><input type="range" id="slBdT" min="1" max="50" step="1" aria-label="溫度變化"><b id="vBdT"></b></div>
+        <div class="lab" style="margin-top:14px">計算機：知道三個量，求第四個</div>
+        <div class="seg" id="segUnk">
+          <button type="button" data-u="H">求 H</button>
+          <button type="button" data-u="S">求 S</button>
+          <button type="button" data-u="dT">求 ΔT</button>
+          <button type="button" data-u="M">求 M</button>
+        </div>
+        <div class="inrow"><span class="k">物質</span><select id="selSub" aria-label="選擇物質"></select></div>
+        <div class="inrow"><span class="k">質量 M</span><input type="number" id="inM" step="any" aria-label="質量"><span class="u">公克</span></div>
+        <div class="inrow"><span class="k">比熱 S</span><input type="number" id="inS" step="any" aria-label="比熱"><span class="u">卡/公克・℃</span></div>
+        <div class="inrow"><span class="k">溫度</span><input type="number" id="inT1" step="any" aria-label="初溫"><span class="u">℃ →</span><input type="number" id="inT2" step="any" aria-label="末溫"><span class="u">℃</span></div>
+        <div class="inrow"><span class="k">熱量 H</span><input type="number" id="inH" step="any" aria-label="熱量"><span class="u">卡</span></div>
+        <div class="note frm" id="calcOut" style="margin-top:10px"></div>
+      </div>
+      <!-- ③ -->
+      <div id="setC" hidden>
+        <div class="seg" id="segQ">
+          <button type="button" data-q="1">例 1 推測金屬</button>
+          <button type="button" data-q="2">例 2 砂子和水</button>
+        </div>
+        <div id="qBox" style="margin-top:10px"></div>
+        <div class="seg" style="margin-top:10px">
+          <button type="button" id="bNew">換數字</button>
+          <button type="button" id="bOrig">回到課本數字</button>
+          <button type="button" id="bSol">看詳解</button>
+        </div>
+        <div class="note frm" id="solBox" hidden></div>
+      </div>
+      <!-- ④ -->
+      <div id="setD" hidden>
+        <div class="lab">海邊的一天：相同質量的砂子和海水，吸收（夜晚放出）相同的熱量</div>
+        <div class="seg">
+          <button type="button" class="primary" id="bDrun">暫停</button>
+          <button type="button" id="bDfast">快轉 ×4</button>
+          <button type="button" id="bDre">從早上 6 點重來</button>
+        </div>
+        <div class="lab" style="margin-top:14px">圖 5-6：生活中利用水比熱大、溫度變化小（點選看說明）</div>
+        <div class="cards4" id="cards4">
+          <button type="button" data-c="A">A 冬天的熱水袋</button>
+          <button type="button" data-c="B">B 熱菜盤下注入熱水</button>
+          <button type="button" data-c="C">C 汽車冷卻系統加水</button>
+          <button type="button" data-c="D">D 冰涼巾</button>
+        </div>
+        <div class="note" id="cardNote"></div>
+        <div class="lab" style="margin-top:14px">熱水袋裡裝什麼比較好？（500 g 從 60 ℃ 降到 40 ℃ 放出的熱量）</div>
+        <div class="inrow"><span class="k">裝的物質</span><select id="selBag" aria-label="熱水袋裝的物質"></select></div>
+        <div class="note frm" id="bagOut"></div>
+      </div>
+    </div></section>
+
+    <section class="card"><div class="pad" id="notePane"></div></section>
+  </div>
+
+  <footer><b>說明：</b>① 實驗 5-1 以「每個酒精燈每分鐘讓燒杯中的液體吸收 400 卡」的穩定熱源計算（100 g 水 5 分鐘上升 20 ℃，與圖 5-3 相同），忽略燒杯吸熱與散失到空氣的熱量，所以溫度變化與加熱時間成正比；液體到達沸點（水 100 ℃、海水約 100.6 ℃、酒精約 78 ℃）後開始沸騰，溫度不再上升。② 比熱數值取自課本表 5-1（室溫下）；冰、水蒸氣只算溫度變化，不考慮熔化、凝結等三態變化。④ 海邊的一天是示意模型：每公克的砂子和海水吸收相同的陽光熱量，並依和空氣的溫度差散失熱量，只用來比較比熱大小的影響；真實海邊還有海水流動、蒸發與只有表層砂子受熱等因素。</footer>
+</div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const cv=$("cv"),gv=$("gv");
+function fit(c){const d=Math.min(2,devicePixelRatio||1);const w=c.clientWidth,h=c.clientHeight;if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d);}const x=c.getContext("2d");x.setTransform(d,0,0,d,0,0);return {w,h,x};}
+const fx=(v,n=1)=>(Math.abs(v)<1e-9?0:v).toFixed(n).replace("-","−");
+const fmt=(v,n=3)=>{const r=Number((Math.abs(v)<1e-12?0:v).toFixed(n));return String(r).replace("-","−");};
+function stat(items){$("stat").innerHTML=items.map(([k,v,c])=>`<div>${k}<b class="${c||""}">${v}</b></div>`).join("");}
+function heads(t,n){$("cvT").textContent=t;$("cvN").textContent=n;}
+function gheads(t,n){$("gT").textContent=t;$("gN").textContent=n;}
+let noteKey="";
+function notes(html){if(html===noteKey)return;noteKey=html;$("notePane").innerHTML=html;}
+function txt(x,s,px,py,col,font="12px 'Noto Sans TC'",al="left",bl="alphabetic"){x.fillStyle=col;x.font=font;x.textAlign=al;x.textBaseline=bl;x.fillText(s,px,py);x.textAlign="left";x.textBaseline="alphabetic";}
+function rr(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath();}
+function line(x,a,b,c,d,col,lw=1,dash){x.strokeStyle=col;x.lineWidth=lw;x.setLineDash(dash||[]);x.beginPath();x.moveTo(a,b);x.lineTo(c,d);x.stroke();x.setLineDash([]);}
+function arrow(x,a,b,c,d,col,lw=2){line(x,a,b,c,d,col,lw);const an=Math.atan2(d-b,c-a),s=7;x.fillStyle=col;x.beginPath();x.moveTo(c,d);x.lineTo(c-s*Math.cos(an-.45),d-s*Math.sin(an-.45));x.lineTo(c-s*Math.cos(an+.45),d-s*Math.sin(an+.45));x.closePath();x.fill();}
+
+/* 表 5-1 常見物質在室溫下的比熱（卡/公克・℃） st: l 液體 s 固體 g 氣體 */
+const TAB=[
+  {k:"water",n:"水",S:1.0,st:"l"},{k:"sea",n:"海水",S:0.93,st:"l"},{k:"gly",n:"甘油",S:0.58,st:"l"},{k:"alc",n:"酒精",S:0.58,st:"l"},
+  {k:"ice",n:"冰",S:0.55,st:"s"},{k:"vap",n:"水蒸氣",S:0.48,st:"g"},{k:"al",n:"鋁",S:0.217,st:"s"},{k:"sand",n:"砂",S:0.19,st:"s"},
+  {k:"fe",n:"鐵",S:0.113,st:"s"},{k:"cu",n:"銅",S:0.093,st:"s"},{k:"hg",n:"水銀",S:0.033,st:"l"}];
+const SUB=Object.fromEntries(TAB.map(o=>[o.k,o]));
+const STC={l:"#8fd3f4",s:"#f0d68a",g:"#c4c9d2"};
+const STN={l:"液體",s:"固體",g:"氣體"};
+
+/* 實驗 5-1 用的液體 */
+const LIQ={water:{n:"水",S:1.0,rho:1.0,bp:100,col:[110,180,255]},sea:{n:"海水",S:0.93,rho:1.03,bp:100.6,col:[70,170,190]},
+  gly:{n:"甘油",S:0.58,rho:1.26,bp:290,col:[230,220,160]},alc:{n:"酒精",S:0.58,rho:0.79,bp:78,col:[200,215,235]}};
+const PWR=400; // 每分鐘吸收 400 卡
+const SLC=["#ff7a7a","#ffd166","#43d6ff"],SLN=["甲","乙","丙"];
+
+const P={mode:"A",
+  A:{T0:20,t:0,run:false,fast:false,slots:[{on:true,sub:"water",m:100},{on:true,sub:"water",m:200},{on:true,sub:"gly",m:100}]},
+  B:{view:"dT",M:100,H:1000,dT:10,unk:"S",sel:"cu"},
+  C:{q:1,q1:null,q2:null,ans:{}},
+  D:{t:6,run:true,fast:false,Ts:22,Tw:22,hist:[],card:"A",bag:"water"}};
+
+/* ================= ① 實驗 5-1 ================= */
+function slotT(s,t){const L=LIQ[s.sub];const T=P.A.T0+PWR*t/(s.m*L.S);return Math.min(T,L.bp);}
+function slotBoil(s,t){const L=LIQ[s.sub];return P.A.T0+PWR*t/(s.m*L.S)>=L.bp-1e-9;}
+function buildSlots(){
+  $("slots").innerHTML=P.A.slots.map((s,i)=>`<div class="slot"><div class="top"><span class="tag" style="color:${SLC[i]}">${SLN[i]}</span>
+    <label class="ck"><input type="checkbox" id="on${i}" ${s.on?"checked":""}>使用</label>
+    <select id="sub${i}" aria-label="${SLN[i]}杯的物質">${Object.entries(LIQ).map(([k,L])=>`<option value="${k}" ${k===s.sub?"selected":""}>${L.n}（S = ${L.S}）</option>`).join("")}</select></div>
+    <div class="sl"><span>質量</span><input type="range" id="m${i}" min="50" max="200" step="10" value="${s.m}" aria-label="${SLN[i]}杯的質量"><b id="vm${i}">${s.m} g</b></div></div>`).join("");
+  P.A.slots.forEach((s,i)=>{
+    $("on"+i).onchange=e=>{s.on=e.target.checked;resetA();};
+    $("sub"+i).onchange=e=>{s.sub=e.target.value;resetA();};
+    $("m"+i).oninput=e=>{s.m=+e.target.value;$("vm"+i).textContent=s.m+" g";resetA();};
+  });
+}
+function resetA(){P.A.t=0;P.A.run=false;updRunBtn();}
+function updRunBtn(){const b=$("bRun");b.textContent=P.A.run?"暫停":(P.A.t>=6?"已加熱 6 分鐘":(P.A.t>0?"繼續加熱":"點燃酒精燈・開始加熱"));b.disabled=P.A.t>=6;$("bFast").setAttribute("aria-pressed",P.A.fast);}
+function preset(p){const S=P.A.slots;
+  const set=(i,on,sub,m)=>{S[i].on=on;S[i].sub=sub;S[i].m=m;};
+  if(p==="all"){set(0,true,"water",100);set(1,true,"water",200);set(2,true,"gly",100);}
+  if(p==="53"){set(0,true,"water",100);set(1,false,"water",200);set(2,false,"gly",100);}
+  if(p==="54"){set(0,true,"water",100);set(1,true,"water",200);set(2,false,"gly",100);}
+  if(p==="55"){set(0,true,"water",100);set(1,false,"water",200);set(2,true,"gly",100);}
+  P.A.T0=20;$("slT0").value=20;$("vT0").textContent="20 ℃";buildSlots();resetA();}
+function stepA(dt){if(!P.A.run)return;P.A.t+=dt*(P.A.fast?4:1)/4;// 實際 4 秒 = 1 分鐘
+  if(P.A.t>=6){P.A.t=6;P.A.run=false;updRunBtn();}}
+function tcol(T){const f=Math.max(0,Math.min(1,(T-15)/85));return [Math.round(110+145*f),Math.round(180-60*f),Math.round(255-170*f)];}
+function drawA(){const {w,h,x}=fit(cv);x.clearRect(0,0,w,h);const t=P.A.t;
+  // 時鐘
+  txt(x,`加熱時間 ${fx(t,2)} 分`,12,22,"#fff","bold 15px 'JetBrains Mono',monospace");
+  txt(x,`每個酒精燈每分鐘提供 ${PWR} 卡`,w-12,22,"#8492aa","12px 'Noto Sans TC'","right");
+  const m=8,sw=(w-2*m)/3,base=h-10,lampH=Math.min(62,h*.17),gy=base-lampH-26;
+  const bh=Math.min(150,h*.4,gy-120),bwid=Math.min(sw*.62,96);
+  P.A.slots.forEach((s,i)=>{const cx=m+sw*i+sw/2;const L=LIQ[s.sub];
+    // 底座與鐵架
+    x.fillStyle="#1d2538";rr(x,cx-sw*.42,base-8,sw*.84,8,3);x.fill();
+    const rodX=cx-sw*.40;line(x,rodX,base-8,rodX,gy-bh-48,"#5b6880",3);
+    line(x,rodX,gy,cx+bwid*.62,gy,"#5b6880",2);// 鐵環
+    x.fillStyle="#3a4256";x.fillRect(cx-bwid*.62,gy,bwid*1.24,4);// 陶瓷纖維網
+    // 酒精燈
+    const ly=base-8-lampH*.7;x.fillStyle=s.on?"rgba(255,143,208,.35)":"rgba(255,255,255,.06)";
+    x.beginPath();x.ellipse(cx,ly+lampH*.35,bwid*.36,lampH*.35,0,0,Math.PI*2);x.fill();
+    x.fillStyle="#8892a6";x.fillRect(cx-5,ly-8,10,10);
+    const lit=s.on&&(P.A.run||(t>0&&t<6));
+    if(s.on&&P.A.run){const fl=1+0.12*Math.sin(performance.now()/70+i*2);const fh=(gy-(ly-8))*0.85*fl;
+      const g=x.createLinearGradient(0,ly-8-fh,0,ly-8);g.addColorStop(0,"rgba(255,220,120,0)");g.addColorStop(.4,"rgba(255,170,80,.9)");g.addColorStop(1,"rgba(110,170,255,.9)");
+      x.fillStyle=g;x.beginPath();x.moveTo(cx-6,ly-8);x.quadraticCurveTo(cx-8,ly-8-fh*.5,cx,ly-8-fh);x.quadraticCurveTo(cx+8,ly-8-fh*.5,cx+6,ly-8);x.closePath();x.fill();}
+    else if(lit){}
+    if(!s.on){txt(x,"（未使用）",cx,gy-bh/2,"#5b6880","13px 'Noto Sans TC'","center");txt(x,SLN[i],cx,48,SLC[i],"bold 13px 'Noto Sans TC'","center");return;}
+    // 燒杯（300 mL 外形，畫 50 mL 刻度到 250 mL）
+    const bx=cx-bwid/2,by=gy-bh;
+    const T=slotT(s,t),boil=slotBoil(s,t)&&t>0;
+    const V=s.m/L.rho,lh=bh*Math.min(1,V/300);
+    const c=tcol(T),tint=[Math.round(L.col[0]*.6+c[0]*.4),Math.round(L.col[1]*.6+c[1]*.4),Math.round(L.col[2]*.6+c[2]*.4)];
+    x.fillStyle=`rgba(${tint[0]},${tint[1]},${tint[2]},.55)`;x.fillRect(bx+2,gy-lh,bwid-4,lh-1);
+    if(boil){for(let k=0;k<7;k++){const ph=(performance.now()/600+k*.37)%1;const bxx=bx+8+((k*37)%(bwid-16));x.strokeStyle="rgba(255,255,255,.7)";x.lineWidth=1;x.beginPath();x.arc(bxx,gy-4-ph*(lh-8),2+ph*2,0,Math.PI*2);x.stroke();}}
+    x.strokeStyle="#cfd8ea";x.lineWidth=1.6;x.beginPath();x.moveTo(bx-4,by);x.lineTo(bx,by+4);x.lineTo(bx,gy);x.lineTo(bx+bwid,gy);x.lineTo(bx+bwid,by);x.stroke();
+    for(let v=50;v<=250;v+=50){const yy=gy-bh*v/300;line(x,bx+bwid-10,yy,bx+bwid,yy,"rgba(207,216,234,.6)",1);}
+    // 溫度計（液囊不碰燒杯底部）
+    const tx=cx+bwid*.12,tTop=Math.max(98,by-40),tBot=gy-10;
+    x.fillStyle="rgba(230,240,255,.18)";rr(x,tx-3,tTop,6,tBot-tTop,3);x.fill();
+    x.strokeStyle="rgba(230,240,255,.6)";x.lineWidth=1;rr(x,tx-3,tTop,6,tBot-tTop,3);x.stroke();
+    const frac=Math.max(0,Math.min(1,T/110));x.fillStyle="#ff4d4d";x.fillRect(tx-1.5,tBot-(tBot-tTop-6)*frac,3,(tBot-tTop-6)*frac);
+    x.beginPath();x.arc(tx,tBot,4,0,Math.PI*2);x.fill();
+    line(x,rodX,tTop+6,tx,tTop+6,"#5b6880",2);// 溫度計夾
+    // 讀數
+    txt(x,`${SLN[i]}　${s.m} g ${L.n}`,cx,48,SLC[i],"bold 13px 'Noto Sans TC'","center");
+    txt(x,`${fx(T,1)} ℃`,cx,68,"#fff","bold 14px 'JetBrains Mono',monospace","center");
+    txt(x,boil?"沸騰中，溫度不變":`ΔT = ${fx(T-P.A.T0,1)} ℃`,cx,86,boil?"#ff9a5c":"#8492aa","12px 'Noto Sans TC'","center");
+  });
+}
+function yMaxA(){let mx=0;P.A.slots.forEach(s=>{if(s.on){mx=Math.max(mx,slotT(s,6)-P.A.T0);}});return Math.max(50,Math.ceil(mx/10)*10);}
+function drawGA(){const {w,h,x}=fit(gv);x.clearRect(0,0,w,h);
+  const L=48,R=w-14,T=16,B=h-40,ymax=yMaxA();
+  const X=t=>L+(R-L)*t/6.5,Y=v=>B-(B-T)*v/ymax;
+  for(let t=0;t<=6;t++){line(x,X(t),T,X(t),B,"#1b2336");txt(x,String(t),X(t),B+15,"#8492aa","12px 'JetBrains Mono',monospace","center");}
+  const st=ymax>60?20:10;for(let v=0;v<=ymax;v+=st){line(x,L,Y(v),R,Y(v),"#1b2336");txt(x,String(v),L-6,Y(v)+4,"#8492aa","12px 'JetBrains Mono',monospace","right");}
+  arrow(x,L,B,R,B,"#8492aa",1.4);arrow(x,L,B,L,T-6,"#8492aa",1.4);
+  txt(x,"加熱時間（分）",R,B+32,"#8492aa","12px 'Noto Sans TC'","right");
+  x.save();x.translate(14,(T+B)/2);x.rotate(-Math.PI/2);txt(x,"溫度變化（℃）",0,0,"#8492aa","12px 'Noto Sans TC'","center","middle");x.restore();
+  const t=P.A.t;
+  P.A.slots.forEach((s,i)=>{if(!s.on)return;x.strokeStyle=SLC[i];x.lineWidth=2.2;x.beginPath();
+    const n=60;for(let k=0;k<=n;k++){const tt=t*k/n;const v=slotT(s,tt)-P.A.T0;k?x.lineTo(X(tt),Y(v)):x.moveTo(X(tt),Y(v));}x.stroke();
+    x.fillStyle=SLC[i];for(let m=0;m<=Math.floor(t+1e-9);m++){x.beginPath();x.arc(X(m),Y(slotT(s,m)-P.A.T0),3.5,0,Math.PI*2);x.fill();}
+    if(t>0){const v=slotT(s,t)-P.A.T0;txt(x,`${SLN[i]} ${s.m} g ${LIQ[s.sub].n}`,Math.min(X(t)+6,R-4),Y(v)-6,SLC[i],"12px 'Noto Sans TC'",X(t)+90>R?"right":"left");}
+  });
+}
+function tableA(){const t=P.A.t;const on=P.A.slots.map((s,i)=>[s,i]).filter(([s])=>s.on);
+  let html=`<table class="tbl"><thead><tr><th style="width:24%">時間（分）</th>${[0,1,2,3,4,5,6].map(m=>`<th>${m}</th>`).join("")}</tr></thead><tbody>`;
+  on.forEach(([s,i])=>{html+=`<tr><th style="color:${SLC[i]}">${SLN[i]} ${s.m}g ${LIQ[s.sub].n}</th>${[0,1,2,3,4,5,6].map(m=>m<=t+1e-9?`<td>${fx(slotT(s,m),1)}</td>`:`<td class="na">—</td>`).join("")}</tr>`;});
+  html+=`</tbody></table><div style="font-size:12px;color:var(--dim);margin-top:4px">表中為溫度計讀數（℃），每隔 1 分鐘記錄一次；溫度變化 = 讀數 − 初溫 ${P.A.T0} ℃。</div>`;
+  if(html!==tableA.k){tableA.k=html;$("tblA").innerHTML=html;}}
+function modeA(){drawA();drawGA();tableA();
+  heads("實驗 5-1 物質受熱後溫度的變化","酒精燈燈芯長度相同，單位時間提供的熱量相同");
+  gheads("溫度變化–加熱時間關係圖","每 1 分鐘記錄一點");
+  const t=P.A.t,H=PWR*t;const items=[["加熱時間",fx(t,2)+" 分","w"],["每杯吸收熱量 H",Math.round(H)+" 卡","a"]];
+  P.A.slots.forEach((s,i)=>{if(s.on){const dT=slotT(s,t)-P.A.T0;items.push([`${SLN[i]} 溫度變化 ΔT`,fx(dT,1)+" ℃",["r","a","c"][i]]);}});
+  stat(items);
+  notes(`<div class="note"><b>實驗步驟（課本 p.155）</b><ol><li>在鐵環上放陶瓷纖維網，100 g 的水裝入燒杯放在網上。</li><li>測量並記錄初溫，點燃酒精燈，每隔 1 分鐘測一次溫度，持續 5 分鐘。</li><li>取 200 g 的水重複步驟 2。</li><li>另取 100 g 的甘油重複步驟 2。</li><li>溫度減去初溫得溫度變化，以加熱時間為橫坐標、溫度變化為縱坐標畫圖。</li></ol></div>
+  <div class="note"><b>安全與控制變因：</b>酒精的量不可過少（以免酒精氣爆）；溫度計液囊不可碰觸燒杯底部；酒精燈燈芯長度盡量相同，使單位時間提供的熱量相同。</div>
+  <div class="note"><b>問題與討論</b><p>1. 加熱 100 g 的水：熱源穩定，加熱時間愈久吸收熱量愈多，<b>溫度變化與加熱時間成正比</b>（圖 5-3，直線通過原點）。</p><p>2. 加熱時間相同：100 g 水的溫度變化是 200 g 水的 <b>2 倍</b>，同一物質質量愈大，溫度變化愈小（圖 5-4）。</p><p>3. 相同質量的水和甘油：吸收相同熱量，<b>甘油溫度上升較快</b>（圖 5-5）。這與物質的一種特性有關，稱為比熱。</p></div>
+  <div class="note"><b>教學提示：</b>先讓學生用「想想看」預測（水量愈多溫度變化愈快還是愈慢？相同質量不同物質會一樣嗎？）再點火。加熱 5 分鐘後由圖讀出：100 g 水 20 ℃、200 g 水 10 ℃、100 g 甘油約 34.5 ℃，再用 H = M × S × ΔT 驗算甘油的 S = 2000 ÷ (100 × 34.5) ≈ 0.58。可把質量改成 50 g、150 g，或換成酒精（沸點約 78 ℃）觀察沸騰後溫度不再上升。</div>`);
+}
+
+/* ================= ② 比熱與計算 ================= */
+function drawB(){const {w,h,x}=fit(cv);x.clearRect(0,0,w,h);const B=P.B;
+  const vals=TAB.map(o=>B.view==="dT"?B.H/(B.M*o.S):B.M*o.S*B.dT);
+  const mx=Math.max(...vals);
+  const top=34,rowH=(h-top-26)/TAB.length,lx=100,rx=w-74;
+  txt(x,B.view==="dT"?`${B.M} g 的物質各吸收 ${B.H} 卡，溫度上升多少？`:`${B.M} g 的物質各升高 ${B.dT} ℃，需要多少熱量？`,12,20,"#fff","bold 13.5px 'Noto Sans TC'");
+  TAB.forEach((o,i)=>{const y=top+i*rowH,bh=Math.max(6,rowH*.62),yy=y+(rowH-bh)/2;
+    const sel=o.k===B.sel;
+    if(sel){x.fillStyle="rgba(255,209,102,.10)";x.fillRect(4,y,w-8,rowH);}
+    txt(x,o.n,lx-48,y+rowH/2,sel?"#ffd166":"#e8edf6","13px 'Noto Sans TC'","right","middle");
+    txt(x,String(o.S),lx-6,y+rowH/2,sel?"#ffd166":"#8492aa","11.5px 'JetBrains Mono',monospace","right","middle");
+    const bw=(rx-lx)*vals[i]/mx;x.fillStyle=STC[o.st];x.globalAlpha=sel?1:.78;rr(x,lx,yy,Math.max(2,bw),bh,3);x.fill();x.globalAlpha=1;
+    const lab=B.view==="dT"?`${fmt(vals[i],1)} ℃`:`${fmt(vals[i],1)} 卡`;
+    txt(x,lab,lx+Math.max(2,bw)+5,y+rowH/2,"#e8edf6","11.5px 'JetBrains Mono',monospace","left","middle");
+  });
+  // 圖例
+  let lgx=12;["s","l","g"].forEach(k=>{x.fillStyle=STC[k];x.fillRect(lgx,h-16,10,10);txt(x,STN[k],lgx+14,h-7,"#8492aa","12px 'Noto Sans TC'");lgx+=58;});
+  if(w>=520)txt(x,"左欄數字為比熱（卡/公克・℃）",w-10,h-7,"#8492aa","12px 'Noto Sans TC'","right");
+}
+function calcB(){const B=P.B;const g=id=>parseFloat($(id).value);
+  ["H","S","dT","M"].forEach(u=>{const b=document.querySelector(`#segUnk [data-u="${u}"]`);b.setAttribute("aria-pressed",B.unk===u);});
+  $("inH").disabled=B.unk==="H";$("inS").disabled=B.unk==="S";$("inT2").disabled=B.unk==="dT";$("inM").disabled=B.unk==="M";$("selSub").disabled=B.unk==="S";
+  let M=g("inM"),S=g("inS"),T1=g("inT1"),T2=g("inT2"),H=g("inH");let dT=T2-T1;let out="";const bad=v=>!isFinite(v);
+  if(B.unk==="H"){if([M,S,T1,T2].some(bad)){out="請輸入 M、S、初溫與末溫。";}else{H=M*S*dT;$("inH").value=fmt(H,2);
+      out=`H = M × S × ΔT<br>= ${fmt(M)} × ${fmt(S)} × (${fmt(T2)} − ${fmt(T1)})<br>= <i>${fmt(H,2)} 卡</i>　= ${fmt(H/1000,4)} 大卡`+(H<0?`<br>H 為負：溫度下降，物質<b>放出</b> ${fmt(-H,2)} 卡。`:"");}}
+  if(B.unk==="S"){if([M,H,T1,T2].some(bad)||M===0||dT===0){out="請輸入 M、H、初溫與末溫（ΔT 不可為 0）。";}else{S=H/(M*dT);$("inS").value=fmt(S,4);
+      const near=TAB.reduce((a,o)=>Math.abs(o.S-S)<Math.abs(a.S-S)?o:a);const ok=Math.abs(near.S-S)/near.S<0.03;
+      out=`S = H ÷ (M × ΔT)<br>= ${fmt(H)} ÷ (${fmt(M)} × ${fmt(dT)})<br>= <i>${fmt(S,4)} 卡/公克・℃</i><br>`+(ok?`對照表 5-1，可能是 <i>${near.n}</i>（${near.S}）。`:`表 5-1 中沒有比熱這麼接近的物質（最接近的是 ${near.n} ${near.S}）。`);
+      B.sel=ok?near.k:B.sel;}}
+  if(B.unk==="dT"){if([M,S,H,T1].some(bad)||M===0||S===0){out="請輸入 M、S、H 與初溫。";}else{dT=H/(M*S);T2=T1+dT;$("inT2").value=fmt(T2,2);
+      out=`ΔT = H ÷ (M × S)<br>= ${fmt(H)} ÷ (${fmt(M)} × ${fmt(S)})<br>= <i>${fmt(dT,2)} ℃</i><br>末溫 = ${fmt(T1)} + ${fmt(dT,2)} = <i>${fmt(T2,2)} ℃</i>`;}}
+  if(B.unk==="M"){if([S,H,T1,T2].some(bad)||S===0||dT===0){out="請輸入 S、H、初溫與末溫（ΔT 不可為 0）。";}else{M=H/(S*dT);$("inM").value=fmt(M,2);
+      out=`M = H ÷ (S × ΔT)<br>= ${fmt(H)} ÷ (${fmt(S)} × ${fmt(dT)})<br>= <i>${fmt(M,2)} 公克</i>`;}}
+  $("calcOut").innerHTML=out;
+}
+function modeB(){drawB();const B=P.B;const o=SUB[B.sel];
+  heads("表 5-1 常見物質在室溫下的比熱",B.view==="dT"?"ΔT = H ÷ (M × S)：比熱愈小，溫度變化愈大":"H = M × S × ΔT：比熱愈大，需要的熱量愈多");
+  const water=B.view==="dT"?B.H/B.M:B.M*B.dT,v=B.view==="dT"?B.H/(B.M*o.S):B.M*o.S*B.dT;
+  stat([["選取的物質",o.n,"s"],["比熱 S",o.S+" 卡/公克・℃","a"],[B.view==="dT"?"溫度變化 ΔT":"需要的熱量 H",B.view==="dT"?fmt(v,2)+" ℃":fmt(v,1)+" 卡","c"],
+    ["和水比較",B.view==="dT"?`水的 ${fmt(v/water,2)} 倍`:`水的 ${fmt(v/water,3)} 倍`,"w"],["1 大卡",`1000 卡`,"w"],["水 1 g 升 1 ℃","1 卡","w"]]);
+  notes(`<div class="note"><b>比熱的定義：</b>1 公克物質上升或下降 1 ℃，所吸收或放出的熱量，稱為該物質的比熱，符號 S。1 公克的水溫度上升 1 ℃ 需要 1 卡，所以<b>水的比熱為 1 卡/公克・℃</b>。</div>
+  <div class="note frm"><i>S = H ÷ (M × ΔT)</i>　（單位：卡/公克・℃）<br><i>H = M × S × ΔT</i><br>熱量的變化 = 質量 × 比熱 × 溫度的變化量<br>ΔT = T₂ − T₁（末溫 − 初溫）</div>
+  <div class="note"><b>看長條圖：</b>吸收相同熱量時，比熱愈小的物質溫度變化愈大（水銀、銅、鐵上升最多，水最少）；要升高相同溫度時，比熱愈大的物質需要的熱量愈多。表中水的比熱最大，所以水「不容易變熱，也不容易變冷」。比熱是物質的特性，和質量多少無關：把質量加倍，長條會一起變化，但排名不變。</div>
+  <div class="note"><b>教學提示：</b>計算機可「勾三求一」：例 1 選求 S，輸入 M = 100、20 → 40 ℃、H = 186，得到 0.093 → 銅。也可以輸入末溫比初溫低，看 H 變成負的（放出熱量）。食品包裝上的熱量單位「大卡」就是 1000 卡。</div>`);
+}
+
+/* ================= ③ 例題 ================= */
+const METALS=["al","fe","cu"];
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function q1Orig(){return {M:100,H:186,T1:20,T2:40,k:"cu"};}
+function q2Orig(){return {M:200,S:0.19,T1:25,T2:45,Mw:200};}
+function q1New(){const k=pick(METALS),M=pick([100,200,300,400,500]),dT=pick([10,20,30,40]),T1=ri(15,30);return {M,H:Math.round(M*SUB[k].S*dT*1000)/1000,T1,T2:T1+dT,k};}
+function q2New(){const M=pick([100,200,300,400,500]),T1=ri(20,30),dT=pick([10,15,20,25,30]);const Mw=pick([M,M,100,200,400]);return {M,S:0.19,T1,T2:T1+dT,Mw};}
+function buildQ(){const C=P.C;C.ans={};$("solBox").hidden=true;
+  document.querySelectorAll("#segQ button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.q===C.q));
+  if(C.q===1){const q=C.q1;
+    $("qBox").innerHTML=`<div class="q"><p>某金屬塊質量為 <b>${q.M}</b> 公克，吸收 <b>${q.H}</b> 卡熱量後，溫度由 <b>${q.T1}</b> ℃ 上升至 <b>${q.T2}</b> ℃，由表 5-1 推測此金屬塊可能是何種金屬？</p>
+      <div class="inrow"><span class="k">(1) 比熱 S =</span><input type="number" id="a1" step="any" aria-label="比熱"><span class="u">卡/公克・℃</span><button type="button" id="c1">檢查</button></div><div class="fb" id="f1"></div>
+      <div class="inrow"><span class="k">(2) 金屬是</span>${["al","fe","cu","sand"].map(k=>`<button type="button" data-k="${k}">${SUB[k].n}</button>`).join("")}</div><div class="fb" id="f2"></div></div>`;
+    $("c1").onclick=()=>{const v=parseFloat($("a1").value),S=q.H/(q.M*(q.T2-q.T1));const ok=Math.abs(v-S)<=0.0015+1e-9;
+      $("f1").className="fb "+(ok?"ok":"bad");$("f1").textContent=ok?`正確！S = ${q.H} ÷ (${q.M} × ${q.T2-q.T1}) = ${fmt(S,3)}`:"再算算看：S = H ÷ (M × ΔT)，ΔT = 末溫 − 初溫。";C.ans.s=ok;};
+    $("qBox").querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{const ok=b.dataset.k===q.k;$("qBox").querySelectorAll("[data-k]").forEach(z=>z.className="");b.className=ok?"ok":"bad";
+      $("f2").className="fb "+(ok?"ok":"bad");$("f2").textContent=ok?`正確！比熱 ${SUB[q.k].S} 和表 5-1 的${SUB[q.k].n}相同。`:(b.dataset.k==="sand"?"砂子不是金屬喔！先算出比熱再對照表 5-1。":`${SUB[b.dataset.k].n}的比熱是 ${SUB[b.dataset.k].S}，和你算出的不同。`);C.ans.k=ok;});
+    $("solBox").innerHTML=`ΔT = ${q.T2} − ${q.T1} = ${q.T2-q.T1} ℃<br>S = H ÷ (M × ΔT) = ${q.H} ÷ (${q.M} × ${q.T2-q.T1}) = <i>${fmt(q.H/(q.M*(q.T2-q.T1)),3)} 卡/公克・℃</i><br>對照表 5-1，此金屬塊可能是 <i>${SUB[q.k].n}</i>。`;
+  }else{const q=C.q2;const H=q.M*q.S*(q.T2-q.T1),dTw=H/q.Mw;
+    $("qBox").innerHTML=`<div class="q"><p><b>${q.M}</b> 公克、比熱 0.19 卡/公克・℃ 的砂子受到陽光照射，溫度由 <b>${q.T1}</b> ℃ 上升至 <b>${q.T2}</b> ℃，則：</p>
+      <div class="inrow"><span class="k">(1) 砂子吸收</span><input type="number" id="a1" step="any" aria-label="砂子吸收的熱量"><span class="u">卡</span><button type="button" id="c1">檢查</button></div><div class="fb" id="f1"></div>
+      <p style="margin-top:8px">(2) 相同的熱量可以使 <b>${q.Mw}</b> 公克的水，溫度由 <b>${q.T1}</b> ℃ 上升至多少 ℃？</p>
+      <div class="inrow"><span class="k">末溫</span><input type="number" id="a2" step="any" aria-label="水的末溫"><span class="u">℃</span><button type="button" id="c2">檢查</button></div><div class="fb" id="f2"></div></div>`;
+    $("c1").onclick=()=>{const v=parseFloat($("a1").value);const ok=Math.abs(v-H)<=0.5+1e-9;$("f1").className="fb "+(ok?"ok":"bad");
+      $("f1").textContent=ok?`正確！H = ${q.M} × 0.19 × ${q.T2-q.T1} = ${fmt(H,2)} 卡`:"再算算看：H = M × S × ΔT。";C.ans.s=ok;};
+    $("c2").onclick=()=>{const v=parseFloat($("a2").value),T=q.T1+dTw;const ok=Math.abs(v-T)<=0.05+1e-9;$("f2").className="fb "+(ok?"ok":"bad");
+      $("f2").textContent=ok?`正確！水只上升 ${fmt(dTw,2)} ℃，比砂子的 ${q.T2-q.T1} ℃ 小很多。`:(Math.abs(v-dTw)<=0.05?"這是溫度「變化」喔，題目問的是上升至多少 ℃（末溫）。":"提示：ΔT = H ÷ (M × S)，水的比熱是 1。");C.ans.k=ok;};
+    $("solBox").innerHTML=`(1) H = M × S × ΔT = ${q.M} × 0.19 × (${q.T2} − ${q.T1}) = <i>${fmt(H,2)} 卡</i><br>(2) 水：ΔT = H ÷ (M × S) = ${fmt(H,2)} ÷ (${q.Mw} × 1) = ${fmt(dTw,3)} ℃<br>　　末溫 = ${q.T1} + ${fmt(dTw,3)} = <i>${fmt(q.T1+dTw,3)} ℃</i><br>水的比熱大，吸收相同熱量溫度變化較小。`;
+  }
+}
+function drawC(){const {w,h,x}=fit(cv);x.clearRect(0,0,w,h);const C=P.C;
+  if(C.q===1){const q=C.q1;const cx=w/2,by=h*.62,bw=Math.min(170,w*.42),bhh=Math.min(90,h*.24);
+    // 金屬塊
+    const g=x.createLinearGradient(cx-bw/2,by-bhh,cx+bw/2,by);g.addColorStop(0,"#9aa3b5");g.addColorStop(1,"#4b5366");
+    x.fillStyle=g;rr(x,cx-bw/2,by-bhh,bw,bhh,8);x.fill();
+    txt(x,"？金屬塊",cx,by-bhh/2-6,"#0b0f18","bold 16px 'Noto Sans TC'","center","middle");
+    txt(x,`${q.M} 公克`,cx,by-bhh/2+16,"#0b0f18","bold 14px 'JetBrains Mono',monospace","center","middle");
+    // 熱量箭頭
+    for(let k=-2;k<=2;k++){const ax=cx+k*bw/5;arrow(x,ax,by+52,ax,by+8,"#ff9a5c",2.4);}
+    txt(x,`吸收 H = ${q.H} 卡`,cx,by+72,"#ff9a5c","bold 14px 'Noto Sans TC'","center");
+    // 溫度
+    txt(x,`${q.T1} ℃`,cx-bw/2-12,by-bhh/2,"#6fb8ff","bold 17px 'JetBrains Mono',monospace","right","middle");
+    txt(x,`${q.T2} ℃`,cx+bw/2+12,by-bhh/2,"#ff7a7a","bold 17px 'JetBrains Mono',monospace","left","middle");
+    txt(x,"初溫",cx-bw/2-12,by-bhh/2+20,"#8492aa","12px 'Noto Sans TC'","right","middle");txt(x,"末溫",cx+bw/2+12,by-bhh/2+20,"#8492aa","12px 'Noto Sans TC'","left","middle");
+    txt(x,"S = H ÷ (M × ΔT) → 對照表 5-1",cx,36,"#ffd166","bold 14px 'Noto Sans TC'","center");
+    const show=C.ans.s;txt(x,show?`S = ${fmt(q.H/(q.M*(q.T2-q.T1)),3)} 卡/公克・℃`:"S = ？",cx,60,show?"#7dffc4":"#8492aa","bold 15px 'JetBrains Mono',monospace","center");
+  }else{const q=C.q2;const H=q.M*q.S*(q.T2-q.T1),dTw=H/q.Mw;
+    // 太陽
+    const sx=w/2,sy=40;x.fillStyle="#ffd166";x.beginPath();x.arc(sx,sy,18,0,Math.PI*2);x.fill();
+    for(let k=0;k<12;k++){const a=k*Math.PI/6;line(x,sx+24*Math.cos(a),sy+24*Math.sin(a),sx+32*Math.cos(a),sy+32*Math.sin(a),"#ffd166",2);}
+    const tw=Math.min(150,w*.38),ty=h*.6,th=40;const xs=w*.27,xw=w*.73;
+    [[xs,"#d9b97a","砂子",q.M,q.T2-q.T1],[xw,"#3d8fd9","水",q.Mw,C.ans.k?dTw:null]].forEach(([cx,col,n,m,d])=>{
+      arrow(x,sx+(cx-sx)*.25,sy+36,cx,ty-th-10,"rgba(255,209,102,.6)",1.6);
+      x.fillStyle=col;rr(x,cx-tw/2,ty-th,tw,th,6);x.fill();
+      txt(x,`${m} 公克${n}`,cx,ty-th/2,"#0b0f18","bold 14px 'Noto Sans TC'","center","middle");
+      txt(x,`吸收 ${fmt(H,1)} 卡`,cx,ty+22,"#ff9a5c","13px 'Noto Sans TC'","center");
+      txt(x,d===null?`ΔT = ？`:`ΔT = ${fmt(d,2)} ℃`,cx,ty+44,d===null?"#8492aa":"#7dffc4","bold 15px 'JetBrains Mono',monospace","center");
+      txt(x,n==="砂子"?"S = 0.19":"S = 1",cx,ty+64,"#8492aa","12px 'JetBrains Mono',monospace","center");
+    });
+    txt(x,"相同的熱量",sx,ty-th-24,"#ffd166","12px 'Noto Sans TC'","center");
+  }
+}
+function modeC(){drawC();const C=P.C;
+  heads(C.q===1?"例 1：由比熱推測物質":"例 2：吸收相同熱量的砂子和水",C.q===1?"比熱是物質的特性，可用來辨別物質":"水的比熱大，溫度變化小");
+  if(C.q===1){const q=C.q1;stat([["質量 M",q.M+" g","w"],["熱量 H",q.H+" 卡","a"],["溫度變化 ΔT",(q.T2-q.T1)+" ℃","c"]]);}
+  else{const q=C.q2;stat([["砂子 M",q.M+" g","w"],["砂子 ΔT",(q.T2-q.T1)+" ℃","h"],["水 M",q.Mw+" g","c"]]);}
+  notes(`<div class="note"><b>解題步驟：</b><ol><li>寫出已知量：M（公克）、S（卡/公克・℃）、ΔT = 末溫 − 初溫（℃）、H（卡）。</li><li>由 H = M × S × ΔT 移項求未知量。</li><li>注意題目問的是「溫度變化」還是「上升至多少 ℃」（末溫）。</li></ol></div>
+  <div class="note"><b>例 1 的想法：</b>比熱是物質的特性，算出比熱後對照表 5-1 即可推測物質。課本數字：S = 186 ÷ (100 × 20) = 0.093 → 銅。</div>
+  <div class="note"><b>例 2 的想法：</b>課本數字：砂子吸收 200 × 0.19 × 20 = 760 卡；相同的 760 卡只能讓 200 g 的水上升 3.8 ℃，所以水由 25 ℃ 上升至 28.8 ℃。這就是夏天海灘的砂子燙腳、海水卻還涼涼的原因之一。</div>
+  <div class="note"><b>教學提示：</b>按「換數字」可以出新題目（例 1 的金屬會在鋁、鐵、銅之間變換，例 2 有時水的質量和砂子不同）。答對比熱後畫面上會顯示結果；可請學生先估計「水的溫度變化大約是砂子的幾分之幾」（0.19 倍）再計算。</div>`);
+}
+
+/* ================= ④ 水的比熱大 ================= */
+const KD=0.08,ID=1.2,TB=18; // 示意模型：每公克每小時吸收的陽光熱量 ID·sin、散熱係數 KD（卡/公克・時・℃）
+function sun(h){return Math.max(0,Math.sin(Math.PI*(h-6)/12));}
+function stepD(dt){const D=P.D;if(!D.run)return;let s=dt*(D.fast?4:1)*1.0;// 實際 1 秒 = 1 小時
+  while(s>0){const d=Math.min(s,0.02);const hh=D.t%24,q=ID*sun(hh);
+    D.Ts+=d*(q-KD*(D.Ts-TB))/SUB.sand.S;D.Tw+=d*(q-KD*(D.Tw-TB))/SUB.sea.S;D.t+=d;s-=d;
+    if(!D.hist.length||D.t-D.hist[D.hist.length-1][0]>=0.1)D.hist.push([D.t,D.Ts,D.Tw]);}
+  if(D.t>=6+48)resetD();}
+function resetD(){const D=P.D;D.t=6;D.Ts=22;D.Tw=22;D.hist=[[6,22,22]];}
+function drawD(){const {w,h,x}=fit(cv);x.clearRect(0,0,w,h);const D=P.D;const hh=D.t%24,day=hh>=6&&hh<18;
+  const s=sun(hh);const g=x.createLinearGradient(0,0,0,h*.6);
+  g.addColorStop(0,day?`rgba(${40+60*s},${70+90*s},${120+100*s},1)`:"#060a18");g.addColorStop(1,day?`rgba(${70+80*s},${110+80*s},${160+60*s},1)`:"#0c1428");
+  x.fillStyle=g;x.fillRect(0,0,w,h*.62);
+  // 太陽／月亮
+  const ang=day?Math.PI*(hh-6)/12:Math.PI*(((hh+6)%24)-0)/12;const ox=w/2-Math.cos(ang)*w*.42,oy=h*.58-Math.sin(ang)*h*.48;
+  if(day){x.fillStyle="#ffd166";x.beginPath();x.arc(ox,oy,16,0,Math.PI*2);x.fill();}
+  else{x.fillStyle="#e8edf6";x.beginPath();x.arc(ox,oy,12,0,Math.PI*2);x.fill();x.fillStyle="#060a18";x.beginPath();x.arc(ox+5,oy-3,11,0,Math.PI*2);x.fill();
+    for(let k=0;k<20;k++){x.fillStyle="rgba(255,255,255,.5)";x.fillRect((k*97)%w,(k*53)%(h*.5),1.5,1.5);}}
+  // 地面：左砂灘、右海
+  const gy=h*.62,mid=w*.5;
+  x.fillStyle="#d9b97a";x.beginPath();x.moveTo(0,gy);x.lineTo(mid+20,gy);x.lineTo(mid-10,h);x.lineTo(0,h);x.closePath();x.fill();
+  const wg=x.createLinearGradient(0,gy,0,h);wg.addColorStop(0,"#2f7fc4");wg.addColorStop(1,"#123f6e");x.fillStyle=wg;
+  x.beginPath();x.moveTo(mid+20,gy);x.lineTo(w,gy);x.lineTo(w,h);x.lineTo(mid-10,h);x.closePath();x.fill();
+  for(let k=0;k<4;k++){const yy=gy+10+k*14;x.strokeStyle="rgba(255,255,255,.25)";x.lineWidth=1;x.beginPath();for(let xx=mid+30;xx<w;xx+=6){const v=Math.sin(xx/14+performance.now()/600+k)*2;xx===mid+30?x.moveTo(xx,yy+v):x.lineTo(xx,yy+v);}x.stroke();}
+  // 熱量箭頭
+  if(day&&s>0.05){[w*.22,w*.78].forEach(px=>{for(let k=-1;k<=1;k++)arrow(x,px+k*22,gy-62,px+k*22,gy-12,`rgba(255,209,102,${.35+.6*s})`,2);});}
+  else if(!day){[w*.22,w*.78].forEach(px=>{for(let k=-1;k<=1;k++)arrow(x,px+k*22,gy-12,px+k*22,gy-48,"rgba(111,184,255,.6)",2);});}
+  // 溫度讀數
+  const box=(px,lab,T,col)=>{x.fillStyle="rgba(7,10,18,.72)";rr(x,px-62,gy+16,124,48,8);x.fill();
+    txt(x,lab,px,gy+33,"#e8edf6","12px 'Noto Sans TC'","center");txt(x,`${fx(T,1)} ℃`,px,gy+55,col,"bold 17px 'JetBrains Mono',monospace","center");};
+  box(w*.22,"砂子（S = 0.19）",D.Ts,"#ffb36b");box(w*.78,"海水（S = 0.93）",D.Tw,"#6fd0ff");
+  const H=Math.floor(hh),M=Math.floor((hh-H)*60);
+  txt(x,`第 ${Math.floor((D.t-6)/24)+1} 天　${String(H).padStart(2,"0")}:${String(M).padStart(2,"0")}`,12,22,"#fff","bold 15px 'JetBrains Mono',monospace");
+  txt(x,day?"白天：吸收陽光的熱量":"夜晚：放出熱量",w-12,22,"#e8edf6","12.5px 'Noto Sans TC'","right");
+}
+function drawGD(){const {w,h,x}=fit(gv);x.clearRect(0,0,w,h);const D=P.D;
+  const L=44,R=w-14,T=14,B=h-36,t0=6,t1=54,ymin=15,ymax=35;
+  const X=t=>L+(R-L)*(t-t0)/(t1-t0),Y=v=>B-(B-T)*(v-ymin)/(ymax-ymin);
+  for(let t=6;t<=54;t+=6){line(x,X(t),T,X(t),B,"#1b2336");txt(x,String(t%24).padStart(2,"0")+"時",X(t),B+15,"#8492aa","11px 'JetBrains Mono',monospace","center");}
+  for(let v=ymin;v<=ymax;v+=5){line(x,L,Y(v),R,Y(v),"#1b2336");txt(x,String(v),L-6,Y(v)+4,"#8492aa","12px 'JetBrains Mono',monospace","right");}
+  for(let d=0;d<2;d++){x.fillStyle="rgba(120,140,200,.08)";x.fillRect(X(18+24*d),T,X(30+24*d)-X(18+24*d),B-T);}
+  txt(x,"夜",X(24),B-8,"#5b6880","12px 'Noto Sans TC'","center");txt(x,"夜",X(48),B-8,"#5b6880","12px 'Noto Sans TC'","center");
+  txt(x,"時間",R,B+30,"#8492aa","12px 'Noto Sans TC'","right");
+  x.save();x.translate(12,(T+B)/2);x.rotate(-Math.PI/2);txt(x,"溫度（℃）",0,0,"#8492aa","12px 'Noto Sans TC'","center","middle");x.restore();
+  [[1,"#ffb36b","砂子"],[2,"#6fd0ff","海水"]].forEach(([k,col,n])=>{x.strokeStyle=col;x.lineWidth=2.2;x.beginPath();D.hist.forEach((p,i)=>{i?x.lineTo(X(p[0]),Y(p[k])):x.moveTo(X(p[0]),Y(p[k]));});x.stroke();
+    if(D.hist.length){const p=D.hist[D.hist.length-1];x.fillStyle=col;x.beginPath();x.arc(X(p[0]),Y(p[k]),3.5,0,Math.PI*2);x.fill();}});
+  txt(x,"— 砂子",L+8,T+14,"#ffb36b","12px 'Noto Sans TC'");txt(x,"— 海水",L+70,T+14,"#6fd0ff","12px 'Noto Sans TC'");
+}
+const CARDS={A:"冬天時使用<b>熱水袋</b>：水的比熱大，放出許多熱量後溫度才下降一點，熱水不易降溫，可以暖手很久。",
+  B:"<b>熱菜盤</b>下方注入熱水：熱水不易降溫，持續把熱傳給上方的菜餚來保溫。",
+  C:"<b>汽車冷卻系統</b>加水：水吸收引擎大量的熱，溫度卻上升不多，可以降低引擎的溫度。",
+  D:"<b>冰涼巾</b>：吸收身體的熱量，達到冷卻清涼的效果；巾上的水比熱大，能吸收較多熱量。"};
+function bagCalc(){const o=SUB[P.D.bag];const H=500*o.S*20;
+  $("bagOut").innerHTML=`H = M × S × ΔT = 500 × ${o.S} × 20 = <i>${fmt(H,1)} 卡</i>（${fmt(H/1000,3)} 大卡）<br>是裝水時的 ${fmt(o.S,3)} 倍。`+(o.k==="water"?"<br>表 5-1 中水的比熱最大，同樣降溫 20 ℃ 放出的熱量最多。":"");}
+function modeD(){drawD();drawGD();const D=P.D;
+  heads("水的比熱大，溫度變化小","示意模型：每公克吸收（放出）相同熱量");
+  gheads("砂子與海水的溫度–時間圖","兩天");
+  const day=Math.floor((D.t-6)/24);const rec=D.hist.filter(p=>p[0]>=6+24*day);
+  const rg=k=>rec.length?Math.max(...rec.map(p=>p[k]))-Math.min(...rec.map(p=>p[k])):0;
+  stat([["砂子",fx(D.Ts,1)+" ℃","h"],["海水",fx(D.Tw,1)+" ℃","c"],["溫度差（砂 − 海）",fx(D.Ts-D.Tw,1)+" ℃","w"],
+    ["今天砂子最高−最低",fx(rg(1),1)+" ℃","h"],["今天海水最高−最低",fx(rg(2),1)+" ℃","c"],["比熱比 砂 : 海水","0.19 : 0.93","a"]]);
+  $("cardNote").innerHTML=CARDS[D.card];
+  document.querySelectorAll("#cards4 button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.c===D.card));
+  $("bDrun").textContent=D.run?"暫停":"繼續";$("bDfast").setAttribute("aria-pressed",D.fast);
+  notes(`<div class="note"><b>為什麼？</b>水的比熱比許多物質大，同質量之下，吸收相同熱量，溫度變化比較小；放出相同熱量時，溫度下降也比較少。所以白天砂灘很燙、海水較涼；晚上砂子很快變冷，海水仍保有溫度。</div>
+  <div class="note"><b>探索小 Q：</b>洛杉磯和鳳凰城緯度接近，月平均溫（℃）如下表。<table class="tbl" style="margin-top:6px"><thead><tr><th>城市</th><th>一月</th><th>八月</th><th>溫差</th></tr></thead><tbody><tr><th>洛杉磯</th><td>14.5</td><td>24</td><td>9.5</td></tr><tr><th>鳳凰城</th><td>13.5</td><td>34</td><td>20.5</td></tr></tbody></table>
+  <p style="margin-top:6px">想一想：洛杉磯靠海，鳳凰城在內陸，為什麼鳳凰城夏、冬兩季的溫差比較大？（提示：看看上面砂子和海水的「最高−最低」。）</p></div>
+  <div class="note"><b>教學提示：</b>讓模擬跑完一整天，比較兩條曲線的高低起伏，再和探索小 Q 的表格連結：靠海的地方受比熱大的海水調節，一年中溫度變化較小。熱水袋計算可以比較裝水和裝砂、鐵、銅，說明為什麼熱水袋裝的是水。</div>`);
+}
+
+/* ================= 共用 ================= */
+function setMode(m){P.mode=m;document.querySelectorAll(".modebar button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===m));
+  ["A","B","C","D"].forEach(k=>$("set"+k).hidden=k!==m);
+  $("gCard").hidden=!(m==="A"||m==="D");$("tblA").hidden=m!=="A";noteKey="";
+  if(m==="B")calcB();if(m==="C")buildQ();}
+document.querySelectorAll(".modebar button").forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+// ①
+$("slT0").value=P.A.T0;$("vT0").textContent=P.A.T0+" ℃";
+$("slT0").oninput=e=>{P.A.T0=+e.target.value;$("vT0").textContent=P.A.T0+" ℃";resetA();};
+document.querySelectorAll("#presets button").forEach(b=>b.onclick=()=>preset(b.dataset.p));
+$("bRun").onclick=()=>{if(P.A.t>=6)return;P.A.run=!P.A.run;updRunBtn();};
+$("bFast").onclick=()=>{P.A.fast=!P.A.fast;updRunBtn();};
+$("bReset").onclick=resetA;
+buildSlots();updRunBtn();
+// ②
+$("selSub").innerHTML=TAB.map(o=>`<option value="${o.k}">${o.n}（${o.S}）</option>`).join("")+`<option value="custom">自訂</option>`;
+function syncB(){const B=P.B;$("slBM").value=B.M;$("vBM").textContent=B.M+" g";$("slBH").value=B.H;$("vBH").textContent=B.H+" 卡";$("slBdT").value=B.dT;$("vBdT").textContent=B.dT+" ℃";
+  $("rowBH").hidden=B.view!=="dT";$("rowBdT").hidden=B.view!=="H";document.querySelectorAll("#segB button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.b===B.view));}
+document.querySelectorAll("#segB button").forEach(b=>b.onclick=()=>{P.B.view=b.dataset.b;syncB();});
+$("slBM").oninput=e=>{P.B.M=+e.target.value;syncB();};$("slBH").oninput=e=>{P.B.H=+e.target.value;syncB();};$("slBdT").oninput=e=>{P.B.dT=+e.target.value;syncB();};
+document.querySelectorAll("#segUnk button").forEach(b=>b.onclick=()=>{P.B.unk=b.dataset.u;calcB();});
+$("selSub").onchange=e=>{const k=e.target.value;if(k!=="custom"){P.B.sel=k;$("inS").value=SUB[k].S;}calcB();};
+["inM","inS","inT1","inT2","inH"].forEach(id=>$(id).oninput=()=>{if(id==="inS"){const v=parseFloat($("inS").value);const o=TAB.find(o=>Math.abs(o.S-v)<1e-9);$("selSub").value=o?o.k:"custom";if(o)P.B.sel=o.k;}calcB();});
+$("inM").value=100;$("inT1").value=20;$("inT2").value=40;$("inH").value=186;$("inS").value=0.093;$("selSub").value="cu";
+syncB();
+// ③
+P.C.q1=q1Orig();P.C.q2=q2Orig();
+document.querySelectorAll("#segQ button").forEach(b=>b.onclick=()=>{P.C.q=+b.dataset.q;buildQ();});
+$("bNew").onclick=()=>{if(P.C.q===1)P.C.q1=q1New();else P.C.q2=q2New();buildQ();};
+$("bOrig").onclick=()=>{if(P.C.q===1)P.C.q1=q1Orig();else P.C.q2=q2Orig();buildQ();};
+$("bSol").onclick=()=>{$("solBox").hidden=!$("solBox").hidden;};
+// ④
+resetD();
+$("bDrun").onclick=()=>{P.D.run=!P.D.run;};$("bDfast").onclick=()=>{P.D.fast=!P.D.fast;};$("bDre").onclick=resetD;
+document.querySelectorAll("#cards4 button").forEach(b=>b.onclick=()=>{P.D.card=b.dataset.c;});
+$("selBag").innerHTML=["water","sea","gly","alc","sand","al","fe","cu"].map(k=>`<option value="${k}">${SUB[k].n}（S = ${SUB[k].S}）</option>`).join("");
+$("selBag").onchange=e=>{P.D.bag=e.target.value;bagCalc();};bagCalc();
+
+const mq=new URLSearchParams(location.search).get("m");
+setMode(["A","B","C","D"].includes(mq)?mq:"A");
+let last=performance.now();
+function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;
+  if(P.mode==="A"){stepA(dt);modeA();}
+  else if(P.mode==="B")modeB();
+  else if(P.mode==="C")modeC();
+  else {stepD(dt);modeD();}
+  requestAnimationFrame(frame);}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
