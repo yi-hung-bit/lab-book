@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>牛頓大砲：從平拋到繞地球的圓周運動</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070a12;--bg2:#0c111d;--panel:#111726;--panel2:#161d2e;--line:#222c42;--txt:#e8edf6;--muted:#8492aa;--dim:#5b6880;--acc:#43d6ff;--phos:#7dffc4;--amber:#ffcf6b;--red:#ff7a7a;--sec:#5be37d;--pink:#ff5ca8;--org:#ff9f43;--vio:#b49bff}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+html,body{background:var(--bg);color:var(--txt);font-family:"Noto Sans TC",system-ui,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:clip}
+body{padding:clamp(12px,2.2vw,28px);background:radial-gradient(900px 500px at 80% -10%,rgba(67,214,255,.08),transparent 60%),var(--bg)}
+.wrap{max-width:1180px;margin:0 auto}
+.eyebrow{font-size:12.5px;letter-spacing:.06em;color:var(--acc);margin-bottom:6px}
+h1{font-size:clamp(22px,3.2vw,34px);line-height:1.25}
+h2{font-size:18px;margin:26px 0 0;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+h2 small{font-size:13px;color:var(--muted);font-weight:400}
+.lede{color:var(--muted);max-width:82ch;margin-top:6px;font-size:15px}
+.lede strong{color:var(--txt);font-weight:500}
+.grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;margin-top:12px;align-items:start}
+@media(max-width:880px){.grid{grid-template-columns:minmax(0,1fr)}}
+.stack{display:flex;flex-direction:column;gap:16px;min-width:0}
+.card{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:16px;overflow:hidden;min-width:0}
+.pad{padding:14px 16px}
+.head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;padding:12px 16px 4px}
+.head .t{font-size:12.5px;letter-spacing:.06em;color:var(--dim)}
+.head .n{font-size:12.5px;color:var(--muted)}
+.box{margin:6px 14px 14px;border-radius:10px;overflow:hidden;border:1px solid #1b2336;background:#04060b}
+canvas{display:block;width:100%;touch-action:none}
+#cvSky{height:470px}#cvChart{height:260px}#cvShip{height:320px}#cvRing{height:300px}
+@media(max-width:560px){#cvSky{height:360px}#cvChart{height:230px}#cvShip{height:270px}#cvRing{height:260px}}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+button,input[type=number],select{font-family:inherit;font-size:13px;font-weight:500;border:1px solid var(--line);background:var(--panel2);color:var(--txt);padding:8px 11px;border-radius:9px;min-height:38px}
+button{cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button.primary{background:var(--acc);border-color:var(--acc);color:#04121a;font-weight:700}
+.seg button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#04121a;font-weight:700}
+.lab{font-size:12.5px;color:var(--dim);margin:14px 0 6px;letter-spacing:.06em}
+.ctl{margin-top:10px}
+.ctl .r{display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:5px;gap:8px}
+.ctl .r span{font-family:"JetBrains Mono",monospace;color:var(--acc);text-align:right}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:4px;outline:none;background:linear-gradient(90deg,#334155,#64748b)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid #0c1322;cursor:pointer}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid #0c1322;cursor:pointer}
+.read{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.read div{background:#0a0f1a;border:1px solid var(--line);border-radius:10px;padding:7px 10px;min-width:0}
+.read small{display:block;font-size:11.5px;color:var(--dim)}
+.read b{font-family:"JetBrains Mono",monospace;font-size:14px;font-weight:700;word-break:break-word}
+.read .c1 b{color:var(--red)} .read .c2 b{color:var(--acc)} .read .c3 b{color:var(--phos)} .read .c4 b{color:var(--amber)} .read .c5 b{color:var(--pink)} .read .c6 b{color:var(--vio)}
+.read .wide{grid-column:1/-1}
+.note{margin-top:12px;padding:11px 13px;background:#0a0f1a;border:1px solid var(--line);border-radius:11px;font-size:13.5px;color:var(--muted)}
+.note b{color:var(--amber);font-weight:500}
+.steps{margin-top:10px;font-family:"JetBrains Mono","Noto Sans TC",monospace;font-size:13px;line-height:1.85;color:var(--muted);background:#0a0f1a;border:1px solid var(--line);border-radius:10px;padding:10px 12px;word-break:break-word}
+.steps b{color:var(--phos)} .steps .am{color:var(--amber)}
+.legend{display:flex;flex-wrap:wrap;gap:10px 12px;font-size:12.5px;color:var(--muted);padding:0 16px 10px}
+.legend i{display:inline-block;width:14px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:700;background:#16263a;color:var(--acc);border:1px solid #24405e}
+footer{margin-top:22px;color:var(--dim);font-size:12.5px;line-height:1.75;max-width:92ch}
+footer b{color:var(--muted);font-weight:500}
+[hidden]{display:none!important}
+.q{border-top:1px solid var(--line);padding:12px 0}.q:first-child{border-top:0;padding-top:0}
+.q p{font-size:14px;margin-bottom:8px}.q .fb{font-size:13px;color:var(--muted);margin-top:8px}.q .fb.ok{color:var(--phos)}.q .fb.no{color:var(--org)}
+.seg button.good{background:#1e6b46;border-color:var(--phos);color:#eafff5}.seg button.bad{background:#6b2b2b;border-color:var(--red);color:#fff}
+.seg button:disabled,button:disabled{opacity:.45;cursor:default}.seg button.good:disabled,.seg button.bad:disabled{opacity:1}
+.chk{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px}
+.chk label{display:flex;gap:8px;align-items:flex-start;font-size:13.5px;background:#0a0f1a;border:1px solid var(--line);border-radius:9px;padding:8px 10px;cursor:pointer}
+.chk input{margin-top:4px;width:16px;height:16px;flex:none}
+.chk label.good{border-color:var(--phos);background:#0f2a20}.chk label.bad{border-color:var(--red);background:#2a1212}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">選修物理一 6-3　人造衛星・圖 6-9 大砲的拋體運動</div>
+  <h1>牛頓大砲：從平拋到繞地球的圓周運動</h1>
+  <p class="lede">在高山上水平發射砲彈，初速愈大，落地點愈遠，軌跡的弧度也<strong>愈來愈貼近地球表面的弧度</strong>。初速恰好是 <strong>v = √(GM<sub>E</sub>／r)</strong> 時，砲彈「一直往下掉，卻一直掉不到地面」，緊貼地球作圓周運動——這就是人造衛星（圖 6-9）。運動範圍遠小於地球半徑時，重力場可以當作定值，第三章的平拋公式才能用；射程和地球半徑差不多時，就必須用<strong>平方反比</strong>的萬有引力（公式 6.1）。</p>
+
+  <h2>① 牛頓大砲 <small>實線：平方反比重力（真實）；虛線：第三章「重力場是定值、地面是平的」</small></h2>
+  <div class="grid">
+    <div class="stack">
+      <section class="card">
+        <div class="head"><span class="t">地球與砲彈軌跡（大小依比例）</span><span class="n" id="skyInfo"></span></div>
+        <div class="box"><canvas id="cvSky" aria-label="地球、山頂大砲與砲彈軌跡；實線為真實軌跡，虛線為定值重力的拋物線"></canvas></div>
+        <div class="legend"><span><i style="background:#ff9f43"></i>目前這一發（真實）</span><span><i style="background:#7dffc4"></i>先前發射的軌跡</span><span><i style="background:#b49bff"></i>定值重力的拋物線與平地</span><span><i style="background:#ffcf6b"></i>v = √(GM／r) 的圓軌道</span></div>
+      </section>
+      <section class="card">
+        <div class="head"><span class="t" id="chartTitle">射程 – 初速圖</span><span class="n">● 目前初速</span></div>
+        <div class="box"><canvas id="cvChart" aria-label="射程或落地時間對初速的關係，真實與定值重力兩條曲線"></canvas></div>
+        <div class="legend"><span><i style="background:#ff9f43"></i>平方反比重力（真實）</span><span><i style="background:#b49bff"></i>第三章平拋公式</span></div>
+      </section>
+    </div>
+    <section class="card"><div class="pad">
+      <div class="ctl" style="margin-top:0"><div class="r">水平初速 v₀<span id="v0V"></span></div><input type="range" id="v0" min="0" max="11.6" step="0.01" value="4" aria-label="水平初速，單位 km/s"></div>
+      <div class="ctl"><div class="r">山頂（發射點）離地高度 h<span id="hV"></span></div><input type="range" id="h" min="1" max="2000" step="1" value="300" aria-label="發射點離地高度，單位公里"></div>
+      <div class="row">
+        <button type="button" class="primary" id="fire">發射</button>
+        <button type="button" id="vc">設成圓周速率</button>
+        <button type="button" id="series">圖 6-9 連發 5 發</button>
+        <button type="button" id="clear">清除軌跡</button>
+      </div>
+      <div class="lab">畫面</div>
+      <div class="seg" id="zoomSeg">
+        <button type="button" data-z="1" aria-pressed="true">全景</button>
+        <button type="button" data-z="3" aria-pressed="false">放大 3×</button>
+        <button type="button" data-z="10" aria-pressed="false">放大 10×</button>
+      </div>
+      <div class="ctl"><div class="r">播放速度<span id="spV"></span></div><input type="range" id="sp" min="100" max="3000" step="50" value="800" aria-label="時間加速倍數"></div>
+      <div class="read">
+        <div class="wide"><small>軌道類型</small><b id="rType" style="color:var(--amber)"></b></div>
+        <div class="c2"><small>發射點的 g = GM／r²</small><b id="rg"></b></div>
+        <div class="c4"><small>圓周速率 √(GM／r)</small><b id="rvc"></b></div>
+        <div class="c1"><small>真實落地時間</small><b id="rT"></b></div>
+        <div class="c6"><small>平拋公式 √(2h／g)</small><b id="rTf"></b></div>
+        <div class="c1"><small>真實射程（沿地面弧長）</small><b id="rR"></b></div>
+        <div class="c6"><small>平拋公式 v₀√(2h／g)</small><b id="rRf"></b></div>
+      </div>
+      <div class="note" id="skyNote"></div>
+    </div></section>
+  </div>
+
+  <h2>② 太空船裡為什麼「無重力」 <small>範例 6-2：地表上空 2R 的軌道</small></h2>
+  <div class="grid">
+    <section class="card">
+      <div class="head"><span class="t">同一高度：繞地球飛行 vs. 站在假想高塔上</span><span class="n" id="shipInfo"></span></div>
+      <div class="box"><canvas id="cvShip" aria-label="地球、繞行的太空船與太空人腳下磅秤的讀數"></canvas></div>
+    </section>
+    <section class="card"><div class="pad">
+      <div class="lab" style="margin-top:0">太空人在哪裡</div>
+      <div class="seg" id="modeSeg">
+        <button type="button" data-m="orbit" aria-pressed="true">太空船繞地球飛行</button>
+        <button type="button" data-m="tower" aria-pressed="false">站在同高度的高塔上（不繞行）</button>
+      </div>
+      <div class="ctl"><div class="r">離地高度 H<span id="HV"></span></div><input type="range" id="H" min="0" max="5" step="0.001" value="2" aria-label="離地高度，以地球半徑 R 為單位"></div>
+      <div class="ctl"><div class="r">太空人在地表的重量<span id="mV"></span></div><input type="range" id="m" min="30" max="120" step="1" value="90" aria-label="太空人質量，單位公斤"></div>
+      <div class="row"><button type="button" id="ex62">範例 6-2（2R、90 kg）</button><button type="button" id="iss">國際太空站 350 km</button></div>
+      <div class="read">
+        <div class="c2"><small>距地心 r</small><b id="sr"></b></div>
+        <div class="c1"><small>地球引力 F</small><b id="sF"></b></div>
+        <div class="c4"><small>繞行所需向心力 mv²／r</small><b id="sFc"></b></div>
+        <div class="c3"><small>磅秤讀數（視重）</small><b id="sN"></b></div>
+        <div class="c6"><small>軌道速率</small><b id="sv"></b></div>
+        <div class="c6"><small>週期</small><b id="sT"></b></div>
+      </div>
+      <div class="steps" id="shipSteps"></div>
+    </div></section>
+  </div>
+
+  <h2>③ 旋轉艙的人造重力 <small>章末探究實作題 (4)：半徑 2000 m 的旋轉艙</small></h2>
+  <div class="grid">
+    <section class="card">
+      <div class="head"><span class="t">旋轉艙：地板的正向力提供向心力</span><span class="n" id="ringInfo"></span></div>
+      <div class="box"><canvas id="cvRing" aria-label="旋轉的環形太空艙，站在內壁上的人與正向力"></canvas></div>
+    </section>
+    <section class="card"><div class="pad">
+      <div class="ctl" style="margin-top:0"><div class="r">旋轉艙半徑 R<span id="RV"></span></div><input type="range" id="R" min="1" max="3.5" step="0.005" value="3.30103" aria-label="旋轉艙半徑（對數刻度）"></div>
+      <div class="ctl"><div class="r">想模擬的重力加速度<span id="gtV"></span></div><input type="range" id="gt" min="0.1" max="1.5" step="0.01" value="1" aria-label="想模擬的重力加速度，以 g 為單位"></div>
+      <div class="row"><button type="button" id="r2000">課本：2000 m、9.8 m/s²</button><button type="button" id="rMars">火星重力 0.38 g</button></div>
+      <div class="read">
+        <div class="c4"><small>地板速率 v = √(aR)</small><b id="rv"></b></div>
+        <div class="c2"><small>角速度 ω = v／R</small><b id="rw"></b></div>
+        <div class="c6"><small>轉一圈的時間</small><b id="rP"></b></div>
+        <div class="c3"><small>每分鐘轉數</small><b id="rrpm"></b></div>
+        <div class="wide c1"><small>1.8 m 高的人：頭頂的人造重力是腳底的</small><b id="rHead"></b></div>
+      </div>
+      <div class="note" id="ringNote"></div>
+    </div></section>
+  </div>
+
+  <h2>④ 想一想 <small>章末探究實作題與觀念題</small></h2>
+  <section class="card" style="margin-top:12px"><div class="pad" id="quiz"></div></section>
+
+  <footer>
+    <b>數值與模型：</b>地球半徑取 R<sub>E</sub> = 6400 km、地表 g₀ = 9.8 m/s²，GM<sub>E</sub> = g₀R<sub>E</sub>² ≈ 4.01 × 10¹⁴ m³/s²（和課本習題用的數值一致），忽略空氣阻力與地球自轉。真實軌跡以 RK4 數值積分平方反比重力；虛線拋物線用發射高度的 g = GM／(R<sub>E</sub> + h)²、方向固定向下，落在發射點正下方的切平面上，代表第三章「重力場視為定值、地面是平的」的假設。山的高度依比例畫出，h 很小時要放大畫面才看得出來。<br>
+    <b>來源：</b>選修物理一 第 6 章 萬有引力：6-3 人造衛星 p.172 圖 6-9 大砲的拋體運動；6-1 範例 6-2 重力提供向心力 p.162；章末探究實作題 p.178。
+  </footer>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const RE=6.4e6,G0=9.8,GM=G0*RE*RE;
+const fmt=(x,d)=>Number.isFinite(x)?x.toFixed(d):"—";
+function fmtTime(s){if(!Number.isFinite(s))return "不會落地";if(s<120)return s.toFixed(1)+" s";const m=s/60;if(m<120)return m.toFixed(1)+" min（"+Math.round(s)+" s）";return (m/60).toFixed(2)+" h";}
+function fmtKm(m){if(!Number.isFinite(m))return "不會落地";const k=m/1000;return (k<100?k.toFixed(1):Math.round(k).toLocaleString("en-US"))+" km";}
+function setupCanvas(cv){const r=cv.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);const w=Math.max(10,Math.round(r.width)),h=Math.max(10,Math.round(r.height));if(cv.width!==w*dpr||cv.height!==h*dpr){cv.width=w*dpr;cv.height=h*dpr;}const c=cv.getContext("2d");c.setTransform(dpr,0,0,dpr,0,0);return {c,w,h};}
+
+/* ---------- physics ---------- */
+function acc(x,y){const r2=x*x+y*y,r=Math.sqrt(r2),k=-GM/(r2*r);return [k*x,k*y];}
+function rk4(s,dt){
+  const [x,y,vx,vy]=s;
+  const a1=acc(x,y);
+  const x2=x+vx*dt/2,y2=y+vy*dt/2,vx2=vx+a1[0]*dt/2,vy2=vy+a1[1]*dt/2,a2=acc(x2,y2);
+  const x3=x+vx2*dt/2,y3=y+vy2*dt/2,vx3=vx+a2[0]*dt/2,vy3=vy+a2[1]*dt/2,a3=acc(x3,y3);
+  const x4=x+vx3*dt,y4=y+vy3*dt,vx4=vx+a3[0]*dt,vy4=vy+a3[1]*dt,a4=acc(x4,y4);
+  return [x+dt/6*(vx+2*vx2+2*vx3+vx4),y+dt/6*(vy+2*vy2+2*vy3+vy4),vx+dt/6*(a1[0]+2*a2[0]+2*a3[0]+a4[0]),vy+dt/6*(a1[1]+2*a2[1]+2*a3[1]+a4[1])];
+}
+/* 真實落地時間與沿地面弧長：發射點在 (0, R+h)，向 +x 水平射出 */
+function flight(v0,h){
+  const r0=RE+h,vc=Math.sqrt(GM/r0);
+  if(v0>=vc*0.9999)return {t:Infinity,arc:Infinity};
+  // 以克卜勒軌道判斷是否落地：發射點為遠地點
+  const a=1/(2/r0-v0*v0/GM),rp=2*a-r0;
+  if(rp>=RE)return {t:Infinity,arc:Infinity};
+  let s=[0,r0,v0,0],t=0;const dt=Math.max(0.05,Math.min(4,Math.sqrt(2*h/G0)/400));
+  for(let i=0;i<400000;i++){
+    const n=rk4(s,dt);const rn=Math.hypot(n[0],n[1]);
+    if(rn<=RE){const rc=Math.hypot(s[0],s[1]);const f=(rc-RE)/(rc-rn);const px=s[0]+(n[0]-s[0])*f,py=s[1]+(n[1]-s[1])*f;t+=dt*f;return {t,arc:RE*Math.atan2(px,py)+(Math.atan2(px,py)<0?2*Math.PI*RE:0)};}
+    s=n;t+=dt;
+  }
+  return {t:Infinity,arc:Infinity};
+}
+function orbitType(v0,h){
+  const r0=RE+h,vc=Math.sqrt(GM/r0),ve=Math.SQRT2*vc;
+  if(v0<1e-6)return "自由落下（直線）";
+  if(Math.abs(v0/vc-1)<0.004)return "圓周運動：緊貼著繞地球（v = √(GM／r)）";
+  if(v0<vc){const a=1/(2/r0-v0*v0/GM),rp=2*a-r0;return rp<RE?"落回地面（橢圓軌道的一段，發射點是遠地點）":"橢圓軌道，不會落地（發射點是遠地點）";}
+  if(v0<ve)return "橢圓軌道（發射點是近地點），離地愈來愈遠再回來";
+  return "達到脫離速率 √2·√(GM／r)：飛離地球不再回來";
+}
+
+/* ---------- ① cannon ---------- */
+const P={v0:4000,h:300e3,zoom:1,sp:800};
+let shots=[];const COLORS=["#7dffc4"];
+let chartCache={h:null,pts:[]};
+function readCannon(){
+  P.v0=+$("v0").value*1000;P.h=+$("h").value*1000;P.sp=+$("sp").value;
+  $("v0V").textContent=(P.v0/1000).toFixed(2)+" km/s";
+  $("hV").textContent=Math.round(P.h/1000)+" km（"+(P.h/RE).toFixed(3)+" R）";
+  $("spV").textContent=P.sp+" 倍";
+}
+function updateCannonRead(){
+  const r0=RE+P.h,g=GM/(r0*r0),vc=Math.sqrt(GM/r0);
+  const Tf=Math.sqrt(2*P.h/g),Rf=P.v0*Tf;
+  const fl=flight(P.v0,P.h);
+  $("rType").textContent=orbitType(P.v0,P.h);
+  $("rg").textContent=g.toFixed(2)+" m/s²";
+  $("rvc").textContent=(vc/1000).toFixed(2)+" km/s（v₀ = "+(P.v0/vc).toFixed(2)+" 倍）";
+  $("rT").textContent=fmtTime(fl.t);
+  $("rTf").textContent=fmtTime(Tf);
+  $("rR").textContent=fmtKm(fl.arc);
+  $("rRf").textContent=fmtKm(Rf);
+  let note;
+  if(!Number.isFinite(fl.t)){
+    note=P.v0>=Math.SQRT2*vc?`<b>脫離：</b>初速 ≥ √2 × ${(vc/1000).toFixed(2)} = ${(Math.SQRT2*vc/1000).toFixed(2)} km/s，砲彈的動能足以克服引力位能，飛離地球。`:
+      `<b>不會落地：</b>地面往下彎的速度追上了砲彈往下掉的速度。第三章的平拋公式說 ${fmtTime(Tf)} 後落在 ${fmtKm(Rf)} 外，但那時地球表面早已彎到砲彈下方很遠的地方。`;
+  }else{
+    const dT=(fl.t/Tf-1)*100,dR=(fl.arc/Rf-1)*100,ratio=Rf/RE;
+    note=`射程約是地球半徑的 <b>${ratio.toFixed(ratio<0.1?3:2)} 倍</b>，真實落地時間比平拋公式${dT>=0?"長":"短"} <b>${Math.abs(dT).toFixed(1)} %</b>、射程${dR>=0?"遠":"近"} <b>${Math.abs(dR).toFixed(1)} %</b>。`+(Math.abs(dT)<2?"運動範圍遠小於地球半徑時，把重力場當定值、地面當平的，誤差很小。":"射程和地球半徑相比不能忽略時，地面往下彎、重力方向也跟著轉，平拋公式就不管用了。");
+  }
+  $("skyNote").innerHTML=note;
+}
+function fire(v0){
+  const r0=RE+P.h;
+  shots.forEach(s=>s.cur=false);
+  shots.push({s:[0,r0,v0,0],trail:[[0,r0]],done:false,t:0,ang:0,cur:true,v0,lastA:0,closed:false});
+  if(shots.length>8)shots.shift();
+}
+function stepShots(dtReal){
+  let simT=dtReal*P.sp;
+  shots.forEach(sh=>{
+    if(sh.done)return;
+    let rem=simT;
+    while(rem>0&&!sh.done){
+      const dt=Math.min(rem,5);rem-=dt;
+      const n=rk4(sh.s,dt);const rn=Math.hypot(n[0],n[1]);
+      if(rn<=RE){const rc=Math.hypot(sh.s[0],sh.s[1]);const f=(rc-RE)/(rc-rn);const px=sh.s[0]+(n[0]-sh.s[0])*f,py=sh.s[1]+(n[1]-sh.s[1])*f;sh.s=[px,py,0,0];sh.trail.push([px,py]);sh.done=true;sh.t+=dt*f;break;}
+      if(rn>12*RE){sh.done=true;sh.trail.push([n[0],n[1]]);break;}
+      sh.s=n;sh.t+=dt;
+      let a=Math.atan2(n[0],n[1]);if(a<0)a+=2*Math.PI;
+      if(!sh.closed){if(a<sh.lastA-Math.PI)sh.closed=true;sh.lastA=a;
+        const lp=sh.trail[sh.trail.length-1];if(Math.hypot(n[0]-lp[0],n[1]-lp[1])>RE*0.004)sh.trail.push([n[0],n[1]]);}
+    }
+  });
+}
+function view(w,h){
+  const r0=RE+P.h,vc=Math.sqrt(GM/r0);
+  let ext=r0;
+  if(P.v0>vc*1.004&&P.v0<Math.SQRT2*vc){const a=1/(2/r0-P.v0*P.v0/GM);ext=Math.min(2*a-r0,5*RE);}
+  else if(P.v0>=Math.SQRT2*vc)ext=3*RE;
+  ext=Math.max(ext,r0)*1.08;
+  const base=Math.min(w,h)/2/ext;
+  const sc=base*P.zoom;
+  // 中心：全景時對準地球中心（橢圓時往遠地點偏），放大時移向發射點下方
+  let cy0=0;if(P.v0>vc*1.004&&P.v0<Math.SQRT2*vc){cy0=-(ext/1.08-r0)/2;}
+  const f=1-1/P.zoom;
+  const fx=0.35*w/sc,fy=r0-0.25*h/sc;
+  const cx=P.zoom>1?fx:0,cy=P.zoom>1?fy:cy0;
+  return {sc,cx,cy,X:x=>w/2+(x-cx)*sc,Y:y=>h/2-(y-cy)*sc};
+}
+function drawSky(){
+  const {c,w,h}=setupCanvas($("cvSky"));
+  c.fillStyle="#04060b";c.fillRect(0,0,w,h);
+  // stars
+  c.fillStyle="rgba(255,255,255,.35)";for(let i=0;i<70;i++){const x=(i*97.13)%w,y=(i*53.71+i*i*3.1)%h;c.fillRect(x,y,1,1);}
+  const V=view(w,h),r0=RE+P.h;
+  const ex=V.X(0),ey=V.Y(0),er=RE*V.sc;
+  // earth
+  const g=c.createRadialGradient(ex-er*.3,ey-er*.35,er*.1,ex,ey,er);
+  g.addColorStop(0,"#3d8ed8");g.addColorStop(.7,"#1d4f8f");g.addColorStop(1,"#0f2c55");
+  c.fillStyle=g;c.beginPath();c.arc(ex,ey,er,0,2*Math.PI);c.fill();
+  c.strokeStyle="rgba(125,200,255,.5)";c.lineWidth=1.2;c.stroke();
+  // continents hint
+  c.save();c.beginPath();c.arc(ex,ey,er,0,2*Math.PI);c.clip();c.fillStyle="rgba(91,227,125,.28)";
+  [[.25,.3,.28],[-.35,-.15,.22],[.1,-.55,.18],[-.5,.45,.15]].forEach(([a,b,r])=>{c.beginPath();c.ellipse(ex+a*er,ey+b*er,r*er,r*er*.7,a*3,0,2*Math.PI);c.fill();});c.restore();
+  // mountain (true scale)
+  const mh=P.h,mw=Math.max(mh*0.45,RE*0.008);
+  const a0=mw/RE;
+  c.fillStyle="#7a5a3a";c.beginPath();
+  c.moveTo(V.X(RE*Math.sin(-a0)),V.Y(RE*Math.cos(-a0)));c.lineTo(V.X(0),V.Y(r0));c.lineTo(V.X(RE*Math.sin(a0)),V.Y(RE*Math.cos(a0)));c.closePath();c.fill();
+  // circular orbit at r0
+  c.setLineDash([4,5]);c.strokeStyle="rgba(255,207,107,.55)";c.lineWidth=1.2;c.beginPath();c.arc(ex,ey,r0*V.sc,0,2*Math.PI);c.stroke();
+  // flat-earth parabola & tangent ground
+  const gh=GM/(r0*r0),Tf=Math.sqrt(2*P.h/gh);
+  c.strokeStyle="rgba(180,155,255,.55)";c.beginPath();c.moveTo(V.X(-RE*2),V.Y(RE));c.lineTo(V.X(RE*2.5),V.Y(RE));c.stroke();
+  c.strokeStyle="#b49bff";c.lineWidth=2;c.beginPath();
+  for(let i=0;i<=120;i++){const t=Tf*i/120,x=P.v0*t,y=r0-0.5*gh*t*t;i?c.lineTo(V.X(x),V.Y(y)):c.moveTo(V.X(x),V.Y(y));}
+  c.stroke();c.setLineDash([]);
+  if(P.v0>0){c.fillStyle="#b49bff";c.beginPath();c.arc(V.X(P.v0*Tf),V.Y(RE),3.5,0,2*Math.PI);c.fill();}
+  // shots
+  shots.forEach(sh=>{
+    c.strokeStyle=sh.cur?"#ff9f43":"rgba(125,255,196,.75)";c.lineWidth=sh.cur?2.4:1.6;c.beginPath();
+    sh.trail.forEach((p,i)=>i?c.lineTo(V.X(p[0]),V.Y(p[1])):c.moveTo(V.X(p[0]),V.Y(p[1])));
+    if(!sh.done)c.lineTo(V.X(sh.s[0]),V.Y(sh.s[1]));c.stroke();
+    c.fillStyle=sh.cur?"#ffcf6b":"#7dffc4";c.beginPath();c.arc(V.X(sh.s[0]),V.Y(sh.s[1]),sh.cur?4.5:3,0,2*Math.PI);c.fill();
+    if(sh.cur&&!sh.done){ // gravity arrow
+      const r=Math.hypot(sh.s[0],sh.s[1]),ux=-sh.s[0]/r,uy=-sh.s[1]/r,L=26;
+      const px=V.X(sh.s[0]),py=V.Y(sh.s[1]);arrow(c,px,py,px+ux*L,py-uy*L,"#ff7a7a");
+    }
+  });
+  // cannon
+  const cx=V.X(0),cy=V.Y(r0);
+  c.fillStyle="#2b3346";c.fillRect(cx-10,cy-8,16,8);c.fillStyle="#9fb3d1";c.fillRect(cx-4,cy-10,18,5);
+  c.fillStyle="#c79a5a";c.beginPath();c.arc(cx-6,cy-1,3.5,0,2*Math.PI);c.fill();
+  // scale bar
+  const km=niceKm(w*0.25/V.sc/1000);const bl=km*1000*V.sc;
+  c.strokeStyle="#8492aa";c.lineWidth=1.5;c.beginPath();c.moveTo(12,h-14);c.lineTo(12+bl,h-14);c.stroke();
+  c.fillStyle="#8492aa";c.font="12px 'JetBrains Mono',monospace";c.fillText(km.toLocaleString("en-US")+" km",12,h-20);
+  const cur=shots.find(s=>s.cur);
+  $("skyInfo").textContent=cur?("t = "+fmtTime(cur.t).replace("不會落地","—")+(cur.done?"（已停止）":"")):"按「發射」";
+}
+function niceKm(x){const p=Math.pow(10,Math.floor(Math.log10(x)));const m=x/p;return (m<2?1:m<5?2:5)*p;}
+function arrow(c,x1,y1,x2,y2,col){c.strokeStyle=col;c.fillStyle=col;c.lineWidth=2;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();const a=Math.atan2(y2-y1,x2-x1);c.beginPath();c.moveTo(x2,y2);c.lineTo(x2-8*Math.cos(a-.4),y2-8*Math.sin(a-.4));c.lineTo(x2-8*Math.cos(a+.4),y2-8*Math.sin(a+.4));c.closePath();c.fill();}
+
+let chartMode="range";
+function buildChart(){
+  if(chartCache.h===P.h)return;
+  const r0=RE+P.h,vc=Math.sqrt(GM/r0),pts=[];
+  for(let i=0;i<=70;i++){const v=vc*i/70*0.999;const f=flight(v,P.h);pts.push([v,f.t,f.arc]);}
+  chartCache={h:P.h,pts,vc};
+}
+function drawChart(){
+  buildChart();
+  const {c,w,h}=setupCanvas($("cvChart"));
+  c.fillStyle="#04060b";c.fillRect(0,0,w,h);
+  const L=54,Rm=14,T=14,B=34,pw=w-L-Rm,ph=h-T-B;
+  const r0=RE+P.h,gh=GM/(r0*r0),Tf=Math.sqrt(2*P.h/gh),vc=chartCache.vc;
+  const vmax=vc*1.0;
+  const flatY=v=>chartMode==="range"?v*Tf/1000:Tf/60;
+  const trueY=p=>chartMode==="range"?p[2]/1000:p[1]/60;
+  let ymax=chartMode==="range"?Math.min(Math.PI*RE/1000*1.0,Math.max(vc*Tf/1000*1.6,1)):Math.max(Tf/60*4,1);
+  if(chartMode==="time")ymax=Math.min(ymax,2*Math.PI*Math.sqrt(r0**3/GM)/60*0.6);
+  {const st=niceKm(ymax/4);ymax=Math.ceil(ymax/st)*st;if(ymax/st>6)ymax=Math.ceil(ymax/(2*st))*2*st;}
+  const X=v=>L+v/vmax*pw,Y=y=>T+ph-Math.min(y,ymax*1.05)/ymax*ph;
+  c.strokeStyle="#222c42";c.lineWidth=1;c.font="11.5px 'JetBrains Mono',monospace";c.fillStyle="#5b6880";
+  for(let i=0;i<=4;i++){const y=T+ph*i/4;c.beginPath();c.moveTo(L,y);c.lineTo(L+pw,y);c.stroke();const val=ymax*(1-i/4);c.fillText(val>=100?Math.round(val):val.toFixed(1),4,y+4);}
+  for(let i=0;i<=5;i++){const v=vmax*i/5,x=X(v);c.fillText((v/1000).toFixed(1),x-10,h-B+16);}
+  c.fillText("初速 v₀（km/s）",L+pw-110,h-4);
+  // vc line
+  c.setLineDash([4,4]);c.strokeStyle="rgba(255,207,107,.6)";c.beginPath();c.moveTo(X(vc),T);c.lineTo(X(vc),T+ph);c.stroke();c.setLineDash([]);
+  c.fillStyle="#ffcf6b";c.fillText("√(GM／r)",Math.min(X(vc)-62,w-70),T+12);
+  // flat
+  c.strokeStyle="#b49bff";c.lineWidth=2;c.beginPath();
+  for(let i=0;i<=60;i++){const v=vmax*i/60;const y=flatY(v);i?c.lineTo(X(v),Y(y)):c.moveTo(X(v),Y(y));}c.stroke();
+  // true
+  c.strokeStyle="#ff9f43";c.lineWidth=2.4;c.beginPath();let st=false;
+  chartCache.pts.forEach(p=>{const y=trueY(p);if(!Number.isFinite(y)||y>ymax*1.05){if(st){c.lineTo(X(p[0]),Y(ymax*1.05));}st=false;return;}st?c.lineTo(X(p[0]),Y(y)):c.moveTo(X(p[0]),Y(y));st=true;});c.stroke();
+  // current
+  if(P.v0<=vmax){const f=flight(P.v0,P.h);const y=trueY([P.v0,f.t,f.arc]);c.fillStyle="#ffcf6b";c.beginPath();c.arc(X(P.v0),Y(Number.isFinite(y)?y:ymax*1.05),5,0,2*Math.PI);c.fill();c.fillStyle="#b49bff";c.beginPath();c.arc(X(P.v0),Y(flatY(P.v0)),4,0,2*Math.PI);c.fill();}
+  $("chartTitle").textContent=(chartMode==="range"?"射程（km）– 初速圖":"落地時間（min）– 初速圖")+"（點圖切換）";
+}
+$("cvChart").addEventListener("click",()=>{chartMode=chartMode==="range"?"time":"range";drawChart();});
+
+function cannonChanged(){readCannon();updateCannonRead();chartCache.h=null;drawChart();}
+$("v0").addEventListener("input",()=>{readCannon();updateCannonRead();drawChart();});
+$("h").addEventListener("input",()=>{shots=[];cannonChanged();});
+$("sp").addEventListener("input",readCannon);
+$("fire").onclick=()=>fire(P.v0);
+$("vc").onclick=()=>{const vc=Math.sqrt(GM/(RE+P.h));$("v0").value=(vc/1000).toFixed(2);readCannon();P.v0=vc;updateCannonRead();drawChart();fire(vc);};
+$("clear").onclick=()=>{shots=[];};
+$("series").onclick=()=>{shots=[];const vc=Math.sqrt(GM/(RE+P.h));$("v0").value=(vc/1000).toFixed(2);readCannon();P.v0=vc;updateCannonRead();drawChart();[0.3,0.55,0.75,0.9,1].forEach(k=>fire(vc*k));shots.forEach((s,i)=>s.cur=i===4);};
+document.querySelectorAll("#zoomSeg button").forEach(b=>b.onclick=()=>{P.zoom=+b.dataset.z;document.querySelectorAll("#zoomSeg button").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));});
+
+/* ---------- ② spaceship ---------- */
+const S={mode:"orbit",H:2,m:90,ang:0};
+function updateShip(){
+  S.H=+$("H").value;S.m=+$("m").value;
+  const r=(1+S.H)*RE,k=1/((1+S.H)**2),F=S.m*k;
+  const v=Math.sqrt(GM/r),T=2*Math.PI*r/v;
+  $("HV").textContent=S.H.toFixed(2)+" R（"+Math.round(S.H*RE/1000).toLocaleString("en-US")+" km）";
+  $("mV").textContent=S.m+" kgw";
+  $("sr").textContent=(1+S.H).toFixed(2)+" R";
+  $("sF").textContent=fmt(F,F<10?2:1)+" kgw";
+  const orbit=S.mode==="orbit";
+  $("sFc").textContent=orbit?fmt(F,F<10?2:1)+" kgw":"0（沒有繞行）";
+  const N=orbit?0:F;
+  $("sN").textContent=fmt(N,N<10?2:1)+" kgw";
+  $("sv").textContent=orbit?(v/1000).toFixed(2)+" km/s":"0（塔上靜止）";
+  $("sT").textContent=orbit?fmtTime(T):"—";
+  const d=(1+S.H);
+  $("shipSteps").innerHTML=`距地心 r = R + ${S.H.toFixed(2)}R = <b>${d.toFixed(2)}R</b><br>F = GMm／r² ∝ 1／r² → F = ${S.m} ÷ ${d.toFixed(2)}² = <b>${fmt(F,2)} kgw</b><br>`+
+   (orbit?`繞地球作圓周運動：<span class="am">地球引力全部用來提供向心力</span>，F = mv²／r<br>磅秤（和太空人一起「掉」）不必再推他：N = F − mv²／r = <b>0</b> → 失重狀態`:
+   `站在高塔上不繞行，沒有向心加速度：N − F = 0<br>磅秤要撐住他：N = F = <b>${fmt(F,2)} kgw</b>（引力沒有消失，只是變小）`);
+  $("shipInfo").textContent=orbit?"失重：視重 0":"視重 = 引力";
+}
+function drawShip(){
+  const {c,w,h}=setupCanvas($("cvShip"));
+  c.fillStyle="#04060b";c.fillRect(0,0,w,h);
+  const d=1+S.H,sc=Math.min(w*0.62,h)/2/(Math.max(d,1.15)*1.12),ex=w*0.36,ey=h/2,er=RE*sc/RE*1;
+  const ER=sc; // 1 R in px
+  const g=c.createRadialGradient(ex-ER*.3,ey-ER*.35,ER*.1,ex,ey,ER);g.addColorStop(0,"#3d8ed8");g.addColorStop(1,"#0f2c55");
+  c.fillStyle=g;c.beginPath();c.arc(ex,ey,ER,0,2*Math.PI);c.fill();
+  c.setLineDash([4,5]);c.strokeStyle="rgba(255,207,107,.5)";c.lineWidth=1.2;c.beginPath();c.arc(ex,ey,d*ER,0,2*Math.PI);c.stroke();c.setLineDash([]);
+  const a=S.mode==="orbit"?S.ang:-Math.PI/2;
+  const sx=ex+d*ER*Math.cos(a),sy=ey+d*ER*Math.sin(a);
+  if(S.mode==="tower"){c.strokeStyle="#8492aa";c.lineWidth=4;c.beginPath();c.moveTo(ex,ey-ER);c.lineTo(sx,sy+6);c.stroke();}
+  c.fillStyle="#e8edf6";c.beginPath();c.arc(sx,sy,6,0,2*Math.PI);c.fill();
+  // gravity arrow on ship
+  const ux=(ex-sx)/(d*ER),uy=(ey-sy)/(d*ER);const L=Math.max(14,46/(d*d)*1.0*Math.sqrt(1));
+  arrow(c,sx,sy,sx+ux*L*1.6,sy+uy*L*1.6,"#ff7a7a");
+  if(S.mode==="orbit"){const tx=-Math.sin(a),ty=Math.cos(a);arrow(c,sx,sy,sx+tx*30,sy+ty*30,"#ffcf6b");}
+  // inset: astronaut on scale
+  const bx=w*0.70,bw=w*0.28,by=h*0.12,bh=h*0.76;
+  c.fillStyle="#0a0f1a";c.strokeStyle="#222c42";c.lineWidth=1;c.beginPath();c.roundRect?c.roundRect(bx,by,bw,bh,10):c.rect(bx,by,bw,bh);c.fill();c.stroke();
+  c.fillStyle="#8492aa";c.font="12px 'Noto Sans TC',sans-serif";c.fillText("船艙內",bx+8,by+18);
+  const N=S.mode==="orbit"?0:S.m/(d*d);
+  const float=S.mode==="orbit"?6+4*Math.sin(performance.now()/500):0;
+  const fx=bx+bw/2,fy=by+bh-58;
+  c.fillStyle="#2b3346";c.fillRect(fx-28,fy,56,12);c.fillStyle="#7dffc4";c.font="bold 13px 'JetBrains Mono',monospace";
+  const txt=N.toFixed(1);c.fillText(txt,fx-c.measureText(txt).width/2,fy+28);
+  // person
+  const py=fy-float;c.strokeStyle="#e8edf6";c.lineWidth=3;c.beginPath();
+  c.moveTo(fx-8,py);c.lineTo(fx,py-22);c.lineTo(fx+8,py);c.moveTo(fx,py-22);c.lineTo(fx,py-46);c.moveTo(fx-12,py-36);c.lineTo(fx,py-42);c.lineTo(fx+12,py-36);c.stroke();
+  c.fillStyle="#e8edf6";c.beginPath();c.arc(fx,py-54,7,0,2*Math.PI);c.fill();
+  c.fillStyle="#8492aa";c.font="12px 'Noto Sans TC',sans-serif";c.fillText("磅秤 kgw",fx-26,fy+44>by+bh-2?by+bh-4:fy+44);
+}
+document.querySelectorAll("#modeSeg button").forEach(b=>b.onclick=()=>{S.mode=b.dataset.m;document.querySelectorAll("#modeSeg button").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));updateShip();});
+["H","m"].forEach(id=>$(id).addEventListener("input",updateShip));
+$("ex62").onclick=()=>{$("H").value=2;$("m").value=90;updateShip();};
+$("iss").onclick=()=>{$("H").value=(350/6400).toFixed(3);updateShip();};
+
+/* ---------- ③ ring ---------- */
+const Rg={R:2000,gt:1,ang:0};
+function updateRing(){
+  Rg.R=Math.pow(10,+$("R").value);Rg.gt=+$("gt").value;
+  const a=Rg.gt*G0,v=Math.sqrt(a*Rg.R),w=v/Rg.R,T=2*Math.PI/w;
+  $("RV").textContent=(Rg.R<100?Rg.R.toFixed(1):Math.round(Rg.R).toLocaleString("en-US"))+" m";
+  $("gtV").textContent=Rg.gt.toFixed(2)+" g（"+a.toFixed(2)+" m/s²）";
+  $("rv").textContent=v.toFixed(1)+" m/s";
+  $("rw").textContent=w.toFixed(w<0.1?4:3)+" rad/s";
+  $("rP").textContent=fmtTime(T);
+  $("rrpm").textContent=(60/T).toFixed(2)+" 轉/分";
+  const hr=Math.max(0,(Rg.R-1.8)/Rg.R);
+  $("rHead").textContent=(hr*100).toFixed(1)+" %"+(hr<0.9?"（頭腳差很多，容易暈）":"");
+  $("ringNote").innerHTML=`站在旋轉艙外圈內壁上的人，跟著艙作半徑 R 的等速圓周運動，<b>地板的正向力提供向心力</b>：N = mv²／R。要感覺像地表重量 mg，就要 v²／R = g → <b>v = √(gR)</b>。課本：√(9.8 × 2000) ≈ <b>140 m/s</b>，約 ${(2*Math.PI*2000/Math.sqrt(9.8*2000)).toFixed(0)} 秒轉一圈。人造重力隨離軸距離 r 正比（a = ω²r），所以半徑太小時頭頂和腳底的「重力」差很多；一般認為每分鐘不超過約 2 轉才不易暈眩。`;
+  $("ringInfo").textContent="ω = "+w.toFixed(4)+" rad/s";
+}
+function drawRing(){
+  const {c,w,h}=setupCanvas($("cvRing"));
+  c.fillStyle="#04060b";c.fillRect(0,0,w,h);
+  const cx=w/2,cy=h/2,Rp=Math.min(w,h)*0.40;
+  c.strokeStyle="#3a4660";c.lineWidth=14;c.beginPath();c.arc(cx,cy,Rp,0,2*Math.PI);c.stroke();
+  c.strokeStyle="#5b6880";c.lineWidth=2;for(let i=0;i<4;i++){const a=Rg.ang+i*Math.PI/2;c.beginPath();c.moveTo(cx,cy);c.lineTo(cx+Rp*Math.cos(a),cy+Rp*Math.sin(a));c.stroke();}
+  c.fillStyle="#9fb3d1";c.beginPath();c.arc(cx,cy,10,0,2*Math.PI);c.fill();
+  // person standing on inner rim at angle a, head toward center
+  [0,Math.PI].forEach((off,k)=>{
+    const a=Rg.ang+Math.PI/4+off,fx=cx+(Rp-7)*Math.cos(a),fy=cy+(Rp-7)*Math.sin(a);
+    const ux=-Math.cos(a),uy=-Math.sin(a),px=-uy,py=ux,s=1;
+    const P=(t,n)=>[fx+ux*t+px*n,fy+uy*t+py*n];
+    c.strokeStyle="#e8edf6";c.lineWidth=2.6;c.beginPath();
+    let p=P(0,-5);c.moveTo(...p);p=P(14,0);c.lineTo(...p);p=P(0,5);c.lineTo(...p);
+    p=P(14,0);c.moveTo(...p);p=P(30,0);c.lineTo(...p);p=P(24,-8);c.moveTo(...p);p=P(27,0);c.lineTo(...p);p=P(24,8);c.lineTo(...p);c.stroke();
+    c.fillStyle="#e8edf6";p=P(36,0);c.beginPath();c.arc(p[0],p[1],5,0,2*Math.PI);c.fill();
+    if(k===0){const q=P(0,14),q2=P(40,14);arrow(c,q[0],q[1],q2[0],q2[1],"#7dffc4");c.fillStyle="#7dffc4";c.font="12px 'JetBrains Mono',monospace";c.fillText("N",q2[0]+4,q2[1]);
+      const tx=-Math.sin(a),ty=Math.cos(a);const b=P(50,0);arrow(c,fx,fy,fx+tx*34,fy+ty*34,"#ffcf6b");c.fillStyle="#ffcf6b";c.fillText("v",fx+tx*38,fy+ty*38);}
+  });
+  c.fillStyle="#8492aa";c.font="12px 'Noto Sans TC',sans-serif";c.fillText("動畫轉速放慢顯示；轉向：順時針",10,h-10);
+}
+$("R").addEventListener("input",updateRing);$("gt").addEventListener("input",updateRing);
+$("r2000").onclick=()=>{$("R").value=Math.log10(2000);$("gt").value=1;updateRing();};
+$("rMars").onclick=()=>{$("gt").value=0.38;updateRing();};
+
+/* ---------- ④ quiz ---------- */
+const MULTI=[
+ {q:"(1) 國際太空站軌道高度約 350 km，視為等速圓周運動。要算出它的切線速率 v = √(GM／(R + h))，需要哪些數值？（可複選）",o:["地球半徑","地球質量","地球自轉週期","重力常數","太空站質量"],a:[0,1,3],e:"由 GMm／r² = mv²／r 得 v = √(GM／r)，r = R + h：需要地球半徑、地球質量與重力常數；太空站質量在兩邊消掉，與地球自轉無關。算出 v ≈ "+(Math.sqrt(GM/(RE+350e3))/1000).toFixed(2)+" km/s。"},
+ {q:"(3) 在地表上，下列哪些狀況會讓人體會到視重減輕或失重的感覺？（可複選）",o:["人蹲在磅秤上向上加速","人站在磅秤上向下加速","站在等速上升的電梯中","站在加速上升的電梯中","站在減速上升的電梯中","坐在加速前進的汽車座位上","坐在水平面高速旋轉的遊樂設施中"],a:[1,4],e:"視重 N = m(g + a)，a 取向上為正：加速度向下（向下加速、減速上升）時 N < mg。等速時 N = mg；向上加速時 N > mg；加速前進的車子與水平旋轉的設施，椅背或外牆還要額外推你，感覺更重而不是更輕。"}
+];
+const SINGLE=[
+ {q:"同一座山頂水平發射，若把重力場當作定值、地面當作平的，落地時間和初速有什麼關係？",o:["初速愈大愈久","與初速無關，都是 √(2h／g)","初速愈大愈快落地"],a:1,e:"水平與鉛直運動獨立，鉛直方向都是從 h 自由落下，所以平拋公式的落地時間都一樣（圖 6-9 左）。"},
+ {q:"考慮地球是球形、重力平方反比後，初速增加時真實的落地時間會？",o:["和平拋公式一樣","比平拋公式長，初速接近 √(GM／r) 時趨近無限長","比平拋公式短"],a:1,e:"砲彈往前飛時地面往下彎、重力方向也跟著轉，掉到地面要更久；初速恰為 √(GM／r) 時永遠掉不到地面。"},
+ {q:"範例 6-2：太空人在地表 90 kgw，在地表上空 2R 的軌道上受地球引力多少？",o:["45 kgw","30 kgw","10 kgw","0"],a:2,e:"距地心 3R，F ∝ 1／r² → 90 ÷ 9 = 10 kgw。引力不是 0，只是全部用來提供向心力，所以視重為 0。"},
+ {q:"太空站高度只有 350 km，那裡的重力加速度還有地表的約 90 %，為什麼太空人飄浮？",o:["那裡沒有重力","引力全部用來提供繞地球的向心力，人和太空站一起「自由落下」，磅秤不必推人","太空站裡有抵消重力的裝置"],a:1,e:"g(350 km) = 9.8 × (6400／6750)² ≈ 8.8 m/s²。太空人、磅秤、太空站以同樣的加速度繞地球「掉」，彼此之間沒有正向力。"},
+ {q:"若把發射點的初速從 √(GM／r) 再加大一些（但小於 √2 倍），砲彈會？",o:["沿較大的圓軌道","沿橢圓軌道，發射點是近地點","立刻飛離地球"],a:1,e:"初速大於圓周速率時引力不足以提供所需的向心力，砲彈離地球愈來愈遠，再被拉回來，成為以發射點為近地點的橢圓。"},
+ {q:"旋轉艙半徑變成原來的 4 倍，要模擬同樣的人造重力，地板速率要變成？",o:["4 倍","2 倍","½ 倍"],a:1,e:"v = √(gR) ∝ √R，半徑 4 倍 → 速率 2 倍；角速度 ω = √(g／R) 變成 ½ 倍，轉得比較慢。"}
+];
+function buildQuiz(){
+  const box=$("quiz");box.innerHTML="";
+  MULTI.forEach((z,i)=>{
+    const d=document.createElement("div");d.className="q";
+    d.innerHTML=`<p>${z.q}</p><div class="chk">${z.o.map((o,j)=>`<label><input type="checkbox" id="mq${i}_${j}" data-j="${j}"><span>${o}</span></label>`).join("")}</div><div class="row"><button type="button">檢查答案</button></div><div class="fb"></div>`;
+    d.querySelector("button").onclick=()=>{
+      let ok=true;d.querySelectorAll("label").forEach(l=>{const inp=l.querySelector("input"),j=+inp.dataset.j,should=z.a.includes(j);l.classList.remove("good","bad");if(inp.checked!==should)ok=false;if(should)l.classList.add("good");else if(inp.checked)l.classList.add("bad");});
+      const fb=d.querySelector(".fb");fb.className="fb "+(ok?"ok":"no");fb.textContent=(ok?"✓ 全對。":"✗ 綠框是應選的。")+z.e;};
+    box.appendChild(d);
+  });
+  SINGLE.forEach((z,i)=>{
+    const d=document.createElement("div");d.className="q";
+    d.innerHTML=`<p>${i+1}. ${z.q}</p><div class="seg">${z.o.map((o,j)=>`<button type="button" data-j="${j}">${o}</button>`).join("")}</div><div class="fb"></div>`;
+    d.querySelectorAll("button").forEach(b=>b.onclick=()=>{const j=+b.dataset.j;d.querySelectorAll("button").forEach(x=>{x.disabled=true;if(+x.dataset.j===z.a)x.classList.add("good");});if(j!==z.a)b.classList.add("bad");const fb=d.querySelector(".fb");fb.className="fb "+(j===z.a?"ok":"no");fb.textContent=(j===z.a?"✓ 正確。":"✗ 再想想。")+z.e;});
+    box.appendChild(d);
+  });
+  const r=document.createElement("div");r.className="row";r.innerHTML=`<button type="button" id="qReset">重新作答</button>`;box.appendChild(r);$("qReset").onclick=buildQuiz;
+}
+
+/* ---------- loop ---------- */
+const reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+let last=performance.now();
+function loop(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  stepShots(dt);
+  if(!reduce){S.ang+=dt*0.6/Math.pow(1+S.H,1.5);Rg.ang+=dt*0.5;}
+  drawSky();drawShip();drawRing();
+  requestAnimationFrame(loop);
+}
+let rz;window.addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(drawChart,80);});
+readCannon();updateCannonRead();drawChart();updateShip();updateRing();buildQuiz();fire(P.v0);
+requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
