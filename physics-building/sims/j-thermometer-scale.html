@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>溫度計與溫標</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070a12;--bg2:#0c111d;--panel:#111726;--panel2:#161d2e;--line:#222c42;--txt:#e8edf6;--muted:#8492aa;--dim:#5b6880;--acc:#ffd166;--phos:#7dffc4;--cyan:#43d6ff;--red:#ff7a7a;--pink:#ff8fd0;--hot:#ff9a5c;--cold:#6fb8ff}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html,body{background:var(--bg);color:var(--txt);font-family:"Noto Sans TC",system-ui,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
+body{padding:clamp(12px,2.2vw,28px);background:radial-gradient(900px 500px at 80% -10%,rgba(255,154,92,.08),transparent 60%),var(--bg)}
+.wrap{max-width:1180px;margin:0 auto}
+.eyebrow{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.3em;color:var(--acc);text-transform:uppercase;margin-bottom:6px}
+h1{font-size:clamp(23px,3.3vw,36px);line-height:1.2}
+.lede{color:var(--muted);max-width:78ch;margin-top:6px;font-size:15px}
+.lede b{color:var(--acc);font-weight:500}
+.modebar{display:flex;flex-wrap:wrap;margin-top:16px;border:1px solid var(--line);border-radius:12px;overflow:hidden;width:max-content;max-width:100%}
+.modebar button{border:0;border-radius:0;padding:9px 16px;background:var(--panel2);font-size:14px}
+.modebar button[aria-pressed="true"]{background:var(--acc);color:#231a02;font-weight:700}
+.card{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:16px;overflow:hidden;min-width:0;margin-top:14px}
+.pad{padding:14px 16px}
+.head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;padding:12px 16px 4px}
+.head .t{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.16em;color:var(--dim);text-transform:uppercase}
+.head .n{font-size:12.5px;color:var(--muted)}
+.box{margin:6px 14px 12px;border-radius:10px;overflow:hidden;border:1px solid #1b2336;background:#04060b}
+canvas{display:block;width:100%;touch-action:pan-y}
+#cv{height:390px}
+@media(max-width:560px){#cv{height:330px}.modebar button{padding:8px 10px;font-size:13.5px}}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.lab{font-size:13px;color:var(--muted);margin:10px 0 6px}
+.lab:first-child{margin-top:0}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+button{font-family:inherit;font-size:13px;font-weight:500;border:1px solid var(--line);background:var(--panel2);color:var(--txt);padding:7px 12px;border-radius:9px;cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:disabled{opacity:.4;cursor:default;border-color:var(--line)}
+button.primary{background:var(--acc);border-color:var(--acc);color:#231a02;font-weight:700}
+.seg button[aria-pressed="true"]{border-color:var(--acc);color:var(--acc)}
+.sl{display:flex;align-items:center;gap:10px;margin-top:2px}
+.sl span{font-size:13.5px;min-width:64px}
+.sl input[type=range]{flex:1;accent-color:var(--acc);min-width:0}
+.sl b{font-family:"JetBrains Mono",monospace;font-size:13px;color:var(--muted);min-width:70px;text-align:right}
+.sl.h input{accent-color:var(--hot)}.sl.c input{accent-color:var(--cold)}
+.stat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 14px;margin-top:6px}
+@media(max-width:420px){.stat{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stat div{font-size:12.5px;color:var(--muted)}
+.stat b{display:block;font-family:"JetBrains Mono",monospace;font-size:16px;color:var(--phos);font-weight:700}
+.stat b.w{color:#fff}.stat b.c{color:var(--cyan)}.stat b.a{color:var(--acc)}.stat b.h{color:var(--hot)}.stat b.k{color:var(--cold)}
+.stat b.s{font-family:"Noto Sans TC",sans-serif;font-size:15px}
+.note{margin-top:12px;padding:12px 14px;background:#0a0f1a;border:1px solid var(--line);border-radius:11px;font-size:13.5px;color:var(--muted)}
+.note:first-child{margin-top:0}
+.note b{color:var(--acc);font-weight:500}
+.note p+p{margin-top:6px}
+.steps{display:flex;flex-direction:column;gap:6px}
+.steps button{text-align:left}
+.steps button.done{border-color:#1f6f55;color:#bff5dc}
+.inrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:4px;font-size:14px}
+.inrow input{width:92px;font-family:"JetBrains Mono",monospace;font-size:15px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:#0a0f1a;color:var(--txt)}
+.frm{font-family:"JetBrains Mono",monospace;font-size:13.5px;color:var(--txt);line-height:1.9;overflow-wrap:anywhere}
+.frm i{font-style:normal;color:var(--acc)}
+.q{border-top:1px dashed var(--line);padding:10px 0}
+.q:first-child{border-top:0;padding-top:0}
+.q p{font-size:14px;margin-bottom:6px}
+.fb{margin-top:6px;font-size:13.5px;min-height:1.6em;color:var(--muted)}
+.fb.ok{color:#bff5dc}.fb.bad{color:#ffc9c9}
+.q button{margin:2px 0}
+.q button.ok{border-color:#1f6f55;background:#071a14}
+.q button.bad{border-color:#7a2a2a;background:#1a0808}
+footer{margin-top:18px;color:var(--dim);font-size:12.5px;line-height:1.7;max-width:84ch}
+footer b{color:var(--muted);font-weight:500}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">2上 5-1 · 溫度與溫度計</div>
+  <h1>溫度計與溫標</h1>
+  <p class="lede">物體的冷熱程度稱為<b>溫度</b>。只憑感覺說「冷」、「熱」是<b>不客觀</b>的，所以要用<b>溫度計</b>客觀、精確地測量。溫度計利用物質的<b>熱脹冷縮</b>、液晶的顏色或物體放出的<b>紅外線</b>來呈現溫度；再用<b>溫標</b>（攝氏 ℃、華氏 °F）把溫度化成數值。</p>
+
+  <div class="modebar" role="group" aria-label="選擇模式">
+    <button type="button" data-m="A">① 手能測溫度嗎？</button>
+    <button type="button" data-m="B">② 伽利略氣體溫度計</button>
+    <button type="button" data-m="C">③ 攝氏與華氏</button>
+    <button type="button" data-m="D">④ 生活中的溫度計</button>
+  </div>
+
+  <section class="card">
+    <div class="head"><span class="t" id="cvT"></span><span class="n" id="cvN"></span></div>
+    <div class="box"><canvas id="cv" aria-label="溫度計示意圖"></canvas></div>
+    <div class="pad" style="padding-top:0"><div class="stat" id="stat"></div></div>
+  </section>
+
+  <div class="grid">
+    <section class="card"><div class="pad">
+      <!-- ① -->
+      <div id="setA">
+        <div class="lab">WARM UP：三盆溫度不同的水</div>
+        <div class="sl h"><span>甲 熱水</span><input type="range" id="slTa" min="36" max="45" step="1" aria-label="甲盆熱水溫度"><b id="vTa"></b></div>
+        <div class="sl"><span>乙 常溫</span><input type="range" id="slTb" min="15" max="32" step="1" aria-label="乙盆常溫水溫度"><b id="vTb"></b></div>
+        <div class="sl c"><span>丙 冰水</span><input type="range" id="slTc" min="2" max="12" step="1" aria-label="丙盆冰水溫度"><b id="vTc"></b></div>
+        <div class="lab">步驟</div>
+        <div class="steps">
+          <button type="button" id="bA1">1. 左手放進甲（熱水）、右手放進丙（冰水）</button>
+          <button type="button" id="bA2">2. 經過一段時間（至少 30 秒）後，雙手同時放進乙（常溫水）</button>
+        </div>
+        <div class="seg" style="margin-top:8px"><button type="button" id="bAfast">時間快轉 ×4</button><button type="button" id="bAre">把手拿出來、重來</button></div>
+      </div>
+      <!-- ② -->
+      <div id="setB" hidden>
+        <div class="lab">伽利略氣體溫度計的製作（課本 p.151）</div>
+        <div class="steps">
+          <button type="button" id="bB1">① ② 用手握住玻璃球，使球中的空氣受熱</button>
+          <button type="button" id="bB2">③ 把玻璃球下方的玻璃管插入裝有水的容器中</button>
+          <button type="button" id="bB3">④ 放手，等玻璃球恢復成室溫</button>
+        </div>
+        <div class="lab">⑤ 利用管中水位高低，測量溫度</div>
+        <div class="sl h"><span>玻璃球周圍溫度</span><input type="range" id="slT" min="0" max="40" step="1" aria-label="玻璃球周圍的溫度"><b id="vT"></b></div>
+        <div class="sl"><span>大氣壓力</span><input type="range" id="slP" min="980" max="1040" step="1" aria-label="大氣壓力"><b id="vP"></b></div>
+        <div class="seg" style="margin-top:8px"><button type="button" id="bBhand">用手握住玻璃球（36 ℃）</button><button type="button" id="bBroom">放回室溫 25 ℃</button><button type="button" id="bBp">氣壓回到 1013 hPa</button></div>
+      </div>
+      <!-- ③ -->
+      <div id="setC" hidden>
+        <div class="lab">拖曳畫面中的溫度計液柱，或直接輸入</div>
+        <div class="inrow"><label>攝氏 <input type="number" id="inC" step="0.1" aria-label="攝氏溫度"> ℃</label><span style="color:var(--dim)">⇄</span><label>華氏 <input type="number" id="inF" step="0.1" aria-label="華氏溫度"> °F</label></div>
+        <div class="sl" style="margin-top:8px"><span>攝氏溫度</span><input type="range" id="slC" min="-40" max="110" step="0.5" aria-label="攝氏溫度"><b id="vC"></b></div>
+        <div class="lab">常見的溫度</div>
+        <div class="seg" id="segPre">
+          <button type="button" data-v="0">水結冰 0 ℃</button>
+          <button type="button" data-v="25">氣溫 77 °F</button>
+          <button type="button" data-v="37">體溫 37 ℃</button>
+          <button type="button" data-v="40">40 ℃</button>
+          <button type="button" data-v="100">水沸騰 100 ℃</button>
+          <button type="button" data-v="-40">−40 ℃</button>
+        </div>
+      </div>
+      <!-- ④ -->
+      <div id="setD" hidden>
+        <div class="lab">選一種溫度計（圖 5-1）</div>
+        <div class="seg" id="segDev">
+          <button type="button" data-v="liq">液體溫度計</button>
+          <button type="button" data-v="oven">烤箱用固體溫度計</button>
+          <button type="button" data-v="lcd">魚缸液晶溫度計</button>
+          <button type="button" data-v="ir">額溫槍</button>
+        </div>
+        <div class="sl h" style="margin-top:10px"><span id="lbD">溫度</span><input type="range" id="slD" aria-label="被測物體的溫度"><b id="vD"></b></div>
+        <div class="seg" id="segIr" style="margin-top:8px"></div>
+      </div>
+    </div></section>
+
+    <section class="card"><div class="pad" id="notePane"></div></section>
+  </div>
+
+  <section class="card" id="practice" hidden><div class="pad">
+    <div class="lab" style="margin-top:0">換數字練習：溫標換算</div>
+    <p id="pQ" style="font-size:15px"></p>
+    <div class="inrow"><input type="number" id="pIn" step="0.1" aria-label="你的答案"><span id="pU"></span><button type="button" class="primary" id="pChk">對答案</button><button type="button" id="pNew">換一題</button></div>
+    <div class="fb" id="pFb"></div>
+  </div></section>
+
+  <section class="card"><div class="pad">
+    <div class="lab" style="margin-top:0">想一想</div>
+    <div id="think"></div>
+  </div></section>
+
+  <footer><b>說明：</b>① 手的皮膚溫度用「慢慢趨近水溫」的簡單模型示意，感覺取決於水溫和皮膚溫度的差。② 伽利略溫度計：球與管中的空氣量固定，壓力 = 大氣壓 − 管中水柱的壓力，依「壓力 × 體積 ÷ 絕對溫度 = 定值」計算水位（玻璃球 60 cm³、管截面 0.12 cm²、管長 50 cm）；高中會再學這個關係。③ 攝氏與華氏：(C − 0)／(100 − 0) = (F − 32)／(212 − 32)。資料來源：國中自然 2上 第 5 章 冷暖天地 5-1 溫度與溫度計 p.151–153、科學漫遊 溫度計與溫標 p.172–173。</footer>
+</div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const cv=$("cv");
+function fit(c){const d=Math.min(2,devicePixelRatio||1);const w=c.clientWidth,h=c.clientHeight;if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d);}const x=c.getContext("2d");x.setTransform(d,0,0,d,0,0);return {w,h,x};}
+const fmt=(v,n=1)=>{const r=Number((Math.abs(v)<1e-9?0:v).toFixed(n));return String(r).replace("-","−");};
+const fx=(v,n=1)=>(Math.abs(v)<1e-9?0:v).toFixed(n).replace("-","−");
+const C2F=c=>c*9/5+32, F2C=f=>(f-32)*5/9;
+function stat(items){$("stat").innerHTML=items.map(([k,v,c])=>`<div>${k}<b class="${c||""}">${v}</b></div>`).join("");}
+function heads(t,n){$("cvT").textContent=t;$("cvN").textContent=n;}
+let noteKey="";
+function notes(html){if(html===noteKey)return;noteKey=html;$("notePane").innerHTML=html;}
+function txt(x,s,px,py,col,font="12px 'Noto Sans TC'",al="left",bl="alphabetic"){x.fillStyle=col;x.font=font;x.textAlign=al;x.textBaseline=bl;x.fillText(s,px,py);x.textAlign="left";x.textBaseline="alphabetic";}
+function rr(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath();}
+// 溫度 → 顏色（冷藍、溫白、熱橘紅）
+function tcol(T,al=1){const s=[[0,[60,140,255]],[15,[110,190,255]],[25,[170,215,235]],[33,[255,200,150]],[45,[255,110,70]],[100,[255,60,40]]];
+  let c=s[0][1];for(let i=0;i<s.length-1;i++){if(T>=s[i][0]&&T<=s[i+1][0]){const f=(T-s[i][0])/(s[i+1][0]-s[i][0]);c=s[i][1].map((v,k)=>Math.round(v+(s[i+1][1][k]-v)*f));break;}if(T>s[s.length-1][0])c=s[s.length-1][1];}
+  return `rgba(${c[0]},${c[1]},${c[2]},${al})`;}
+
+const P={mode:"A",
+  Ta:43,Tb:25,Tc:5,stage:0,tA:0,skinL:33,skinR:33,fast:false,handL:[0,0],handR:[0,0],
+  T:25,Tbulb:25,Patm:1013,bstage:3,K:0,bubbles:[],
+  C:25,
+  dev:"liq",Dv:{liq:25,oven:180,lcd:26,ir:36.5},irT:"head"};
+
+/* ================= ① 感官測溫 ================= */
+const SKIN0=33;
+function skinTarget(Tw){return SKIN0+0.85*(Tw-SKIN0);}
+function feel(d){if(d>6)return ["熱","h"];if(d>2)return ["溫暖","h"];if(d>=-2)return ["不冷不熱","w"];if(d>=-6)return ["涼","k"];return ["冰涼","k"];}
+function basinOf(hand){if(P.stage===0)return null;if(P.stage===1)return hand==="L"?"a":"c";return "b";}
+const TW={a:()=>P.Ta,b:()=>P.Tb,c:()=>P.Tc};
+function stepA(dt){const sp=P.fast?4:1;const s=dt*sp*3;// 模擬時間：實際 1 秒 = 3 秒
+  if(P.stage>0)P.tA+=s;
+  const b2=$("bA2");const dis=P.stage<1||(P.stage===1&&P.tA<30);if(b2.disabled!==dis)b2.disabled=dis;
+  for(const h of ["L","R"]){const b=basinOf(h);const key=h==="L"?"skinL":"skinR";
+    const tgt=b?skinTarget(TW[b]()):SKIN0;const tau=b?14:40;P[key]+=(tgt-P[key])*(1-Math.exp(-s/tau));}}
+function drawA(){const {w,h,x}=fit(cv);x.clearRect(0,0,w,h);
+  const m=10,bw=(w-4*m)/3,top=h*0.52,bh=h*0.40;
+  const keys=["a","b","c"],names=["甲","乙","丙"],sub=["熱水","常溫","冰水"];
+  const cx={};
+  keys.forEach((k,i)=>{const bx=m+i*(bw+m);cx[k]=bx+bw/2;const T=TW[k]();
+    // 盆
+    x.fillStyle="#0d1424";rr(x,bx,top,bw,bh,10);x.fill();
+    x.fillStyle=tcol(T,.55);rr(x,bx+4,top+bh*0.18,bw-8,bh*0.82-4,8);x.fill();
+    x.strokeStyle="#33405c";x.lineWidth=1.5;rr(x,bx,top,bw,bh,10);x.stroke();
+    txt(x,names[i]+"　"+sub[i],bx+bw/2,top+bh-10,"#e8edf6","bold 13px 'Noto Sans TC'","center");
+    txt(x,fx(T,0)+" ℃",bx+bw/2,top+bh-32,"#04060b","bold 15px 'JetBrains Mono'","center");
+    if(T>34){for(let j=0;j<3;j++){const sx=bx+bw*(0.3+0.2*j),t=performance.now()/600+j;x.strokeStyle="rgba(255,190,150,.45)";x.lineWidth=1.5;x.beginPath();for(let k2=0;k2<14;k2++){const yy=top-4-k2*2.4;const xx=sx+Math.sin(t+k2*0.5)*3;k2?x.lineTo(xx,yy):x.moveTo(xx,yy);}x.stroke();}}
+  });
+  // 手的位置
+  const hw=Math.min(54,bw*0.36),hh=Math.min(74,h*0.22);
+  const target=hand=>{const b=basinOf(hand);if(!b){return [hand==="L"?w*0.30:w*0.70,top-hh-26];}
+    let px=cx[b];if(b==="b")px+=hand==="L"?-hw*0.72:hw*0.72;return [px,top+bh*0.18-hh*0.45];};
+  for(const hd of ["L","R"]){const key=hd==="L"?"handL":"handR";const t=target(hd);if(!P[key][0])P[key]=t.slice();P[key][0]+=(t[0]-P[key][0])*0.18;P[key][1]+=(t[1]-P[key][1])*0.18;}
+  const drawHand=(hd)=>{const p=hd==="L"?P.handL:P.handR;const skin=hd==="L"?P.skinL:P.skinR;
+    const ax=p[0],ay=p[1];
+    x.fillStyle="#1c2438";x.fillRect(ax-hw*0.28,ay-200,hw*0.56,200);// 手臂
+    x.fillStyle=tcol(skin,1);rr(x,ax-hw/2,ay,hw,hh,hw*0.35);x.fill();
+    for(let f=0;f<4;f++){const fxp=ax-hw/2+hw*(0.14+0.24*f);rr(x,fxp-hw*0.09,ay+hh*0.7,hw*0.18,hh*0.45,hw*0.09);x.fill();}
+    txt(x,hd==="L"?"左手":"右手",ax,ay+hh*0.42,"#04060b","bold 12px 'Noto Sans TC'","center");
+    txt(x,fx(skin,1)+"℃",ax,ay+hh*0.42+15,"#04060b","11px 'JetBrains Mono'","center");
+    // 感覺泡泡
+    const b=basinOf(hd);if(b){const d=TW[b]()-skin;const [s,c]=feel(d);const col=c==="h"?"#ff9a5c":c==="k"?"#6fb8ff":"#e8edf6";
+      const by=Math.max(16,ay-30)-(P.stage===2&&hd==="L"?26:0);const bxc=ax;x.fillStyle="rgba(10,15,26,.88)";rr(x,bxc-40,by-16,80,22,8);x.fill();x.strokeStyle=col;x.lineWidth=1.2;rr(x,bxc-40,by-16,80,22,8);x.stroke();
+      txt(x,"覺得"+s,bxc,by,col,"bold 12.5px 'Noto Sans TC'","center");}};
+  drawHand("L");drawHand("R");
+  if(P.stage===0)txt(x,"按左邊的步驟 1 開始",w/2,22,"#8492aa","13px 'Noto Sans TC'","center");
+  // 讀數
+  const fl=feel(basinOf("L")?TW[basinOf("L")]()-P.skinL:0),fr=feel(basinOf("R")?TW[basinOf("R")]()-P.skinR:0);
+  const ph=P.stage===0?"手在空氣中":P.stage===1?"左手在甲、右手在丙":"雙手都在乙";
+  heads("WARM UP · 用手感覺水溫",ph+(P.stage?`，經過 ${fx(P.tA,0)} 秒`:""));
+  stat([["左手所在的水溫",basinOf("L")?fx(TW[basinOf("L")](),0)+" ℃":"—","w"],["右手所在的水溫",basinOf("R")?fx(TW[basinOf("R")](),0)+" ℃":"—","w"],["溫度計讀數（乙）",fx(P.Tb,0)+" ℃","a"],
+    ["左手的感覺",P.stage?fl[0]:"—","s "+fl[1]],["右手的感覺",P.stage?fr[0]:"—","s "+fr[1]],["雙手感覺相同嗎？",P.stage===2?(fl[0]===fr[0]?"相同":"不同"):"—","s"]]);
+  let n;
+  if(P.stage<2)n=`<div class="note"><p><b>實驗步驟</b>：準備三盆溫度不同的水，甲：熱水（以手能接受為主，避免燙傷）、乙：常溫、丙：冰水。先把雙手分別放入熱水甲及冰水丙中，經過一段時間後，再將雙手同時放入常溫乙的水中。</p><p>預測看看：雙手放進<b>同一盆</b>乙時，感覺到的水溫會相同嗎？</p></div>`;
+  else n=`<div class="note"><p>乙盆的水只有一個溫度（${fx(P.Tb,0)} ℃），但剛從熱水來的<b>左手覺得涼</b>、剛從冰水來的<b>右手覺得溫暖</b>。手感覺到的其實是「水比手熱還是冷」，和手原本的溫度有關。</p><p>所以只憑感覺判斷冷熱是<b>不客觀</b>的，必須要有能夠客觀、精確呈現溫度的工具——<b>溫度計</b>。</p><p>多等一會兒（可按「時間快轉」），兩隻手的溫度都接近乙的水溫，感覺又會變得一樣。</p></div>`;
+  notes(n+`<div class="note"><p><b>教學提示</b>：可先讓學生寫下預測再按步驟 2；改變甲、丙的溫度差，差越大，雙手在乙的感覺差越明顯。冬天摸金屬比摸木頭冷，也是感覺不可靠的例子（5-4 熱的傳播）。</p></div>`);}
+
+/* ================= ② 伽利略氣體溫度計 ================= */
+const VB=60e-6,AT=0.12e-4,HT=0.50,RG=1000*9.8,ABS=273.15;
+const Vgas=hh=>VB+AT*(HT-hh);
+function solveH(T,Patm,K){const nRT=K*(T+ABS);const f=hh=>(Patm*100-RG*hh)*Vgas(hh)-nRT;
+  if(f(0)<0)return {h:0,over:true};if(f(HT)>0)return {h:HT,full:true};let a=0,b=HT;for(let i=0;i<60;i++){const m=(a+b)/2;if(f(m)>0)a=m;else b=m;}return {h:(a+b)/2};}
+function readT(hh){return (1013*100-RG*hh)*Vgas(hh)/P.K-ABS;}
+function initK(){P.K=1013*100*Vgas(0)/(36+ABS);}
+initK();
+function stepB(dt){const tgt=P.bstage===1||P.bstage===2?36:P.T;P.Tbulb+=(tgt-P.Tbulb)*(1-Math.exp(-dt/1.2));
+  if(P.bstage<2){P.K=P.Patm*100*Vgas(0)/(P.Tbulb+ABS);}// 管口在空氣中：空氣可自由進出
+  else{const r=solveH(P.Tbulb,P.Patm,P.K);if(r.over){// 太熱：空氣由管口冒出成氣泡
+      const K2=P.Patm*100*Vgas(0)/(P.Tbulb+ABS);if(K2<P.K){P.K=K2;if(Math.random()<0.5)P.bubbles.push({y:0,x:(Math.random()-.5)*0.5,v:0});}}}
+  P.bubbles.forEach(b=>{b.y+=dt*18;});P.bubbles=P.bubbles.filter(b=>b.y<60).slice(-30);}
+function curH(){if(P.bstage<2)return 0;return solveH(P.Tbulb,P.Patm,P.K).h;}
+function drawB(){const {w,h,x}=fit(cv);x.clearRect(0,0,w,h);
+  const narrow=w<560;const gx=narrow?w*0.36:w*0.32;// 伽利略溫度計中心
+  const yTop=24,ySurf=h-70;const pxcm=(ySurf-yTop-46)/(HT*100+4);// 管長 + 球
+  const hh=curH();const tubeIn=P.bstage>=2;
+  const tubeBot=tubeIn?ySurf+30:ySurf-40;// 管口位置
+  const tubeTopY=tubeBot-(tubeIn?(30+HT*100*pxcm):(HT*100*pxcm-40+30));
+  const yTube0=tubeIn?ySurf:tubeBot; // 水面
+  // 容器
+  const fw=Math.min(150,w*0.3),fy=ySurf-10;
+  x.fillStyle="rgba(67,130,255,.35)";rr(x,gx-fw/2,ySurf,fw,h-ySurf-12,10);x.fill();
+  x.strokeStyle="#5a6a8c";x.lineWidth=1.8;x.beginPath();x.moveTo(gx-fw/2,ySurf-26);x.lineTo(gx-fw/2,h-14);x.lineTo(gx+fw/2,h-14);x.lineTo(gx+fw/2,ySurf-26);x.stroke();
+  // 玻璃管
+  const tw=8;const topY=ySurf-HT*100*pxcm-(tubeIn?0:12);
+  const tubeY0=topY, tubeY1=tubeIn?ySurf+28:ySurf-12;
+  x.fillStyle="rgba(200,220,255,.07)";x.fillRect(gx-tw/2,tubeY0,tw,tubeY1-tubeY0);
+  // 管中水柱
+  if(tubeIn){const wy=ySurf-hh*100*pxcm;x.fillStyle="rgba(67,130,255,.8)";x.fillRect(gx-tw/2+1.5,wy,tw-3,tubeY1-wy);
+    x.strokeStyle="#ffd166";x.lineWidth=1;x.setLineDash([4,4]);x.beginPath();x.moveTo(gx-60,wy);x.lineTo(gx+tw/2+4,wy);x.stroke();x.setLineDash([]);}
+  x.strokeStyle="#9fb3d8";x.lineWidth=1.3;x.strokeRect(gx-tw/2,tubeY0,tw,tubeY1-tubeY0);
+  // 玻璃球
+  const br=Math.min(30,h*0.08);const bcy=tubeY0-br+4;
+  x.fillStyle=tcol(P.Tbulb,.25);x.beginPath();x.arc(gx,bcy,br,0,7);x.fill();x.strokeStyle="#9fb3d8";x.lineWidth=1.5;x.stroke();
+  txt(x,"空氣",gx,bcy+4,"#e8edf6","11.5px 'Noto Sans TC'","center");
+  if(P.bstage===1||P.bstage===2&&P.Tbulb>30){// 手
+    x.fillStyle="rgba(255,200,150,.85)";rr(x,gx-br-14,bcy-br*0.7,br*2+28,br*1.4,br*0.6);x.fill();txt(x,"手握住",gx,bcy+4,"#04060b","bold 12px 'Noto Sans TC'","center");}
+  // 氣泡
+  if(tubeIn)P.bubbles.forEach(b=>{x.strokeStyle="rgba(220,235,255,.8)";x.lineWidth=1;x.beginPath();x.arc(gx+b.x*20,tubeY1-b.y,3,0,7);x.stroke();});
+  // 刻度（以 1013 hPa 校正）
+  if(tubeIn&&P.bstage>=3){for(let T=0;T<=40;T+=5){const r=solveH(T,1013,P.K);if(r.over||r.full)continue;const y=ySurf-r.h*100*pxcm;x.strokeStyle="#5b6880";x.lineWidth=1;x.beginPath();x.moveTo(gx+tw/2,y);x.lineTo(gx+tw/2+(T%10?6:11),y);x.stroke();if(T%10===0)txt(x,T+"℃",gx+tw/2+14,y+4,"#8492aa","10.5px 'JetBrains Mono'");}}
+  // 水位高度標示
+  if(tubeIn){const wy=ySurf-hh*100*pxcm;x.strokeStyle="#ffd166";x.lineWidth=1;x.beginPath();x.moveTo(gx-48,ySurf);x.lineTo(gx-48,wy);x.stroke();
+    txt(x,fx(hh*100,1)+" cm",gx-52,(ySurf+wy)/2+4,"#ffd166","11.5px 'JetBrains Mono'","right");}
+  txt(x,"伽利略氣體溫度計",gx,h-22,"#8492aa","12px 'Noto Sans TC'","center");
+  // 液體溫度計
+  const lx=narrow?w*0.80:w*0.72;const ly0=yTop+18,ly1=h-60;const Tmin=-10,Tmax=50;const yT=T=>ly1-(T-Tmin)/(Tmax-Tmin)*(ly1-ly0);
+  x.fillStyle="#0d1424";rr(x,lx-7,ly0-10,14,ly1-ly0+20,7);x.fill();x.strokeStyle="#9fb3d8";x.lineWidth=1.2;rr(x,lx-7,ly0-10,14,ly1-ly0+20,7);x.stroke();
+  x.fillStyle="#ff4b4b";x.beginPath();x.arc(lx,ly1+16,11,0,7);x.fill();x.fillRect(lx-2.5,yT(P.Tbulb),5,ly1+16-yT(P.Tbulb));
+  for(let T=Tmin;T<=Tmax;T+=2){const y=yT(T);x.strokeStyle="#5b6880";x.beginPath();x.moveTo(lx+7,y);x.lineTo(lx+7+(T%10?4:9),y);x.stroke();if(T%10===0)txt(x,T+"℃",lx+19,y+4,"#8492aa","10.5px 'JetBrains Mono'");}
+  txt(x,"酒精溫度計",lx,h-22,"#8492aa","12px 'Noto Sans TC'","center");
+  // 箭頭說明
+  const reading=P.bstage>=3&&tubeIn?readT(hh):null;
+  const stTxt=["","手握住玻璃球","已插入水中（還握著）","完成"][P.bstage];
+  heads("伽利略氣體溫度計 vs 液體溫度計",P.bstage<3?"製作中："+stTxt:"溫度高時水位下降、溫度低時水位上升");
+  const Vml=Vgas(hh)*1e6;
+  stat([["玻璃球溫度（真實）",fx(P.Tbulb,1)+" ℃","h"],["管中水位高度",tubeIn?fx(hh*100,1)+" cm":"管子還沒插入水中","a"],["球內空氣體積",fx(Vml,2)+" cm³","c"],
+    ["氣體溫度計讀到",reading===null?"—":fx(reading,1)+" ℃","w"],["酒精溫度計讀到",fx(P.Tbulb,1)+" ℃","w"],["大氣壓力",P.Patm+" hPa",""]]);
+  let n=`<div class="note"><p><b>原理</b>：凹陷的乒乓球泡熱水，球內空氣受熱膨脹就會恢復圓形。伽利略氣體溫度計也是利用<b>氣體受熱會膨脹</b>：</p><p>溫度高時，玻璃球中的氣體膨脹，把玻璃管中的水往下推，<b>水位下降</b>；溫度低時，氣體體積變小，<b>水位上升</b>。</p><p>液體溫度計則相反：溫度高時液體膨脹，<b>液柱上升</b>。</p></div>`;
+  if(P.bstage<3)n+=`<div class="note"><p>為什麼要先用手握熱玻璃球再插入水中？因為球內空氣變熱時有一部分跑出去了，插入水中再放手，球內空氣冷卻、體積變小，<b>水就被大氣壓推進管子裡</b>，管中才有水位可以讀。</p></div>`;
+  else{const off=reading===null?0:reading-P.Tbulb;
+    n+=`<div class="note"><p>拖曳「玻璃球周圍溫度」：氣體溫度計的水位變化很大（每 1 ℃ 約 ${fx(sens(),1)} cm），比液體溫度計<b>靈敏</b>。</p>`+
+    (Math.abs(P.Patm-1013)>=2?`<p>但是它的管口和外面的空氣相通，<b>大氣壓力</b>改變時，即使溫度不變水位也會變：現在讀到的溫度和真實溫度差了 <b>${fx(off,1)} ℃</b>。所以後來的溫度計把液體封在玻璃管裡（科學漫遊：佛羅倫斯溫度計），只受溫度影響。</p>`:`<p>試著改變<b>大氣壓力</b>（例如颱風來時氣壓變低），看看溫度不變時水位會不會改變。</p>`)+`</div>`;
+    if(P.Tbulb>36.5&&P.K<1013*100*Vgas(0)/(36+ABS)-1e-9)n+=`<div class="note"><p>溫度太高時，管中的水被推到最下面，空氣從管口冒出氣泡跑掉了，<b>空氣量變少</b>，冷卻後的水位會比原來高——溫度計需要重新製作。</p></div>`;}
+  notes(n+`<div class="note"><p><b>教學提示</b>：課本問「伽利略溫度計和現在我們使用的溫度計一樣嗎？」——可比較：利用氣體或液體熱脹冷縮、水位升降方向相反、是否受氣壓影響、是否有統一的刻度（溫標）。</p></div>`);}
+function sens(){const a=solveH(20,1013,P.K).h,b=solveH(21,1013,P.K).h;return Math.abs(a-b)*100;}
+
+/* ================= ③ 攝氏與華氏 ================= */
+let thermoGeo=null;
+function drawC(){const {w,h,x}=fit(cv);x.clearRect(0,0,w,h);
+  const cx=w*(w<560?0.42:0.36);const y0=30,y1=h-58;const Cmin=-40,Cmax=110;const yC=c=>y1-(c-Cmin)/(Cmax-Cmin)*(y1-y0);
+  thermoGeo={cx,y0,y1,Cmin,Cmax};
+  // 管
+  const tw=18;x.fillStyle="#0d1424";rr(x,cx-tw/2,y0-14,tw,y1-y0+28,tw/2);x.fill();x.strokeStyle="#9fb3d8";x.lineWidth=1.3;rr(x,cx-tw/2,y0-14,tw,y1-y0+28,tw/2);x.stroke();
+  x.fillStyle="#ff3b3b";x.beginPath();x.arc(cx,y1+26,15,0,7);x.fill();x.fillRect(cx-4,yC(P.C),8,y1+26-yC(P.C));
+  // 攝氏刻度（左）
+  for(let c=Cmin;c<=Cmax;c+=2){const y=yC(c);x.strokeStyle=c%10?"#3b4764":"#8aa0c8";x.lineWidth=1;x.beginPath();x.moveTo(cx-tw/2,y);x.lineTo(cx-tw/2-(c%10?5:11),y);x.stroke();if(c%20===0)txt(x,fmt(c,0),cx-tw/2-15,y+4,"#8aa0c8","11px 'JetBrains Mono'","right");}
+  // 華氏刻度（右）
+  for(let f=-40;f<=230;f+=5){const y=yC(F2C(f));x.strokeStyle=f%10?"#4a3b30":"#d9a37a";x.beginPath();x.moveTo(cx+tw/2,y);x.lineTo(cx+tw/2+(f%10?5:11),y);x.stroke();if(f%40===0)txt(x,fmt(f,0),cx+tw/2+15,y+4,"#d9a37a","11px 'JetBrains Mono'");}
+  txt(x,"攝氏 ℃",cx-tw/2-14,18,"#8aa0c8","bold 12px 'Noto Sans TC'","right");txt(x,"華氏 °F",cx+tw/2+14,18,"#d9a37a","bold 12px 'Noto Sans TC'");
+  // 冰點、沸點標記
+  const mark=(c,lab)=>{const y=yC(c);x.strokeStyle="rgba(255,209,102,.35)";x.setLineDash([3,4]);x.beginPath();x.moveTo(cx-70,y);x.lineTo(cx+80,y);x.stroke();x.setLineDash([]);txt(x,lab,cx+86,y+4,"#ffd166","11.5px 'Noto Sans TC'");};
+  mark(100,"水沸騰 100℃ = 212°F");mark(0,"水結冰 0℃ = 32°F");
+  // 目前讀數指示
+  const y=yC(P.C);x.fillStyle="#ffd166";x.beginPath();x.moveTo(cx-tw/2-4,y);x.lineTo(cx-tw/2-16,y-6);x.lineTo(cx-tw/2-16,y+6);x.fill();
+  // 右側：兩把尺的格數比較
+  if(w>=470){const bx=w*0.70,bw=Math.min(110,w*0.2);const ya=yC(0),yb=yC(100);
+    x.fillStyle="rgba(138,160,200,.12)";x.fillRect(bx,yb,bw/2-4,ya-yb);x.fillStyle="rgba(217,163,122,.12)";x.fillRect(bx+bw/2+4,yb,bw/2-4,ya-yb);
+    for(let i=0;i<=10;i++){const yy=ya-(ya-yb)*i/10;x.strokeStyle="#8aa0c8";x.beginPath();x.moveTo(bx,yy);x.lineTo(bx+bw/2-4,yy);x.stroke();}
+    for(let i=0;i<=18;i++){const yy=ya-(ya-yb)*i/18;x.strokeStyle="#d9a37a";x.beginPath();x.moveTo(bx+bw/2+4,yy);x.lineTo(bx+bw,yy);x.stroke();}
+    txt(x,"100 格",bx+bw/4-2,ya+16,"#8aa0c8","11px 'Noto Sans TC'","center");txt(x,"180 格",bx+bw*0.75+2,ya+16,"#d9a37a","11px 'Noto Sans TC'","center");
+    txt(x,"冰點→沸點",bx+bw/2,yb-8,"#8492aa","11px 'Noto Sans TC'","center");}
+  txt(x,"拖曳液柱改變溫度",cx,h-8,"#5b6880","11.5px 'Noto Sans TC'","center");
+  const F=C2F(P.C);
+  heads("攝氏溫標與華氏溫標（圖 5-2）","同一個冷熱程度，兩種溫標讀數不同");
+  stat([["攝氏",fx(P.C,1)+" ℃","c"],["華氏",fx(F,1)+" °F","h"],["冷熱程度",P.C<=0?"冰點以下":P.C>=100?"沸點以上":"介於冰點與沸點",""],
+    ["從冰點算起（攝氏）",fx(P.C,1)+" 格","w"],["從冰點算起（華氏）",fx(F-32,1)+" 格","w"],["佔冰點到沸點的比例",fx(P.C,1)+" %","a"]]);
+  if(document.activeElement!==$("inC"))$("inC").value=fmt(P.C,1);
+  if(document.activeElement!==$("inF"))$("inF").value=fmt(F,1);
+  $("slC").value=P.C;$("vC").textContent=fx(P.C,1)+" ℃";
+  notes(`<div class="note"><p><b>換算公式</b>（知識便利貼）：兩種溫標都以水的冰點和沸點為準，從冰點算起佔的比例相同：</p>
+  <p class="frm">(C − 0)／(100 − 0) = (F − 32)／(212 − 32)</p>
+  <p class="frm"><i>${fmt(P.C,1)}</i> ÷ 100 = (<i>${fmt(F,1)}</i> − 32) ÷ 180 = ${fmt(P.C/100,4)}</p>
+  <p>例如：氣溫 77 °F 時，(77 − 32) ÷ 180 = 0.25，C = 0.25 × 100 = 25 ℃。讀數不同，但<b>冷熱程度一樣</b>。</p></div>
+  <div class="note"><p>攝氏冰點到沸點分成 100 格、華氏分成 180 格，所以溫度<b>變化</b> 1 ℃ 相當於變化 1.8 °F（例如升高 10 ℃ = 升高 18 °F，不是 50 °F）。在 −40 度時兩種溫標讀數相同。</p>
+  <p><b>小歷史</b>：華倫海特 1724 年定出華氏溫標；攝爾修斯 1742 年把水的沸點定為 0、凝固點定為 100，林奈 2 年後把它倒過來，成為現行的攝氏溫標。</p></div>`);}
+
+/* ================= ④ 生活中的溫度計 ================= */
+const DEV={liq:{n:"液體溫度計",min:-10,max:110,step:1,lab:"液體溫度"},oven:{n:"烤箱用固體溫度計",min:50,max:300,step:5,lab:"烤箱溫度"},lcd:{n:"魚缸液晶溫度計",min:18,max:34,step:0.5,lab:"魚缸水溫"},ir:{n:"額溫槍",min:0,max:100,step:0.1,lab:"物體溫度"}};
+const IRT={head:["額頭",36.5,30,42],tea:["熱茶",70,40,100],ice:["冰水",3,0,15]};
+const LCD=[[22,72],[23,74],[24,76],[26,78],[27,80],[28,82],[29,84],[30,86]];
+function drawD(){const {w,h,x}=fit(cv);x.clearRect(0,0,w,h);const T=P.Dv[P.dev];const d=P.dev;
+  const cx=w/2,cy=h/2;
+  if(d==="liq"){const y0=30,y1=h-60,yT=t=>y1-(t+10)/120*(y1-y0);const tx=cx-30;
+    x.fillStyle="#0d1424";rr(x,tx-8,y0-12,16,y1-y0+24,8);x.fill();x.strokeStyle="#9fb3d8";rr(x,tx-8,y0-12,16,y1-y0+24,8);x.stroke();
+    x.fillStyle="#ff4b4b";x.beginPath();x.arc(tx,y1+22,13,0,7);x.fill();x.fillRect(tx-3,yT(T),6,y1+22-yT(T));
+    for(let t=-10;t<=110;t+=2){const y=yT(t);x.strokeStyle="#5b6880";x.beginPath();x.moveTo(tx+8,y);x.lineTo(tx+8+(t%10?4:9),y);x.stroke();if(t%20===0)txt(x,t+"℃",tx+21,y+4,"#8492aa","11px 'JetBrains Mono'");}
+    txt(x,"液柱頂端",tx-14,yT(T)+4,"#ffd166","11.5px 'Noto Sans TC'","right");
+    // 粒子示意
+    const bx=Math.min(w-110,cx+90),by=cy-50,s=70;x.strokeStyle="#33405c";x.strokeRect(bx,by,s,s);const gap=6+T/110*7;
+    for(let i=0;i<4;i++)for(let j=0;j<4;j++){x.fillStyle="#ff7a7a";x.beginPath();x.arc(bx+s/2+(i-1.5)*gap+Math.sin(performance.now()/120+i*3+j)*T/60,by+s/2+(j-1.5)*gap+Math.cos(performance.now()/110+j*2+i)*T/60,3,0,7);x.fill();}
+    txt(x,"液體粒子（示意）",bx+s/2,by+s+16,"#8492aa","11px 'Noto Sans TC'","center");}
+  else if(d==="oven"){const r=Math.min(w,h)*0.34;const a0=Math.PI*0.75,a1=Math.PI*2.25;const ang=t=>a0+(t-50)/250*(a1-a0);
+    x.fillStyle="#e9edf2";x.beginPath();x.arc(cx,cy,r,0,7);x.fill();x.strokeStyle="#9aa3ad";x.lineWidth=6;x.stroke();x.lineWidth=1;
+    for(let t=50;t<=300;t+=10){const a=ang(t);const r1=r*0.9,r2=t%50?r*0.84:r*0.78;x.strokeStyle="#333";x.beginPath();x.moveTo(cx+Math.cos(a)*r1,cy+Math.sin(a)*r1);x.lineTo(cx+Math.cos(a)*r2,cy+Math.sin(a)*r2);x.stroke();
+      if(t%50===0)txt(x,String(t),cx+Math.cos(a)*r*0.64,cy+Math.sin(a)*r*0.64+4,"#c0392b","bold 12px 'JetBrains Mono'","center");}
+    txt(x,"°C",cx,cy+r*0.28,"#c0392b","bold 13px 'JetBrains Mono'","center");txt(x,"OVEN",cx,cy+r*0.45,"#333","bold 12px 'JetBrains Mono'","center");
+    // 雙金屬螺旋
+    const turns=2.2;x.strokeStyle="rgba(180,120,60,.8)";x.lineWidth=2;x.beginPath();for(let k=0;k<=120;k++){const f=k/120;const a=f*turns*Math.PI*2+ang(T);const rr2=r*0.05+f*r*0.2;k?x.lineTo(cx+Math.cos(a)*rr2,cy+Math.sin(a)*rr2):x.moveTo(cx+Math.cos(a)*rr2,cy+Math.sin(a)*rr2);}x.stroke();x.lineWidth=1;
+    const a=ang(T);x.strokeStyle="#c0392b";x.lineWidth=3;x.beginPath();x.moveTo(cx-Math.cos(a)*r*0.12,cy-Math.sin(a)*r*0.12);x.lineTo(cx+Math.cos(a)*r*0.8,cy+Math.sin(a)*r*0.8);x.stroke();x.lineWidth=1;
+    x.fillStyle="#333";x.beginPath();x.arc(cx,cy,5,0,7);x.fill();
+    txt(x,"金屬片捲成的螺旋受熱伸縮，帶動指針",cx,h-12,"#8492aa","12px 'Noto Sans TC'","center");}
+  else if(d==="lcd"){const sx=cx-30,sw=60,sy=26,sh=h-70;x.fillStyle="rgba(67,160,120,.18)";x.fillRect(0,0,w,h);
+    for(let i=0;i<14;i++){const px=(i*97+performance.now()/40)%(w+40)-20,py=40+(i*53)%(h-80);x.fillStyle="rgba(255,150,60,.25)";x.beginPath();x.ellipse(px,py,9,5,0,0,7);x.fill();}
+    x.fillStyle="#111";rr(x,sx,sy,sw,sh,6);x.fill();txt(x,"°F",sx+15,sy+18,"#ddd","bold 11px 'JetBrains Mono'","center");txt(x,"°C",sx+45,sy+18,"#ddd","bold 11px 'JetBrains Mono'","center");
+    const seg=(sh-40)/LCD.length;let lit=-1;LCD.forEach((e,i)=>{if(Math.abs(T-e[0])<=0.5)lit=i;});
+    LCD.slice().reverse().forEach((e,k)=>{const i=LCD.length-1-k;const y=sy+28+k*seg;const on=i===lit;
+      if(on){x.fillStyle="#3ddc84";x.shadowColor="#3ddc84";x.shadowBlur=12;rr(x,sx+3,y+1,sw-6,seg-3,3);x.fill();x.shadowBlur=0;}
+      txt(x,String(e[1]),sx+15,y+seg/2+5,on?"#04060b":"#9a8a6a","bold 13px 'JetBrains Mono'","center");txt(x,String(e[0]),sx+45,y+seg/2+5,on?"#04060b":"#9a8a6a","bold 11px 'JetBrains Mono'","center");});
+    txt(x,lit<0?"水溫不在這片溫度計的格子上，沒有一格發亮":"亮的那一格就是水溫",cx,h-14,"#8492aa","12px 'Noto Sans TC'","center");}
+  else{const t=IRT[P.irT];const ox=w*0.70,oy=cy;
+    if(P.irT==="head"){x.fillStyle="#f0c8a0";x.beginPath();x.ellipse(ox,oy,Math.min(60,w*0.12),Math.min(76,h*0.22),0,0,7);x.fill();x.fillStyle="#3a2a20";x.beginPath();x.ellipse(ox,oy-Math.min(60,h*0.17),Math.min(62,w*0.125),Math.min(30,h*0.09),0,Math.PI,0);x.fill();}
+    else{const cw=Math.min(70,w*0.14);x.fillStyle=P.irT==="tea"?"#c98a4a":"#9fd3ff";rr(x,ox-cw/2,oy-30,cw,70,8);x.fill();x.strokeStyle="#e8edf6";rr(x,ox-cw/2,oy-30,cw,70,8);x.stroke();if(P.irT==="ice"){x.fillStyle="rgba(255,255,255,.7)";x.fillRect(ox-12,oy-16,14,14);x.fillRect(ox+2,oy,12,12);}}
+    // 紅外線
+    const gx=w*0.18;const ph=performance.now()/300;for(let k=0;k<5;k++){const f=((k/5+ph)%1);const px=ox-40-(ox-40-gx-60)*f;x.strokeStyle=`rgba(255,90,90,${0.7*(1-f)+0.1})`;x.lineWidth=2;x.beginPath();x.arc(px,oy,16,Math.PI*0.75,Math.PI*1.25);x.stroke();}x.lineWidth=1;
+    txt(x,"紅外線",(gx+ox)/2,oy-30,"#ff7a7a","12px 'Noto Sans TC'","center");
+    // 額溫槍
+    x.fillStyle="#d6dcf5";rr(x,gx-50,oy-26,110,44,12);x.fill();x.fillStyle="#b9c1e6";rr(x,gx-30,oy+10,34,70,8);x.fill();
+    x.fillStyle="#1c3d6e";rr(x,gx-40,oy-18,62,28,5);x.fill();txt(x,fx(T,1),gx-9,oy+3,"#9fe8ff","bold 16px 'JetBrains Mono'","center");
+    txt(x,"不須接觸",(gx+ox)/2,oy+44,"#8492aa","12px 'Noto Sans TC'","center");
+    // 熱像色條
+    const bw=Math.min(220,w*0.6),bx=cx-bw/2,by=h-30;for(let i=0;i<bw;i++){x.fillStyle=tcol(i/bw*45,1);x.fillRect(bx+i,by,1,10);}
+    const mk=bx+Math.max(0,Math.min(1,T/45))*bw;x.fillStyle="#fff";x.beginPath();x.moveTo(mk,by-2);x.lineTo(mk-5,by-9);x.lineTo(mk+5,by-9);x.fill();
+    txt(x,"熱像儀用顏色表示溫度：冷 0 ℃",bx,by+22,"#8492aa","10.5px 'Noto Sans TC'");txt(x,"45 ℃ 熱",bx+bw,by+22,"#8492aa","10.5px 'Noto Sans TC'","right");}
+  const info={liq:["液體的熱脹冷縮","溫度高時液體膨脹、液柱上升；實驗室的溫度計及氣溫計都是這種。"],
+    oven:["固體的熱脹冷縮","烤箱裡溫度很高，用金屬片捲成的螺旋，受熱伸縮帶動指針（5-3 會再學雙金屬片）。"],
+    lcd:["液晶在不同溫度顯示不同顏色","貼在魚缸外，只有和水溫相同的那一格會變色發亮。"],
+    ir:["感測物體放出的紅外線","物體都會放出紅外線，溫度越高放出越多；不須接觸就能測量。機場檢疫用的熱像儀也是這個原理。"]}[d];
+  heads(DEV[d].n,"原理："+info[0]);
+  stat([["被測溫度",fx(T,d==="ir"?1:d==="lcd"?1:0)+" ℃","h"],["換成華氏",fx(C2F(T),d==="ir"?1:0)+" °F","w"],["原理",info[0],"s a"]]);
+  notes(`<div class="note"><p><b>${DEV[d].n}</b>：${info[1]}</p></div><div class="note"><p><b>整理</b>：實驗用的溫度計與氣溫計 → <b>液體</b>熱脹冷縮；烤箱溫度計 → <b>固體</b>熱脹冷縮；伽利略溫度計 → <b>氣體</b>熱脹冷縮；魚缸溫度計 → <b>液晶</b>變色；額溫槍、熱像儀 → <b>紅外線</b>，不須接觸。</p><p>想一想：要測烤箱 200 ℃ 的溫度，為什麼不用額溫槍？（額溫槍的測量範圍是為人體設計的）</p></div>`);}
+
+/* ================= UI ================= */
+function press(seg,v){[...$(seg).children].forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===v)));}
+function syncUI(){[...document.querySelectorAll(".modebar button")].forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.m===P.mode)));
+  ["A","B","C","D"].forEach(m=>$("set"+m).hidden=P.mode!==m);$("practice").hidden=P.mode!=="C";
+  $("slTa").value=P.Ta;$("vTa").textContent=P.Ta+" ℃";$("slTb").value=P.Tb;$("vTb").textContent=P.Tb+" ℃";$("slTc").value=P.Tc;$("vTc").textContent=P.Tc+" ℃";
+  $("bA1").className=P.stage>=1?"done":"";$("bA2").className=P.stage>=2?"done":"";$("bAfast").setAttribute("aria-pressed",String(P.fast));$("bAfast").textContent=P.fast?"時間快轉中（×4）":"時間快轉 ×4";
+  ["bB1","bB2","bB3"].forEach((id,i)=>{$(id).className=P.bstage>=i+1?"done":"";});$("bB2").disabled=P.bstage!==1;$("bB3").disabled=P.bstage!==2;
+  $("slT").value=P.T;$("vT").textContent=P.T+" ℃";$("slP").value=P.Patm;$("vP").textContent=P.Patm+" hPa";$("slT").disabled=P.bstage<3;
+  press("segDev",P.dev);const D=DEV[P.dev];const sl=$("slD");sl.min=P.dev==="ir"?IRT[P.irT][2]:D.min;sl.max=P.dev==="ir"?IRT[P.irT][3]:D.max;sl.step=D.step;sl.value=P.Dv[P.dev];
+  $("lbD").textContent=P.dev==="ir"?IRT[P.irT][0]+"溫度":D.lab;$("vD").textContent=fx(P.Dv[P.dev],D.step<1?1:0)+" ℃";
+  $("segIr").hidden=P.dev!=="ir";press("segIr",P.irT);
+  press("segPre",String(P.C));}
+$("segIr").innerHTML=Object.entries(IRT).map(([k,v])=>`<button type="button" data-v="${k}">量${v[0]}</button>`).join("");
+document.querySelectorAll(".modebar button").forEach(b=>b.onclick=()=>{P.mode=b.dataset.m;noteKey="";syncUI();});
+const slH=(id,key,cb)=>$(id).oninput=e=>{P[key]=Number(e.target.value);if(cb)cb();syncUI();};
+slH("slTa","Ta");slH("slTb","Tb");slH("slTc","Tc");
+$("bA1").onclick=()=>{P.stage=1;P.tA=0;syncUI();};
+$("bA2").onclick=()=>{if(P.stage>=1){P.stage=2;P.tA=0;syncUI();}};
+$("bAfast").onclick=()=>{P.fast=!P.fast;syncUI();};
+$("bAre").onclick=()=>{P.stage=0;P.tA=0;P.fast=false;syncUI();};
+$("bB1").onclick=()=>{P.bstage=1;P.bubbles=[];syncUI();};
+$("bB2").onclick=()=>{if(P.bstage===1){P.Tbulb=Math.max(P.Tbulb,35.5);P.K=P.Patm*100*Vgas(0)/(P.Tbulb+ABS);P.bstage=2;syncUI();}};
+$("bB3").onclick=()=>{if(P.bstage===2){P.bstage=3;P.T=25;syncUI();}};
+slH("slT","T");slH("slP","Patm");
+$("bBhand").onclick=()=>{if(P.bstage<3)return;P.T=36;syncUI();};
+$("bBroom").onclick=()=>{if(P.bstage<3)return;P.T=25;syncUI();};
+$("bBp").onclick=()=>{P.Patm=1013;syncUI();};
+$("slC").oninput=e=>{P.C=Number(e.target.value);syncUI();};
+$("inC").oninput=e=>{const v=parseFloat(e.target.value);if(isFinite(v)){P.C=Math.max(-273.15,Math.min(400,v));syncUI();}};
+$("inF").oninput=e=>{const v=parseFloat(e.target.value);if(isFinite(v)){P.C=Math.max(-273.15,Math.min(400,F2C(v)));syncUI();}};
+$("segPre").querySelectorAll("button").forEach(b=>b.onclick=()=>{P.C=Number(b.dataset.v);syncUI();});
+$("segDev").querySelectorAll("button").forEach(b=>b.onclick=()=>{P.dev=b.dataset.v;syncUI();});
+$("segIr").querySelectorAll("button").forEach(b=>b.onclick=()=>{P.irT=b.dataset.v;P.Dv.ir=IRT[P.irT][1];syncUI();});
+$("slD").oninput=e=>{P.Dv[P.dev]=Number(e.target.value);syncUI();};
+// 拖曳攝氏溫度計
+let drag=false;
+function setFromY(py){const g=thermoGeo;if(!g)return;let c=g.Cmin+(g.y1-py)/(g.y1-g.y0)*(g.Cmax-g.Cmin);c=Math.round(Math.max(g.Cmin,Math.min(g.Cmax,c))*2)/2;P.C=c;syncUI();}
+cv.addEventListener("pointerdown",e=>{if(P.mode!=="C"||!thermoGeo)return;const r=cv.getBoundingClientRect();const px=e.clientX-r.left,py=e.clientY-r.top;if(Math.abs(px-thermoGeo.cx)<46&&py>thermoGeo.y0-20&&py<thermoGeo.y1+44){drag=true;cv.setPointerCapture(e.pointerId);setFromY(Math.min(py,thermoGeo.y1));e.preventDefault();}});
+cv.addEventListener("pointermove",e=>{if(!drag)return;const r=cv.getBoundingClientRect();setFromY(e.clientY-r.top);});
+const end=()=>{drag=false;};cv.addEventListener("pointerup",end);cv.addEventListener("pointercancel",end);
+
+/* 換數字練習 */
+let PQ=null;
+function newQ(){const toF=Math.random()<0.5;const c=5*Math.round((Math.random()*120-20)/5);const f=C2F(c);
+  const ctx=["今天的氣溫","游泳池的水溫","烤蛋糕的溫度","冷凍庫的溫度","泡茶的熱水"];
+  PQ=toF?{q:`${fx(c,0)} ℃ 相當於華氏幾度？`,a:f,u:"°F",sol:`${fx(c,0)} ÷ 100 = (F − 32) ÷ 180 → F = ${fx(c,0)} × 1.8 + 32 = ${fx(f,0)} °F`}
+         :{q:`${fx(f,0)} °F 相當於攝氏幾度？`,a:c,u:"℃",sol:`C ÷ 100 = (${fx(f,0)} − 32) ÷ 180 → C = ${fx(f-32,0)} ÷ 1.8 = ${fx(c,0)} ℃`};
+  $("pQ").textContent=PQ.q;$("pU").textContent=PQ.u;$("pIn").value="";$("pFb").textContent="";$("pFb").className="fb";}
+$("pNew").onclick=newQ;
+$("pChk").onclick=()=>{const v=parseFloat($("pIn").value.replace("−","-"));const fb=$("pFb");if(!isFinite(v)){fb.textContent="先輸入一個數字。";fb.className="fb";return;}
+  if(Math.abs(v-PQ.a)<=0.5){fb.textContent="答對了！"+PQ.sol;fb.className="fb ok";}else{fb.textContent="再想想看。提示："+(PQ.u==="°F"?"先算佔冰點到沸點的比例，再乘 180、加 32。":"先減 32，再看佔 180 格的比例，乘 100。")+"　解法："+PQ.sol;fb.className="fb bad";}};
+newQ();
+
+/* 想一想 */
+const TH=[
+  ["WARM UP 中，剛從熱水甲拿出來的左手放進常溫乙，會覺得乙的水？",["比較涼","比較熱","和右手感覺一樣"],0,"左手原本比乙的水熱，放進乙時覺得涼。"],
+  ["WARM UP 的結果告訴我們什麼？",["手的感覺很準確","用感官判斷冷熱不客觀，需要溫度計","乙盆的水有兩種溫度"],1,"同一盆水，雙手感覺不同，所以只憑感覺說冷熱是不客觀的。"],
+  ["伽利略氣體溫度計在溫度升高時，玻璃管中的水位會？",["上升","下降","不變"],1,"玻璃球中的氣體受熱膨脹，把管中的水往下推，水位下降。"],
+  ["伽利略氣體溫度計利用哪一種物質的熱脹冷縮？",["固體","液體","氣體"],2,"利用玻璃球中的空氣受熱膨脹。"],
+  ["烤箱中常用的溫度計是利用？",["液體的熱脹冷縮","固體的熱脹冷縮","紅外線"],1,"烤箱溫度計用金屬片（固體）的熱脹冷縮帶動指針。"],
+  ["額溫槍與機場的熱像儀是怎麼測體溫的？",["感測人體放出的紅外線","利用液晶變色","利用液體熱脹冷縮"],0,"感測人體釋放的紅外線，不須接觸。"],
+  ["氣溫 77 °F 相當於攝氏幾度？",["25 ℃","45 ℃","60 ℃"],0,"(77 − 32) ÷ 180 = 0.25，0.25 × 100 = 25 ℃。"],
+  ["40 ℃ 相當於華氏幾度？",["72 °F","104 °F","140 °F"],1,"40 ÷ 100 = 0.4，0.4 × 180 + 32 = 104 °F（圖 5-2）。"],
+  ["水的冰點到沸點，華氏溫標分成幾格？",["100 格","180 格","212 格"],1,"212 − 32 = 180 格；攝氏是 100 − 0 = 100 格。"],
+  ["溫度升高 10 ℃，相當於升高華氏幾度？",["10 °F","18 °F","50 °F"],1,"1 ℃ 的變化相當於 1.8 °F 的變化，10 × 1.8 = 18 °F（溫度的變化不用加 32）。"]];
+function buildThink(){$("think").innerHTML=TH.map((q,i)=>`<div class="q"><p>${i+1}. ${q[0]}</p><div class="seg">${q[1].map((o,j)=>`<button type="button" data-q="${i}" data-o="${j}">${o}</button>`).join("")}</div><div class="fb" id="fb${i}"></div></div>`).join("");
+  $("think").querySelectorAll("button").forEach(b=>b.onclick=()=>{const i=+b.dataset.q,j=+b.dataset.o;const q=TH[i];const ok=j===q[2];
+    b.parentElement.querySelectorAll("button").forEach(x=>x.className="");b.className=ok?"ok":"bad";const fb=$("fb"+i);fb.textContent=(ok?"答對了！":"再想想。")+(ok?q[3]:"");fb.className="fb "+(ok?"ok":"bad");});}
+
+/* 動畫迴圈 */
+let last=performance.now();
+function loop(now){const dt=Math.min(0.1,(now-last)/1000);last=now;
+  stepA(dt);stepB(dt);
+  if(P.mode==="A")drawA();else if(P.mode==="B")drawB();else if(P.mode==="C")drawC();else drawD();
+  requestAnimationFrame(loop);}
+buildThink();syncUI();requestAnimationFrame(loop);
+</script>
+</body>
+</html>

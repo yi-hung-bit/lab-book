@@ -1,5 +1,5 @@
 // 物理大樓 離線快取。更新內容時把 VERSION 加 1，學生下次開啟就會拿到新版。
-const VERSION="v140";
+const VERSION="v141";
 const CACHE="physics-building-"+VERSION;
 const FILES=[
  "./",
@@ -118,6 +118,7 @@ const FILES=[
  "sims/j-ruler-reading.html",
  "sims/j-separation.html",
  "sims/j-sound-speed.html",
+ "sims/j-thermometer-scale.html",
  "sims/j-wave-types.html"
 ];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()));});
