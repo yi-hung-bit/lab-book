@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>熱平衡：冷熱水混合</title>
+<meta name="claude:search" content="國中自然熱平衡互動模擬。把熱水與冷水或熱金屬塊與冷水混合，看溫度–時間圖兩條曲線趨近同一溫度，比較放出與吸收的熱量與散失。用熱量天平猜末溫，並有換數字練習。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070a12;--bg2:#0c111d;--panel:#111726;--panel2:#161d2e;--line:#222c42;--txt:#e8edf6;--muted:#8492aa;--dim:#5b6880;--acc:#ffd166;--phos:#7dffc4;--cyan:#43d6ff;--red:#ff7a7a;--pink:#ff8fd0;--hot:#ff9a5c;--cold:#6fb8ff}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html,body{background:var(--bg);color:var(--txt);font-family:"Noto Sans TC",system-ui,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
+body{padding:clamp(12px,2.2vw,28px);background:radial-gradient(900px 500px at 80% -10%,rgba(255,154,92,.08),transparent 60%),var(--bg)}
+.wrap{max-width:1180px;margin:0 auto}
+.eyebrow{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.3em;color:var(--acc);text-transform:uppercase;margin-bottom:6px}
+h1{font-size:clamp(23px,3.3vw,36px);line-height:1.2}
+.lede{color:var(--muted);max-width:78ch;margin-top:6px;font-size:15px}
+.lede b{color:var(--acc);font-weight:500}
+.modebar{display:flex;flex-wrap:wrap;margin-top:16px;border:1px solid var(--line);border-radius:12px;overflow:hidden;width:max-content;max-width:100%}
+.modebar button{border:0;border-radius:0;padding:9px 16px;background:var(--panel2);font-size:14px}
+.modebar button[aria-pressed="true"]{background:var(--acc);color:#231a02;font-weight:700}
+.card{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:16px;overflow:hidden;min-width:0;margin-top:14px}
+.pad{padding:14px 16px}
+.head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;padding:12px 16px 4px}
+.head .t{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.16em;color:var(--dim);text-transform:uppercase}
+.head .n{font-size:12.5px;color:var(--muted)}
+.box{margin:6px 14px 12px;border-radius:10px;overflow:hidden;border:1px solid #1b2336;background:#04060b}
+canvas{display:block;width:100%;touch-action:pan-y}
+#cv{height:390px}
+#gv{height:280px}
+@media(max-width:560px){#cv{height:330px}#gv{height:240px}.modebar button{padding:8px 10px;font-size:13.5px}}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.lab{font-size:13px;color:var(--muted);margin:10px 0 6px}
+.lab:first-child{margin-top:0}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+button{font-family:inherit;font-size:13px;font-weight:500;border:1px solid var(--line);background:var(--panel2);color:var(--txt);padding:7px 12px;border-radius:9px;cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:disabled{opacity:.4;cursor:default;border-color:var(--line)}
+button.primary{background:var(--acc);border-color:var(--acc);color:#231a02;font-weight:700}
+.seg button[aria-pressed="true"]{border-color:var(--acc);color:var(--acc)}
+.sl{display:flex;align-items:center;gap:10px;margin-top:2px}
+.sl span{font-size:13.5px;min-width:64px}
+.sl input[type=range]{flex:1;accent-color:var(--acc);min-width:0}
+.sl b{font-family:"JetBrains Mono",monospace;font-size:13px;color:var(--muted);min-width:70px;text-align:right}
+.stat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 14px;margin-top:6px}
+@media(max-width:420px){.stat{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stat div{font-size:12.5px;color:var(--muted)}
+.stat b{display:block;font-family:"JetBrains Mono",monospace;font-size:16px;color:var(--phos);font-weight:700}
+.stat b.w{color:#fff}.stat b.c{color:var(--cyan)}.stat b.a{color:var(--acc)}.stat b.h{color:var(--hot)}.stat b.k{color:var(--cold)}.stat b.r{color:var(--red)}
+.stat b.s{font-family:"Noto Sans TC",sans-serif;font-size:15px}
+.note{margin-top:12px;padding:12px 14px;background:#0a0f1a;border:1px solid var(--line);border-radius:11px;font-size:13.5px;color:var(--muted)}
+.note:first-child{margin-top:0}
+.note b{color:var(--acc);font-weight:500}
+.note p+p{margin-top:6px}
+.note ol,.note ul{padding-left:1.3em}
+.slot{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-top:8px;background:#0b101c}
+.slot .top{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13.5px}
+.slot .tag{font-weight:700;min-width:2em}
+select{font-family:inherit;font-size:13.5px;background:#0a0f1a;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:5px 8px;max-width:100%}
+label.ck{display:flex;align-items:center;gap:6px;font-size:13.5px;cursor:pointer}
+.inrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:6px;font-size:14px}
+.inrow input{width:92px;font-family:"JetBrains Mono",monospace;font-size:15px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:#0a0f1a;color:var(--txt)}
+.inrow input:disabled{color:var(--phos);border-color:#1f6f55;opacity:1}
+.inrow .u{color:var(--muted);font-size:13px}
+.inrow .k{min-width:4.6em;font-size:13.5px}
+.frm{font-family:"JetBrains Mono",monospace;font-size:13.5px;color:var(--txt);line-height:1.9;overflow-wrap:anywhere}
+.frm i{font-style:normal;color:var(--acc)}
+.q{border-top:1px dashed var(--line);padding:10px 0}
+.q:first-child{border-top:0;padding-top:0}
+.q p{font-size:14px;margin-bottom:6px}
+.fb{margin-top:6px;font-size:13.5px;min-height:1.6em;color:var(--muted)}
+.fb.ok{color:#bff5dc}.fb.bad{color:#ffc9c9}
+.q button{margin:2px 0}
+.q button.ok{border-color:#1f6f55;background:#071a14}
+.q button.bad{border-color:#7a2a2a;background:#1a0808}
+.tbl{width:100%;border-collapse:collapse;table-layout:fixed;font-family:"JetBrains Mono",monospace;font-size:12px}
+.tbl th,.tbl td{border:1px solid var(--line);padding:3px 2px;text-align:center;overflow:hidden;text-overflow:clip;white-space:nowrap}
+.tbl th{color:var(--muted);font-weight:500;font-family:"Noto Sans TC",sans-serif}
+.tbl td.na{color:var(--dim)}
+.tblwrap{margin:0 14px 14px}
+.cards4{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.cards4 button{text-align:left;font-size:13px;line-height:1.45}
+.cards4 button[aria-pressed="true"]{border-color:var(--acc);color:var(--acc)}
+footer{margin-top:18px;color:var(--dim);font-size:12.5px;line-height:1.7;max-width:84ch}
+footer b{color:var(--muted);font-weight:500}
+</style>
+<style>
+#cv{height:360px}#gv{height:290px}
+@media(max-width:560px){#cv{height:300px}#gv{height:250px}}
+.chip{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">2上 5-2 ③ · 熱平衡</div>
+  <h1>熱平衡：冷熱水混合</h1>
+  <p class="lede">溫度不同的兩物質互相接觸時，<b>熱量從高溫傳到低溫</b>，最後溫度一致，稱為<b>熱平衡</b>。在絕熱的裝置中沒有熱量散失，<b>高溫物質放出的熱量 = 低溫物質吸收的熱量</b>：H放 = H吸，每一邊都用 <b>H = M × S × ΔT</b> 計算。</p>
+
+  <div class="modebar" role="group" aria-label="選擇模式">
+    <button type="button" data-m="A">① 混合實驗（圖 5-7）</button>
+    <button type="button" data-m="B">② 用 H放 = H吸 求末溫</button>
+    <button type="button" data-m="C">③ 換數字練習</button>
+  </div>
+
+  <div id="simCards">
+  <section class="card">
+    <div class="head"><span class="t" id="cvT"></span><span class="n" id="cvN"></span></div>
+    <div class="box"><canvas id="cv" aria-label="熱平衡示意圖"></canvas></div>
+    <div class="pad" style="padding-top:0"><div class="stat" id="stat"></div></div>
+  </section>
+  <section class="card">
+    <div class="head"><span class="t" id="gT"></span><span class="n" id="gN"></span></div>
+    <div class="box"><canvas id="gv" aria-label="關係圖"></canvas></div>
+  </section>
+  </div>
+
+  <div class="grid">
+    <section class="card"><div class="pad">
+      <div id="setAB">
+        <div class="lab">一鍵設定</div>
+        <div class="seg" id="presets">
+          <button type="button" data-p="f57">圖 5-7 冷熱水</button>
+          <button type="button" data-p="q">探索小Q（有散失）</button>
+          <button type="button" data-p="un">不等量的水</button>
+          <button type="button" data-p="fe">熱鐵塊放進冷水</button>
+          <button type="button" data-p="cu">熱銅塊放進冷水</button>
+        </div>
+        <div class="slot">
+          <div class="top"><span class="tag" style="color:var(--hot)">甲</span>
+            <select id="selA" aria-label="甲的物質"></select></div>
+          <div class="sl"><span>質量</span><input type="range" id="mA" min="10" max="500" step="10" aria-label="甲的質量"><b id="vmA"></b></div>
+          <div class="sl"><span>初溫</span><input type="range" id="tA" min="0" max="100" step="1" aria-label="甲的初溫"><b id="vtA"></b></div>
+        </div>
+        <div class="slot">
+          <div class="top"><span class="tag" style="color:var(--cold)">乙</span>
+            <select id="selB" aria-label="乙的物質（杯中的液體）"></select><span class="u" style="color:var(--muted);font-size:12.5px">（裝在杯中）</span></div>
+          <div class="sl"><span>質量</span><input type="range" id="mB" min="10" max="500" step="10" aria-label="乙的質量"><b id="vmB"></b></div>
+          <div class="sl"><span>初溫</span><input type="range" id="tB" min="0" max="100" step="1" aria-label="乙的初溫"><b id="vtB"></b></div>
+        </div>
+        <div id="setA">
+          <div class="lab">容器（熱量散失到空氣的多寡）</div>
+          <div class="seg" id="cups">
+            <button type="button" data-c="0">絕熱保麗龍杯</button>
+            <button type="button" data-c="1">普通保麗龍杯</button>
+            <button type="button" data-c="2">玻璃杯</button>
+            <button type="button" data-c="3">敞口金屬杯</button>
+          </div>
+          <div class="sl" style="margin-top:8px"><span>室溫</span><input type="range" id="tR" min="10" max="40" step="1" aria-label="室溫"><b id="vtR"></b></div>
+          <div class="seg" style="margin-top:10px">
+            <button type="button" class="primary" id="bMix">混合</button>
+            <button type="button" id="bFast">快轉 ×4</button>
+            <button type="button" id="bReset">重新實驗</button>
+          </div>
+        </div>
+        <div id="setB" hidden>
+          <div class="lab">猜猜看末溫 T（拖曳到兩邊熱量相等）</div>
+          <div class="sl"><span>T</span><input type="range" id="tG" min="0" max="100" step="0.1" aria-label="猜測的末溫"><b id="vtG"></b></div>
+          <div class="seg" style="margin-top:8px"><button type="button" id="bAns">顯示答案</button></div>
+        </div>
+      </div>
+      <div id="setC" hidden>
+        <div class="lab">換數字練習（答案可有一位小數）</div>
+        <div class="seg" id="qtypes">
+          <button type="button" data-q="0">兩杯水混合</button>
+          <button type="button" data-q="1">金屬塊放入水中</button>
+          <button type="button" data-q="2">求比熱・猜金屬</button>
+          <button type="button" data-q="3">要加多少冷水</button>
+          <button type="button" data-q="4">散失多少熱量</button>
+        </div>
+        <div class="note" id="qBox" style="margin-top:10px"></div>
+        <div class="inrow"><span class="k" id="qK">答</span><input id="qIn" inputmode="decimal" aria-label="答案"><span class="u" id="qU"></span>
+          <button type="button" class="primary" id="qChk">對答案</button><button type="button" id="qNew">換一題</button><button type="button" id="qSol">看解法</button></div>
+        <div class="fb" id="qFb"></div>
+        <div class="note" id="qSolBox" hidden></div>
+        <div class="lab" style="margin-top:14px">表 5-1 常見物質的比熱（卡／公克・℃）</div>
+        <table class="tbl"><tr><th>水</th><th>海水</th><th>甘油</th><th>鋁</th><th>砂</th><th>鐵</th><th>銅</th></tr>
+          <tr><td>1.0</td><td>0.93</td><td>0.58</td><td>0.217</td><td>0.19</td><td>0.113</td><td>0.093</td></tr></table>
+      </div>
+    </div></section>
+
+    <section class="card"><div class="pad" id="notePane"></div></section>
+  </div>
+
+  <section class="card" id="quizCard"><div class="pad">
+    <div class="lab" style="margin-top:0">想一想</div>
+    <div id="quiz"></div>
+  </div></section>
+
+  <footer><b>說明：</b>① 混合實驗用「兩物質之間的熱量傳遞與溫度差成正比」的示意模型畫出溫度–時間圖（時間只是示意，真實液體攪拌後混合得更快）；有散失時，杯中物質再依和室溫的溫度差散失熱量到空氣中，溫度計讀數取兩者溫度一致的那一刻。② 比熱數值取自課本表 5-1（室溫下），計算時忽略杯子本身吸收的熱量，也不考慮蒸發與三態變化，所以溫度限制在 0～100 ℃。③ 末溫 T 由 M甲 × S甲 ×（T甲 − T）= M乙 × S乙 ×（T − T乙）解出。</footer>
+</div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const cv=$("cv"),gv=$("gv");
+function fit(c){const d=Math.min(2,devicePixelRatio||1);const w=c.clientWidth,h=c.clientHeight;if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d);}const x=c.getContext("2d");x.setTransform(d,0,0,d,0,0);return {w,h,x};}
+const fmt=(v,n=1)=>{const r=Number((Math.abs(v)<1e-9?0:v).toFixed(n));return String(r).replace("-","−");};
+const num=v=>{const r=Math.round(v);return String(Math.abs(r)<1e-9?0:r).replace("-","−");};
+function stat(items){$("stat").innerHTML=items.map(([k,v,c])=>`<div>${k}<b class="${c||""}">${v}</b></div>`).join("");}
+function heads(t,n){$("cvT").textContent=t;$("cvN").textContent=n;}
+function gheads(t,n){$("gT").textContent=t;$("gN").textContent=n;}
+let noteKey="";
+function notes(html){if(html===noteKey)return;noteKey=html;$("notePane").innerHTML=html;}
+
+const MAT={
+  water:{n:"水",s:1,liq:1,c:"#5fb8ff"},
+  sea:{n:"海水",s:0.93,liq:1,c:"#4fc9c0"},
+  gly:{n:"甘油",s:0.58,liq:1,c:"#c9b6ff"},
+  al:{n:"鋁塊",s:0.217,liq:0,c:"#c9d1dc",rho:2.7},
+  sand:{n:"砂",s:0.19,liq:0,c:"#d9b97a",rho:1.6},
+  fe:{n:"鐵塊",s:0.113,liq:0,c:"#8f98a6",rho:7.9},
+  cu:{n:"銅塊",s:0.093,liq:0,c:"#d58a55",rho:8.9}
+};
+const CUPS=[{n:"絕熱保麗龍杯",tau:Infinity},{n:"普通保麗龍杯",tau:600},{n:"玻璃杯",tau:160},{n:"敞口金屬杯",tau:60}];
+const S={mode:"A",a:"water",b:"water",mA:100,tA:90,mB:100,tB:20,cup:0,tR:25,guess:40,showAns:false,
+  run:false,mixed:false,anim:0,t:0,TA:90,TB:20,lost:0,meas:null,hist:[],fast:1};
+const TMAX=60;
+
+function fill(sel,keys){sel.innerHTML=keys.map(k=>`<option value="${k}">${MAT[k].n}（S = ${MAT[k].s}）</option>`).join("");}
+fill($("selA"),Object.keys(MAT));fill($("selB"),["water","sea","gly"]);
+
+const CA=()=>S.mA*MAT[S.a].s, CB=()=>S.mB*MAT[S.b].s;
+const Tf=()=>(CA()*S.tA+CB()*S.tB)/(CA()+CB());
+
+function reset(){S.run=false;S.mixed=false;S.anim=0;S.t=0;S.TA=S.tA;S.TB=S.tB;S.lost=0;S.meas=null;S.hist=[[0,S.tA,S.tB]];S.fast=1;$("bFast").textContent="快轉 ×4";$("bMix").disabled=false;}
+function syncUI(){
+  $("selA").value=S.a;$("selB").value=S.b;
+  $("mA").value=S.mA;$("tA").value=S.tA;$("mB").value=S.mB;$("tB").value=S.tB;$("tR").value=S.tR;
+  $("vmA").textContent=S.mA+" g";$("vtA").textContent=S.tA+" ℃";$("vmB").textContent=S.mB+" g";$("vtB").textContent=S.tB+" ℃";$("vtR").textContent=S.tR+" ℃";
+  document.querySelectorAll("#cups button").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.c===S.cup)));
+  const lo=Math.min(S.tA,S.tB),hi=Math.max(S.tA,S.tB);
+  $("tG").min=lo;$("tG").max=hi;S.guess=Math.min(hi,Math.max(lo,S.guess));$("tG").value=S.guess;$("vtG").textContent=fmt(S.guess)+" ℃";
+}
+const PRE={
+  f57:{a:"water",mA:100,tA:90,b:"water",mB:100,tB:20,cup:0,tR:25},
+  q:{a:"water",mA:100,tA:90,b:"water",mB:100,tB:20,cup:2,tR:25},
+  un:{a:"water",mA:200,tA:80,b:"water",mB:50,tB:10,cup:0,tR:25},
+  fe:{a:"fe",mA:200,tA:100,b:"water",mB:100,tB:20,cup:0,tR:25},
+  cu:{a:"cu",mA:300,tA:100,b:"water",mB:100,tB:20,cup:0,tR:25}
+};
+document.querySelectorAll("#presets button").forEach(b=>b.onclick=()=>{Object.assign(S,PRE[b.dataset.p]);S.guess=(S.tA+S.tB)/2;S.showAns=false;syncUI();reset();});
+["mA","tA","mB","tB","tR"].forEach(id=>$(id).addEventListener("input",e=>{S[id]=+e.target.value;S.showAns=false;syncUI();reset();}));
+$("selA").onchange=e=>{S.a=e.target.value;syncUI();reset();};
+$("selB").onchange=e=>{S.b=e.target.value;syncUI();reset();};
+document.querySelectorAll("#cups button").forEach(b=>b.onclick=()=>{S.cup=+b.dataset.c;syncUI();reset();});
+$("tG").addEventListener("input",e=>{S.guess=+e.target.value;$("vtG").textContent=fmt(S.guess)+" ℃";});
+$("bAns").onclick=()=>{S.showAns=!S.showAns;if(S.showAns){S.guess=Math.round(Tf()*10)/10;syncUI();}};
+$("bMix").onclick=()=>{if(S.mixed)return;S.mixed=true;S.anim=0;S.run=true;$("bMix").disabled=true;};
+$("bFast").onclick=()=>{S.fast=S.fast===1?4:1;$("bFast").textContent=S.fast===1?"快轉 ×4":"正常速度";};
+$("bReset").onclick=reset;
+
+function step(dt){
+  const ca=CA(),cb=CB(),cr=ca*cb/(ca+cb);
+  const tauX=MAT[S.a].liq?4:9, k=cr/tauX;
+  const tauL=CUPS[S.cup].tau, l=isFinite(tauL)?(ca+cb)/tauL:0;
+  const n=20,h=dt/n;
+  for(let i=0;i<n;i++){
+    const q=k*(S.TA-S.TB);
+    const la=l*ca/(ca+cb)*(S.TA-S.tR), lb=l*cb/(ca+cb)*(S.TB-S.tR);
+    S.TA+=(-q-la)*h/ca;S.TB+=(q-lb)*h/cb;S.lost+=(la+lb)*h;S.t+=h;
+    if(!S.meas&&Math.abs(S.TA-S.TB)<0.05)S.meas={t:S.t,T:(ca*S.TA+cb*S.TB)/(ca+cb)};
+  }
+  S.hist.push([S.t,S.TA,S.TB]);
+  if(S.t>=TMAX){S.run=false;if(!S.meas)S.meas={t:S.t,T:(ca*S.TA+cb*S.TB)/(ca+cb)};}
+}
+
+/* 溫度 → 顏色 */
+function tcol(T,a=1){const u=Math.max(0,Math.min(1,T/100));const r=Math.round(95+160*u),g=Math.round(184-94*u),b=Math.round(255-195*u);return `rgba(${r},${g},${b},${a})`;}
+
+function thermo(x,X,Y,H,T,lab,col){
+  x.fillStyle="#0e1422";x.strokeStyle="#3a4660";x.lineWidth=1.2;
+  x.beginPath();x.roundRect(X-5,Y,10,H,5);x.fill();x.stroke();
+  x.beginPath();x.arc(X,Y+H+6,8,0,7);x.fillStyle=col;x.fill();
+  const hh=(H-6)*Math.max(0,Math.min(1,T/100));x.fillStyle=col;x.fillRect(X-2.5,Y+H-hh,5,hh+2);
+  x.fillStyle="#e8edf6";x.font="600 11.5px JetBrains Mono,monospace";x.textAlign="center";
+  x.fillText(fmt(T)+"℃",X,Y-8);x.font="12px Noto Sans TC,sans-serif";x.fillStyle=col;x.fillText(lab,X,Y-24);
+}
+function cup(x,cx,by,w,h,type){
+  const tw=w,bw=w*.78;x.beginPath();x.moveTo(cx-tw/2,by-h);x.lineTo(cx-bw/2,by);x.lineTo(cx+bw/2,by);x.lineTo(cx+tw/2,by-h);
+  x.strokeStyle=type===3?"#aeb8c8":type===2?"rgba(200,230,255,.7)":"#e9ecf2";x.lineWidth=type===0?4:2.5;x.stroke();
+  return {tw,bw};
+}
+function liquidPoly(x,cx,by,w,h,level,fillStyle){
+  const tw=w,bw=w*.78,yy=by-h*level,wl=bw+(tw-bw)*level;
+  x.beginPath();x.moveTo(cx-bw/2+2,by-2);x.lineTo(cx+bw/2-2,by-2);x.lineTo(cx+wl/2-2,yy);x.lineTo(cx-wl/2+2,yy);x.closePath();x.fillStyle=fillStyle;x.fill();
+  return yy;
+}
+/* 粒子（混合後的冷熱水） */
+let parts=[];function seedParts(){parts=[];for(let i=0;i<70;i++)parts.push({u:Math.random(),v:Math.random(),hot:i%2===0,ph:Math.random()*6});}
+seedParts();
+
+function drawA(){
+  const {w,h,x}=fit(cv);x.clearRect(0,0,w,h);
+  const A=MAT[S.a],B=MAT[S.b];
+  const by=h-28,cw=Math.min(150,w*.3),ch=Math.min(170,h*.46);
+  const cxB=w*.62;
+  x.fillStyle="#141b2b";x.fillRect(0,by,w,h-by);
+  // 室溫
+  x.fillStyle="#8492aa";x.font="12px Noto Sans TC,sans-serif";x.textAlign="left";
+  x.fillText("室溫 "+S.tR+" ℃・"+CUPS[S.cup].n,10,18);
+  const ca=CA(),cb=CB();
+  const volA=A.liq?S.mA:S.mA/A.rho, volB=S.mB;
+  const cap=Math.max(600,volA+volB)*1.05;
+  const p=S.mixed?Math.min(1,S.anim):0;
+  if(!S.mixed||p<1){
+    // 甲在左邊
+    const cxA=w*.22;
+    if(A.liq){
+      const tilt=p*1.1;x.save();x.translate(cxA+p*(cxB-cxA-cw*.55),by-p*ch*.75);x.rotate(tilt);
+      cup(x,0,0,cw*.8,ch*.8,1);liquidPoly(x,0,0,cw*.8,ch*.8,Math.min(.92,volA/cap*1.5*(1-p*.8)),tcol(S.tA,.85));x.restore();
+      if(p>.3&&p<1){x.strokeStyle=tcol(S.tA,.8);x.lineWidth=5;x.beginPath();x.moveTo(cxB-cw*.12,by-ch*1.0);x.lineTo(cxB-cw*.12,by-ch*.4);x.stroke();}
+    }else{
+      const s=Math.min(70,18+Math.cbrt(volA)*9);
+      const yy=by-ch*1.15+p*ch*.9;const xx=cxA+(cxB-cxA)*Math.min(1,p*1.6);
+      x.strokeStyle="#8492aa";x.lineWidth=1;x.beginPath();x.moveTo(xx,0);x.lineTo(xx,yy-s/2);x.stroke();
+      x.fillStyle=A.c;x.fillRect(xx-s/2,yy-s/2,s,s);x.fillStyle=tcol(S.tA,.45);x.fillRect(xx-s/2,yy-s/2,s,s);
+      x.strokeStyle="#fff3";x.strokeRect(xx-s/2,yy-s/2,s,s);
+    }
+    if(p===0){x.fillStyle="#ff9a5c";x.textAlign="center";x.font="13px Noto Sans TC,sans-serif";x.fillText("甲 "+A.n+" "+S.mA+" g",cxA,by+18);}
+  }
+  // 乙的杯子
+  const lvB=S.mixed&&p>=1?(volA+volB)/cap:volB/cap+(A.liq?p*volA/cap:0);
+  const yy=liquidPoly(x,cxB,by,cw,ch,Math.min(.95,lvB),S.mixed&&p>=1&&A.liq?tcol((ca*S.TA+cb*S.TB)/(ca+cb),.35):tcol(S.TB,.8));
+  if(S.mixed&&p>=1&&A.liq){
+    const t=performance.now()/1000;
+    parts.forEach(q=>{const lw=cw*.7;const px=cxB-lw/2+q.u*lw+Math.sin(t*1.3+q.ph)*3,py=yy+6+q.v*(by-yy-12)+Math.cos(t*1.1+q.ph)*3;
+      x.beginPath();x.arc(px,py,3.2,0,7);x.fillStyle=tcol(q.hot?S.TA:S.TB,.95);x.fill();});
+  }
+  if(S.mixed&&p>=1&&!A.liq){
+    const s=Math.min(60,16+Math.cbrt(volA)*8);x.fillStyle=A.c;x.fillRect(cxB-s/2,by-s-4,s,s);x.fillStyle=tcol(S.TA,.5);x.fillRect(cxB-s/2,by-s-4,s,s);x.strokeStyle="#fff3";x.strokeRect(cxB-s/2,by-s-4,s,s);
+  }
+  cup(x,cxB,by,cw,ch,S.cup);
+  if(S.cup===0){x.fillStyle="#e9ecf2";x.fillRect(cxB-cw/2-6,by-ch-6,cw+12,5);}
+  x.fillStyle="#6fb8ff";x.textAlign="center";x.font="13px Noto Sans TC,sans-serif";
+  x.fillText(S.mixed&&p>=1?(A.liq?"甲 + 乙 在同一杯":"甲 放進 乙 中"):"乙 "+B.n+" "+S.mB+" g",cxB,by+18);
+  // 溫度計
+  const tx=Math.min(w-32,cxB+cw/2+44),th=Math.min(150,h*.42);
+  thermo(x,tx-46,44,th,S.TA,"甲","#ff9a5c");thermo(x,tx+8,44,th,S.TB,"乙","#6fb8ff");
+  if(S.meas){x.fillStyle="#7dffc4";x.font="600 13px Noto Sans TC,sans-serif";x.textAlign="right";x.fillText("溫度一致："+fmt(S.meas.T)+" ℃",w-10,h-6);}
+}
+
+function axes(x,L,R,T,B,xmax,ymax,xl,yl,xstep,ystep){
+  x.strokeStyle="#222c42";x.lineWidth=1;x.fillStyle="#8492aa";x.font="11px JetBrains Mono,monospace";
+  for(let v=0;v<=ymax+1e-9;v+=ystep){const y=B-(B-T)*v/ymax;x.beginPath();x.moveTo(L,y);x.lineTo(R,y);x.stroke();x.textAlign="right";x.fillText(num(v),L-4,y+4);}
+  for(let v=0;v<=xmax+1e-9;v+=xstep){const X=L+(R-L)*v/xmax;x.beginPath();x.moveTo(X,T);x.lineTo(X,B);x.stroke();x.textAlign="center";x.fillText(num(v),X,B+14);}
+  x.fillStyle="#cbd3e1";x.font="12px Noto Sans TC,sans-serif";x.textAlign="right";x.fillText(xl,R,B+28);x.textAlign="left";x.fillText(yl,L+4,T-6);
+}
+function drawGA(){
+  const {w,h,x}=fit(gv);x.clearRect(0,0,w,h);
+  const L=44,R=w-14,T=22,B=h-34;axes(x,L,R,T,B,TMAX,100,"經歷時間（秒）","溫度（℃）",w<500?20:10,10);
+  const X=t=>L+(R-L)*t/TMAX,Y=v=>B-(B-T)*v/100,tf=Tf();
+  // 陰影（如圖 5-7）
+  const hs=S.hist;
+  if(hs.length>1){
+    [[1,"rgba(255,122,92,.45)"],[2,"rgba(95,184,255,.45)"]].forEach(([k,c])=>{x.beginPath();x.moveTo(X(hs[0][0]),Y(tf));hs.forEach(p=>x.lineTo(X(p[0]),Y(p[k])));x.lineTo(X(hs[hs.length-1][0]),Y(tf));x.closePath();x.fillStyle=c;x.fill();});
+    [[1,"#ff7a5c"],[2,"#5fb8ff"]].forEach(([k,c])=>{x.beginPath();hs.forEach((p,i)=>i?x.lineTo(X(p[0]),Y(p[k])):x.moveTo(X(p[0]),Y(p[k])));x.strokeStyle=c;x.lineWidth=2.2;x.stroke();});
+  }else{x.fillStyle="#ff7a5c";x.beginPath();x.arc(X(0),Y(S.tA),4,0,7);x.fill();x.fillStyle="#5fb8ff";x.beginPath();x.arc(X(0),Y(S.tB),4,0,7);x.fill();}
+  x.setLineDash([5,4]);x.strokeStyle="#ffd166";x.lineWidth=1.3;x.beginPath();x.moveTo(L,Y(tf));x.lineTo(R,Y(tf));x.stroke();
+  if(isFinite(CUPS[S.cup].tau)){x.strokeStyle="#8492aa";x.beginPath();x.moveTo(L,Y(S.tR));x.lineTo(R,Y(S.tR));x.stroke();x.fillStyle="#8492aa";x.textAlign="right";x.font="11px Noto Sans TC,sans-serif";x.fillText("室溫",R-2,Y(S.tR)-4);}
+  x.setLineDash([]);x.fillStyle="#ffd166";x.textAlign="left";x.font="12px Noto Sans TC,sans-serif";
+  x.fillText("理論末溫 "+fmt(tf)+" ℃",L+6,Y(tf)+(tf>60?16:-6));
+  if(S.meas&&S.meas.t<TMAX){x.setLineDash([3,3]);x.strokeStyle="#7dffc4";x.beginPath();x.moveTo(X(S.meas.t),Y(S.meas.T));x.lineTo(X(S.meas.t),B);x.stroke();x.setLineDash([]);}
+}
+function drawB(){
+  const {w,h,x}=fit(cv);x.clearRect(0,0,w,h);
+  const hot=S.tA>=S.tB, cH=hot?CA():CB(),cC=hot?CB():CA(),TH=Math.max(S.tA,S.tB),TC=Math.min(S.tA,S.tB),T=S.guess;
+  const Hf=cH*(TH-T),Hx=cC*(T-TC),mx=Math.max(1,cH*(TH-TC),cC*(TH-TC));
+  // 天平
+  const cx=w/2,py=70,arm=Math.min(w*.36,240),ang=Math.max(-.22,Math.min(.22,(Hx-Hf)/mx*.6));
+  x.save();x.translate(cx,py);x.rotate(ang);x.strokeStyle="#cbd3e1";x.lineWidth=4;x.beginPath();x.moveTo(-arm,0);x.lineTo(arm,0);x.stroke();x.restore();
+  x.fillStyle="#cbd3e1";x.beginPath();x.moveTo(cx,py);x.lineTo(cx-14,py+40);x.lineTo(cx+14,py+40);x.fill();
+  const bh=Math.max(60,h-py-130),bw=Math.min(70,w*.16);
+  const draw=(side,H,col,lab)=>{const ex=cx+side*arm*Math.cos(ang),ey=py+side*arm*Math.sin(ang);
+    x.strokeStyle="#5b6880";x.lineWidth=1;x.beginPath();x.moveTo(ex,ey);x.lineTo(ex,ey+20);x.stroke();
+    const hh=bh*H/mx;x.fillStyle=col;x.fillRect(ex-bw/2,ey+20+bh-hh,bw,hh);x.strokeStyle="#fff4";x.strokeRect(ex-bw/2,ey+20,bw,bh);
+    x.fillStyle="#e8edf6";x.font="600 13px JetBrains Mono,monospace";x.textAlign="center";x.fillText(num(H)+" 卡",ex,ey+bh+38);
+    x.font="12.5px Noto Sans TC,sans-serif";x.fillStyle=col;x.fillText(lab,ex,ey+bh+56);};
+  draw(-1,Hf,"#ff7a5c","H放（"+(hot?"甲":"乙")+" 降到 T）");draw(1,Hx,"#5fb8ff","H吸（"+(hot?"乙":"甲")+" 升到 T）");
+  x.fillStyle=Math.abs(Hf-Hx)<Math.max(2,mx*.004)?"#7dffc4":"#8492aa";x.font="600 14px Noto Sans TC,sans-serif";x.textAlign="center";
+  x.fillText(Math.abs(Hf-Hx)<Math.max(2,mx*.004)?"H放 = H吸，達到熱平衡！":(Hf>Hx?"H放 > H吸：T 猜得太低":"H放 < H吸：T 猜得太高"),cx,24);
+}
+function drawGB(){
+  const {w,h,x}=fit(gv);x.clearRect(0,0,w,h);
+  const hot=S.tA>=S.tB, cH=hot?CA():CB(),cC=hot?CB():CA(),TH=Math.max(S.tA,S.tB),TC=Math.min(S.tA,S.tB);
+  const mx=Math.max(cH,cC)*(TH-TC)||1;let ym=Math.pow(10,Math.floor(Math.log10(mx)));let st=ym;if(mx/st<3)st/=2;if(mx/st>8)st*=2;const ymax=Math.ceil(mx/st)*st;
+  const L=58,R=w-14,T=22,B=h-34;axes(x,L,R,T,B,100,ymax,"末溫 T（℃）","熱量（卡）",w<500?20:10,st);
+  const X=v=>L+(R-L)*v/100,Y=v=>B-(B-T)*v/ymax;
+  x.lineWidth=2.4;x.strokeStyle="#ff7a5c";x.beginPath();x.moveTo(X(TC),Y(cH*(TH-TC)));x.lineTo(X(TH),Y(0));x.stroke();
+  x.strokeStyle="#5fb8ff";x.beginPath();x.moveTo(X(TC),Y(0));x.lineTo(X(TH),Y(cC*(TH-TC)));x.stroke();
+  const g=S.guess;x.setLineDash([4,4]);x.strokeStyle="#ffd166";x.lineWidth=1.2;x.beginPath();x.moveTo(X(g),T);x.lineTo(X(g),B);x.stroke();x.setLineDash([]);
+  [[cH*(TH-g),"#ff7a5c"],[cC*(g-TC),"#5fb8ff"]].forEach(([v,c])=>{x.fillStyle=c;x.beginPath();x.arc(X(g),Y(v),5,0,7);x.fill();});
+  if(S.showAns){const tf=Tf();x.fillStyle="#7dffc4";x.beginPath();x.arc(X(tf),Y(cC*(tf-TC)),6,0,7);x.fill();x.font="12px Noto Sans TC,sans-serif";x.textAlign="left";x.fillText("交點 T = "+fmt(tf)+" ℃",X(tf)+8,Y(cC*(tf-TC))-8);}
+  x.font="12px Noto Sans TC,sans-serif";x.textAlign="left";x.fillStyle="#ff7a5c";x.fillText("H放",X(TC)+6,Y(cH*(TH-TC))+14);x.fillStyle="#5fb8ff";x.fillText("H吸",X(TH)-30,Y(cC*(TH-TC))+14);
+}
+
+function hotCold(){const aHot=S.tA>=S.tB;return aHot?{h:"甲",c:"乙",mh:S.mA,sh:MAT[S.a].s,th:S.tA,mc:S.mB,sc:MAT[S.b].s,tc:S.tB}:{h:"乙",c:"甲",mh:S.mB,sh:MAT[S.b].s,th:S.tB,mc:S.mA,sc:MAT[S.a].s,tc:S.tA};}
+
+function panelA(){
+  const ca=CA(),cb=CB(),tf=Tf();
+  const aHot=S.tA>=S.tB;
+  const hA=ca*(S.tA-S.TA),hB=cb*(S.TB-S.tB);
+  const Hout=aHot?hA:hB,Hin=aHot?hB:hA;
+  heads("混合實驗",S.mixed?(S.run?"t = "+fmt(S.t)+" 秒":"t = "+fmt(S.t)+" 秒（結束）"):"按「混合」開始");
+  gheads("溫度–經歷時間圖","紅：甲　藍：乙　黃虛線：理論末溫");
+  stat([["甲的溫度",fmt(S.TA)+" ℃","h"],["乙的溫度",fmt(S.TB)+" ℃","k"],["理論末溫（無散失）",fmt(tf)+" ℃","a"],
+    ["H放（"+(aHot?"甲":"乙")+" 放出）",num(Hout)+" 卡","h"],["H吸（"+(aHot?"乙":"甲")+" 吸收）",num(Hin)+" 卡","k"],
+    ["散失到空氣",num(S.lost)+" 卡",S.lost>0.5?"r":"w"],["溫度計讀數（一致時）",S.meas?fmt(S.meas.T)+" ℃":"—","c"]]);
+  const q=hotCold();const loss=isFinite(CUPS[S.cup].tau);
+  notes(`<div class="note"><p><b>理論末溫</b>（絕熱、沒有熱量散失）：</p>
+  <div class="frm">H放 = H吸<br>${q.mh} × ${q.sh} × (${q.th} − <i>T</i>) = ${q.mc} × ${q.sc} × (<i>T</i> − ${q.tc})<br><i>T</i> = ${fmt(tf)} ℃</div></div>
+  <div class="note"><p><b>觀察重點</b></p><ul>
+  <li>熱量由高溫的${q.h}傳到低溫的${q.c}，兩條曲線愈來愈接近，最後溫度一致（圖 5-7）。溫度差愈小，傳熱愈慢。</li>
+  <li>兩杯都是水而且質量相同時，末溫就是兩個溫度的平均（90 與 20 → 55 ℃）；質量大的一方，溫度改變得少，末溫偏向它的初溫。</li>
+  <li>金屬的比熱小，熱金屬塊放進水中，金屬的溫度降很多，水的溫度只升一點點，末溫靠近水溫。</li>
+  ${loss?`<li><b>探索小Q：</b>用${CUPS[S.cup].n}時有熱量散失到空氣，H放 > H吸，溫度計讀到的末溫${S.tR<tf?"<b>低於</b>":"<b>高於</b>"}理論值 ${fmt(tf)} ℃（室溫 ${S.tR} ℃ ${S.tR<tf?"比末溫低，杯子把熱散到空氣":"比末溫高，杯子反而從空氣吸熱"}），而且之後溫度還會繼續往室溫靠近。</li>`:`<li>試試「探索小Q」：改用玻璃杯，有熱量散失時末溫會高於還是低於 55 ℃？</li>`}
+  </ul></div>`);
+}
+function panelB(){
+  const q=hotCold(),T=S.guess,tf=Tf();
+  const Hf=q.mh*q.sh*(q.th-T),Hx=q.mc*q.sc*(T-q.tc);
+  heads("熱量天平","T = "+fmt(T)+" ℃");
+  gheads("H放、H吸 與末溫 T 的關係","兩條線的交點就是末溫");
+  stat([["猜的末溫 T",fmt(T)+" ℃","a"],["H放 = "+q.mh+"×"+q.sh+"×("+q.th+"−T)",num(Hf)+" 卡","h"],["H吸 = "+q.mc+"×"+q.sc+"×(T−"+q.tc+")",num(Hx)+" 卡","k"],
+    ["兩者相差",num(Math.abs(Hf-Hx))+" 卡","w"],["答案",S.showAns?fmt(tf)+" ℃":"？","c"]]);
+  notes(`<div class="note"><p><b>解題步驟</b>（課本 p.159 的算法）</p><ol>
+  <li>找出誰放熱、誰吸熱：高溫的${q.h}放熱，低溫的${q.c}吸熱，末溫 T 一定在 ${q.tc} ℃ 與 ${q.th} ℃ 之間。</li>
+  <li>寫出 H放 = M × S ×（高溫 − T），H吸 = M × S ×（T − 低溫）。</li>
+  <li>令 H放 = H吸，解出 T。</li></ol>
+  ${S.showAns?`<div class="frm">${q.mh} × ${q.sh} × (${q.th} − <i>T</i>) = ${q.mc} × ${q.sc} × (<i>T</i> − ${q.tc})<br>
+  ${fmt(q.mh*q.sh,3)} × ${q.th} − ${fmt(q.mh*q.sh,3)}<i>T</i> = ${fmt(q.mc*q.sc,3)}<i>T</i> − ${fmt(q.mc*q.sc,3)} × ${q.tc}<br>
+  (${fmt(q.mh*q.sh,3)} + ${fmt(q.mc*q.sc,3)})<i>T</i> = ${fmt(q.mh*q.sh*q.th+q.mc*q.sc*q.tc,2)}<br><i>T</i> = ${fmt(tf,2)} ℃</div>
+  <p style="margin-top:6px">驗算：H放 = ${num(q.mh*q.sh*(q.th-tf))} 卡，H吸 = ${num(q.mc*q.sc*(tf-q.tc))} 卡，兩者相等。</p>`:`<p>先拖曳 T，讓天平平衡，再按「顯示答案」對照計算過程。</p>`}</div>
+  <div class="note"><p><b>為什麼是交點？</b>T 愈高，高溫物質降得愈少（H放 變小），低溫物質升得愈多（H吸 變大）；只有一個 T 讓兩者相等。</p></div>`);
+}
+
+/* ③ 練習 */
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const ri=(a,b,s=1)=>a+s*Math.floor(Math.random()*((b-a)/s+1));
+let Q=null,qType=0;
+function newQ(){
+  const t=qType;let q={};
+  if(t===0){const m1=pick([50,100,150,200,250,300]),m2=pick([50,100,150,200,300]),T1=ri(60,90,5),T2=ri(10,30,5);
+    q={txt:`在絕熱的保麗龍杯中，把 ${T1} ℃ 的熱水 ${m1} 公克和 ${T2} ℃ 的冷水 ${m2} 公克混合，達到熱平衡時的溫度是多少 ℃？`,ans:(m1*T1+m2*T2)/(m1+m2),u:"℃",k:"末溫",
+      sol:`H放 = H吸：${m1} × 1 × (${T1} − T) = ${m2} × 1 × (T − ${T2})<br>${m1*T1} − ${m1}T = ${m2}T − ${m2*T2}<br>${m1+m2}T = ${m1*T1+m2*T2}<br>T = ${fmt((m1*T1+m2*T2)/(m1+m2),2)} ℃`};}
+  else if(t===1){const k=pick(["al","fe","cu"]),M=MAT[k],m1=pick([100,200,300,400,500]),T1=100,m2=pick([100,200,250]),T2=ri(15,25,5);
+    const a=m1*M.s,T=(a*T1+m2*T2)/(a+m2);
+    q={txt:`把在沸水中加熱到 ${T1} ℃ 的${M.n} ${m1} 公克（比熱 ${M.s} 卡／公克・℃），迅速放入裝有 ${m2} 公克、${T2} ℃ 水的絕熱容器中，達到熱平衡時的溫度約為多少 ℃？`,ans:T,u:"℃",k:"末溫",
+      sol:`H放 = H吸：${m1} × ${M.s} × (${T1} − T) = ${m2} × 1 × (T − ${T2})<br>${fmt(a,1)} × (${T1} − T) = ${m2} × (T − ${T2})<br>${fmt(a+m2,1)}T = ${fmt(a*T1+m2*T2,1)}<br>T ≈ ${fmt(T,2)} ℃（只比水的初溫高一點，因為金屬比熱小）`};}
+  else if(t===2){const k=pick(["al","fe","cu"]),M=MAT[k],m1=pick([200,300,400,500]),m2=pick([100,200]),T2=20;
+    const a=m1*M.s,T=Math.round(((a*100+m2*T2)/(a+m2))*10)/10;const s=m2*(T-T2)/(m1*(100-T));
+    q={txt:`某金屬塊 ${m1} 公克加熱到 100 ℃ 後，放入 ${m2} 公克、${T2} ℃ 的水中（絕熱），最後溫度為 ${T} ℃。這種金屬的比熱約為多少卡／公克・℃？對照表 5-1，可能是哪一種金屬？`,ans:s,u:"卡／公克・℃",k:"比熱",tol:0.006,
+      sol:`H吸（水）= ${m2} × 1 × (${T} − ${T2}) = ${fmt(m2*(T-T2),1)} 卡<br>H放（金屬）= ${m1} × S × (100 − ${T}) = ${fmt(m1*(100-T),1)} × S<br>H放 = H吸 → S = ${fmt(m2*(T-T2),1)} ÷ ${fmt(m1*(100-T),1)} ≈ ${fmt(s,3)}<br>對照表 5-1，最可能是<b>${M.n.replace("塊","")}</b>（${M.s}）。`};}
+  else if(t===3){const m1=pick([100,200,300]),T1=ri(70,90,10),T2=ri(10,20,10),T=ri(T2+15,T1-10,5);const m2=m1*(T1-T)/(T-T2);
+    q={txt:`${T1} ℃ 的熱水 ${m1} 公克，要加入多少公克 ${T2} ℃ 的冷水，混合後（絕熱）才會變成 ${T} ℃？`,ans:m2,u:"公克",k:"冷水",
+      sol:`熱水放熱：${m1} × 1 × (${T1} − ${T}) = ${m1*(T1-T)} 卡<br>冷水吸熱：M × 1 × (${T} − ${T2}) = ${T-T2}M 卡<br>${T-T2}M = ${m1*(T1-T)} → M = ${fmt(m2,2)} 公克`};}
+  else{const m1=100,m2=100,T1=90,T2=20,Tm=pick([50,51,52,53,54]);const lost=m1*(T1-Tm)-m2*(Tm-T2);
+    q={txt:`把 ${T1} ℃ 的熱水 ${m1} 公克和 ${T2} ℃ 的冷水 ${m2} 公克倒進普通玻璃杯中混合，溫度計量到的最後溫度只有 ${Tm} ℃。混合過程中散失到空氣（和杯子）的熱量約多少卡？`,ans:lost,u:"卡",k:"散失",
+      sol:`熱水放出：${m1} × 1 × (${T1} − ${Tm}) = ${m1*(T1-Tm)} 卡<br>冷水吸收：${m2} × 1 × (${Tm} − ${T2}) = ${m2*(Tm-T2)} 卡<br>散失 = H放 − H吸 = ${lost} 卡（所以末溫低於理論值 55 ℃）`};}
+  Q=q;$("qBox").innerHTML=q.txt;$("qK").textContent=q.k;$("qU").textContent=q.u;$("qIn").value="";$("qFb").textContent="";$("qFb").className="fb";$("qSolBox").hidden=true;$("qSolBox").innerHTML="<b>解法</b><br><div class='frm'>"+q.sol+"</div>";
+}
+document.querySelectorAll("#qtypes button").forEach(b=>b.onclick=()=>{qType=+b.dataset.q;document.querySelectorAll("#qtypes button").forEach(c=>c.setAttribute("aria-pressed",String(c===b)));newQ();});
+$("qNew").onclick=newQ;$("qSol").onclick=()=>{$("qSolBox").hidden=!$("qSolBox").hidden;};
+function check(){const v=parseFloat($("qIn").value.replace("−","-"));const fb=$("qFb");
+  if(!isFinite(v)){fb.textContent="請輸入數字。";fb.className="fb bad";return;}
+  const tol=Q.tol!=null?Q.tol:Math.max(0.15,Math.abs(Q.ans)*0.01);
+  if(Math.abs(v-Q.ans)<=tol){fb.textContent="答對了！答案約 "+fmt(Q.ans,Q.tol?3:1)+" "+Q.u+"。";fb.className="fb ok";}
+  else{fb.textContent="再想想："+(Q.k==="末溫"?"末溫一定在兩個初溫之間，先列出 H放 = H吸。":"先分別寫出 H放 和 H吸，再令它們相等。");fb.className="fb bad";}}
+$("qChk").onclick=check;$("qIn").addEventListener("keydown",e=>{if(e.key==="Enter")check();});
+
+/* 想一想 */
+const QZ=[
+ ["兩物體接觸達到熱平衡時，下列何者一定相同？",["溫度","熱量","比熱","質量"],0,"熱平衡時兩者溫度一致；放出與吸收的熱量相等是指「交換的熱量」，不是兩物體含有相同的熱量。"],
+ ["熱量傳遞的方向是：",["從熱量多的傳到熱量少的","從高溫傳到低溫","從質量大的傳到質量小的","從比熱大的傳到比熱小的"],1,"熱量由高溫物體傳向低溫物體，直到溫度相同為止。"],
+ ["90 ℃ 的水 100 g 與 20 ℃ 的水 100 g 在普通杯子中混合，有熱量散失到 25 ℃ 的空氣，最後溫度會：",["高於 55 ℃","等於 55 ℃","低於 55 ℃","等於 25 ℃"],2,"部分熱量散失，H放 > H吸，低溫的水吸收得較少，末溫低於 55 ℃（探索小Q）。"],
+ ["80 ℃ 的水 300 g 與 20 ℃ 的水 100 g 混合（絕熱），末溫會：",["等於 50 ℃","高於 50 ℃","低於 50 ℃","等於 80 ℃"],1,"熱水較多，溫度改變較少，末溫偏向熱水的溫度：(300×80+100×20)÷400 = 65 ℃。"],
+ ["質量相同、都是 100 ℃ 的鋁塊和銅塊，分別放入相同的兩杯 20 ℃ 冷水，哪一杯最後溫度較高？",["放鋁塊的","放銅塊的","一樣高","無法判斷"],0,"鋁的比熱（0.217）比銅（0.093）大，降溫時放出的熱量較多，水升得較高。"],
+ ["熱平衡時，高溫物體下降的溫度一定等於低溫物體上升的溫度嗎？",["一定相等","不一定，要看質量和比熱","一定是高溫物體降得少","一定是低溫物體升得少"],1,"相等的是熱量 M × S × ΔT，M × S 較大的一方 ΔT 較小。只有同物質、同質量時兩個 ΔT 才相等。"]
+];
+$("quiz").innerHTML=QZ.map((q,i)=>`<div class="q"><p>${i+1}. ${q[0]}</p><div class="seg">${q[1].map((o,j)=>`<button type="button" data-i="${i}" data-j="${j}">${o}</button>`).join("")}</div><div class="fb" id="zf${i}"></div></div>`).join("");
+$("quiz").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const i=+b.dataset.i,j=+b.dataset.j,q=QZ[i];
+  b.parentNode.querySelectorAll("button").forEach(c=>c.className="");b.className=j===q[2]?"ok":"bad";
+  const f=$("zf"+i);f.textContent=(j===q[2]?"正確！":"不對喔。")+q[3];f.className="fb "+(j===q[2]?"ok":"bad");});
+
+/* 模式 */
+function setMode(m){S.mode=m;document.querySelectorAll(".modebar button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.m===m)));
+  $("setAB").hidden=m==="C";$("setC").hidden=m!=="C";$("setA").hidden=m!=="A";$("setB").hidden=m!=="B";$("simCards").hidden=m==="C";$("presets").parentNode.hidden=false;
+  if(m==="C"){if(!Q){document.querySelector('#qtypes button[data-q="0"]').click();}notes(`<div class="note"><p><b>熱平衡計算三步驟</b></p><ol><li>誰放熱、誰吸熱？（高溫放、低溫吸）</li><li>H = M × S × ΔT，ΔT 一律用「大減小」。</li><li>絕熱時 H放 = H吸；有散失時 H放 = H吸 + 散失。</li></ol></div><div class="note"><p>小技巧：同物質混合時比熱可以約掉；末溫一定介於兩個初溫之間，可以用來檢查答案合不合理。</p></div>`);}
+  noteKey="";}
+document.querySelectorAll(".modebar button").forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+
+let last=performance.now();
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+  if(S.mixed&&S.anim<1){S.anim=Math.min(1,S.anim+dt/1.4);}
+  else if(S.run){step(dt*S.fast*1.5);}
+  if(S.mode==="A"){drawA();drawGA();panelA();}
+  else if(S.mode==="B"){drawB();drawGB();panelB();}
+  requestAnimationFrame(frame);}
+syncUI();reset();setMode("A");requestAnimationFrame(frame);
+</script>
+</body>
+</html>
