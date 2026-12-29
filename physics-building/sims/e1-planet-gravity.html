@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>星球表面的重力場與跳躍高度</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070a12;--bg2:#0c111d;--panel:#111726;--panel2:#161d2e;--line:#222c42;--txt:#e8edf6;--muted:#8492aa;--dim:#5b6880;--acc:#43d6ff;--phos:#7dffc4;--amber:#ffcf6b;--red:#ff7a7a;--sec:#5be37d;--pink:#ff5ca8;--org:#ff9f43;--vio:#b49bff}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+html,body{background:var(--bg);color:var(--txt);font-family:"Noto Sans TC",system-ui,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:clip}
+body{padding:clamp(12px,2.2vw,28px);background:radial-gradient(900px 500px at 80% -10%,rgba(67,214,255,.08),transparent 60%),var(--bg)}
+.wrap{max-width:1180px;margin:0 auto}
+.eyebrow{font-size:12.5px;letter-spacing:.06em;color:var(--acc);margin-bottom:6px}
+h1{font-size:clamp(22px,3.2vw,34px);line-height:1.25}
+h2{font-size:18px;margin:26px 0 0;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+h2 small{font-size:13px;color:var(--muted);font-weight:400}
+.lede{color:var(--muted);max-width:82ch;margin-top:6px;font-size:15px}
+.lede strong{color:var(--txt);font-weight:500}
+.grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;margin-top:12px;align-items:start}
+@media(max-width:880px){.grid{grid-template-columns:minmax(0,1fr)}}
+.stack{display:flex;flex-direction:column;gap:16px;min-width:0}
+.card{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:16px;overflow:hidden;min-width:0}
+.pad{padding:14px 16px}
+.head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;padding:12px 16px 4px}
+.head .t{font-size:12.5px;letter-spacing:.06em;color:var(--dim)}
+.head .n{font-size:12.5px;color:var(--muted)}
+.box{margin:6px 14px 14px;border-radius:10px;overflow:hidden;border:1px solid #1b2336;background:#04060b}
+canvas{display:block;width:100%;touch-action:none}
+#cvJump{height:430px}#cvRatio{height:300px}#cvH{height:280px}
+@media(max-width:560px){#cvJump{height:360px}#cvRatio{height:250px}#cvH{height:240px}}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+button,input[type=number],select{font-family:inherit;font-size:13px;font-weight:500;border:1px solid var(--line);background:var(--panel2);color:var(--txt);padding:8px 11px;border-radius:9px;min-height:38px}
+input[type=number]{width:120px;font-family:"JetBrains Mono",monospace}
+button{cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button.primary{background:var(--acc);border-color:var(--acc);color:#04121a;font-weight:700}
+.seg button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#04121a;font-weight:700}
+.lab{font-size:12.5px;color:var(--dim);margin:14px 0 6px;letter-spacing:.06em}
+.ctl{margin-top:10px}
+.ctl .r{display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:5px;gap:8px}
+.ctl .r i{font-style:normal}
+.ctl .r span{font-family:"JetBrains Mono",monospace;color:var(--acc);text-align:right}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:4px;outline:none;background:linear-gradient(90deg,#334155,#64748b)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid #0c1322;cursor:pointer}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid #0c1322;cursor:pointer}
+.read{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.read div{background:#0a0f1a;border:1px solid var(--line);border-radius:10px;padding:7px 10px;min-width:0}
+.read small{display:block;font-size:11.5px;color:var(--dim)}
+.read b{font-family:"JetBrains Mono",monospace;font-size:14px;font-weight:700;word-break:break-word}
+.read .c1 b{color:var(--red)} .read .c2 b{color:var(--acc)} .read .c3 b{color:var(--phos)} .read .c4 b{color:var(--amber)} .read .c5 b{color:var(--pink)} .read .c6 b{color:var(--vio)}
+.read .wide{grid-column:1/-1}
+.note{margin-top:12px;padding:11px 13px;background:#0a0f1a;border:1px solid var(--line);border-radius:11px;font-size:13.5px;color:var(--muted)}
+.note b{color:var(--amber);font-weight:500}
+.steps{margin-top:10px;font-family:"JetBrains Mono","Noto Sans TC",monospace;font-size:13px;line-height:1.85;color:var(--muted);background:#0a0f1a;border:1px solid var(--line);border-radius:10px;padding:10px 12px;word-break:break-word}
+.steps b{color:var(--phos)} .steps .am{color:var(--amber)}
+.legend{display:flex;flex-wrap:wrap;gap:10px 12px;font-size:12.5px;color:var(--muted);padding:0 16px 10px}
+.legend i{display:inline-block;width:14px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+footer{margin-top:22px;color:var(--dim);font-size:12.5px;line-height:1.75;max-width:92ch}
+footer b{color:var(--muted);font-weight:500}
+[hidden]{display:none!important}
+.q{border-top:1px solid var(--line);padding:12px 0}.q:first-child{border-top:0;padding-top:0}
+.q p{font-size:14px;margin-bottom:8px}.q .fb{font-size:13px;color:var(--muted);margin-top:8px}.q .fb.ok{color:var(--phos)}.q .fb.no{color:var(--org)}
+.q .tag{display:inline-block;font-size:11.5px;color:var(--amber);border:1px solid #4a3d1d;border-radius:999px;padding:0 8px;margin-right:6px}
+.seg button.good{background:#1e6b46;border-color:var(--phos);color:#eafff5}.seg button.bad{background:#6b2b2b;border-color:var(--red);color:#fff}
+.seg button.pick{background:#24405e;border-color:var(--acc)}
+table.t{border-collapse:collapse;font-size:12.5px;margin:6px 0 8px}
+table.t td,table.t th{border:1px solid var(--line);padding:3px 8px;text-align:center}
+table.t th{color:var(--dim);font-weight:500}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">選修物理一 6-2　地球表面的重力・公式 6.4～6.8</div>
+  <h1>星球表面的重力場與跳躍高度</h1>
+  <p class="lede">星球對表面上質量 m 的物體的引力就是它的<strong>重量 W = GMm／R²</strong>，所以表面的<strong>重力場強度 g = W／m = GM／R²</strong>（單位 N/kg，與 m/s² 相同）。<strong>質量 m 到哪裡都不變，重量 W = mg 會隨星球改變</strong>；用同樣的初速 v 垂直跳起，跳起高度 <strong>H = v²／2g ∝ 1／g</strong>。比較星球時不必算出 G，只要用比例：<strong>g ∝ M／R²</strong>。</p>
+
+  <h2>① 同一個人在不同星球上跳 <small>左：地球；右：選擇的星球（高度依比例）</small></h2>
+  <div class="grid">
+    <div class="stack">
+      <section class="card">
+        <div class="head"><span class="t">垂直跳起（同樣的起跳速率 v）</span><span class="n" id="jInfo"></span></div>
+        <div class="box"><canvas id="cvJump" aria-label="地球與選擇星球上同一個人垂直跳起的高度比較"></canvas></div>
+        <div class="legend"><span><i style="background:#43d6ff"></i>地球</span><span><i style="background:#ffcf6b"></i>選擇的星球</span><span><i style="background:#ff7a7a"></i>重量 W（彈簧秤讀數）</span><span><i style="background:#7dffc4"></i>最高點</span></div>
+        <div class="pad" style="padding-top:0"><div class="row" style="margin-top:0"><button type="button" class="primary" id="jumpBtn">起跳！</button><button type="button" id="slowBtn" aria-pressed="false">慢動作 ×0.25</button></div></div>
+      </section>
+    </div>
+    <section class="card"><div class="pad">
+      <div class="lab" style="margin-top:0">選擇星球</div>
+      <div class="seg" id="presets"></div>
+      <div class="ctl"><div class="r">質量 M（地球的幾倍）<span id="MV"></span></div><input type="range" id="M" min="-2" max="3" step="0.001" value="0" aria-label="星球質量（對數刻度）"></div>
+      <div class="ctl"><div class="r">半徑 R（地球的幾倍）<span id="RV"></span></div><input type="range" id="R" min="-1" max="1.3" step="0.001" value="0" aria-label="星球半徑（對數刻度）"></div>
+      <div class="lab">人與起跳</div>
+      <div class="ctl"><div class="r">人（含裝備）的質量 m<span id="mV"></span></div><input type="range" id="m" min="30" max="150" step="1" value="100" aria-label="人的質量"></div>
+      <div class="ctl"><div class="r"><i>在地球上能跳的高度 H<sub>地</sub></i><span id="HEV"></span></div><input type="range" id="HE" min="0.1" max="1.0" step="0.01" value="0.5" aria-label="地球上的跳躍高度"></div>
+      <div class="read">
+        <div class="c4 wide"><small>表面重力場強度 g = GM／R²</small><b id="rg"></b></div>
+        <div class="c4"><small>g／g<sub>地</sub> = (M／M<sub>E</sub>)／(R／R<sub>E</sub>)²</small><b id="rgr"></b></div>
+        <div class="c2"><small>質量 m（不變）</small><b id="rm"></b></div>
+        <div class="c1"><small>重量 W = mg</small><b id="rW"></b></div>
+        <div class="c1"><small>地球的磅秤會顯示</small><b id="rkgw"></b></div>
+        <div class="c3"><small>起跳速率 v = √(2g<sub>地</sub>H<sub>地</sub>)</small><b id="rv"></b></div>
+        <div class="c3"><small>跳起高度 H = v²／2g</small><b id="rH"></b></div>
+        <div class="c6"><small>H／H<sub>地</sub> = g<sub>地</sub>／g</small><b id="rHr"></b></div>
+        <div class="c6"><small>滯空時間 2v／g</small><b id="rt"></b></div>
+      </div>
+      <div class="steps" id="jSteps"></div>
+      <div class="note" id="jNote"></div>
+    </div></section>
+  </div>
+
+  <h2>② 比例推理：g ∝ M／R² = (4π／3)Gρ R <small>不用算 G，只看倍數</small></h2>
+  <div class="grid">
+    <div class="stack">
+      <section class="card">
+        <div class="head"><span class="t">原星球 vs 新星球（大小依比例）</span><span class="n" id="raInfo"></span></div>
+        <div class="box"><canvas id="cvRatio" aria-label="原星球與新星球的大小與重力場強度比較"></canvas></div>
+      </section>
+    </div>
+    <section class="card"><div class="pad">
+      <div class="lab" style="margin-top:0">題型</div>
+      <div class="seg" id="raMode">
+        <button type="button" data-m="MR" aria-pressed="true">給質量、半徑</button>
+        <button type="button" data-m="rhoR" aria-pressed="false">給密度、半徑</button>
+        <button type="button" data-m="merge" aria-pressed="false">N 顆小星球合併</button>
+        <button type="button" data-m="shrink" aria-pressed="false">質量不變、半徑塌縮</button>
+      </div>
+      <div id="raCtl"></div>
+      <div class="read">
+        <div class="c2"><small>質量變為</small><b id="raM"></b></div>
+        <div class="c2"><small>半徑變為</small><b id="raR"></b></div>
+        <div class="c6"><small>密度變為</small><b id="raRho"></b></div>
+        <div class="c4"><small>表面 g 變為</small><b id="raG"></b></div>
+      </div>
+      <div class="steps" id="raSteps"></div>
+      <div class="note"><b>口訣：</b>給質量與半徑用 <b>g ∝ M／R²</b>；給密度與半徑先換成 M = ρ·(4π／3)R³，得到 <b>g ∝ ρR</b>；密度不變的星球合併，體積（質量）變 N 倍、半徑只變 ∛N 倍，所以 g 變 ∛N 倍。</div>
+    </div></section>
+  </div>
+
+  <h2>③ 離開表面以後：g = GM／(R + h)² <small>公式 6.6、圖 6-5、圖 6-6</small></h2>
+  <div class="grid">
+    <div class="stack">
+      <section class="card">
+        <div class="head"><span class="t" id="hTitle">重力場強度 g – 距星球中心距離 r</span><span class="n">拖曳圖上的點</span></div>
+        <div class="box"><canvas id="cvH" aria-label="重力場強度與距星球中心距離的關係圖，可拖曳"></canvas></div>
+      </section>
+    </div>
+    <section class="card"><div class="pad">
+      <div class="ctl" style="margin-top:0"><div class="r">離地高度 h<span id="hV"></span></div><input type="range" id="h" min="0" max="1000" step="1" value="0" aria-label="離地高度（對數刻度）"></div>
+      <div class="seg" style="margin-top:8px" id="hPre">
+        <button type="button" data-h="8.8e3">地球：聖母峰頂 8.8 km</button>
+        <button type="button" data-h="1e5">地球：上方 100 km</button>
+        <button type="button" data-h="4e5">地球：太空站 400 km</button>
+        <button type="button" data-h="R1">h = R（r = 2R）</button>
+      </div>
+      <div class="read">
+        <div class="c2"><small>r = R + h</small><b id="hr"></b></div>
+        <div class="c4"><small>g(r) = GM／r²</small><b id="hg"></b></div>
+        <div class="c6"><small>g(r)／g(表面) = (R／r)²</small><b id="hgr"></b></div>
+        <div class="c1"><small>同一個人此處的重量</small><b id="hW"></b></div>
+      </div>
+      <div class="note" id="hNote"></div>
+    </div></section>
+  </div>
+
+  <h2>④ 課本習題練習 <small>習題 5–9、進階 4–8（p.175–177）</small></h2>
+  <section class="card" style="margin-top:12px"><div class="pad" id="quiz"></div></section>
+
+  <h2>⑤ 換數字練習 <small>隨機星球，求 g／g<sub>地</sub> 與跳躍高度</small></h2>
+  <section class="card" style="margin-top:12px"><div class="pad">
+    <p id="rpQ" style="font-size:14.5px"></p>
+    <div class="row"><label for="rpA1" style="font-size:13.5px;color:var(--muted)">g／g<sub>地</sub> =</label><input type="number" id="rpA1" step="any" inputmode="decimal"><label for="rpA2" style="font-size:13.5px;color:var(--muted)">跳起高度 H =</label><input type="number" id="rpA2" step="any" inputmode="decimal"><span style="font-size:13px;color:var(--muted)">m</span></div>
+    <div class="row"><button type="button" class="primary" id="rpChk">檢查</button><button type="button" id="rpNew">換一題</button><button type="button" id="rpShow">看解答</button></div>
+    <div class="steps" id="rpFb" hidden></div>
+  </div></section>
+
+  <footer>
+    <b>數值與模型：</b>和課本一致取 G = 6.67 × 10⁻¹¹ N·m²/kg²、地球半徑 R<sub>E</sub> = 6.4 × 10⁶ m、地表 g = 9.8 m/s²，地球質量取 M<sub>E</sub> = gR<sub>E</sub>²／G ≈ 6.02 × 10²⁴ kg（實際約 5.97 × 10²⁴ kg）。火星用範例 6-5 的 3400 km、6.4 × 10²³ kg（g ≈ 3.69 N/kg）；月球用實測 1737 km、7.35 × 10²² kg（1.62 N/kg，約地球的 1／6）；木星用赤道半徑 71 500 km、1.90 × 10²⁷ kg（約 24.8 N/kg，木星沒有固體表面，這裡只當作「雲頂」的比較）；克卜勒 452b 用範例 6-4 的直徑大 60 %、質量 5 倍；巨無霸地球用進階 7 的質量 17 倍、直徑 2.3 倍。星球都當作均勻球體、不考慮自轉；跳躍忽略空氣阻力，並假設在每個星球上起跳速率都相同（實際上肌肉的出力也會受重力影響）。<br>
+    <b>來源：</b>選修物理一 第 6 章 萬有引力：6-2 地球表面的重力 p.163–167 公式 6.4～6.8、圖 6-5、圖 6-6、想一想、範例 6-4、範例 6-5；章末習題 5–9 p.175–176、進階 4–8 p.177。
+  </footer>
+</div>
+<script>
+"use strict";
+{
+const $=id=>document.getElementById(id);
+const G=6.67e-11,g0=9.8,RE=6.4e6,ME=g0*RE*RE/G;
+const PL=[
+  {k:"earth",n:"地球",M:1,R:1,col:"#43d6ff"},
+  {k:"moon",n:"月球",M:7.35e22/ME,R:1.737e6/RE,col:"#c9ced8"},
+  {k:"mars",n:"火星",M:6.4e23/ME,R:3.4e6/RE,col:"#ff8a5c"},
+  {k:"jup",n:"木星",M:1.90e27/ME,R:7.15e7/RE,col:"#e8b77d"},
+  {k:"k452",n:"克卜勒 452b",M:5,R:1.6,col:"#7dd3a8"},
+  {k:"mega",n:"巨無霸地球",M:17,R:2.3,col:"#b49bff"},
+  {k:"custom",n:"自訂",M:null,R:null,col:"#ffcf6b"}
+];
+let cur=PL[2];
+function setupCanvas(cv){const r=cv.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);const w=Math.max(10,Math.round(r.width)),h=Math.max(10,Math.round(r.height));if(cv.width!==w*dpr||cv.height!==h*dpr){cv.width=w*dpr;cv.height=h*dpr;}const c=cv.getContext("2d");c.setTransform(dpr,0,0,dpr,0,0);return {c,w,h};}
+const sup=n=>String(n).replace(/-/g,"⁻").replace(/\d/g,d=>"⁰¹²³⁴⁵⁶⁷⁸⁹"[d]);
+function sci(x,d=2){if(x===0)return"0";const e=Math.floor(Math.log10(Math.abs(x)));const m=x/Math.pow(10,e);if(e>=-2&&e<=4)return x.toLocaleString("zh-TW",{maximumSignificantDigits:d+1});return m.toFixed(d)+" × 10"+sup(e);}
+const fx=(x,d)=>Number(x).toLocaleString("zh-TW",{minimumFractionDigits:d,maximumFractionDigits:d});
+function sig(x,n=3){if(!isFinite(x))return"—";if(x===0)return"0";const a=Math.abs(x);if(a>=1e5||a<1e-3)return sci(x,n-1);const d=Math.max(0,n-1-Math.floor(Math.log10(a)));return fx(x,Math.min(d,4));}
+
+/* ---------- ① ---------- */
+const pre=$("presets");
+PL.forEach(p=>{const b=document.createElement("button");b.type="button";b.textContent=p.n;b.dataset.k=p.k;b.setAttribute("aria-pressed",p===cur?"true":"false");b.onclick=()=>{selectPlanet(p);};pre.appendChild(b);});
+function selectPlanet(p){cur=p;[...pre.children].forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===p.k?"true":"false"));if(p.M!=null){$("M").value=Math.log10(p.M);$("R").value=Math.log10(p.R);}resetJump();update();}
+function getMR(){if(cur.M!=null)return {M:cur.M,R:cur.R};return {M:Math.pow(10,+$("M").value),R:Math.pow(10,+$("R").value)};}
+function onSlide(){if(cur.k!=="custom"){cur=PL[PL.length-1];[...pre.children].forEach(b=>b.setAttribute("aria-pressed",b.dataset.k==="custom"?"true":"false"));}resetJump();update();}
+$("M").addEventListener("input",onSlide);$("R").addEventListener("input",onSlide);
+["m","HE"].forEach(id=>$(id).addEventListener("input",()=>{resetJump();update();}));
+let S={};
+function update(){
+  const {M,R}=getMR();const gr=M/(R*R),g=g0*gr;const m=+$("m").value,HE=+$("HE").value;
+  const v=Math.sqrt(2*g0*HE),H=v*v/(2*g),tE=2*v/g0,tP=2*v/g;
+  S={M,R,g,gr,m,HE,v,H,tE,tP};
+  $("MV").textContent=sig(M,3)+" M_E";$("RV").textContent=sig(R,3)+" R_E";
+  $("mV").textContent=m+" kg";$("HEV").textContent=fx(HE,2)+" m";
+  $("rg").textContent=sig(g,3)+" N/kg";$("rgr").textContent=sig(gr,3)+" 倍";
+  $("rm").textContent=m+" kg";$("rW").textContent=sig(m*g,3)+" N";
+  $("rkgw").textContent=sig(m*g/g0,3)+" kgw";$("rv").textContent=sig(v,3)+" m/s";
+  $("rH").textContent=sig(H,3)+" m";$("rHr").textContent=sig(1/gr,3)+" 倍";$("rt").textContent=sig(tP,3)+" s（地球 "+sig(tE,2)+" s）";
+  const Mkg=M*ME,Rm=R*RE;
+  $("jSteps").innerHTML=`g = GM／R² = 6.67×10⁻¹¹ × ${sci(Mkg,2)} ÷ (${sci(Rm,2)})² ≈ <b>${sig(g,3)} N/kg</b><br>`+
+   `比例：g／g<sub>地</sub> = ${sig(M,3)} ÷ ${sig(R,3)}² = <b>${sig(gr,3)}</b><br>`+
+   `W = mg = ${m} × ${sig(g,3)} ≈ <b>${sig(m*g,3)} N</b>　<span class="am">（m 仍是 ${m} kg）</span><br>`+
+   `H = H<sub>地</sub> × g<sub>地</sub>／g = ${fx(HE,2)} × ${sig(1/gr,3)} ≈ <b>${sig(H,3)} m</b>`;
+  let note="";
+  if(cur.k==="mars")note="<b>範例 6-5（絕地救援）：</b>火星 R = 3400 km、M = 6.4 × 10²³ kg → g ≈ 3.69 N/kg；馬克連裝備 100 kg 受引力 369 N；同樣初速跳起，高度是地球的 9.80／3.69 ≈ 2.66 倍。";
+  else if(cur.k==="k452")note="<b>範例 6-4：</b>克卜勒 452b 直徑大 60 % → 半徑 8／5 倍，質量 5 倍：g 比 = 5 ÷ (8／5)² = 125／64 ≈ 1.95 倍。人類若移居，得承受 1.95 倍的重力。";
+  else if(cur.k==="mega")note="<b>進階 7（106 指考）：</b>質量 17 倍、直徑 2.3 倍 → g 比 = 17 ÷ 2.3² ≈ 3.2 倍。";
+  else if(cur.k==="moon")note="<b>月球：</b>g 約為地球的 1／6（1.62 N/kg），所以太空人在月球上一步就能跳很高、走路像在彈跳。";
+  else if(cur.k==="jup")note="<b>木星：</b>質量是地球的 318 倍，但半徑也有 11 倍，所以 g 只有約 2.5 倍，不是 318 倍。半徑在分母還要平方！";
+  else if(cur.k==="earth")note="<b>地球：</b>g<sub>0</sub> = GM<sub>E</sub>／R<sub>E</sub>² ≈ 9.8 m/s²（公式 6.5），是地表的平均值；地球不是完美球體、密度也不均勻，各地略有差異。";
+  else note="<b>自訂星球：</b>試試質量 2 倍、半徑 2 倍 → g 只剩 1／2；質量 8 倍、半徑 2 倍 → g 變 2 倍（進階 8 的情形）。";
+  note+=" 想一想：在月球上，同一個人質量會不會變？磅秤（量重量）和上皿天平（比質量）的讀數各會怎樣？";
+  $("jNote").innerHTML=note;
+  $("jInfo").textContent=cur.n+"　g = "+sig(g,3)+" N/kg";
+  updH();drawH();drawJump();
+}
+/* jump animation */
+let jt=-1,last=0,slow=false;
+function resetJump(){jt=-1;}
+$("jumpBtn").onclick=()=>{jt=0;last=performance.now();};
+$("slowBtn").onclick=e=>{slow=!slow;e.currentTarget.setAttribute("aria-pressed",slow);};
+function yAt(t,g,v){if(t<0)return 0;const T=2*v/g;if(t>=T)return 0;return v*t-0.5*g*t*t;}
+function person(c,x,yb,s,col){c.strokeStyle=col;c.fillStyle=col;c.lineWidth=2.4;c.lineCap="round";
+  c.beginPath();c.arc(x,yb-s*0.92,s*0.08,0,7);c.fill();
+  c.beginPath();c.moveTo(x,yb-s*0.84);c.lineTo(x,yb-s*0.48);c.moveTo(x,yb-s*0.48);c.lineTo(x-s*0.12,yb);c.moveTo(x,yb-s*0.48);c.lineTo(x+s*0.12,yb);
+  c.moveTo(x,yb-s*0.76);c.lineTo(x-s*0.2,yb-s*0.98);c.moveTo(x,yb-s*0.76);c.lineTo(x+s*0.2,yb-s*0.98);c.stroke();}
+function drawJump(){
+  const {c,w,h}=setupCanvas($("cvJump"));c.clearRect(0,0,w,h);
+  const top=26,gy=h-46,avail=gy-top;
+  const Hmax=Math.max(S.HE,S.H);const personH=1.7;
+  // vertical scale in meters
+  const span=Math.max(Hmax+personH*1.05,2.2);const k=avail/span;
+  const cols=[{n:"地球",g:g0,H:S.HE,col:"#43d6ff",x:w*0.27,gc:"#1e4d6b"},{n:cur.n,g:S.g,H:S.H,col:"#ffcf6b",x:w*0.70,gc:shade(cur.col)}];
+  // grid lines
+  c.font="11px JetBrains Mono";c.fillStyle="#5b6880";c.strokeStyle="#141b2b";c.lineWidth=1;
+  const step=niceStep(span/6);
+  for(let y=0;y<=span;y+=step){const py=gy-y*k;c.beginPath();c.moveTo(34,py);c.lineTo(w-8,py);c.stroke();c.fillText(sig(y,2)+" m",2,py-2);}
+  cols.forEach((o,i)=>{
+    c.fillStyle=o.gc;c.fillRect(o.x-w*0.18,gy,w*0.36,h-gy);
+    c.fillStyle="#e8edf6";c.font="600 13px Noto Sans TC";c.textAlign="center";c.fillText(o.n+"　g = "+sig(o.g,3),o.x,h-24);
+    c.font="11.5px JetBrains Mono";c.fillStyle="#8492aa";c.fillText("W = "+sig(S.m*o.g,3)+" N",o.x,h-8);
+    // max height line
+    const py=gy-o.H*k;c.strokeStyle="#7dffc4";c.setLineDash([5,4]);c.beginPath();c.moveTo(o.x-w*0.15,py-personH*k);c.lineTo(o.x+w*0.15,py-personH*k);c.stroke();c.setLineDash([]);
+    c.fillStyle="#7dffc4";c.textAlign="left";c.font="12px JetBrains Mono";c.fillText("H = "+sig(o.H,3)+" m",o.x+w*0.04,py-personH*k-5);
+    // arrow of H
+    const tdisp=jt<0?-1:jt;const y=yAt(tdisp,o.g,S.v);
+    const yb=gy-y*k;person(c,o.x-w*0.06,yb,personH*k,o.col);
+    // weight arrow
+    const L=Math.min(90,10+30*Math.sqrt(o.g/g0));
+    c.strokeStyle="#ff7a7a";c.fillStyle="#ff7a7a";c.lineWidth=3;const ax=o.x-w*0.06+14,ay=yb-personH*k*0.55;
+    c.beginPath();c.moveTo(ax,ay);c.lineTo(ax,ay+L);c.stroke();c.beginPath();c.moveTo(ax-6,ay+L-8);c.lineTo(ax,ay+L);c.lineTo(ax+6,ay+L-8);c.fill();
+    c.textAlign="center";
+  });
+  c.textAlign="left";
+  if(jt>=0){const T=Math.max(S.tE,S.tP);c.fillStyle="#8492aa";c.font="12px JetBrains Mono";c.fillText("t = "+fx(Math.min(jt,T),2)+" s",40,16);}
+}
+function shade(hex){const n=parseInt(hex.slice(1),16);const r=(n>>16)&255,g=(n>>8)&255,b=n&255;return `rgb(${r*0.35|0},${g*0.35|0},${b*0.35|0})`;}
+function niceStep(x){const e=Math.pow(10,Math.floor(Math.log10(x)));const f=x/e;return (f<1.5?1:f<3.5?2:f<7.5?5:10)*e;}
+function loop(now){if(jt>=0){const dt=Math.min(0.05,(now-last)/1000)*(slow?0.25:1);last=now;jt+=dt;const T=Math.max(S.tE,S.tP);if(jt>T+0.6)jt=-1;drawJump();}else last=now;requestAnimationFrame(loop);}
+requestAnimationFrame(loop);
+
+/* ---------- ② ---------- */
+let raMode="MR";
+const raDefs={
+  MR:[{id:"ra1",lab:"質量變為幾倍 a",min:0.1,max:20,step:0.1,val:9},{id:"ra2",lab:"半徑變為幾倍 b",min:0.1,max:5,step:0.05,val:2}],
+  rhoR:[{id:"ra1",lab:"密度變為幾倍 d",min:0.1,max:5,step:0.05,val:0.25},{id:"ra2",lab:"半徑變為幾倍 b",min:0.1,max:5,step:0.05,val:2}],
+  merge:[{id:"ra1",lab:"合併的顆數 N（密度不變）",min:1,max:64,step:1,val:8}],
+  shrink:[{id:"ra2",lab:"半徑變為原來的幾倍 b（質量不變）",min:0.1,max:3,step:0.05,val:0.5}]
+};
+$("raMode").querySelectorAll("button").forEach(b=>b.onclick=()=>{raMode=b.dataset.m;$("raMode").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));buildRa();});
+function buildRa(){const box=$("raCtl");box.innerHTML="";raDefs[raMode].forEach(d=>{const div=document.createElement("div");div.className="ctl";div.innerHTML=`<div class="r">${d.lab}<span id="${d.id}V"></span></div><input type="range" id="${d.id}" min="${d.min}" max="${d.max}" step="${d.step}" value="${d.val}" aria-label="${d.lab}">`;box.appendChild(div);div.querySelector("input").addEventListener("input",updRa);});updRa();}
+let RA={};
+function updRa(){
+  let a,b,d,N,steps="";const v=id=>+$(id).value;
+  if(raMode==="MR"){a=v("ra1");b=v("ra2");d=a/(b*b*b);
+    steps=`g ∝ M／R² → g′／g = a ÷ b² = ${sig(a,3)} ÷ ${sig(b,3)}² = <b>${sig(a/(b*b),3)}</b>`;
+    if(Math.abs(a-9)<1e-9&&Math.abs(b-2)<1e-9)steps+=`<br><span class="am">習題 5：火星 9M、2R，月球 M、R、g<sub>月</sub> = g<sub>地</sub>／6 → g<sub>火</sub> = (9／4) × (1／6) g<sub>地</sub> = 3／8 g<sub>地</sub></span>`;}
+  else if(raMode==="rhoR"){d=v("ra1");b=v("ra2");a=d*b*b*b;
+    steps=`M = ρ·(4π／3)R³ → M′／M = d × b³ = ${sig(d,3)} × ${sig(b,3)}³ = ${sig(a,3)}<br>g′／g = (M′／M) ÷ b² = d × b = <b>${sig(d*b,3)}</b>`;
+    if(Math.abs(d-0.25)<1e-9&&Math.abs(b-2)<1e-9)steps+=`<br><span class="am">習題 6：體積 8 倍、質量 2 倍、g 只剩 1／2</span>`;}
+  else if(raMode==="merge"){N=v("ra1");a=N;b=Math.cbrt(N);d=1;
+    steps=`密度不變：體積 = N 倍 → 半徑 = ∛N = ${sig(b,3)} 倍、質量 = ${N} 倍<br>g′／g = N ÷ (∛N)² = ∛N = <b>${sig(b,3)}</b>`;
+    if(N===8)steps+=`<br><span class="am">進階 8：8 顆合併，半徑 2 倍、質量 8 倍、g 變 2 倍</span>`;}
+  else {b=v("ra2");a=1;d=1/(b*b*b);
+    steps=`質量不變：g′／g = 1 ÷ b² = <b>${sig(1/(b*b),3)}</b>　密度變 1／b³ = ${sig(d,3)} 倍`;
+    if(Math.abs(b-0.5)<1e-9)steps+=`<br><span class="am">習題 7：半徑塌縮為一半，g 變 4 倍</span>`;}
+  raDefs[raMode].forEach(x=>{$(x.id+"V").textContent=x.id==="ra1"&&raMode==="merge"?v(x.id)+" 顆":sig(v(x.id),3)+" 倍";});
+  RA={a,b,d,gr:a/(b*b),N};
+  $("raM").textContent=sig(a,3)+" 倍";$("raR").textContent=sig(b,3)+" 倍";$("raRho").textContent=sig(d,3)+" 倍";$("raG").textContent=sig(a/(b*b),3)+" 倍";
+  $("raSteps").innerHTML=steps;$("raInfo").textContent="g′／g = "+sig(a/(b*b),3);
+  drawRa();
+}
+function drawRa(){
+  const {c,w,h}=setupCanvas($("cvRatio"));c.clearRect(0,0,w,h);
+  const {a,b,d,gr,N}=RA;const maxR=Math.max(1,b);const rpx=Math.min(w*0.2,(h-80)/2)/maxR;
+  const x1=w*0.25,x2=w*0.7,cy=(h-40)/2+6;
+  function planet(x,r,dens,label,col){const al=Math.max(0.25,Math.min(1,0.35+0.25*Math.log2(dens+1)));c.fillStyle=col;c.globalAlpha=al;c.beginPath();c.arc(x,cy,Math.max(2,r),0,7);c.fill();c.globalAlpha=1;c.strokeStyle=col;c.lineWidth=1.5;c.stroke();c.fillStyle="#e8edf6";c.font="600 13px Noto Sans TC";c.textAlign="center";c.fillText(label,x,h-28);}
+  if(raMode==="merge"&&N>1){ // draw small ones
+    const n=Math.min(N,64);const cols=Math.ceil(Math.sqrt(n)),rows=Math.ceil(n/cols);
+    const rs=Math.min(rpx,w*0.42/(cols*2.3),(h-80)/(rows*2.3));const sp=rs*2.3;
+    for(let i=0;i<n;i++){const cx=x1+((i%cols)-(cols-1)/2)*sp,yy=cy+(Math.floor(i/cols)-(Math.ceil(n/cols)-1)/2)*sp;c.fillStyle="#43d6ff";c.globalAlpha=.6;c.beginPath();c.arc(cx,yy,Math.max(1.5,rs),0,7);c.fill();c.globalAlpha=1;}
+    // rescale: show original small planet as unit — use rpx/∛N for small, rpx for merged
+    c.fillStyle="#e8edf6";c.font="600 13px Noto Sans TC";c.textAlign="center";c.fillText(N+" 顆小星球（各 g）",x1,h-28);
+    planet(x2,rs*b,1,"合併後",'#ffcf6b');
+  }else{
+    planet(x1,rpx,1,"原星球",'#43d6ff');planet(x2,rpx*b,d,"新星球",'#ffcf6b');
+  }
+  // g bars
+  c.font="12px JetBrains Mono";c.textAlign="left";
+  const bw=Math.min(w*0.4,200);const scale=bw/Math.max(1,gr);
+  const by=h-16;
+  c.fillStyle="#43d6ff";c.fillRect(x1-bw/2,by-6,scale*1,8);
+  c.fillStyle="#ffcf6b";c.fillRect(x2-bw/2,by-6,scale*gr,8);
+  c.fillStyle="#8492aa";c.fillText("g",x1-bw/2-12,by+2);c.fillText("×"+sig(gr,3),x2-bw/2+Math.min(scale*gr,bw)+4>w-50?w-60:x2-bw/2+Math.min(scale*gr,bw)+4,by+2);
+}
+
+/* ---------- ③ ---------- */
+const HMIN=1e3;
+function hVal(){const s=+$("h").value;if(s===0)return 0;const Rm=S.R*RE;const HMAX=5*Rm;return HMIN*Math.pow(HMAX/HMIN,s/1000);}
+function setH(hm){const Rm=S.R*RE,HMAX=5*Rm;if(hm<=0){$("h").value=0;}else{$("h").value=Math.max(1,Math.min(1000,Math.round(1000*Math.log(hm/HMIN)/Math.log(HMAX/HMIN))));}update();}
+$("h").addEventListener("input",update);
+$("hPre").querySelectorAll("button").forEach(b=>b.onclick=()=>{const v=b.dataset.h;if(v!=="R1"&&cur.k!=="earth")selectPlanet(PL[0]);setH(v==="R1"?S.R*RE:+v);});
+function updH(){const Rm=S.R*RE,hm=hVal(),r=Rm+hm,gs=S.g,gh=gs*(Rm/r)**2;
+  $("hV").textContent=hm<1e4?sig(hm/1000,3)+" km":sig(hm/1000,4)+" km";
+  $("hr").textContent=sig(r/1000,4)+" km = "+sig(r/Rm,3)+" R";$("hg").textContent=sig(gh,4)+" N/kg";
+  $("hgr").textContent=sig((Rm/r)**2,4);$("hW").textContent=sig(S.m*gh,3)+" N";
+  $("hTitle").textContent="重力場強度 g – 距"+cur.n+"中心距離 r";
+  let n=`r = R + h，h 和 R 比起來很小時，g 幾乎和表面相同：地球半徑 6400 km，爬上聖母峰（8.8 km）g 只少約 0.3 %。<b>想一想 1：</b>地表上方 100 km 處 g = 9.8 × (6400／6500)² ≈ 9.50 m/s²，仍接近 9.8；但木星表面 g 比地球大很多，不能再用 9.8。人造衛星離地數百到數萬公里，就必須用公式 6.6（圖 6-5）。`;
+  if(Math.abs(r/Rm-2)<0.01)n=`<b>圖 6-6：</b>距中心 2R 時 g 變為表面的 1／4（地球：9.80 → 2.45 N/kg）；3R 時 1／9（1.09 N/kg）、4R 時 1／16（0.61 N/kg）。`;
+  $("hNote").innerHTML=n;}
+let hDrag=false;
+function hChartGeom(w,h){return {L:46,Rr:w-12,T:14,B:h-30,xmax:6};}
+function drawH(){const {c,w,h}=setupCanvas($("cvH"));c.clearRect(0,0,w,h);const G_=hChartGeom(w,h);const gs=S.g;
+  const Y=y=>G_.B-y/gs*(G_.B-G_.T)*0.95;
+  const X0=x=>G_.L+(x/G_.xmax)*(G_.Rr-G_.L);
+  c.strokeStyle="#222c42";c.lineWidth=1;c.font="11px JetBrains Mono";c.fillStyle="#5b6880";
+  for(let i=0;i<=G_.xmax;i++){const px=X0(i);c.beginPath();c.moveTo(px,G_.T);c.lineTo(px,G_.B);c.stroke();c.fillText(i===0?"0":i+"R",px-8,G_.B+16);}
+  [0,0.25,0.5,0.75,1].forEach(f=>{const py=Y(gs*f);c.beginPath();c.moveTo(G_.L,py);c.lineTo(G_.Rr,py);c.stroke();c.fillText(sig(gs*f,3),2,py+4);});
+  // planet region shading
+  c.fillStyle="rgba(67,214,255,.06)";c.fillRect(X0(0),G_.T,X0(1)-X0(0),G_.B-G_.T);c.fillStyle="#5b6880";c.fillText("星球內部",X0(0)+4,G_.B-6);
+  c.strokeStyle="#ff5ca8";c.lineWidth=2.5;c.beginPath();for(let i=0;i<=200;i++){const x=1+i/200*(G_.xmax-1);const px=X0(x),py=Y(gs/(x*x));i?c.lineTo(px,py):c.moveTo(px,py);}c.stroke();
+  const Rm=S.R*RE,x=(Rm+hVal())/Rm;const px=X0(Math.min(x,G_.xmax)),py=Y(gs/(x*x));
+  c.strokeStyle="#ffcf6b";c.setLineDash([4,4]);c.lineWidth=1;c.beginPath();c.moveTo(px,G_.B);c.lineTo(px,py);c.lineTo(G_.L,py);c.stroke();c.setLineDash([]);
+  c.fillStyle="#ffcf6b";c.beginPath();c.arc(px,py,7,0,7);c.fill();
+  c.fillStyle="#8492aa";c.fillText("r",G_.Rr-8,G_.B-4);c.fillText("g (N/kg)",X0(1)+14,G_.T+12);
+}
+function hPick(e){const cv=$("cvH");const r=cv.getBoundingClientRect();const G_=hChartGeom(r.width,r.height);let x=(e.clientX-r.left-G_.L)/(G_.Rr-G_.L)*G_.xmax;x=Math.max(1,Math.min(G_.xmax,x));setH((x-1)*S.R*RE);}
+$("cvH").addEventListener("pointerdown",e=>{hDrag=true;$("cvH").setPointerCapture(e.pointerId);hPick(e);});
+$("cvH").addEventListener("pointermove",e=>{if(hDrag)hPick(e);});
+$("cvH").addEventListener("pointerup",()=>hDrag=false);$("cvH").addEventListener("pointercancel",()=>hDrag=false);
+
+/* ---------- ④ quiz ---------- */
+const Q=[
+ {tag:"習題 5",q:"人類要挑戰登陸火星。由下表推算火星表面的重力加速度約為地球表面的多少？",tbl:"<table class='t'><tr><th></th><th>質量</th><th>平均半徑</th><th>表面 g</th></tr><tr><td>火星</td><td>9M</td><td>2R</td><td>？</td></tr><tr><td>月球</td><td>M</td><td>R</td><td>地球的 1／6</td></tr></table>",o:["二分之一","三分之二","四分之一","六分之五","八分之三"],a:[4],ex:"g<sub>火</sub>／g<sub>月</sub> = 9 ÷ 2² = 9／4，g<sub>火</sub> = (9／4) × (1／6) g<sub>地</sub> = 3／8 g<sub>地</sub>。"},
+ {tag:"習題 6",q:"α 星球密度為地球的 1／4、半徑為地球的 2 倍。下列敘述何者正確？",o:["體積是地球的 4 倍","質量是地球的 2 倍","表面重力加速度是地球的 2 倍","表面重力場強度是地球的 2 倍","以上皆非"],a:[1],ex:"體積 ∝ R³ → 8 倍；質量 = 密度 × 體積 = (1／4) × 8 = 2 倍；g ∝ M／R² = 2 ÷ 4 = 1／2（或 g ∝ ρR = 1／4 × 2）。"},
+ {tag:"習題 7",q:"質量為 M 的球狀星體因引力向內塌陷，半徑縮為原來的一半，表面重力場強度變為原來的多少倍？",o:["1","2","4","8","16"],a:[2],ex:"M 不變，g ∝ 1／R² → (1／(1／2))² = 4 倍。可在 ② 選「質量不變、半徑塌縮」驗證。"},
+ {tag:"習題 8（多選）",q:"有關「星球表面重力加速度 g 值」的敘述，下列哪些正確？",o:["與該星球的半徑成反比","與該星球的質量成正比","與表面處放置物的質量成正比","可由該星球的質量、半徑以及重力常數求得","地球和月球表面的 g 值相等"],a:[1,3],multi:true,ex:"g = GM／R²：與 M 成正比、與 R² 成反比（不是 R）；與放置物的質量 m 無關；月球 g 約地球的 1／6。"},
+ {tag:"習題 9",q:"質量 20 kg 的探測器在某星球表面時重量為 5 kgw，該星球表面重力加速度為多少 m/s²？（地球 g = 9.8）",o:["2.45","4.90","7.35","9.80","12.25"],a:[0],ex:"W = 5 kgw = 5 × 9.8 N = 49 N，g = W／m = 49 ÷ 20 = 2.45 m/s²（是地球的 1／4）。"},
+ {tag:"進階 4",q:"洞察號（358 kg）登陸火星。地球半徑約為火星的 1.9 倍、質量約為火星的 9.4 倍。火星表面重力加速度約為地球的多少倍？",o:["0.15","0.38","0.43","0.58","0.72"],a:[1],ex:"g<sub>火</sub>／g<sub>地</sub> = (1／9.4) ÷ (1／1.9)² = 1.9² ÷ 9.4 = 3.61 ÷ 9.4 ≈ 0.38。"},
+ {tag:"進階 5",q:"洞察號在火星表面上時，其",o:["質量大於 358 kg","質量等於 358 kg","重量大於 358 kgw","重量等於 358 kgw","以上皆非"],a:[1],ex:"質量不隨地點改變，仍是 358 kg；重量 = mg<sub>火</sub> ≈ 0.38 × 358 ≈ 136 kgw，比 358 kgw 小。"},
+ {tag:"進階 6",q:"洞察號在火星上以 9.8 m/s 的初速把小球鉛直上拋，幾秒後小球上升到最高點？（地球 g = 9.8 m/s²）",o:["1.39","1.72","2.63","3.16","6.67"],a:[2],ex:"g<sub>火</sub> ≈ 0.38 × 9.8 m/s²，t = v／g = 9.8 ÷ (0.38 × 9.8) = 1／0.38 ≈ 2.63 s。"},
+ {tag:"進階 7",q:"「巨無霸地球」質量為地球的 17 倍、直徑為地球的 2.3 倍。表面重力加速度約為地球的多少倍？【106 指考】",o:["0.31","2.2","3.2","7.3","39"],a:[2],ex:"g 比 = 17 ÷ 2.3² = 17 ÷ 5.29 ≈ 3.2。在 ① 選「巨無霸地球」可看到 g ≈ 31.5 N/kg。"},
+ {tag:"進階 8",q:"8 個體積、密度皆相同的均勻小星球融合成一個密度不變的大星球，大星球表面重力場強度為原先各小星球的多少倍？",o:["1","2","4","8","16"],a:[1],ex:"體積 8 倍 → 半徑 2 倍，質量 8 倍：g 比 = 8 ÷ 2² = 2（g ∝ ρR，ρ 不變、R 變 2 倍）。"}
+];
+function buildQuiz(){const box=$("quiz");Q.forEach((it,qi)=>{const d=document.createElement("div");d.className="q";d.innerHTML=`<p><span class="tag">${it.tag}</span>${it.q}</p>${it.tbl||""}<div class="seg"></div><div class="fb"></div>`;const seg=d.querySelector(".seg"),fb=d.querySelector(".fb");const picked=new Set();
+  it.o.forEach((o,oi)=>{const b=document.createElement("button");b.type="button";b.textContent="("+"ABCDE"[oi]+") "+o;b.onclick=()=>{
+    if(it.multi){if(picked.has(oi)){picked.delete(oi);b.classList.remove("pick");}else{picked.add(oi);b.classList.add("pick");}return;}
+    seg.querySelectorAll("button").forEach(x=>x.classList.remove("good","bad"));const ok=it.a.includes(oi);b.classList.add(ok?"good":"bad");fb.className="fb "+(ok?"ok":"no");fb.innerHTML=(ok?"答對了！":"再想想。")+(ok?" "+it.ex:"");if(!ok){fb.innerHTML+=` <button type="button" class="sh" style="min-height:30px;padding:3px 9px;font-size:12px">看解析</button>`;fb.querySelector(".sh").onclick=()=>{fb.innerHTML="答案 ("+it.a.map(i=>"ABCDE"[i]).join("")+")："+it.ex;};}};seg.appendChild(b);});
+  if(it.multi){const ck=document.createElement("button");ck.type="button";ck.className="primary";ck.textContent="檢查";ck.onclick=()=>{const arr=[...picked].sort().join(),ans=it.a.slice().sort().join();const ok=arr===ans;seg.querySelectorAll("button").forEach((x,i)=>{x.classList.remove("good","bad");if(i<it.o.length&&picked.has(i))x.classList.add(it.a.includes(i)?"good":"bad");});fb.className="fb "+(ok?"ok":"no");fb.innerHTML=(ok?"答對了！ ":"還不完全對。答案 ("+it.a.map(i=>"ABCDE"[i]).join("")+")：")+it.ex;};seg.appendChild(ck);}
+  box.appendChild(d);});}
+
+/* ---------- ⑤ random ---------- */
+let RP={};
+const names=["X 星","Y 星","Z 星","阿爾法星","貝塔星","伽瑪星"];
+function newRP(){const As=[0.5,2,3,4,5,6,8,9,10,12,16,18,27,32],Bs=[0.5,1.5,2,2.5,3,4];const a=As[Math.floor(Math.random()*As.length)],b=Bs[Math.floor(Math.random()*Bs.length)];const HE=[0.3,0.4,0.5,0.6,0.8][Math.floor(Math.random()*5)];const nm=names[Math.floor(Math.random()*names.length)];
+  RP={a,b,HE,gr:a/(b*b),H:HE*b*b/a};
+  $("rpQ").innerHTML=`${nm}的質量是地球的 <b>${a}</b> 倍、半徑是地球的 <b>${b}</b> 倍。(1) ${nm}表面的 g 是地球的幾倍？ (2) 某人在地球上垂直跳起 ${HE} m，以相同初速在${nm}上跳起，高度是多少 m？（四捨五入到小數第二位）`;
+  $("rpA1").value="";$("rpA2").value="";$("rpFb").hidden=true;}
+function sol(){return `g 比 = a ÷ b² = ${RP.a} ÷ ${RP.b}² = <b>${sig(RP.gr,3)}</b><br>H = H<sub>地</sub> ÷ (g 比) = ${RP.HE} ÷ ${sig(RP.gr,3)} = <b>${sig(RP.H,3)} m</b>`;}
+$("rpChk").onclick=()=>{const x=parseFloat($("rpA1").value),y=parseFloat($("rpA2").value);const ok1=isFinite(x)&&Math.abs(x-RP.gr)<=Math.max(0.011,0.02*RP.gr),ok2=isFinite(y)&&Math.abs(y-RP.H)<=Math.max(0.011,0.02*RP.H);const f=$("rpFb");f.hidden=false;f.innerHTML=`(1) ${ok1?"<b>正確</b>":"<span class='am'>不對，再算一次</span>"}　(2) ${ok2?"<b>正確</b>":"<span class='am'>不對，再算一次</span>"}`+(ok1&&ok2?"<br>"+sol():"");};
+$("rpNew").onclick=newRP;$("rpShow").onclick=()=>{const f=$("rpFb");f.hidden=false;f.innerHTML=sol();};
+
+buildRa();buildQuiz();newRP();selectPlanet(PL[2]);
+window.addEventListener("resize",()=>{drawJump();drawRa();drawH();});
+}
+</script>
+</body>
+</html>
