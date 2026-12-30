@@ -1,5 +1,5 @@
 // 物理大樓 離線快取。更新內容時把 VERSION 加 1，學生下次開啟就會拿到新版。
-const VERSION="v145";
+const VERSION="v146";
 const CACHE="physics-building-"+VERSION;
 const FILES=[
  "./",
@@ -14,6 +14,7 @@ const FILES=[
  "vendor/react-dom.production.min.js",
  "vendor/chart.umd.min.js",
  "sims/b-ampere-rule.html",
+ "sims/b-blackbody-modes.html",
  "sims/b-blackbody.html",
  "sims/b-bohr.html",
  "sims/b-brownian.html",
@@ -122,6 +123,7 @@ const FILES=[
  "sims/j-separation.html",
  "sims/j-sound-speed.html",
  "sims/j-thermal-equilibrium.html",
+ "sims/j-thermal-expansion.html",
  "sims/j-thermometer-scale.html",
  "sims/j-wave-types.html"
 ];

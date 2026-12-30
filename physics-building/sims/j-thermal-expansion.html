@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>熱脹冷縮與雙金屬片</title>
+<meta name="claude:search" content="國中自然熱脹冷縮互動模擬。錐形瓶套氣球泡熱水冰水，比較氣體、液體、固體的體積變化；電線、鐵軌、橋面伸縮縫與熱毛巾開瓶蓋；雙金屬片彎向膨脹較小的一側與自動斷電的電熨斗。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070a12;--bg2:#0c111d;--panel:#111726;--panel2:#161d2e;--line:#222c42;--txt:#e8edf6;--muted:#8492aa;--dim:#5b6880;--acc:#ffd166;--phos:#7dffc4;--cyan:#43d6ff;--red:#ff7a7a;--pink:#ff8fd0;--hot:#ff9a5c;--cold:#6fb8ff}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html,body{background:var(--bg);color:var(--txt);font-family:"Noto Sans TC",system-ui,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
+body{padding:clamp(12px,2.2vw,28px);background:radial-gradient(900px 500px at 80% -10%,rgba(255,154,92,.08),transparent 60%),var(--bg)}
+.wrap{max-width:1180px;margin:0 auto}
+.eyebrow{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.3em;color:var(--acc);text-transform:uppercase;margin-bottom:6px}
+h1{font-size:clamp(23px,3.3vw,36px);line-height:1.2}
+.lede{color:var(--muted);max-width:78ch;margin-top:6px;font-size:15px}
+.lede b{color:var(--acc);font-weight:500}
+.modebar{display:flex;flex-wrap:wrap;margin-top:16px;border:1px solid var(--line);border-radius:12px;overflow:hidden;width:max-content;max-width:100%}
+.modebar button{border:0;border-radius:0;padding:9px 16px;background:var(--panel2);font-size:14px}
+.modebar button[aria-pressed="true"]{background:var(--acc);color:#231a02;font-weight:700}
+.card{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:16px;overflow:hidden;min-width:0;margin-top:14px}
+.pad{padding:14px 16px}
+.head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;padding:12px 16px 4px}
+.head .t{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.16em;color:var(--dim);text-transform:uppercase}
+.head .n{font-size:12.5px;color:var(--muted)}
+.box{margin:6px 14px 12px;border-radius:10px;overflow:hidden;border:1px solid #1b2336;background:#04060b}
+canvas{display:block;width:100%;touch-action:pan-y}
+#cv{height:390px}
+#gv{height:280px}
+@media(max-width:560px){#cv{height:330px}#gv{height:240px}.modebar button{padding:8px 10px;font-size:13.5px}}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.lab{font-size:13px;color:var(--muted);margin:10px 0 6px}
+.lab:first-child{margin-top:0}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+button{font-family:inherit;font-size:13px;font-weight:500;border:1px solid var(--line);background:var(--panel2);color:var(--txt);padding:7px 12px;border-radius:9px;cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:disabled{opacity:.4;cursor:default;border-color:var(--line)}
+button.primary{background:var(--acc);border-color:var(--acc);color:#231a02;font-weight:700}
+.seg button[aria-pressed="true"]{border-color:var(--acc);color:var(--acc)}
+.sl{display:flex;align-items:center;gap:10px;margin-top:2px}
+.sl span{font-size:13.5px;min-width:64px}
+.sl input[type=range]{flex:1;accent-color:var(--acc);min-width:0}
+.sl b{font-family:"JetBrains Mono",monospace;font-size:13px;color:var(--muted);min-width:70px;text-align:right}
+.stat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 14px;margin-top:6px}
+@media(max-width:420px){.stat{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stat div{font-size:12.5px;color:var(--muted)}
+.stat b{display:block;font-family:"JetBrains Mono",monospace;font-size:16px;color:var(--phos);font-weight:700}
+.stat b.w{color:#fff}.stat b.c{color:var(--cyan)}.stat b.a{color:var(--acc)}.stat b.h{color:var(--hot)}.stat b.k{color:var(--cold)}.stat b.r{color:var(--red)}
+.stat b.s{font-family:"Noto Sans TC",sans-serif;font-size:15px}
+.note{margin-top:12px;padding:12px 14px;background:#0a0f1a;border:1px solid var(--line);border-radius:11px;font-size:13.5px;color:var(--muted)}
+.note:first-child{margin-top:0}
+.note b{color:var(--acc);font-weight:500}
+.note p+p{margin-top:6px}
+.note ol,.note ul{padding-left:1.3em}
+.slot{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-top:8px;background:#0b101c}
+.slot .top{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13.5px}
+.slot .tag{font-weight:700;min-width:2em}
+select{font-family:inherit;font-size:13.5px;background:#0a0f1a;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:5px 8px;max-width:100%}
+label.ck{display:flex;align-items:center;gap:6px;font-size:13.5px;cursor:pointer}
+.inrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:6px;font-size:14px}
+.inrow input{width:92px;font-family:"JetBrains Mono",monospace;font-size:15px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:#0a0f1a;color:var(--txt)}
+.inrow input:disabled{color:var(--phos);border-color:#1f6f55;opacity:1}
+.inrow .u{color:var(--muted);font-size:13px}
+.inrow .k{min-width:4.6em;font-size:13.5px}
+.frm{font-family:"JetBrains Mono",monospace;font-size:13.5px;color:var(--txt);line-height:1.9;overflow-wrap:anywhere}
+.frm i{font-style:normal;color:var(--acc)}
+.q{border-top:1px dashed var(--line);padding:10px 0}
+.q:first-child{border-top:0;padding-top:0}
+.q p{font-size:14px;margin-bottom:6px}
+.fb{margin-top:6px;font-size:13.5px;min-height:1.6em;color:var(--muted)}
+.fb.ok{color:#bff5dc}.fb.bad{color:#ffc9c9}
+.q button{margin:2px 0}
+.q button.ok{border-color:#1f6f55;background:#071a14}
+.q button.bad{border-color:#7a2a2a;background:#1a0808}
+.tbl{width:100%;border-collapse:collapse;table-layout:fixed;font-family:"JetBrains Mono",monospace;font-size:12px}
+.tbl th,.tbl td{border:1px solid var(--line);padding:3px 2px;text-align:center;overflow:hidden;text-overflow:clip;white-space:nowrap}
+.tbl th{color:var(--muted);font-weight:500;font-family:"Noto Sans TC",sans-serif}
+.tbl td.na{color:var(--dim)}
+.tblwrap{margin:0 14px 14px}
+.cards4{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.cards4 button{text-align:left;font-size:13px;line-height:1.45}
+.cards4 button[aria-pressed="true"]{border-color:var(--acc);color:var(--acc)}
+footer{margin-top:18px;color:var(--dim);font-size:12.5px;line-height:1.7;max-width:84ch}
+footer b{color:var(--muted);font-weight:500}
+</style>
+<style>
+#cv{height:360px}#gv{height:290px}
+@media(max-width:560px){#cv{height:300px}#gv{height:250px}}
+.chip{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+</style>
+<style>
+#cv{height:370px}#gv{height:260px}
+@media(max-width:560px){#cv{height:310px}#gv{height:230px}}
+.chip{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">2上 5-3 ① · 熱對物質體積的影響</div>
+  <h1>熱脹冷縮與雙金屬片</h1>
+  <p class="lede">物質<b>受熱時體積膨脹、冷卻時體積收縮</b>，稱為熱脹冷縮。一般而言，<b>氣體的變化最明顯，其次是液體，固體的變化最小</b>。工程上要替熱脹冷縮留空間；把膨脹程度不同的兩種金屬片合在一起做成<b>雙金屬片</b>，還能做成自動斷電的開關。</p>
+
+  <div class="modebar" role="group" aria-label="選擇模式">
+    <button type="button" data-m="A">① 氣體、液體、固體比一比</button>
+    <button type="button" data-m="B">② 生活與工程</button>
+    <button type="button" data-m="C">③ 雙金屬片與電熨斗</button>
+    <button type="button" data-m="D">④ 想一想</button>
+  </div>
+
+  <div id="simCards">
+  <section class="card">
+    <div class="head"><span class="t" id="cvT"></span><span class="n" id="cvN"></span></div>
+    <div class="box"><canvas id="cv" aria-label="熱脹冷縮示意圖"></canvas></div>
+    <div class="pad" style="padding-top:0"><div class="stat" id="stat"></div></div>
+  </section>
+  <section class="card">
+    <div class="head"><span class="t" id="gT"></span><span class="n" id="gN"></span></div>
+    <div class="box"><canvas id="gv" aria-label="關係圖"></canvas></div>
+  </section>
+  </div>
+
+  <div class="grid" id="ctlGrid">
+    <section class="card"><div class="pad">
+      <!-- A -->
+      <div id="ctlA">
+        <div class="lab">把三個裝置一起放進水中（圖 5-9 的錐形瓶套氣球，再加上液體和固體）</div>
+        <div class="seg">
+          <button type="button" id="aHot" class="primary">泡熱水</button>
+          <button type="button" id="aIce">泡冰水</button>
+          <button type="button" id="aOut">拿出來（回到室溫）</button>
+        </div>
+        <div class="lab">熱水溫度</div>
+        <div class="sl"><span>水溫</span><input type="range" id="aHotT" min="40" max="90" step="1" value="80"><b id="aHotTv"></b></div>
+        <div class="lab">播放速度</div>
+        <div class="seg" id="aSpd">
+          <button type="button" data-s="0.5">慢</button>
+          <button type="button" data-s="1" aria-pressed="true">一般</button>
+          <button type="button" data-s="3">快</button>
+        </div>
+        <div class="note">
+          <p><b>三個裝置</b>（開始時都在室溫 25 ℃）：</p>
+          <ul>
+            <li>氣體：250 mL 錐形瓶裝空氣，瓶口套氣球。</li>
+            <li>液體：100 mL 燒瓶裝滿紅色的水，插一支內徑 6 mm 的細玻璃管，看液柱高低。</li>
+            <li>固體：50 cm 長的鋁棒，一端固定，另一端推動指針，指針把伸長量放大。</li>
+          </ul>
+        </div>
+      </div>
+      <!-- B -->
+      <div id="ctlB">
+        <div class="lab">選擇情境</div>
+        <div class="seg" id="bScene">
+          <button type="button" data-s="wire">電線（圖 5-10）</button>
+          <button type="button" data-s="rail">鐵軌接縫</button>
+          <button type="button" data-s="bridge">橋面伸縮縫（圖 5-11）</button>
+          <button type="button" data-s="lid">熱毛巾開瓶蓋（圖 5-8）</button>
+        </div>
+        <div class="lab" id="bTlab">溫度</div>
+        <div class="sl"><span id="bTname">氣溫</span><input type="range" id="bT" min="0" max="40" step="1" value="25"><b id="bTv"></b></div>
+        <div class="seg" style="margin-top:8px" id="bQuick">
+          <button type="button" data-q="lo">冬天</button>
+          <button type="button" data-q="mid">春秋</button>
+          <button type="button" data-q="hi">夏天</button>
+        </div>
+        <label class="ck" style="margin-top:10px" id="bBadWrap"><input type="checkbox" id="bBad"> <span id="bBadTxt">施工時沒有預留空間</span></label>
+        <div class="note" id="bInfo"></div>
+      </div>
+      <!-- C -->
+      <div id="ctlC">
+        <div class="lab">看哪一個</div>
+        <div class="seg" id="cSub">
+          <button type="button" data-c="strip">雙金屬片加熱</button>
+          <button type="button" data-c="iron">自動斷電的電熨斗（圖 5-12）</button>
+        </div>
+        <div class="lab">上層金屬片「甲」與下層金屬片「乙」</div>
+        <div class="inrow"><span class="k">甲（上）</span><select id="cA"></select></div>
+        <div class="inrow"><span class="k">乙（下）</span><select id="cB"></select></div>
+        <div id="cStripCtl">
+          <div class="lab">雙金屬片的溫度</div>
+          <div class="sl"><span>溫度</span><input type="range" id="cT" min="-20" max="250" step="1" value="25"><b id="cTv"></b></div>
+          <div class="seg" style="margin-top:8px">
+            <button type="button" id="cCold">冷卻到 −20 ℃</button>
+            <button type="button" id="cRoom">室溫 25 ℃</button>
+            <button type="button" id="cHot">加熱到 200 ℃</button>
+          </div>
+        </div>
+        <div id="cIronCtl">
+          <div class="lab">溫度控制旋鈕（設定溫度）</div>
+          <div class="seg" id="cKnob">
+            <button type="button" data-k="110">低：尼龍 110 ℃</button>
+            <button type="button" data-k="150">中：羊毛 150 ℃</button>
+            <button type="button" data-k="200">高：棉麻 200 ℃</button>
+          </div>
+          <div class="sl" style="margin-top:6px"><span>設定</span><input type="range" id="cSet" min="90" max="220" step="5" value="150"><b id="cSetv"></b></div>
+          <div class="seg" style="margin-top:10px">
+            <button type="button" id="cPlug" class="primary">插上插頭</button>
+            <button type="button" id="cReset">重新開始</button>
+          </div>
+          <div class="lab">播放速度</div>
+          <div class="seg" id="cSpd">
+            <button type="button" data-s="1">一般</button>
+            <button type="button" data-s="3" aria-pressed="true">快</button>
+            <button type="button" data-s="8">很快</button>
+          </div>
+        </div>
+      </div>
+      <!-- D -->
+      <div id="ctlD">
+        <div class="lab">想一想：選出正確的答案（答錯會告訴你為什麼）</div>
+        <div id="quiz"></div>
+        <div class="seg" style="margin-top:10px"><button type="button" id="qReset">重新作答</button></div>
+      </div>
+    </div></section>
+
+    <section class="card"><div class="pad">
+      <div class="note" id="explain"></div>
+      <div class="note" id="tips"></div>
+    </div></section>
+  </div>
+
+  <footer><b>說明：</b>① 氣體以「壓力不變時，體積和絕對溫度（攝氏溫度 + 273）成正比」計算，忽略氣球的彈力；水的體積由實際的水密度表計算（水在 4 ℃ 時密度最大，0～4 ℃ 之間受熱體積反而變小，詳見 5-4 對流）；鋁的膨脹以每公尺每升高 1 ℃ 伸長約 0.023 mm 計算，忽略玻璃瓶本身的膨脹。三個裝置設定成溫度變化一樣快（只是示意），方便在相同溫度下比較。② 鋼軌、鋼瓶蓋每公尺每升高 1 ℃ 約伸長 0.012 mm，鋁電線約 0.023 mm，混凝土約 0.010 mm，玻璃約 0.009 mm；跨距、長度與預留間隙都是示意值。③ 雙金屬片的彎曲依兩片等厚、總厚 0.6 mm、長 6 cm 的理想情況計算，畫面上的彎曲與間隙都放大顯示；電熨斗的升溫快慢也是示意。</footer>
+</div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const cv=$("cv"),gv=$("gv");
+function fit(c){const d=Math.min(2,devicePixelRatio||1);const w=c.clientWidth,h=c.clientHeight;if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d);}const x=c.getContext("2d");x.setTransform(d,0,0,d,0,0);return {w,h,x};}
+const CSS=getComputedStyle(document.documentElement);
+const C={acc:"#ffd166",phos:"#7dffc4",cyan:"#43d6ff",red:"#ff7a7a",pink:"#ff8fd0",hot:"#ff9a5c",cold:"#6fb8ff",muted:"#8492aa",dim:"#5b6880",line:"#222c42",txt:"#e8edf6",grid:"#161e30"};
+const FONT='"Noto Sans TC",system-ui,sans-serif',MONO='"JetBrains Mono",monospace';
+const f1=(v,n=1)=>{const s=v.toFixed(n);return s==="-0"+(n?"."+"0".repeat(n):"")?(0).toFixed(n):s;};
+const sgn=(v,n=1)=>(v>0?"+":v<0?"−":"")+f1(Math.abs(v),n);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function tempColor(T){ // 0 ℃ 藍 → 25 灰白 → 90 紅橙
+  const t=clamp((T-0)/90,0,1);
+  const a=[111,184,255],m=[200,206,220],b=[255,110,70];
+  let c;if(t<25/90){const u=t/(25/90);c=a.map((v,i)=>v+(m[i]-v)*u);}else{const u=(t-25/90)/(1-25/90);c=m.map((v,i)=>v+(b[i]-v)*u);}
+  return `rgb(${c.map(Math.round).join(",")})`;
+}
+function rr(x,X,Y,W,H,r){x.beginPath();x.moveTo(X+r,Y);x.arcTo(X+W,Y,X+W,Y+H,r);x.arcTo(X+W,Y+H,X,Y+H,r);x.arcTo(X,Y+H,X,Y,r);x.arcTo(X,Y,X+W,Y,r);x.closePath();}
+function txt(x,s,X,Y,col,size=12,align="left",font=FONT,base="alphabetic"){x.fillStyle=col;x.font=`${size}px ${font}`;x.textAlign=align;x.textBaseline=base;x.fillText(s,X,Y);}
+
+/* ---------- 物理資料 ---------- */
+const ROOM=25;
+const WT=[0,4,10,20,25,30,40,50,60,70,80,90,100];
+const WR=[0.99984,0.99997,0.99970,0.99821,0.99705,0.99565,0.99222,0.98804,0.98320,0.97778,0.97182,0.96535,0.95835];
+function rhoW(T){T=clamp(T,0,100);for(let i=0;i<WT.length-1;i++){if(T<=WT[i+1]){const u=(T-WT[i])/(WT[i+1]-WT[i]);return WR[i]+(WR[i+1]-WR[i])*u;}}return WR[WR.length-1];}
+const AL=23e-6; // 鋁 每 1 ℃ 每單位長度
+const gasV=T=>250*(273.15+T)/(273.15+ROOM);         // mL
+const waterDV=T=>100*(rhoW(ROOM)/rhoW(T)-1);         // mL
+const TUBE=Math.PI*0.3*0.3;                           // cm²（內徑 6 mm）
+const rodDL=T=>500*AL*(T-ROOM);                       // mm（50 cm 鋁棒）
+
+/* ---------- 狀態 ---------- */
+let mode="A";
+const A={target:ROOM,Tg:ROOM,Tl:ROOM,Ts:ROOM,where:"out",hot:80,spd:1,hist:[]};
+const B={scene:"wire",T:25,bad:false};
+const SC={
+  wire:{name:"氣溫",min:0,max:40,q:{lo:5,mid:22,hi:36},def:25,bad:"夏天時把電線拉得很緊才架設"},
+  rail:{name:"鋼軌溫度",min:0,max:60,q:{lo:5,mid:25,hi:55},def:20,bad:"鋼軌接縫沒有留間隙"},
+  bridge:{name:"橋面溫度",min:0,max:50,q:{lo:5,mid:22,hi:45},def:20,bad:"橋面沒有做伸縮縫"},
+  lid:{name:"瓶蓋溫度",min:5,max:90,q:{lo:5,mid:25,hi:80},def:5,bad:""}
+};
+const MET=[
+  {k:"invar",n:"鎳鋼（不易膨脹）",a:1.2e-6,c:"#9aa6b8"},
+  {k:"fe",n:"鐵",a:12e-6,c:"#b8c2d0"},
+  {k:"cu",n:"銅",a:17e-6,c:"#e39a62"},
+  {k:"brass",n:"黃銅",a:19e-6,c:"#e6c35c"},
+  {k:"al",n:"鋁",a:23e-6,c:"#d7dde6"}
+];
+const Cst={sub:"strip",a:"fe",b:"brass",T:25,set:150,plug:false,Tp:ROOM,Tb:ROOM,on:false,t:0,hist:[],spd:3};
+const metal=k=>MET.find(m=>m.k===k);
+const H_TOT=0.6e-3,L_STRIP=0.06;
+function kappa(T){return 1.5*(metal(Cst.b).a-metal(Cst.a).a)*(T-ROOM)/H_TOT;} // 1/m，正值 = 往上（往甲）彎
+function tipDefl(T){const k=kappa(T);return k*L_STRIP*L_STRIP/2*1000;} // mm
+
+/* ---------- 模式切換 ---------- */
+document.querySelectorAll(".modebar button").forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+function setMode(m){
+  mode=m;
+  document.querySelectorAll(".modebar button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===m));
+  ["A","B","C","D"].forEach(k=>$("ctl"+k).hidden=k!==m);
+  $("simCards").hidden=m==="D";
+  if(m==="D")buildQuiz();
+  syncUI();
+}
+
+/* ---------- A 控制 ---------- */
+function immerse(w){A.where=w;A.target=w==="hot"?A.hot:w==="ice"?0:ROOM;syncUI();}
+$("aHot").onclick=()=>immerse("hot");
+$("aIce").onclick=()=>immerse("ice");
+$("aOut").onclick=()=>immerse("out");
+$("aHotT").oninput=e=>{A.hot=+e.target.value;if(A.where==="hot")A.target=A.hot;syncUI();};
+$("aSpd").querySelectorAll("button").forEach(b=>b.onclick=()=>{A.spd=+b.dataset.s;$("aSpd").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));});
+
+/* ---------- B 控制 ---------- */
+$("bScene").querySelectorAll("button").forEach(b=>b.onclick=()=>{B.scene=b.dataset.s;const s=SC[B.scene];B.T=s.def;B.bad=false;syncUI();});
+$("bT").oninput=e=>{B.T=+e.target.value;syncUI();};
+$("bQuick").querySelectorAll("button").forEach(b=>b.onclick=()=>{B.T=SC[B.scene].q[b.dataset.q];syncUI();});
+$("bBad").onchange=e=>{B.bad=e.target.checked;syncUI();};
+
+/* ---------- C 控制 ---------- */
+["cA","cB"].forEach(id=>{const s=$(id);MET.forEach(m=>{const o=document.createElement("option");o.value=m.k;o.textContent=m.n;s.appendChild(o);});});
+$("cA").value=Cst.a;$("cB").value=Cst.b;
+$("cA").onchange=e=>{Cst.a=e.target.value;syncUI();};
+$("cB").onchange=e=>{Cst.b=e.target.value;syncUI();};
+$("cSub").querySelectorAll("button").forEach(b=>b.onclick=()=>{Cst.sub=b.dataset.c;syncUI();});
+$("cT").oninput=e=>{Cst.T=+e.target.value;syncUI();};
+$("cCold").onclick=()=>{Cst.T=-20;syncUI();};
+$("cRoom").onclick=()=>{Cst.T=25;syncUI();};
+$("cHot").onclick=()=>{Cst.T=200;syncUI();};
+$("cKnob").querySelectorAll("button").forEach(b=>b.onclick=()=>{Cst.set=+b.dataset.k;syncUI();});
+$("cSet").oninput=e=>{Cst.set=+e.target.value;syncUI();};
+$("cPlug").onclick=()=>{Cst.plug=!Cst.plug;syncUI();};
+$("cReset").onclick=()=>{ironReset();syncUI();};
+$("cSpd").querySelectorAll("button").forEach(b=>b.onclick=()=>{Cst.spd=+b.dataset.s;$("cSpd").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));});
+function ironReset(){Cst.plug=false;Cst.Tp=ROOM;Cst.Tb=ROOM;Cst.on=false;Cst.t=0;Cst.hist=[];}
+
+/* ---------- 文字與讀數 ---------- */
+function stats(arr){$("stat").innerHTML=arr.map(([k,v,c])=>`<div>${k}<b class="${c||""}">${v}</b></div>`).join("");}
+function syncUI(){
+  // A
+  $("aHotTv").textContent=A.hot+" ℃";
+  ["aHot","aIce","aOut"].forEach(id=>$(id).classList.toggle("primary",(id==="aHot"&&A.where==="hot")||(id==="aIce"&&A.where==="ice")||(id==="aOut"&&A.where==="out")));
+  // B
+  const s=SC[B.scene];
+  $("bScene").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.s===B.scene));
+  const r=$("bT");r.min=s.min;r.max=s.max;r.value=B.T;$("bTv").textContent=B.T+" ℃";$("bTname").textContent=s.name;
+  $("bTlab").textContent=B.scene==="lid"?"用熱毛巾包住金屬蓋（玻璃瓶身仍約 5 ℃，剛從冰箱拿出來）":"溫度（拖曳看四季的變化）";
+  $("bQuick").hidden=B.scene==="lid";
+  $("bBadWrap").hidden=!s.bad;$("bBadTxt").textContent=s.bad;$("bBad").checked=B.bad;
+  // C
+  $("cSub").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.c===Cst.sub));
+  $("cStripCtl").hidden=Cst.sub!=="strip";$("cIronCtl").hidden=Cst.sub!=="iron";
+  $("cT").value=Cst.T;$("cTv").textContent=Cst.T+" ℃";
+  $("cSet").value=Cst.set;$("cSetv").textContent=Cst.set+" ℃";
+  $("cKnob").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.k===Cst.set));
+  $("cPlug").textContent=Cst.plug?"拔掉插頭":"插上插頭";$("cPlug").classList.toggle("primary",!Cst.plug);
+  writeNotes();
+}
+function writeNotes(){
+  let ex="",tp="";
+  if(mode==="A"){
+    ex=`<p><b>現象</b>：泡熱水時，瓶內空氣受熱體積膨脹，把氣球撐大；泡冰水時，空氣冷卻體積收縮，氣球變小，甚至被吸進瓶口（圖 5-9）。細管中的水柱升高或下降，鋁棒伸長或縮短。</p><p>看長條圖：三個裝置溫度相同時，<b>氣體體積變化最大，液體次之，固體最小</b>。固體的伸長量不到 1 mm，要用指針放大才看得出來。</p>`;
+    tp=`<p><b>教學提示</b></p><ol><li>先只看氣球：問學生「氣球是被什麼撐大的？瓶子裡多了空氣嗎？」——空氣的量沒變，是同一些空氣的體積變大。</li><li>比較長條圖的數字：泡 80 ℃ 熱水到溫度穩定後，空氣約多 18%，水約多 2.6%，鋁只多約 0.4%。</li><li>試試泡冰水：水的體積只減少一點點（水在 4 ℃ 附近最特別，5-4 會再學）。</li></ol>`;
+  }else if(mode==="B"){
+    const m={
+      wire:[`<p><b>架在電線桿上的電線不可以綳得太緊（圖 5-10）</b>：夏天電線受熱變長，垂得比較低；冬天冷縮變短，電線被拉緊。若夏天就拉得很緊才架設，冬天收縮時可能把電線拉斷。</p>`,`<p><b>教學提示</b>：讓學生先猜「夏天的電線比較鬆還是比較緊？」再拖曳氣溫。勾選「夏天拉得很緊」後拉到冬天，看看會發生什麼事。</p>`],
+      rail:[`<p><b>鐵軌銜接處必須留空隙</b>：每段鋼軌約 25 m，在太陽曝曬下溫度可以超過 50 ℃，鋼軌受熱伸長，空隙變小；冬天冷縮，空隙變大。若沒有留空隙，鋼軌受熱伸長時互相推擠，會彎曲變形，火車可能出軌。</p>`,`<p><b>教學提示</b>：火車經過接縫時「叩、叩」的聲音就是這個空隙。現在的高鐵、捷運多用長焊軌，是用其他方法處理熱脹冷縮。</p>`],
+      bridge:[`<p><b>水泥橋面上的伸縮縫（圖 5-11）</b>：一段 100 m 長的橋面，夏天受熱變長，伸縮縫的齒互相靠近；冬天冷縮，縫變寬。若沒有伸縮縫，橋面受熱伸長時會擠壓、隆起或龜裂。</p>`,`<p><b>教學提示</b>：請學生下次過橋時注意路面上這種鐵製的齒狀縫，想一想夏天和冬天看起來有什麼不同。</p>`],
+      lid:[`<p><b>用熱毛巾包住金屬蓋（圖 5-8）</b>：熱毛巾主要加熱金屬蓋，金屬蓋受熱膨脹，內徑變大，和玻璃瓶口之間鬆開，就能輕鬆轉開。玻璃瓶身導熱慢，又沒有直接被加熱，所以幾乎沒有膨脹。</p>`,`<p><b>教學提示</b>：金屬蓋只要多膨脹幾百分之一毫米就夠了。可問學生：「如果把整個瓶子泡在熱水裡很久，瓶蓋還容易開嗎？」（瓶口也會膨脹，效果變差。）</p>`]
+    }[B.scene];
+    ex=m[0];tp=m[1];
+  }else if(mode==="C"){
+    if(Cst.sub==="strip"){
+      ex=`<p><b>雙金屬片</b>：把膨脹程度不同的兩種金屬片合在一起，受熱時兩片伸長得不一樣多，只好<b>彎向膨脹較小的一側</b>；冷卻時則彎向另一側。</p><p>兩種金屬的膨脹程度差愈多、溫度變化愈大，彎曲得愈厲害；兩片用同一種金屬就不會彎。</p>`;
+      tp=`<p><b>教學提示</b>：先讓學生預測彎的方向再拖曳溫度。把甲、乙交換，或改成同一種金屬試試。課本圖 5-12 中乙的膨脹程度大於甲，所以受熱時向上（往甲）彎。</p>`;
+    }else{
+      ex=`<p><b>自動斷電的電熨斗（圖 5-12）</b>：低溫時雙金屬片和接點相連形成通路，加熱器持續加熱底板；溫度升高後，膨脹較大的乙使雙金屬片向上彎曲，接點斷開形成斷路，加熱器停止加熱；底板冷卻後雙金屬片恢復原狀，接點再接通。如此反覆，溫度就維持在設定值附近。</p><p><b>溫度控制旋鈕</b>往下轉，把雙金屬片壓得更緊，要彎得更多（溫度更高）才會斷開，所以設定溫度變高。</p>`;
+      tp=`<p><b>教學提示</b>：插上插頭後看溫度–時間圖：一開始一直升溫，到了設定溫度附近開始「通電、斷電」來回切換，溫度在設定值上下小幅變化。換成「低：尼龍」看斷電的溫度是否變低。其他使用雙金屬片的電器：電鍋、烤箱、電暖器、電熱水瓶。</p>`;
+    }
+  }else{
+    ex=`<p><b>重點整理</b></p><ul><li>物質受熱體積膨脹，冷卻體積收縮：熱脹冷縮。</li><li>氣體變化最明顯，其次是液體，固體最小。</li><li>工程上要預留空間：電線不拉太緊、鐵軌留空隙、橋面伸縮縫。</li><li>雙金屬片受熱彎向膨脹較小的一側，可做成自動控制溫度的開關。</li></ul>`;
+    tp=`<p><b>使用方式</b>：每題選一個答案，答對會變綠色並補充說明；可按「重新作答」再練習一次。</p>`;
+  }
+  $("explain").innerHTML=ex;$("tips").innerHTML=tp;
+}
+
+/* ---------- 繪圖：A ---------- */
+function drawA(){
+  const {w,h,x}=fit(cv);x.clearRect(0,0,w,h);
+  $("cvT").textContent="三個裝置放進同一盆水";
+  $("cvN").textContent=A.where==="hot"?`泡在 ${A.hot} ℃ 熱水`:A.where==="ice"?"泡在 0 ℃ 冰水":"放在 25 ℃ 室溫";
+  const narrow=w<520;
+  const bathTop=h*0.56,bathBot=h-12;
+  // 水盆
+  if(A.where!=="out"){
+    const col=A.where==="hot"?"rgba(255,120,80,.20)":"rgba(111,184,255,.22)";
+    rr(x,8,bathTop,w-16,bathBot-bathTop,10);x.fillStyle=col;x.fill();
+    x.strokeStyle=A.where==="hot"?"rgba(255,154,92,.7)":"rgba(111,184,255,.7)";x.lineWidth=1.5;x.stroke();
+    if(A.where==="ice"){for(let i=0;i<9;i++){const X=20+i*(w-40)/8,Y=bathTop+12+(i%3)*12;x.save();x.translate(X,Y);x.rotate(i*.7);x.fillStyle="rgba(220,240,255,.55)";x.fillRect(-6,-6,12,12);x.restore();}}
+    txt(x,A.where==="hot"?`熱水 ${A.hot} ℃`:"冰水 0 ℃",w-16,bathTop+16,A.where==="hot"?C.hot:C.cold,12,"right");
+  }else{
+    x.strokeStyle=C.line;x.beginPath();x.moveTo(8,bathBot);x.lineTo(w-8,bathBot);x.stroke();
+    txt(x,"桌面（室溫 25 ℃）",w-16,bathBot-6,C.dim,12,"right");
+  }
+  const cw=(w-16)/3;
+  // ① 氣體：錐形瓶＋氣球
+  {
+    const cx=8+cw*0.5,base=bathBot-6,fw=Math.min(cw*0.62,110),fh=Math.min(h*0.38,130);
+    const neckW=fw*0.22,neckTop=base-fh;
+    x.beginPath();x.moveTo(cx-neckW/2,neckTop);x.lineTo(cx-neckW/2,neckTop+fh*0.3);x.lineTo(cx-fw/2,base);x.lineTo(cx+fw/2,base);x.lineTo(cx+neckW/2,neckTop+fh*0.3);x.lineTo(cx+neckW/2,neckTop);
+    x.fillStyle=`rgba(${A.Tg>ROOM?"255,150,100":"130,180,255"},${0.06+Math.min(.18,Math.abs(A.Tg-ROOM)/300)})`;x.fill();
+    x.strokeStyle="#a9b8d0";x.lineWidth=1.6;x.stroke();
+    // 空氣分子
+    const n=26;x.fillStyle="#cfe3ff";
+    const tt=performance.now()/1000;const jig=1+Math.max(0,(A.Tg-ROOM))/40;
+    for(let i=0;i<n;i++){const u=((i*0.618)%1),v=((i*0.371)%1);const yy=neckTop+fh*0.35+v*(fh*0.6);const half=neckW/2+(fw/2-neckW/2)*((yy-neckTop-fh*0.3)/(fh*0.7));const xx=cx+(u*2-1)*half*0.85+Math.sin(tt*3*jig+i)*2*jig;x.globalAlpha=.6;x.beginPath();x.arc(xx,yy+Math.cos(tt*2.6*jig+i*1.3)*2*jig,1.8,0,7);x.fill();}
+    x.globalAlpha=1;
+    // 氣球
+    const dV=gasV(A.Tg)-250;
+    x.fillStyle="#f3d36a";x.strokeStyle="#c9a73d";
+    if(dV>=0){
+      const r=Math.max(neckW*0.6,Math.cbrt(dV*3/(4*Math.PI))*fw/8);
+      x.beginPath();x.moveTo(cx-neckW/2-2,neckTop+6);x.lineTo(cx-neckW/2-2,neckTop-6);
+      x.quadraticCurveTo(cx-r*1.05,neckTop-6-r*0.4,cx-r,neckTop-6-r);x.arc(cx,neckTop-6-r,r,Math.PI,0);
+      x.quadraticCurveTo(cx+r*1.05,neckTop-6-r*0.4,cx+neckW/2+2,neckTop-6);x.lineTo(cx+neckW/2+2,neckTop+6);x.closePath();x.fill();x.stroke();
+    }else{
+      // 氣球被吸進瓶口
+      const dep=Math.min(fh*0.28,(-dV)*1.6);
+      x.beginPath();x.moveTo(cx-neckW/2-2,neckTop+6);x.lineTo(cx-neckW/2-2,neckTop-6);
+      x.quadraticCurveTo(cx-neckW*0.9,neckTop-16,cx-4,neckTop-14);x.lineTo(cx+neckW/2+2,neckTop-6);x.lineTo(cx+neckW/2+2,neckTop+6);x.closePath();x.fill();x.stroke();
+      x.beginPath();x.moveTo(cx-neckW/2+1,neckTop+2);x.quadraticCurveTo(cx,neckTop+2+dep*1.6,cx+neckW/2-1,neckTop+2);x.fillStyle="rgba(243,211,106,.8)";x.fill();
+    }
+    txt(x,"氣體（空氣）",cx,14,C.txt,13,"center");
+    txt(x,`${f1(A.Tg)} ℃`,cx,30,tempColor(A.Tg),12,"center",MONO);
+  }
+  // ② 液體：燒瓶＋細管
+  {
+    const cx=8+cw*1.5,base=bathBot-6,R=Math.min(cw*0.27,46);
+    const by=base-R;const tubeTopMax=40;
+    const cmPx=Math.max(4,(by-R-tubeTopMax)/16); // 0 刻度在瓶口上方，量到約 +14 cm
+    const zeroY=by-R-14-cmPx*2;
+    // 瓶身
+    x.beginPath();x.arc(cx,by,R,0,7);x.fillStyle="rgba(255,90,110,.55)";x.fill();x.strokeStyle="#a9b8d0";x.lineWidth=1.6;x.stroke();
+    // 頸
+    x.fillStyle="rgba(255,90,110,.55)";x.fillRect(cx-7,by-R-14,14,16);x.strokeRect(cx-7,by-R-14,14,16);
+    // 細管
+    const tubeTop=tubeTopMax;x.strokeStyle="#a9b8d0";x.lineWidth=1.2;x.strokeRect(cx-3,tubeTop,6,by-R-14-tubeTop+2);
+    const hcm=waterDV(A.Tl)/TUBE;const ly=zeroY-hcm*cmPx;
+    x.fillStyle="#ff5a6e";x.fillRect(cx-2.5,Math.max(tubeTop,ly),5,by-R-14-Math.max(tubeTop,ly)+2);
+    // 刻度
+    for(let c=-2;c<=14;c+=1){const yy=zeroY-c*cmPx;if(yy<tubeTop||yy>by-R-14)continue;x.strokeStyle=c===0?C.acc:"#3a4664";x.beginPath();x.moveTo(cx+5,yy);x.lineTo(cx+(c%5===0?14:9),yy);x.stroke();if(c%5===0)txt(x,c+"",cx+17,yy+4,c===0?C.acc:C.dim,10,"left",MONO);}
+    txt(x,"起始",cx-8,zeroY+4,C.acc,10,"right");
+    txt(x,"液體（水）",cx,14,C.txt,13,"center");
+    txt(x,`${f1(A.Tl)} ℃`,cx,30,tempColor(A.Tl),12,"center",MONO);
+  }
+  // ③ 固體：鋁棒＋放大指針
+  {
+    const x0=8+cw*2+8,x1=8+cw*3-8,cy=bathBot-40;
+    const Rr=Math.min(44,cw*0.22);const L=(x1-x0-6-Rr-8)/0.8;const dl=rodDL(A.Ts);
+    x.fillStyle="#56607a";x.fillRect(x0,cy-18,6,36);
+    const rodLen=L*0.8+dl*0; // 長度變化太小，畫面上靠指針放大
+    const grad=x.createLinearGradient(0,cy-5,0,cy+5);grad.addColorStop(0,"#eef2f7");grad.addColorStop(1,"#8f9bb0");
+    x.fillStyle=grad;x.fillRect(x0+6,cy-5,rodLen,10);
+    // 指針
+    const px=x0+6+rodLen+2,ang=-Math.PI/2+clamp(dl,-1.2,1.2)*1.05;
+    x.strokeStyle=C.acc;x.lineWidth=2;x.beginPath();x.moveTo(px,cy);x.lineTo(px+Math.cos(ang)*Rr,cy+Math.sin(ang)*Rr);x.stroke();
+    x.fillStyle=C.acc;x.beginPath();x.arc(px,cy,3,0,7);x.fill();
+    // 刻度弧
+    x.strokeStyle="#3a4664";x.lineWidth=1;
+    for(let m=-1;m<=1.001;m+=0.25){const a=-Math.PI/2+m*1.05;x.beginPath();x.moveTo(px+Math.cos(a)*(Rr+2),cy+Math.sin(a)*(Rr+2));x.lineTo(px+Math.cos(a)*(Rr+(Math.abs(m%1)<1e-6?9:5)),cy+Math.sin(a)*(Rr+(Math.abs(m%1)<1e-6?9:5)));x.stroke();}
+    txt(x,"−1",px+Math.cos(-Math.PI/2-1.05)*(Rr+12),cy+Math.sin(-Math.PI/2-1.05)*(Rr+12),C.dim,9.5,"center",MONO);txt(x,"+1",px+Math.cos(-Math.PI/2+1.05)*(Rr+12),cy+Math.sin(-Math.PI/2+1.05)*(Rr+12),C.dim,9.5,"center",MONO);txt(x,"0 mm",px,cy-Rr-12,C.dim,9.5,"center",MONO);
+    txt(x,"固體（鋁棒）",(x0+x1)/2,14,C.txt,13,"center");
+    txt(x,`${f1(A.Ts)} ℃`,(x0+x1)/2,30,tempColor(A.Ts),12,"center",MONO);
+    txt(x,w<520?"指針放大":"指針放大伸長量",x0+6+L*0.4,cy+22,C.dim,10.5,"center");
+  }
+  const gV=gasV(A.Tg)-250,wV=waterDV(A.Tl),sL=rodDL(A.Ts);
+  stats([
+    ["空氣體積變化",sgn(gV,1)+" mL","h"],
+    ["水柱高度變化",sgn(wV/TUBE,1)+" cm","r"],
+    ["鋁棒伸長量",sgn(sL,2)+" mm","c"],
+    ["空氣體積變化率",sgn(gV/250*100,2)+" %","h"],
+    ["水體積變化率",sgn(wV/100*100,2)+" %","r"],
+    ["鋁體積變化率",sgn(3*AL*(A.Ts-ROOM)*100,3)+" %","c"]
+  ]);
+  drawABars();
+}
+function drawABars(){
+  const {w,h,x}=fit(gv);x.clearRect(0,0,w,h);
+  $("gT").textContent="體積變化率比較（同一張圖、同一個刻度）";
+  const g=gasV(A.Tg)/250*100-100,l=waterDV(A.Tl),s=3*AL*(A.Ts-ROOM)*100;
+  $("gN").textContent="氣體 > 液體 > 固體";
+  const L=54,R=w-14,T=18,Bt=h-34,zero=T+(Bt-T)*0.72;
+  const maxv=25,minv=-10;const Y=v=>zero-(v/maxv)*(zero-T);
+  x.strokeStyle=C.grid;x.lineWidth=1;
+  for(let v=-10;v<=25;v+=5){const yy=Y(v);if(yy>Bt+1)continue;x.beginPath();x.moveTo(L,yy);x.lineTo(R,yy);x.stroke();txt(x,(v>0?"+":"")+v+"%",L-6,yy+4,C.dim,10.5,"right",MONO);}
+  x.strokeStyle=C.muted;x.beginPath();x.moveTo(L,zero);x.lineTo(R,zero);x.stroke();
+  const items=[["氣體（空氣）",g,C.hot],["液體（水）",l,C.red],["固體（鋁）",s,C.cyan]];
+  const bw=Math.min(70,(R-L)/3*0.5);
+  items.forEach(([n,v,c],i)=>{
+    const cx=L+(R-L)*(i+0.5)/3;const yy=clamp(Y(v),T,Bt);
+    x.fillStyle=c;x.globalAlpha=.85;x.fillRect(cx-bw/2,Math.min(yy,zero),bw,Math.max(1.5,Math.abs(yy-zero)));x.globalAlpha=1;
+    const lab=sgn(v,Math.abs(v)<0.5?3:2)+"%";
+    txt(x,lab,cx,v>=0?Math.min(yy,zero)-6:Math.max(yy,zero)+14,C.txt,12,"center",MONO);
+    txt(x,n,cx,h-12,C.muted,12,"center");
+  });
+}
+
+/* ---------- 繪圖：B ---------- */
+function bData(T){
+  const s=B.scene;
+  if(s==="wire"){const S=50,slack0=B.bad?0.012:0.10,T0=B.bad?36:25;const sl=slack0+S*AL*(T-T0);const sag=sl>0?Math.sqrt(3*S*sl/8):0;return {sl,sag,broken:sl<=0.0005};}
+  if(s==="rail"){const gap0=B.bad?0:10,T0=20;const gap=gap0-25000*12e-6*(T-T0);return {gap,buckle:gap<0};}
+  if(s==="bridge"){const gap0=B.bad?0:50,T0=20;const gap=gap0-100000*10e-6*(T-T0);return {gap,buckle:gap<0};}
+  if(s==="lid"){const D=70;const fit0=-0.020;const gap=fit0+D*12e-6*(T-5);return {gap};}
+}
+function drawB(){
+  const {w,h,x}=fit(cv);x.clearRect(0,0,w,h);
+  const s=B.scene,T=B.T,d=bData(T);
+  const sky=x.createLinearGradient(0,0,0,h);sky.addColorStop(0,T>30?"#2a1a14":T<12?"#0e1a2e":"#121a2b");sky.addColorStop(1,"#070a12");
+  x.fillStyle=sky;x.fillRect(0,0,w,h);
+  if(s==="wire"){
+    $("cvT").textContent="架在電線桿上的電線";$("cvN").textContent="跨距 50 m 鋁電線，下垂程度放大 3 倍";
+    const g=h-40;x.fillStyle="#1a2236";x.fillRect(0,g,w,h-g);
+    const p1=w*0.12,p2=w*0.88,top=60;
+    [p1,p2].forEach(p=>{x.fillStyle="#6b5a48";x.fillRect(p-5,top-10,10,g-top+10);x.fillStyle="#8a9ab3";x.fillRect(p-28,top-4,56,5);});
+    const sagPx=(d.sag/50)*(p2-p1)*3;
+    for(let k=0;k<3;k++){
+      const yy=top+k*12-2,xa=p1-22+k*22,xb=p2-22+k*22;
+      x.strokeStyle=d.broken?C.red:"#d6dbe5";x.lineWidth=1.6;
+      if(d.broken){
+        x.beginPath();x.moveTo(xa,yy);x.quadraticCurveTo(xa+20,yy+60,xa+10,yy+110);x.stroke();
+        x.beginPath();x.moveTo(xb,yy);x.quadraticCurveTo(xb-20,yy+60,xb-10,yy+110);x.stroke();
+      }else{x.beginPath();x.moveTo(xa,yy);x.quadraticCurveTo((xa+xb)/2,yy+2*sagPx,xb,yy);x.stroke();}
+    }
+    if(!d.broken){const mid=(p1+p2)/2;x.setLineDash([4,4]);x.strokeStyle=C.acc;x.beginPath();x.moveTo(mid,top-2);x.lineTo(mid,top-2+sagPx);x.stroke();x.setLineDash([]);txt(x,`下垂 ${f1(d.sag,2)} m`,mid+6,top+sagPx/2+4,C.acc,12);}
+    else txt(x,"電線冷縮被拉斷了！",w/2,top+70,C.red,16,"center");
+    txt(x,T+" ℃",14,24,tempColor(T),16,"left",MONO);
+    stats([["氣溫",T+" ℃","w"],["電線比兩桿距離多出",d.broken?"0（已拉斷）":f1(d.sl*100,1)+" cm","a"],["中央下垂",d.broken?"—":f1(d.sag,2)+" m","c"],["和 25 ℃ 時比，電線長度",sgn(50*AL*(T-25)*1000,1)+" mm","h"],["電線狀態",d.broken?"拉斷":d.sl<0.03?"很緊":d.sl>0.11?"較鬆":"適中",d.broken?"r s":"s"]]);
+  }else if(s==="rail"||s==="bridge"){
+    const rail=s==="rail";
+    $("cvT").textContent=rail?"鋼軌銜接處（俯視，空隙放大 4 倍）":"橋面伸縮縫（俯視，縫寬放大 2 倍）";
+    $("cvN").textContent=rail?"每段鋼軌 25 m，20 ℃ 時留 10 mm":"每段橋面 100 m，20 ℃ 時縫寬 50 mm";
+    const cy=h*0.5;
+    if(rail){
+      x.fillStyle="#2a2219";for(let i=0;i<w;i+=34)x.fillRect(i,cy-60,16,120);
+      const gapPx=Math.max(0,d.gap)*4;const mid=w/2;
+      [-26,26].forEach(off=>{
+        x.fillStyle="#b9c1ce";
+        if(d.buckle){x.beginPath();for(let X=0;X<=w;X+=4){const bend=Math.exp(-Math.pow((X-mid)/(w*0.16),2))*Math.min(40,-d.gap*5);const Y=cy+off+bend;if(X===0)x.moveTo(X,Y-4);else x.lineTo(X,Y-4);}for(let X=w;X>=0;X-=4){const bend=Math.exp(-Math.pow((X-mid)/(w*0.16),2))*Math.min(40,-d.gap*5);x.lineTo(X,cy+off+bend+4);}x.closePath();x.fill();}
+        else{x.fillRect(0,cy+off-4,mid-gapPx/2,8);x.fillRect(mid+gapPx/2,cy+off-4,w-mid-gapPx/2,8);}
+      });
+      if(!d.buckle){txt(x,`空隙 ${f1(d.gap,1)} mm`,mid,cy-72+0,C.acc,13,"center");x.strokeStyle=C.acc;x.beginPath();x.moveTo(mid-gapPx/2,cy-50);x.lineTo(mid-gapPx/2,cy+50);x.moveTo(mid+gapPx/2,cy-50);x.lineTo(mid+gapPx/2,cy+50);x.setLineDash([3,3]);x.stroke();x.setLineDash([]);}
+      else txt(x,"鋼軌互相推擠，彎曲變形！",mid,cy-72,C.red,15,"center");
+    }else{
+      const mid=w/2,gapPx=Math.max(0,d.gap)*2,th=Math.max(10,Math.min(18,w/30));
+      x.fillStyle="#3b3f48";x.fillRect(0,cy-70,w,140);
+      if(d.buckle){x.fillStyle="#5a4038";x.fillRect(0,cy-70,w,140);for(let i=0;i<7;i++){x.strokeStyle="#ff9a5c";x.lineWidth=1.4;x.beginPath();x.moveTo(mid-30+i*9,cy-70);x.lineTo(mid-20+i*7+(i%2?8:-8),cy);x.lineTo(mid-25+i*9,cy+70);x.stroke();}txt(x,"橋面互相擠壓、隆起龜裂！",mid,cy-80,C.red,15,"center");}
+      else{
+        // 齒狀伸縮縫
+        x.fillStyle="#9aa3b2";
+        for(let y=cy-70;y<cy+70;y+=th*2){
+          x.fillRect(mid-gapPx/2-26,y,26+th*1.6-gapPx*0+0,th);
+          x.fillRect(mid+gapPx/2-th*1.6,y+th,26+th*1.6,th);
+        }
+        x.fillStyle="#3b3f48";
+        txt(x,`縫寬 ${f1(d.gap,0)} mm`,mid,cy-80,C.acc,13,"center");
+        x.strokeStyle="#c9ced8";x.setLineDash([3,3]);x.beginPath();x.moveTo(mid-gapPx/2,cy-70);x.lineTo(mid-gapPx/2,cy+70);x.moveTo(mid+gapPx/2,cy-70);x.lineTo(mid+gapPx/2,cy+70);x.stroke();x.setLineDash([]);
+      }
+      for(let i=0;i<5;i++){x.fillStyle="#e8e8e8";x.fillRect(20+i*((mid-60)/5),cy-4,(mid-60)/10,8);x.fillRect(mid+40+i*((mid-60)/5),cy-4,(mid-60)/10,8);}
+    }
+    txt(x,T+" ℃",14,24,tempColor(T),16,"left",MONO);
+    const L=rail?25:100,a=rail?12e-6:10e-6;
+    stats([[rail?"鋼軌溫度":"橋面溫度",T+" ℃","w"],["和 20 ℃ 比，每段長度",sgn(L*1000*a*(T-20),1)+" mm","h"],[rail?"接縫空隙":"伸縮縫寬",d.buckle?"0（擠壓）":f1(d.gap,1)+" mm","a"],["狀態",d.buckle?"變形":d.gap<(rail?2:15)?"快要密合":"安全",d.buckle?"r s":"s"]]);
+  }else{
+    $("cvT").textContent="用熱毛巾包住金屬瓶蓋（剖面，間隙放大）";$("cvN").textContent="瓶口直徑約 70 mm";
+    const cx=w/2,top=h*0.22,jw=Math.min(w*0.5,230);
+    // 瓶身
+    x.fillStyle="rgba(170,200,230,.12)";x.strokeStyle="#a9b8d0";x.lineWidth=1.6;
+    x.beginPath();x.moveTo(cx-jw/2,top+30);x.lineTo(cx-jw/2,h-14);x.lineTo(cx+jw/2,h-14);x.lineTo(cx+jw/2,top+30);x.stroke();x.fill();
+    x.fillStyle="#5a3a2a";x.globalAlpha=.6;x.fillRect(cx-jw/2+4,top+70,jw-8,h-14-top-74);x.globalAlpha=1;
+    // 瓶蓋
+    const extra=d.gap; // mm，正值 = 有空隙
+    const gp=clamp(extra,-0.03,0.06)*260; // 放大
+    const lw=jw+16+Math.max(0,gp)*2;
+    x.fillStyle=tempColor(T);x.globalAlpha=.85;rr(x,cx-lw/2,top,lw,34,6);x.fill();x.globalAlpha=1;
+    x.strokeStyle="#e9edf4";x.stroke();
+    // 螺紋接觸
+    for(let i=0;i<3;i++){const yy=top+10+i*8;x.strokeStyle=extra>0?"#556":"#ffd166";x.lineWidth=2;x.beginPath();x.moveTo(cx-jw/2,yy);x.lineTo(cx-jw/2-(extra>0?0:5),yy+3);x.moveTo(cx+jw/2,yy);x.lineTo(cx+jw/2+(extra>0?0:5),yy+3);x.stroke();}
+    // 毛巾
+    if(T>30){x.fillStyle="rgba(140,95,70,.55)";rr(x,cx-lw/2-14,top-16,lw+28,56,14);x.fill();for(let i=0;i<4;i++){x.strokeStyle="rgba(255,180,120,.5)";x.beginPath();const X=cx-30+i*20;x.moveTo(X,top-20);x.bezierCurveTo(X-8,top-34,X+8,top-44,X,top-58);x.stroke();}}
+    txt(x,extra>0?`鬆開了！間隙約 ${f1(extra,3)} mm`:`卡緊（還差 ${f1(-extra,3)} mm）`,cx,h-30,extra>0?C.phos:C.red,14,"center");
+    txt(x,"瓶蓋 "+T+" ℃",14,24,tempColor(T),15,"left",MONO);txt(x,"玻璃瓶 5 ℃",14,44,C.cold,12,"left",MONO);
+    stats([["瓶蓋溫度",T+" ℃","w"],["瓶蓋內徑變大",sgn(70*12e-6*(T-5),3)+" mm","h"],["和瓶口的間隙",extra>0?f1(extra,3)+" mm":"卡緊",extra>0?"c":"r"],["好不好轉開",extra>0?"輕鬆轉開":"轉不開","s"]]);
+  }
+  drawBGraph();
+}
+function drawBGraph(){
+  const {w,h,x}=fit(gv);x.clearRect(0,0,w,h);
+  const s=B.scene,sc=SC[s];
+  const yInfo={wire:["中央下垂（m）",v=>v.broken?0:v.sag,0,2],rail:["接縫空隙（mm）",v=>v.gap,-10,20],bridge:["伸縮縫寬（mm）",v=>v.gap,-20,80],lid:["瓶蓋與瓶口的間隙（mm）",v=>v.gap,-0.03,0.07]}[s];
+  $("gT").textContent=yInfo[0]+" – 溫度";$("gN").textContent=s==="lid"?"大於 0 才鬆開":"溫度愈高，長度愈長";
+  const L=54,R=w-14,T=14,Bt=h-30;
+  const X=v=>L+(v-sc.min)/(sc.max-sc.min)*(R-L),Y=v=>Bt-(v-yInfo[2])/(yInfo[3]-yInfo[2])*(Bt-T);
+  x.strokeStyle=C.grid;x.lineWidth=1;
+  const ys=(yInfo[3]-yInfo[2])/5;
+  for(let i=0;i<=5;i++){const v=yInfo[2]+ys*i,yy=Y(v);x.beginPath();x.moveTo(L,yy);x.lineTo(R,yy);x.stroke();txt(x,s==="lid"?f1(v,2):f1(v,ys<1?1:0),L-6,yy+4,C.dim,10.5,"right",MONO);}
+  for(let t=sc.min;t<=sc.max;t+=10){const xx=X(t);x.beginPath();x.moveTo(xx,T);x.lineTo(xx,Bt);x.stroke();txt(x,t+"",xx,Bt+14,C.dim,10.5,"center",MONO);}
+  txt(x,"℃",R,Bt+26,C.dim,10.5,"right");
+  if(yInfo[2]<0){x.strokeStyle=C.muted;x.beginPath();x.moveTo(L,Y(0));x.lineTo(R,Y(0));x.stroke();}
+  x.strokeStyle=C.acc;x.lineWidth=2;x.beginPath();
+  for(let t=sc.min;t<=sc.max;t+=0.5){const v=yInfo[1](bData(t));const yy=clamp(Y(v),T,Bt);if(t===sc.min)x.moveTo(X(t),yy);else x.lineTo(X(t),yy);}x.stroke();
+  const cur=yInfo[1](bData(B.T));x.fillStyle=C.phos;x.beginPath();x.arc(X(B.T),clamp(Y(cur),T,Bt),5,0,7);x.fill();
+}
+
+/* ---------- 繪圖：C ---------- */
+function drawStrip(x,X0,Y0,len,T,exag,thick){
+  // 固定端在 X0；以弧長 len 畫出，往上彎為正
+    let kap=kappa(T)*exag*(L_STRIP/len);kap=clamp(kap,-1.4/len,1.4/len); // 1/px（放大後，太彎時限制畫面）
+  const pts=[];const N=40;
+  for(let i=0;i<=N;i++){const s=len*i/N;let px,py;if(Math.abs(kap)<1e-7){px=s;py=0;}else{px=Math.sin(kap*s)/kap;py=(1-Math.cos(kap*s))/kap;}pts.push([X0+px,Y0-py,Math.atan2(-Math.sin(kap*s),Math.cos(kap*s))]);}
+  const ma=metal(Cst.a),mb=metal(Cst.b);
+  const layer=(off,col)=>{x.beginPath();pts.forEach(([px,py,an],i)=>{const nx=Math.sin(an)*off,ny=Math.cos(an)*off;i?x.lineTo(px+nx,py+ny):x.moveTo(px+nx,py+ny);});x.strokeStyle=col;x.lineWidth=thick;x.stroke();};
+  layer(-thick/2,ma.c);layer(thick/2,mb.c);
+  return pts[N];
+}
+function drawC(){
+  const {w,h,x}=fit(cv);x.clearRect(0,0,w,h);
+  const ma=metal(Cst.a),mb=metal(Cst.b),da=mb.a-ma.a;
+  if(Cst.sub==="strip"){
+    $("cvT").textContent="雙金屬片（左端固定，彎曲放大 2 倍）";$("cvN").textContent="長 6 cm、總厚 0.6 mm";
+    const T=Cst.T;const X0=w*0.12,Y0=h*0.52,len=Math.min(w*0.72,520);
+    x.fillStyle="#3a4358";x.fillRect(X0-24,Y0-36,24,72);
+    // 原來的位置（虛線）
+    x.setLineDash([4,4]);x.strokeStyle="#3a4664";x.lineWidth=1;x.beginPath();x.moveTo(X0,Y0);x.lineTo(X0+len,Y0);x.stroke();x.setLineDash([]);
+    const tip=drawStrip(x,X0,Y0,len,T,2,10);
+    if(T>ROOM+2){for(let i=0;i<7;i++){const xx=X0+30+i*(len-40)/6;x.strokeStyle="rgba(255,140,80,.55)";x.lineWidth=2;x.beginPath();x.moveTo(xx,h-16);x.bezierCurveTo(xx-6,h-30,xx+6,h-40,xx,h-54);x.stroke();}}
+    if(T<ROOM-2){txt(x,"❄ 冷卻",X0+len/2,h-20,C.cold,14,"center");}
+    // 標示
+    txt(x,"甲："+ma.n,X0+8,Y0-22,ma.c,12);txt(x,"乙："+mb.n,X0+8,Y0+30,mb.c,12);
+    const dmm=tipDefl(T);
+    if(Math.abs(dmm)>0.01){x.strokeStyle=C.acc;x.setLineDash([3,3]);x.beginPath();x.moveTo(tip[0],Y0);x.lineTo(tip[0],tip[1]);x.stroke();x.setLineDash([]);{const lab=`${dmm>0?"向上":"向下"} ${f1(Math.abs(dmm),2)} mm`;const right=tip[0]+96>w;txt(x,lab,right?tip[0]-8:tip[0]+8,right?(dmm>0?Y0+18:Y0-10):(Y0+tip[1])/2+4,C.acc,12,right?"right":"left");}}
+    txt(x,T+" ℃",w-14,24,tempColor(T),16,"right",MONO);
+    let dir;if(Math.abs(da)<1e-9||Math.abs(T-ROOM)<0.5)dir="不彎曲";else dir=(dmm>0?"向上（往甲）":"向下（往乙）");
+    const less=Math.abs(da)<1e-9?"兩片相同":(da>0?"甲":"乙");
+    stats([["溫度",T+" ℃","w"],["膨脹較小的一片",less,"s"],["彎曲方向",dir,"a s"],["末端移動",f1(Math.abs(dmm),2)+" mm","c"],["甲每公尺每升高 1 ℃ 伸長",f1(ma.a*1000,4)+" mm","w"],["乙每公尺每升高 1 ℃ 伸長",f1(mb.a*1000,4)+" mm","w"]]);
+    drawCGraphStrip();
+  }else{
+    $("cvT").textContent="自動斷電的電熨斗（剖面示意）";$("cvN").textContent=Cst.plug?(Cst.on?"通路：加熱器加熱中":"斷路：加熱器停止加熱"):"尚未插上插頭";
+    const X0=w*0.14,len=Math.min(w*0.58,400),Y0=h*0.42;
+    // 底板
+    const plateY=h-58;x.fillStyle=tempColor(Math.min(90,25+(Cst.Tp-25)*0.4));x.globalAlpha=.9;rr(x,w*0.06,plateY,w*0.88,18,6);x.fill();x.globalAlpha=1;
+    txt(x,`底板 ${f1(Cst.Tp,0)} ℃`,w*0.06+8,plateY+13,"#111",12,"left",MONO);
+    // 加熱器
+    x.strokeStyle=Cst.on?"#ff5a3c":"#6b3a32";x.lineWidth=2.5;x.beginPath();
+    for(let i=0;i<=60;i++){const xx=w*0.1+i*(w*0.8)/60,yy=plateY-8+Math.sin(i*1.4)*5;i?x.lineTo(xx,yy):x.moveTo(xx,yy);}x.stroke();
+    if(Cst.on){x.shadowColor="#ff5a3c";x.shadowBlur=12;x.stroke();x.shadowBlur=0;}
+    txt(x,"加熱器",w*0.9,plateY-18,Cst.on?"#ff8a6c":C.dim,12,"right");
+    // 固定座與雙金屬片
+    x.fillStyle="#3a4358";x.fillRect(X0-20,Y0-26,20,54);
+    // 接觸／斷開：接點在末端下方
+    const ex=12; // 放大倍率
+    const dT=tipDefl(Cst.Tb)-tipDefl(Cst.set); // 正值 = 彎過頭 → 斷開
+    const lift=Cst.on?0:Math.max(8,Math.max(0,dT)*ex*(len/400)*4);
+    // 畫片：先畫成平直並依 lift 轉彎
+    const T_draw=Cst.on?Cst.set:Cst.Tb; // 接觸時被接點撐住，形狀維持在設定溫度的樣子
+    // 以「相對設定溫度」的方式畫：接觸時平直，斷開時往上彎 lift
+    const pts=[];for(let i=0;i<=30;i++){const u=i/30;pts.push([X0+u*len,Y0-lift*u*u]);}
+    x.lineWidth=7;x.strokeStyle=metal(Cst.a).c;x.beginPath();pts.forEach(([a,b],i)=>i?x.lineTo(a,b-3.5):x.moveTo(a,b-3.5));x.stroke();
+    x.strokeStyle=metal(Cst.b).c;x.beginPath();pts.forEach(([a,b],i)=>i?x.lineTo(a,b+3.5):x.moveTo(a,b+3.5));x.stroke();
+    // 接點
+    const cpx=X0+len-6,cpy=Y0+10;x.fillStyle="#ff6060";x.beginPath();x.arc(cpx,cpy,4,0,7);x.fill();
+    x.fillStyle="#ff6060";x.beginPath();x.arc(cpx,Y0-lift+7,3,0,7);x.fill();
+    x.fillStyle="#56607a";x.fillRect(cpx-4,cpy+4,8,plateY-cpy-14);
+    // 旋鈕螺絲（壓住雙金屬片中段）
+    const kx=X0+len*0.5,press=(Cst.set-90)/130; // 0~1
+    const ky=Y0-lift*0.25-6;
+    x.fillStyle="#c33b3b";rr(x,kx-26,26,52,18,6);x.fill();txt(x,"溫度控制旋鈕",kx,20,C.muted,11,"center");
+    x.fillStyle="#d9b450";x.fillRect(kx-4,44,8,ky-44);
+    x.strokeStyle="#806a2a";for(let yy=48;yy<ky-2;yy+=5){x.beginPath();x.moveTo(kx-4,yy);x.lineTo(kx+4,yy+2);x.stroke();}
+    txt(x,`設定 ${Cst.set} ℃`,kx+34,40,C.acc,12,"left",MONO);
+    // 電路標示
+    txt(x,Cst.on?"接點相連 → 通路":"接點斷開 → 斷路",cpx,cpy+30>plateY-20?plateY-24:cpy+30,Cst.on?C.phos:C.red,12.5,"right");
+    if(!Cst.plug)txt(x,"按「插上插頭」開始",w/2,h*0.25,C.dim,14,"center");
+    txt(x,"甲",X0+6,Y0-12,metal(Cst.a).c,12);txt(x,"乙",X0+6,Y0+20,metal(Cst.b).c,12);
+    const note=metal(Cst.b).a>metal(Cst.a).a?"乙膨脹較大，受熱向上彎":"乙膨脹沒有比甲大，受熱不會向上彎——電熨斗會一直加熱！";
+    stats([["底板溫度",f1(Cst.Tp,0)+" ℃","h"],["雙金屬片溫度",f1(Cst.Tb,0)+" ℃","a"],["設定溫度",Cst.set+" ℃","w"],["加熱器",Cst.plug?(Cst.on?"通電加熱":"斷電"):"未插電",Cst.on?"r s":"c s"],["經過時間",f1(Cst.t,0)+" s","w"],["說明",note,"s"]]);
+    drawCGraphIron();
+  }
+}
+function drawCGraphStrip(){
+  const {w,h,x}=fit(gv);x.clearRect(0,0,w,h);
+  $("gT").textContent="末端移動距離 – 溫度（正值向上）";$("gN").textContent="五種金屬當乙、甲不變";
+  const L=50,R=w-14,T=14,Bt=h-30;const tmin=-20,tmax=250;
+  const all=MET.map(m=>({m,f:t=>1.5*(m.a-metal(Cst.a).a)*(t-ROOM)/H_TOT*L_STRIP*L_STRIP/2*1000}));
+  let mx=0.5;all.forEach(o=>{mx=Math.max(mx,Math.abs(o.f(tmax)),Math.abs(o.f(tmin)));});mx=Math.ceil(mx);
+  const X=t=>L+(t-tmin)/(tmax-tmin)*(R-L),Y=v=>(T+Bt)/2-v/mx*(Bt-T)/2;
+  x.strokeStyle=C.grid;x.lineWidth=1;
+  for(let t=0;t<=250;t+=50){x.beginPath();x.moveTo(X(t),T);x.lineTo(X(t),Bt);x.stroke();txt(x,t+"",X(t),Bt+14,C.dim,10.5,"center",MONO);}
+  [-mx,-mx/2,0,mx/2,mx].forEach(v=>{x.beginPath();x.moveTo(L,Y(v));x.lineTo(R,Y(v));x.stroke();txt(x,f1(v,1),L-6,Y(v)+4,C.dim,10.5,"right",MONO);});
+  txt(x,"℃",R,Bt+26,C.dim,10.5,"right");txt(x,"mm",L-6,T-2,C.dim,10.5,"right");
+  all.forEach(o=>{const sel=o.m.k===Cst.b;x.strokeStyle=o.m.c;x.globalAlpha=sel?1:.35;x.lineWidth=sel?2.6:1.4;x.beginPath();x.moveTo(X(tmin),Y(o.f(tmin)));x.lineTo(X(tmax),Y(o.f(tmax)));x.stroke();x.globalAlpha=1;
+    const yy=Y(o.f(tmax));txt(x,o.m.n.replace("（不易膨脹）",""),R-4,yy+(o.f(tmax)>=0?-4:12),sel?o.m.c:C.dim,10.5,"right");});
+  const v=tipDefl(Cst.T);x.fillStyle=C.phos;x.beginPath();x.arc(X(Cst.T),Y(v),5,0,7);x.fill();
+}
+function drawCGraphIron(){
+  const {w,h,x}=fit(gv);x.clearRect(0,0,w,h);
+  $("gT").textContent="底板溫度 – 時間";$("gN").textContent="紅色背景 = 通電加熱";
+  const L=48,R=w-14,T=14,Bt=h-30;const tmax=Math.max(120,Math.ceil(Cst.t/60)*60);const Tmax=260;
+  const X=t=>L+t/tmax*(R-L),Y=v=>Bt-(v-0)/Tmax*(Bt-T);
+  // 通電區段
+  const H=Cst.hist;x.fillStyle="rgba(255,90,60,.14)";
+  for(let i=1;i<H.length;i++)if(H[i][2])x.fillRect(X(H[i-1][0]),T,Math.max(1,X(H[i][0])-X(H[i-1][0])),Bt-T);
+  x.strokeStyle=C.grid;x.lineWidth=1;
+  for(let v=0;v<=Tmax;v+=50){x.beginPath();x.moveTo(L,Y(v));x.lineTo(R,Y(v));x.stroke();txt(x,v+"",L-6,Y(v)+4,C.dim,10.5,"right",MONO);}
+  const step=tmax<=240?30:60;for(let t=0;t<=tmax;t+=step){x.beginPath();x.moveTo(X(t),T);x.lineTo(X(t),Bt);x.stroke();txt(x,t+"",X(t),Bt+14,C.dim,10.5,"center",MONO);}
+  txt(x,"s",R,Bt+26,C.dim,10.5,"right");txt(x,"℃",L-6,T-2,C.dim,10.5,"right");
+  x.setLineDash([5,4]);x.strokeStyle=C.acc;x.beginPath();x.moveTo(L,Y(Cst.set));x.lineTo(R,Y(Cst.set));x.stroke();x.setLineDash([]);
+  txt(x,"設定 "+Cst.set+" ℃",L+6,Y(Cst.set)-5,C.acc,11);
+  x.strokeStyle=C.hot;x.lineWidth=2;x.beginPath();H.forEach((p,i)=>{i?x.lineTo(X(p[0]),Y(Math.min(p[1],255))):x.moveTo(X(p[0]),Y(Math.min(p[1],255)));});x.stroke();
+}
+
+/* ---------- 想一想 ---------- */
+const QZ=[
+  {q:"從冰箱拿出的玻璃罐打不開，用熱毛巾包住金屬蓋後就能轉開，主要原因是？",o:["金屬蓋受熱膨脹，和瓶口之間鬆開","玻璃瓶口受熱收縮","熱毛巾使瓶內空氣變少","金屬蓋受熱變軟"],a:0,e:"金屬蓋受熱膨脹，內徑變大；玻璃瓶身沒有直接被加熱，幾乎不變（圖 5-8）。"},
+  {q:"錐形瓶口套上氣球放入熱水中，氣球變大。下列哪一個說法正確？",o:["瓶內空氣受熱，體積膨脹","熱水進入瓶中把空氣擠出","瓶內空氣的質量變大","氣球受熱自己變大"],a:0,e:"瓶內空氣的量沒有改變，是空氣受熱體積膨脹把氣球撐大（圖 5-9）。"},
+  {q:"同樣升高 50 ℃，下列哪一種物質的體積變化最明顯？",o:["空氣","水","鋁","鐵"],a:0,e:"一般而言，氣體的熱脹冷縮最明顯，其次是液體，固體最小。"},
+  {q:"電線桿上的電線，夏天和冬天相比？",o:["夏天較鬆、垂得較低","夏天較緊","冬天較鬆","四季都一樣"],a:0,e:"夏天電線受熱伸長，垂得比較低；冬天冷縮變短而被拉緊，所以架設時不能拉得太緊（圖 5-10）。"},
+  {q:"鐵軌銜接處留有空隙，主要是為了？",o:["避免夏天鋼軌受熱伸長而擠壓變形","讓雨水流走","減少鋼軌的重量","讓火車開得比較快"],a:0,e:"鋼軌受熱伸長時若沒有空間，會互相推擠而彎曲變形。"},
+  {q:"雙金屬片由甲、乙兩片合成，受熱後向甲的一側彎曲，表示？",o:["甲的膨脹程度比乙小","甲的膨脹程度比乙大","甲、乙膨脹程度相同","甲受熱收縮"],a:0,e:"雙金屬片受熱時彎向膨脹程度較小的一側。"},
+  {q:"同一片雙金屬片受熱時向上彎，把它放進冰箱冷卻到比室溫低，會？",o:["向下彎","仍然向上彎","保持平直","斷成兩片"],a:0,e:"冷卻時兩片收縮的多少也不同：原本膨脹多的那片收縮也多，所以會彎向另一側。"},
+  {q:"電熨斗溫度升高後，雙金屬片彎曲使接點斷開，這時？",o:["形成斷路，加熱器停止加熱","形成通路，加熱器加熱得更快","電熨斗會一直加熱","雙金屬片會熔化"],a:0,e:"接點斷開形成斷路，加熱器停止加熱；冷卻後雙金屬片恢復原狀，接點再接通（圖 5-12）。"},
+  {q:"雙金屬片若用兩片相同的金屬做成，加熱時會？",o:["不會彎曲，只會一起伸長","彎曲得更厲害","向上彎","向下彎"],a:0,e:"兩片伸長得一樣多，就不會彎曲，所以一定要用膨脹程度不同的兩種金屬。"},
+  {q:"用溫度計量熱水時，溫度計中的液柱上升，是利用哪一種性質？",o:["液體的熱脹冷縮","固體的熱脹冷縮","液體受熱變重","玻璃受熱收縮"],a:0,e:"液體溫度計是利用液體受熱膨脹、冷卻收縮，液柱高低表示溫度（5-1 溫度計）。"}
+];
+let qOrder=[];
+function buildQuiz(force){
+  if(qOrder.length&&!force)return;
+  const box=$("quiz");box.innerHTML="";
+  qOrder=QZ.map((q,i)=>{const idx=q.o.map((_,j)=>j).sort(()=>Math.random()-.5);return {q,idx};});
+  qOrder.forEach(({q,idx},n)=>{
+    const d=document.createElement("div");d.className="q";
+    d.innerHTML=`<p>${n+1}. ${q.q}</p><div class="seg"></div><div class="fb"></div>`;
+    const seg=d.querySelector(".seg"),fb=d.querySelector(".fb");
+    idx.forEach(j=>{const b=document.createElement("button");b.type="button";b.textContent=q.o[j];b.onclick=()=>{
+      seg.querySelectorAll("button").forEach(x=>x.classList.remove("ok","bad"));
+      if(j===q.a){b.classList.add("ok");fb.className="fb ok";fb.textContent="答對了！"+q.e;}
+      else{b.classList.add("bad");fb.className="fb bad";fb.textContent="再想想："+q.e;}
+    };seg.appendChild(b);});
+    box.appendChild(d);
+  });
+}
+$("qReset").onclick=()=>buildQuiz(true);
+
+/* ---------- 迴圈 ---------- */
+let last=performance.now();
+function frame(now){
+  const dt=Math.min(0.05,(now-last)/1000);last=now;
+  // A：溫度趨近
+  const sA=dt*A.spd;
+  const kA=1-Math.exp(-sA/3);A.Tg+=(A.target-A.Tg)*kA;A.Tl+=(A.target-A.Tl)*kA;A.Ts+=(A.target-A.Ts)*kA;
+  // C：電熨斗
+  if(Cst.sub==="iron"&&mode==="C"){
+    const sub=10;const ddt=dt*Cst.spd/sub;
+    for(let i=0;i<sub;i++){
+      if(Cst.plug){
+        const bendsUp=metal(Cst.b).a>metal(Cst.a).a;
+        if(Cst.on&&bendsUp&&Cst.Tb>=Cst.set)Cst.on=false;
+        else if(!Cst.on&&(!bendsUp||Cst.Tb<=Cst.set-4))Cst.on=true;
+      }else Cst.on=false;
+      const Teq=Cst.on?330:ROOM;
+      Cst.Tp+=(Teq-Cst.Tp)*0.022*ddt*(Cst.on?1:1);
+      Cst.Tb+=(Cst.Tp-Cst.Tb)*ddt/2.5;
+      if(Cst.plug||Cst.Tp>ROOM+1)Cst.t+=ddt;
+    }
+    if(Cst.plug||Cst.Tp>ROOM+1){const H=Cst.hist;if(!H.length||Cst.t-H[H.length-1][0]>0.5)H.push([Cst.t,Cst.Tp,Cst.on]);if(H.length>4000)H.shift();}
+  }
+  if(mode==="A")drawA();else if(mode==="B")drawB();else if(mode==="C")drawC();
+  requestAnimationFrame(frame);
+}
+B.T=SC.wire.def;
+setMode("A");immerse("hot");
+requestAnimationFrame(frame);
+window.addEventListener("resize",()=>{});
+</script>
+</body>
+</html>

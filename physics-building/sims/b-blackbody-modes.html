@@ -1,0 +1,745 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>黑體輻射駐波模式數模擬</title>
+<style>
+  * { box-sizing: border-box; }
+  :root{
+    --bg:#0a1120; --panel:#111c30; --panel2:#0e1728; --line:#263650;
+    --ink:#f2f6fc; --muted:#a9bcd4; --faint:#7e93b0;
+    --orange:#ff8a2a; --red:#ff4d4d; --blue:#4da3ff; --cyan:#38d6e8;
+    --green:#4ade80; --yellow:#facc15; --amber:#ffb020;
+  }
+  html{ -webkit-text-size-adjust:100%; }
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+    line-height:1.55;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  .wrap{ max-width:1180px; margin:0 auto; padding:20px 18px 44px; }
+  h1{ font-size:clamp(26px,4.6vw,40px); line-height:1.25; margin:4px 0 6px; letter-spacing:.01em; }
+  .lede{ font-size:clamp(16px,2.4vw,20px); color:var(--muted); margin:0 0 4px; max-width:52em; }
+  .lede b{ color:var(--ink); }
+  .core{
+    font-family:Georgia,"Times New Roman",serif; font-style:italic;
+    font-size:clamp(20px,3.6vw,30px); color:var(--amber);
+    margin:10px 0 18px; padding-bottom:2px;
+  }
+  .core .note{ font-family:inherit; font-size:.55em; color:var(--muted); font-style:normal; }
+  sub{ font-size:.62em; } sup{ font-size:.62em; }
+
+  .stage{ display:grid; grid-template-columns:minmax(300px,5fr) minmax(360px,7fr); gap:16px; align-items:stretch; }
+  .panel{
+    background:linear-gradient(180deg,var(--panel),var(--panel2));
+    border:1px solid var(--line); border-radius:16px; padding:14px 14px 12px;
+    display:flex; flex-direction:column;
+  }
+  .panel h2{ font-size:19px; margin:0 0 2px; }
+  .panel h2 .tag{ color:var(--amber); }
+  .tag-narrow{ display:none; }
+  .panel .sub{ color:var(--muted); font-size:14.5px; margin:0 0 8px; }
+  canvas.view{ width:100%; display:block; border-radius:10px; background:#0b1526; touch-action:none; cursor:grab; }
+  canvas.view:active{ cursor:grabbing; }
+  #cavity{ height:430px; }
+  #nspace{ height:430px; }
+  .panel .foot{ margin-top:10px; font-size:15px; color:var(--muted); }
+  .panel .foot b{ color:var(--ink); }
+  .math{ font-family:Georgia,"Times New Roman",serif; font-style:italic; }
+  .legend{ display:flex; flex-wrap:wrap; gap:6px 16px; font-size:14px; color:var(--muted); margin-top:10px; }
+  .legend .dot{ display:inline-block; width:11px; height:11px; border-radius:50%; margin-right:6px; vertical-align:-1px; }
+  .legend .star{ color:var(--red); font-size:16px; margin-right:4px; }
+  .legend .ring{ display:inline-block; width:10px; height:10px; border-radius:50%; border:2px solid var(--cyan); margin-right:6px; vertical-align:-1px; }
+  #pointInfo{
+    margin-top:10px; background:#0b1526; border:1px solid var(--line); border-radius:10px;
+    padding:9px 12px; font-size:16px; min-height:44px;
+  }
+  #pointInfo b{ color:var(--amber); }
+  .hint{ color:var(--faint); font-size:13.5px; margin-top:8px; }
+
+  .controls{
+    margin-top:16px; background:var(--panel); border:1px solid var(--line);
+    border-radius:16px; padding:16px 18px 14px;
+  }
+  .sliderRow{ display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+  .sliderRow label{ font-size:18px; font-weight:700; white-space:nowrap; }
+  .sliderRow label .math{ color:var(--amber); font-size:20px; }
+  input[type=range]{ flex:1 1 260px; min-height:44px; accent-color:var(--orange); cursor:pointer; }
+  .presets{ display:flex; gap:8px; flex-wrap:wrap; }
+  button{
+    min-height:40px; padding:8px 16px; border-radius:999px; cursor:pointer;
+    background:#16263f; color:var(--ink); border:1px solid var(--line);
+    font:inherit; font-size:15px;
+  }
+  button:hover{ border-color:var(--blue); }
+  button[aria-pressed="true"]{ background:#1d3a5f; border-color:var(--blue); color:#cfe6ff; }
+  button:focus-visible, input:focus-visible{ outline:3px solid var(--cyan); outline-offset:2px; }
+  .toggles{ display:flex; gap:10px 26px; flex-wrap:wrap; margin-top:12px; align-items:center; }
+  .switch{ display:inline-flex; align-items:center; gap:10px; cursor:pointer; min-height:44px; font-size:16.5px; padding:4px 6px; background:none; border:none; border-radius:12px; text-align:left; }
+  .track{
+    width:52px; height:30px; border-radius:999px; background:#24344e; border:1px solid var(--line);
+    position:relative; flex:none; transition:background .15s;
+  }
+  .track::after{
+    content:""; position:absolute; top:3px; left:3px; width:22px; height:22px; border-radius:50%;
+    background:#c7d5e8; transition:left .15s, background .15s;
+  }
+  .switch[aria-checked="true"] .track{ background:#8a4b12; border-color:var(--orange); }
+  .switch[aria-checked="true"] .track::after{ left:25px; background:var(--orange); }
+
+  .stats{ display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:16px; }
+  .stat{
+    background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px 16px 12px;
+  }
+  .stat .k{ color:var(--muted); font-size:15px; margin-bottom:2px; }
+  .stat .v{ font-size:clamp(28px,4.4vw,40px); font-weight:800; line-height:1.15; font-variant-numeric:tabular-nums; }
+  .stat .d{ color:var(--faint); font-size:13.5px; margin-top:2px; }
+  .stat.hot .v{ color:var(--orange); }
+  .stat .v .unit{ font-size:.45em; color:var(--muted); font-weight:600; }
+
+  .polBanner{
+    margin-top:14px; border:1px solid #6b4a16; background:#241a0c; color:#ffe3b3;
+    border-radius:14px; padding:14px 18px; font-size:clamp(16px,2.6vw,20px);
+  }
+  .polBanner .math{ color:var(--amber); font-size:1.12em; }
+  .polBanner.off{ border-color:var(--line); background:var(--panel2); color:var(--muted); }
+  .polBanner.off .math{ color:var(--ink); }
+
+  .chartRow{ display:grid; grid-template-columns:minmax(320px,7fr) minmax(260px,5fr); gap:16px; margin-top:16px; }
+  #ratioChart{ width:100%; height:230px; display:block; }
+  .chartRow .panel p{ font-size:16.5px; color:var(--muted); margin:6px 0; }
+  .chartRow .panel p b{ color:var(--ink); }
+
+  .steps{ margin-top:30px; }
+  .steps > h2{ font-size:clamp(22px,3.6vw,30px); margin:0 0 14px; }
+  .stepGrid{ display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+  .step{
+    background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:18px;
+    font-size:17.5px; color:var(--muted);
+  }
+  .step .num{
+    display:inline-flex; align-items:center; justify-content:center;
+    width:38px; height:38px; border-radius:50%; background:var(--orange); color:#1a1005;
+    font-weight:800; font-size:20px; margin-bottom:10px;
+  }
+  .step h3{ color:var(--ink); font-size:20px; margin:0 0 8px; }
+  .step p{ margin:6px 0; }
+  .step .big{ font-family:Georgia,"Times New Roman",serif; font-style:italic; font-size:23px; color:var(--amber); margin:10px 0; }
+  .step b{ color:var(--ink); }
+  .example{
+    margin-top:12px; background:#0b1526; border:1px dashed #4a5f80; border-radius:12px;
+    padding:12px 14px; font-size:16px;
+  }
+  .example .math{ color:var(--cyan); font-size:19px; }
+  .next{
+    margin-top:18px; color:var(--muted); font-size:16.5px;
+    border-top:1px solid var(--line); padding-top:14px;
+  }
+  .next .math{ color:var(--ink); }
+
+  @media (max-width:860px){
+    .stage{ grid-template-columns:1fr; }
+    #nspace{ height:400px; }
+    #cavity{ height:340px; }
+    .stats{ grid-template-columns:1fr 1fr; }
+    .chartRow{ grid-template-columns:1fr; }
+    .stepGrid{ grid-template-columns:1fr; }
+    .order-n{ order:-1; }
+    .tag-wide{ display:none; }
+    .tag-narrow{ display:inline; }
+  }
+  @media (prefers-reduced-motion:reduce){
+    .track,.track::after{ transition:none; }
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1>空腔裡能站幾種駐波？</h1>
+  <p class="lede">每一組正整數 <b>(n<sub>1</sub>, n<sub>2</sub>, n<sub>3</sub>)</b> 就是一種駐波；它的頻率由這組數字<b>離原點多遠</b>決定。所以「數駐波」可以變成「數格子點」。先用最單純的純量波來數，再打開下方開關，看真正的電磁波要怎麼數。</p>
+  <div class="core">√(n<sub>1</sub>² + n<sub>2</sub>² + n<sub>3</sub>²) = 2Lν/c ≡ R <span class="note">（L：立方空腔邊長，ν：頻率）</span></div>
+
+  <div class="stage">
+    <section class="panel" aria-label="實體空腔示意">
+      <h2><span class="tag tag-wide">左</span><span class="tag tag-narrow">下</span> · 實體空腔：波怎麼站</h2>
+      <p class="sub">邊長 L 的立方盒，波斜著傳，波向量 <span class="math">k</span> 有三個分量。</p>
+      <canvas id="cavity" class="view" role="img" aria-label="立方空腔示意圖：紅色波向量 k 由三個分量 k1、k2、k3 合成，例子為 n 等於 2、3、2"></canvas>
+      <div class="foot">
+        例子 <b>(n<sub>1</sub>, n<sub>2</sub>, n<sub>3</sub>) = (2, 3, 2)</b>：
+        <span class="math">k<sub>1</sub>=2π/L</span>、<span class="math">k<sub>2</sub>=3π/L</span>、<span class="math">k<sub>3</sub>=2π/L</span>，
+        合成 <span class="math">|k| = (π/L)√17</span>。三條邊上的波形是每個方向塞進的半波數（2、3、2 個）。
+      </div>
+    </section>
+
+    <section class="panel order-n" aria-label="n 空間格子點">
+      <h2><span class="tag tag-wide">右</span><span class="tag tag-narrow">上</span> · n 空間：站法怎麼數</h2>
+      <p class="sub">每個格子點是一種駐波；頻率不超過 ν 的，就是半徑 R 的<b style="color:var(--ink)">八分之一球</b>裡的點（只取正卦限，因為 n<sub>i</sub> 變號仍是同一個駐波）。</p>
+      <canvas id="nspace" class="view" role="img" aria-label="三維 n 空間：橘色格子點在半徑 R 的八分之一球內，灰色在球外，紅星是 2、3、2"></canvas>
+      <div class="legend">
+        <span><span class="dot" style="background:var(--orange)"></span>球內：頻率 ≤ ν，計入</span>
+        <span><span class="dot" style="background:#8fa3bd"></span>球外：頻率太高</span>
+        <span><span class="star">★</span>(2, 3, 2)</span>
+        <span id="legFace" hidden><span class="dot" style="background:var(--green)"></span>座標平面上（一個 n = 0）：只有 1 種偏振</span>
+        <span><span class="ring"></span><span id="legLow">(1, 1, 1) 最低頻</span></span>
+      </div>
+      <div id="pointInfo" aria-live="polite"></div>
+      <div class="hint">拖曳任一張圖可旋轉（兩圖同步）；點一個格子點看它的座標與距離。</div>
+    </section>
+  </div>
+
+  <section class="controls" aria-label="控制">
+    <div class="sliderRow">
+      <label for="rSlider">半徑 <span class="math">R = 2Lν/c</span></label>
+      <input id="rSlider" type="range" min="1.4" max="12" step="0.05" value="5.2" aria-label="調整半徑 R" />
+      <div class="presets" role="group" aria-label="R 快速設定">
+        <button type="button" data-r="2">R = 2</button>
+        <button type="button" data-r="5.2">R = 5.2</button>
+        <button type="button" data-r="9">R = 9</button>
+        <button type="button" data-r="12">R = 12</button>
+      </div>
+    </div>
+    <div class="toggles">
+      <button type="button" class="switch" id="polToggle" role="switch" aria-checked="false">
+        <span class="track" aria-hidden="true"></span>
+        <span>電磁波模式（計入偏振與座標平面上的點）</span>
+      </button>
+      <button type="button" id="spinBtn" aria-pressed="true">自動旋轉：開</button>
+      <button type="button" id="resetViewBtn">回到預設視角</button>
+    </div>
+  </section>
+
+  <section class="stats" aria-label="即時計數">
+    <div class="stat">
+      <div class="k">半徑 R = 2Lν/c</div>
+      <div class="v" id="statR">5.20</div>
+      <div class="d">頻率上限 ν 越高，R 越大</div>
+    </div>
+    <div class="stat hot">
+      <div class="k" id="statCountK">球內格子點（逐點精確數）</div>
+      <div class="v" id="statCount">48</div>
+      <div class="d" id="statCountD">n<sub>i</sub> ≥ 1 且 √(n<sub>1</sub>²+n<sub>2</sub>²+n<sub>3</sub>²) ≤ R</div>
+    </div>
+    <div class="stat">
+      <div class="k" id="statVolK">體積近似 (1/8)·(4π/3)R³</div>
+      <div class="v" id="statVol">73.6</div>
+      <div class="d" id="statVolD">= (π/6)R³，不逐點數、直接算體積</div>
+    </div>
+    <div class="stat">
+      <div class="k">比值（精確 ÷ 近似）</div>
+      <div class="v" id="statRatio">0.65</div>
+      <div class="d">越接近 1，體積近似越準</div>
+    </div>
+  </section>
+
+  <div class="polBanner off" id="polBanner" aria-live="polite"></div>
+
+  <div class="chartRow">
+    <section class="panel" aria-label="比值隨 R 變化圖">
+      <h2 id="chartTitle">比值隨 R 變大而爬向 1</h2>
+      <p class="sub">精確數 ÷ 體積近似；鋸齒是因為 R 跨過格子點時，計數會突然往上跳。</p>
+      <canvas id="ratioChart" role="img" aria-label="折線圖：純量波的比值隨 R 緩慢爬升，R 等於 12 時約 0.82；電磁波的比值很快就在 1 附近起伏"></canvas>
+    </section>
+    <section class="panel" aria-label="近似為什麼成立">
+      <h2 id="whyTitle">為什麼圖上還沒到 1？</h2>
+      <p id="whyText"></p>
+      <p>真實空腔完全不是這個尺度：L = 1 cm、ν ≈ 5×10<sup>14</sup> Hz（可見光）時，<b>R ≈ 3.3×10<sup>4</sup></b>，格子點約 1.9×10<sup>13</sup> 個（含偏振約 3.9×10<sup>13</sup> 個模式），邊界那一層薄到可以忽略——<b>數點數就等於算體積</b>，這正是課本敢用體積近似的原因。</p>
+      <p id="whyTry"></p>
+    </section>
+  </div>
+
+  <section class="steps">
+    <h2>三步看懂推導</h2>
+    <div class="stepGrid">
+      <article class="step">
+        <span class="num">1</span>
+        <h3>一維：半波要剛好塞滿</h3>
+        <div class="big">L = nλ/2</div>
+        <p>兩端牆壁是節點，只有<b>半波長的整數倍</b>剛好塞滿長度 L 的波站得住。頻率 ν = nc/(2L)，即 <b>n = 2Lν/c</b>：頻率越高，塞進去的半波越多。</p>
+      </article>
+      <article class="step">
+        <span class="num">2</span>
+        <h3>三維：每方向各塞各的</h3>
+        <div class="big">√(n<sub>1</sub>²+n<sub>2</sub>²+n<sub>3</sub>²) = 2Lν/c</div>
+        <p>立方盒三個方向各塞整數個半波，得到 (n<sub>1</sub>, n<sub>2</sub>, n<sub>3</sub>)；頻率只看這組數字<b>離原點的距離</b>（畢氏定理）。</p>
+        <div class="example">
+          <span class="math">(3, 4, 0)：√(3²+4²+0²) = 5</span><br>
+          就是 3-4-5 三角形。能不能有 0，要看是哪種波：<br>
+          <b>純量波</b>（牆上為零）：每個 n<sub>i</sub> ≥ 1，最低頻是 (1, 1, 1)，距離 √3 ≈ 1.73。<br>
+          <b>電磁波</b>（理想導體壁）：可以有一個 n<sub>i</sub> = 0，所以 (3, 4, 0) 真的存在；最低頻是 (1, 1, 0) 這一類，距離 √2 ≈ 1.41。
+        </div>
+      </article>
+      <article class="step">
+        <span class="num">3</span>
+        <h3>數模式 ＝ 數格子點 ≈ 算體積</h3>
+        <div class="big">N ≈ (1/8)·(4π/3)R³</div>
+        <p>頻率不超過 ν 的模式，就是半徑 R 的<b>八分之一球</b>裡的格子點（只取一個卦限）。點夠多時，座標平面上的點占比趨近於 0，不必逐點數，直接算體積就好。</p>
+      </article>
+    </div>
+    <p class="next">下一步（推導普朗克公式時）：對 ν 微分，得到單位頻率間隔內的模式數 <span class="math">dN/dν = 8πVν²/c³</span>，再乘上每個模式的平均能量，就是輻射譜。</p>
+  </section>
+</main>
+
+<script>
+(function(){
+  "use strict";
+  var R = 5.2;
+  var pol = false;
+  var yaw = 0.72, pitch = 0.52;          // 視角（弧度）
+  var HOME = { yaw: 0.72, pitch: 0.52 };
+  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var autoSpin = !reduceMotion;
+  var selected = [2,3,2];
+
+  var nCanvas = document.getElementById("nspace");
+  var cCanvas = document.getElementById("cavity");
+  var chart = document.getElementById("ratioChart");
+  var slider = document.getElementById("rSlider");
+  var spinBtn = document.getElementById("spinBtn");
+
+  /* ---------- 計數 ---------- */
+  // inner：三個 n 都 ≥ 1；face：恰有一個 n = 0（只有電磁波才有，且只有 1 種偏振）
+  function countParts(r){
+    var inner = 0, face = 0, m = Math.floor(r), r2 = r*r + 1e-9;
+    for (var a=1;a<=m;a++) for (var b=1;b<=m;b++){
+      var ab = a*a + b*b;
+      if (ab > r2) break;
+      face += 3;
+      for (var c=1;c<=m && ab + c*c <= r2;c++) inner++;
+    }
+    return { inner: inner, face: face };
+  }
+  function modeCount(r, em){ var p = countParts(r); return em ? 2*p.inner + p.face : p.inner; }
+  function modeRatio(r, em){ return modeCount(r, em) / (volumeApprox(r) * (em ? 2 : 1)); }
+  function volumeApprox(r){ return Math.PI * r*r*r / 6; }   // (1/8)(4π/3)R³
+
+  /* ---------- 投影 ---------- */
+  function project(p, cx, cy, scale, yawUse){
+    var yw = (yawUse===undefined? yaw : yawUse);
+    var cyaw = Math.cos(yw), syaw = Math.sin(yw);
+    var cp = Math.cos(pitch), sp = Math.sin(pitch);
+    var x1 = p[0]*cyaw - p[1]*syaw;
+    var y1 = p[0]*syaw + p[1]*cyaw;
+    return {
+      x: cx + x1*scale,
+      y: cy + (y1*sp - p[2]*cp)*scale,
+      depth: y1*cp + p[2]*sp
+    };
+  }
+  function fitCanvas(cv){
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var w = cv.clientWidth, h = cv.clientHeight;
+    if (cv.width !== Math.round(w*dpr) || cv.height !== Math.round(h*dpr)){
+      cv.width = Math.round(w*dpr); cv.height = Math.round(h*dpr);
+    }
+    var ctx = cv.getContext("2d");
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    return { ctx: ctx, w: w, h: h };
+  }
+  function line(ctx,a,b){ ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke(); }
+  function arrow(ctx,a,b,color,width){
+    ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = width;
+    line(ctx,a,b);
+    var ang = Math.atan2(b.y-a.y, b.x-a.x), s = 9 + width*2;
+    ctx.beginPath();
+    ctx.moveTo(b.x,b.y);
+    ctx.lineTo(b.x - s*Math.cos(ang-0.42), b.y - s*Math.sin(ang-0.42));
+    ctx.lineTo(b.x - s*Math.cos(ang+0.42), b.y - s*Math.sin(ang+0.42));
+    ctx.closePath(); ctx.fill();
+  }
+  function label(ctx, text, x, y, color, size, align){
+    ctx.font = "700 " + (size||15) + "px 'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif";
+    ctx.textAlign = align || "center"; ctx.textBaseline = "middle";
+    var w = ctx.measureText(text).width;
+    var lx = align==="left" ? x-4 : align==="right" ? x-w-4 : x-w/2-6;
+    ctx.fillStyle = "rgba(8,15,28,0.82)";
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(lx, y-(size||15)*0.78, w+12, (size||15)*1.56, 7);
+    else ctx.rect(lx, y-(size||15)*0.78, w+12, (size||15)*1.56);
+    ctx.fill();
+    ctx.fillStyle = color; ctx.fillText(text, x, y+1);
+  }
+
+  /* ---------- n 空間 ---------- */
+  var lastProjected = [];   // 供點選格子點
+  function isLowest(a,b,c){ return a*a+b*b+c*c === (pol ? 2 : 3); }
+  function drawNSpace(){
+    var f = fitCanvas(nCanvas), ctx = f.ctx, W = f.w, H = f.h;
+    ctx.clearRect(0,0,W,H);
+    var A = Math.max(7, Math.ceil(R)+1);          // 軸長
+    var scale = Math.min(W,H) * 0.40 / (A*0.72);
+    scale = Math.min(W,H) / (A*1.85);
+    var center = project([A/2,A/2,A/2], 0, 0, scale);
+    var cx = W/2 - center.x, cy = H/2 - center.y;
+    function P(p){ return project(p, cx, cy, scale); }
+
+    // 座標平面格線
+    ctx.lineWidth = 1;
+    for (var i=0;i<=A;i++){
+      ctx.strokeStyle = "rgba(120,155,200,0.10)";
+      line(ctx, P([i,0,0]), P([i,A,0])); line(ctx, P([0,i,0]), P([A,i,0]));
+      line(ctx, P([i,0,0]), P([i,0,A])); line(ctx, P([0,0,i]), P([A,0,i]));
+      line(ctx, P([0,i,0]), P([0,i,A])); line(ctx, P([0,0,i]), P([0,A,i]));
+    }
+
+    // 組裝可繪物件：球面片 + 格子點，依深度排序
+    var items = [];
+    var NU=24, NV=12, u, v;
+    function spherePt(uu,vv){
+      return [R*Math.cos(vv)*Math.cos(uu), R*Math.cos(vv)*Math.sin(uu), R*Math.sin(vv)];
+    }
+    for (u=0;u<NU;u++) for (v=0;v<NV;v++){
+      var u0=u/NU*Math.PI/2, u1=(u+1)/NU*Math.PI/2;
+      var v0=v/NV*Math.PI/2, v1=(v+1)/NV*Math.PI/2;
+      var pts=[spherePt(u0,v0),spherePt(u1,v0),spherePt(u1,v1),spherePt(u0,v1)];
+      var pr=pts.map(P);
+      var dep=(pr[0].depth+pr[1].depth+pr[2].depth+pr[3].depth)/4;
+      items.push({kind:"quad", pts:pr, depth:dep});
+    }
+    lastProjected = [];
+    var maxN = Math.ceil(R)+1;
+    var n0 = pol ? 0 : 1;
+    for (var a=n0;a<=maxN;a++) for (var b=n0;b<=maxN;b++) for (var c=n0;c<=maxN;c++){
+      var zeros = (a===0) + (b===0) + (c===0);
+      if (zeros > 1) continue;      // 兩個以上為 0：電場處處為零，不是模式
+      var d = Math.sqrt(a*a+b*b+c*c);
+      if (d > R+2.1 && !(a===2&&b===3&&c===2) && !isLowest(a,b,c)) continue;
+      var pp = P([a,b,c]);
+      var rec = {kind:"pt", n:[a,b,c], face:zeros===1, d:d, inside:d<=R+1e-9, x:pp.x, y:pp.y, depth:pp.depth};
+      items.push(rec); lastProjected.push(rec);
+    }
+    items.sort(function(p,q){ return q.depth - p.depth; });
+
+    var baseR = Math.max(2.1, Math.min(5.2, 34/A));
+    items.forEach(function(it){
+      if (it.kind==="quad"){
+        ctx.beginPath();
+        ctx.moveTo(it.pts[0].x,it.pts[0].y);
+        for (var k=1;k<4;k++) ctx.lineTo(it.pts[k].x,it.pts[k].y);
+        ctx.closePath();
+        ctx.fillStyle = "rgba(77,163,255,0.13)"; ctx.fill();
+        ctx.strokeStyle = "rgba(130,190,255,0.16)"; ctx.lineWidth = 1; ctx.stroke();
+      } else {
+        var isStar = it.n[0]===2&&it.n[1]===3&&it.n[2]===2;
+        var isLow  = isLowest(it.n[0],it.n[1],it.n[2]);
+        var isSel  = it.n[0]===selected[0]&&it.n[1]===selected[1]&&it.n[2]===selected[2];
+        if (isStar){
+          drawStar(ctx, it.x, it.y, baseR*2.5, "#ff4d4d");
+          ctx.strokeStyle = "rgba(255,255,255,0.85)"; ctx.lineWidth = 1.2;
+          ctx.beginPath(); ctx.arc(it.x,it.y,baseR*2.9,0,Math.PI*2); ctx.stroke();
+        } else {
+          ctx.beginPath();
+          ctx.arc(it.x, it.y, it.inside?baseR:baseR*0.58, 0, Math.PI*2);
+          ctx.fillStyle = it.inside ? (it.face ? "#4ade80" : "#ff8a2a") : "rgba(143,163,189,0.42)";
+          ctx.fill();
+          if (it.inside){ ctx.strokeStyle=it.face?"rgba(200,255,220,0.55)":"rgba(255,210,160,0.55)"; ctx.lineWidth=0.8; ctx.stroke(); }
+        }
+        if (isLow){
+          ctx.strokeStyle = "#38d6e8"; ctx.lineWidth = 2.2;
+          ctx.beginPath(); ctx.arc(it.x,it.y,baseR*1.9,0,Math.PI*2); ctx.stroke();
+        }
+        if (isSel && !isStar){
+          ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.arc(it.x,it.y,baseR*2.5,0,Math.PI*2); ctx.stroke();
+        }
+      }
+    });
+
+    // 球面三條邊界弧（座標平面上的四分之一圓）
+    ctx.strokeStyle = "rgba(150,205,255,0.85)"; ctx.lineWidth = 2;
+    [[function(t){return [R*Math.cos(t),R*Math.sin(t),0];}],
+     [function(t){return [R*Math.cos(t),0,R*Math.sin(t)];}],
+     [function(t){return [0,R*Math.cos(t),R*Math.sin(t)];}]].forEach(function(arr){
+      ctx.beginPath();
+      for (var s=0;s<=40;s++){
+        var pp=P(arr[0](s/40*Math.PI/2));
+        if (s===0) ctx.moveTo(pp.x,pp.y); else ctx.lineTo(pp.x,pp.y);
+      }
+      ctx.stroke();
+    });
+
+    // 軸
+    var O=P([0,0,0]);
+    arrow(ctx,O,P([A,0,0]),"#e8f0fb",2.4);
+    arrow(ctx,O,P([0,A,0]),"#e8f0fb",2.4);
+    arrow(ctx,O,P([0,0,A]),"#e8f0fb",2.4);
+    var ax=P([A,0,0]), ay=P([0,A,0]), az=P([0,0,A]);
+    label(ctx,"n₁",ax.x+14,ax.y+8,"#ffffff",19);
+    label(ctx,"n₂",ay.x-14,ay.y+8,"#ffffff",19);
+    label(ctx,"n₃",az.x,az.y-18,"#ffffff",19);
+    label(ctx,"O",O.x-12,O.y+12,"#a9bcd4",14);
+    // 軸刻度（每 2 一格）
+    ctx.font="600 12px sans-serif"; ctx.fillStyle="rgba(190,208,230,0.85)";
+    ctx.textAlign="center"; ctx.textBaseline="middle";
+    for (var t=2;t<A;t+=2){
+      var tx=P([t,0,0]), ty=P([0,t,0]), tz=P([0,0,t]);
+      ctx.fillText(String(t),tx.x,tx.y+13);
+      ctx.fillText(String(t),ty.x-11,ty.y+4);
+      ctx.fillText(String(t),tz.x-13,tz.y);
+    }
+    // 特殊點標籤
+    var starP=P([2,3,2]), lowP=P(pol?[1,1,0]:[1,1,1]);
+    label(ctx,"★ (2,3,2)",starP.x+8,starP.y-24,"#ffb3b3",15,"left");
+    label(ctx,(pol?"(1,1,0)":"(1,1,1)")+" 最低頻",lowP.x-8,lowP.y+26,"#a5f0fa",14,"right");
+    // R 標示：沿 n1 軸到球面
+    var rEnd=P([R,0,0]);
+    ctx.strokeStyle="rgba(255,176,32,0.9)"; ctx.lineWidth=3;
+    line(ctx,O,rEnd);
+    label(ctx,"R", (O.x+rEnd.x)/2, (O.y+rEnd.y)/2+18, "#ffb020", 17);
+  }
+  function drawStar(ctx,x,y,r,color){
+    ctx.beginPath();
+    for (var i=0;i<10;i++){
+      var ang=-Math.PI/2 + i*Math.PI/5;
+      var rad=(i%2===0)?r:r*0.45;
+      var px=x+rad*Math.cos(ang), py=y+rad*Math.sin(ang);
+      if (i===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
+    }
+    ctx.closePath(); ctx.fillStyle=color; ctx.fill();
+    ctx.strokeStyle="rgba(255,255,255,0.9)"; ctx.lineWidth=1.1; ctx.stroke();
+  }
+
+  /* ---------- 實體空腔 ---------- */
+  function drawCavity(){
+    var f=fitCanvas(cCanvas), ctx=f.ctx, W=f.w, H=f.h;
+    ctx.clearRect(0,0,W,H);
+    var L=3;
+    var scale=Math.min(W,H)/(L*1.95);
+    var cavYaw=yaw-0.85;
+    var center=project([L/2,L/2,L/2],0,0,scale,cavYaw);
+    var cx=W/2-center.x, cy=H/2-center.y+6;
+    function P(p){ return project(p,cx,cy,scale,cavYaw); }
+
+    var corners=[];
+    for (var i=0;i<8;i++) corners.push(P([ (i&1)?L:0, (i&2)?L:0, (i&4)?L:0 ]));
+    var faces=[[0,1,3,2],[4,5,7,6],[0,1,5,4],[2,3,7,6],[0,2,6,4],[1,3,7,5]];
+    var faceItems=faces.map(function(fc){
+      var dep=0; fc.forEach(function(idx){ dep+=corners[idx].depth; });
+      return {fc:fc, depth:dep/4};
+    }).sort(function(p,q){ return q.depth-p.depth; });
+    faceItems.forEach(function(it){
+      ctx.beginPath();
+      it.fc.forEach(function(idx,k){
+        if (k===0) ctx.moveTo(corners[idx].x,corners[idx].y);
+        else ctx.lineTo(corners[idx].x,corners[idx].y);
+      });
+      ctx.closePath();
+      ctx.fillStyle="rgba(77,163,255,0.07)"; ctx.fill();
+    });
+    var edges=[[0,1],[2,3],[4,5],[6,7],[0,2],[1,3],[4,6],[5,7],[0,4],[1,5],[2,6],[3,7]];
+    ctx.strokeStyle="rgba(200,220,245,0.75)"; ctx.lineWidth=1.8;
+    edges.forEach(function(e){ line(ctx,corners[e[0]],corners[e[1]]); });
+
+    // 三邊上的半波波形：n = 2, 3, 2
+    function wave(axis,n,color){
+      ctx.strokeStyle=color; ctx.lineWidth=2.4; ctx.beginPath();
+      for (var s=0;s<=90;s++){
+        var t=s/90*L, off=0.22*Math.sin(n*Math.PI*t/L), p;
+        if (axis===0) p=P([t,0,off]);
+        else if (axis===1) p=P([0,t,off]);
+        else p=P([off,0,t]);
+        if (s===0) ctx.moveTo(p.x,p.y); else ctx.lineTo(p.x,p.y);
+      }
+      ctx.stroke();
+    }
+    wave(0,2,"rgba(56,214,232,0.45)"); wave(1,3,"rgba(74,222,128,0.45)"); wave(2,2,"rgba(250,204,21,0.45)");
+
+    // k 向量與分量（方向 2,3,2）
+    var alpha=0.78;
+    var tip=[2*alpha,3*alpha,2*alpha];
+    var O=P([0,0,0]), T=P(tip);
+    ctx.setLineDash([5,5]); ctx.lineWidth=1.6;
+    ctx.strokeStyle="rgba(56,214,232,0.65)"; line(ctx,P([tip[0],0,0]),P([tip[0],tip[1],0])); line(ctx,P([tip[0],tip[1],0]),T);
+    ctx.strokeStyle="rgba(74,222,128,0.65)"; line(ctx,P([0,tip[1],0]),P([tip[0],tip[1],0])); line(ctx,P([0,tip[1],0]),P([0,tip[1],tip[2]]));
+    ctx.strokeStyle="rgba(250,204,21,0.65)"; line(ctx,P([0,0,tip[2]]),P([0,tip[1],tip[2]])); line(ctx,P([0,tip[1],tip[2]]),T);
+    ctx.setLineDash([]);
+    arrow(ctx,O,P([tip[0],0,0]),"#38d6e8",3);
+    arrow(ctx,O,P([0,tip[1],0]),"#4ade80",3);
+    arrow(ctx,O,P([0,0,tip[2]]),"#facc15",3);
+    arrow(ctx,O,T,"#ff4d4d",4);
+
+    var k1=P([tip[0]/2,0,0]), k2=P([0,tip[1]/2,0]), k3=P([0,0,tip[2]/2]);
+    label(ctx,"k₁=2π/L",k1.x,k1.y+22,"#a5f0fa",15);
+    label(ctx,"k₂=3π/L",k2.x-8,k2.y+20,"#bbf7d0",15);
+    label(ctx,"k₃=2π/L",k3.x-34,k3.y,"#fef08a",15);
+    label(ctx,"k",T.x+16,T.y-12,"#ffb3b3",21);
+    var midX=P([L/2,0,0]);
+    label(ctx,"L",midX.x,midX.y+34,"#a9bcd4",16);
+  }
+
+  /* ---------- 比值圖 ---------- */
+  var RMIN=1.4, RMAX=12, YMAX=1.2;
+  var ratioPts=[];
+  for (var ri=140; ri<=1200; ri++){
+    ratioPts.push({r:ri/100, scalar:modeRatio(ri/100,false), em:modeRatio(ri/100,true)});
+  }
+  function drawChart(){
+    var f=fitCanvas(chart), ctx=f.ctx, W=f.w, H=f.h;
+    ctx.clearRect(0,0,W,H);
+    var padL=44,padR=14,padT=16,padB=34;
+    var x0=padL,x1=W-padR,y0=H-padB,y1=padT;
+    function X(r){ return x0+(r-RMIN)/(RMAX-RMIN)*(x1-x0); }
+    function Y(v){ return y0-v/YMAX*(y0-y1); }
+    ctx.strokeStyle="rgba(140,165,200,0.35)"; ctx.lineWidth=1;
+    [0,0.25,0.5,0.75,1].forEach(function(v){
+      ctx.beginPath(); ctx.moveTo(x0,Y(v)); ctx.lineTo(x1,Y(v)); ctx.stroke();
+      ctx.fillStyle="#8fa3bd"; ctx.font="600 12px sans-serif";
+      ctx.textAlign="right"; ctx.textBaseline="middle";
+      ctx.fillText(v.toFixed(2).replace(/0$/,""), x0-6, Y(v));
+    });
+    ctx.setLineDash([6,5]); ctx.strokeStyle="rgba(255,255,255,0.55)";
+    ctx.beginPath(); ctx.moveTo(x0,Y(1)); ctx.lineTo(x1,Y(1)); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle="#c7d5e8"; ctx.textAlign="right";
+    ctx.fillText("虛線：比值 = 1（近似完全準確）", x1-4, Y(YMAX)+2);
+    function curve(key,color,width){
+      ctx.beginPath();
+      ratioPts.forEach(function(p,i){
+        if (i===0) ctx.moveTo(X(p.r),Y(p[key])); else ctx.lineTo(X(p.r),Y(p[key]));
+      });
+      ctx.strokeStyle=color; ctx.lineWidth=width; ctx.stroke();
+    }
+    if (pol){
+      curve("scalar","rgba(255,176,32,0.38)",1.4); curve("em","#4ade80",2);
+      ctx.fillStyle="#c9a262"; ctx.textAlign="right";
+      ctx.fillText("純量波（對照）", x1-4, Y(0.66)); 
+    } else curve("scalar","#ffb020",2.2);
+    var cur=modeRatio(R,pol);
+    ctx.beginPath(); ctx.arc(X(R),Y(cur),6,0,Math.PI*2);
+    ctx.fillStyle="#ff8a2a"; ctx.fill();
+    ctx.strokeStyle="#fff"; ctx.lineWidth=2; ctx.stroke();
+    ctx.fillStyle="#8fa3bd"; ctx.font="600 12.5px sans-serif"; ctx.textAlign="center";
+    [2,4,6,8,10,12].forEach(function(r){ ctx.fillText(String(r), X(r), y0+16); });
+    ctx.fillText("R", (x0+x1)/2, H-4);
+    label(ctx,"R="+R.toFixed(2)+"，比值 "+cur.toFixed(2),
+          Math.min(Math.max(X(R),86),W-86), pol ? Y(cur)+(cur>0.5?46:-24) : Math.max(Y(cur)-24,18), "#ffd9a8", 14);
+  }
+
+  /* ---------- 數字與說明 ---------- */
+  function fmt(n){ return n.toLocaleString("en-US"); }
+  function updateStats(){
+    var parts=countParts(R), cnt=modeCount(R,pol), vol=volumeApprox(R)*(pol?2:1);
+    function el(id){ return document.getElementById(id); }
+    el("statR").textContent=R.toFixed(2);
+    el("statCount").textContent=fmt(cnt);
+    el("statVol").textContent=vol.toFixed(1);
+    el("statRatio").textContent=(cnt/vol).toFixed(2);
+    el("statCountK").textContent = pol ? "電磁波模式數（精確數）" : "球內格子點（逐點精確數）";
+    el("statCountD").innerHTML = pol
+      ? "內部 "+fmt(parts.inner)+" 點 × 2 ＋ 平面 "+fmt(parts.face)+" 點 × 1"
+      : "n<sub>i</sub> ≥ 1 且 √(n<sub>1</sub>²+n<sub>2</sub>²+n<sub>3</sub>²) ≤ R";
+    el("statVolK").textContent = pol ? "體積近似 2·(1/8)·(4π/3)R³" : "體積近似 (1/8)·(4π/3)R³";
+    el("statVolD").textContent = (pol ? "= (π/3)R³" : "= (π/6)R³")+"，不逐點數、直接算體積";
+    el("legFace").hidden = !pol;
+    el("legLow").textContent = pol ? "(1, 1, 0)、(1, 0, 1)、(0, 1, 1) 最低頻" : "(1, 1, 1) 最低頻";
+    el("chartTitle").textContent = pol ? "電磁波的比值很快就在 1 附近起伏" : "比值隨 R 變大而爬向 1";
+    el("whyTitle").textContent = pol ? "為什麼一下子就接近 1？" : "為什麼圖上還沒到 1？";
+    el("whyText").innerHTML = pol
+      ? "純量波少算了座標平面上的點。電磁波把它們算回來，每點 1 種偏振，<b>正好抵消最主要的邊界誤差</b>，只剩下格子點一顆一顆進球造成的小起伏。"
+      : "因為純量波的 n<sub>i</sub> ≥ 1 排除了三個座標平面上的點，R 不夠大時這個「邊界效應」占的比例不小，比值爬得慢。";
+    el("whyTry").innerHTML = pol
+      ? "關掉開關比較同一個 R：R = 5.2 時，純量波的比值是 0.65，電磁波約為 1.00。"
+      : "把滑桿拉到 R = 12 再看比值，已經比 R = 2 時接近 1 很多。打開「電磁波模式」，會接近得更快。";
+    var banner=document.getElementById("polBanner");
+    if (pol){
+      banner.className="polBanner";
+      banner.innerHTML="三個 n 都 ≥ 1 時有 <b>2 種獨立偏振</b>；有一個 n = 0 時，電場只能沿那個軸，只剩 <b>1 種</b>。R 很大時平面上的點可以忽略，所以總模式數 " +
+        "<span class=\"math\">N ≈ 2 × (1/8)·(4π/3)(2Lν/c)³ = 8πVν³/(3c³)</span>，其中 V = L³ 是空腔體積。";
+    } else {
+      banner.className="polBanner off";
+      banner.innerHTML="目前是純量波（牆上為零）的數法，每個格子點算一種：<span class=\"math\">N₁ ≈ (π/6)(2Lν/c)³</span>。打開上方「電磁波模式」開關，看完整的 N 從哪裡來。";
+    }
+    updatePointInfo();
+  }
+  function updatePointInfo(){
+    var d=Math.sqrt(selected[0]*selected[0]+selected[1]*selected[1]+selected[2]*selected[2]);
+    var inside=d<=R+1e-9;
+    var el=document.getElementById("pointInfo");
+    var extra="";
+    if (selected[0]===2&&selected[1]===3&&selected[2]===2) extra="（空腔圖裡的那個例子）";
+    var zero=selected.indexOf(0);
+    if (zero>=0) extra="（n"+"₁₂₃".charAt(zero)+" = 0，只有 1 種偏振）";
+    if (isLowest(selected[0],selected[1],selected[2]))
+      extra = pol ? "（最低頻模式之一，只有 1 種偏振）" : "（最低頻模式，R &lt; √3 時連它都還沒進球）";
+    el.innerHTML="選取 <b>("+selected.join(", ")+")</b>"+extra+"：距離 √("+
+      selected.map(function(n){return n*n;}).join("+")+") = <b>"+d.toFixed(2)+"</b>"+
+      (inside ? " ≤ R="+R.toFixed(2)+"，<b>已計入</b>。" : " &gt; R="+R.toFixed(2)+"，<b>尚未計入</b>——把 R 拉大就會被球包進去。");
+  }
+
+  /* ---------- 互動 ---------- */
+  slider.addEventListener("input",function(){
+    R=parseFloat(slider.value); updateStats(); drawChart();
+  });
+  document.querySelectorAll("[data-r]").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      R=parseFloat(btn.getAttribute("data-r"));
+      slider.value=String(R); updateStats(); drawChart();
+    });
+  });
+  document.getElementById("polToggle").addEventListener("click",function(e){
+    pol=!pol;
+    if (!pol && selected.indexOf(0)>=0) selected=[2,3,2];
+    e.currentTarget.setAttribute("aria-checked", String(pol));
+    updateStats(); drawChart();
+  });
+  function syncSpinBtn(){
+    spinBtn.setAttribute("aria-pressed", String(autoSpin));
+    spinBtn.textContent="自動旋轉："+(autoSpin?"開":"關");
+  }
+  spinBtn.addEventListener("click",function(){ autoSpin=!autoSpin; syncSpinBtn(); });
+  document.getElementById("resetViewBtn").addEventListener("click",function(){
+    yaw=HOME.yaw; pitch=HOME.pitch;
+  });
+  syncSpinBtn();
+
+  var drag=null;
+  function bindDrag(cv, allowPick){
+    cv.addEventListener("pointerdown",function(e){
+      drag={x:e.clientX,y:e.clientY,moved:0};
+      cv.setPointerCapture(e.pointerId);
+    });
+    cv.addEventListener("pointermove",function(e){
+      if (!drag) return;
+      var dx=e.clientX-drag.x, dy=e.clientY-drag.y;
+      drag.moved+=Math.abs(dx)+Math.abs(dy);
+      yaw+=dx*0.008;
+      pitch=Math.max(-0.15,Math.min(1.35,pitch+dy*0.006));
+      drag.x=e.clientX; drag.y=e.clientY;
+    });
+    cv.addEventListener("pointerup",function(e){
+      var wasClick=drag && drag.moved<6;
+      drag=null;
+      if (wasClick && allowPick){
+        var rect=cv.getBoundingClientRect();
+        var mx=e.clientX-rect.left, my=e.clientY-rect.top;
+        var best=null,bestD=26;
+        lastProjected.forEach(function(p){
+          var dd=Math.hypot(p.x-mx,p.y-my);
+          if (dd<bestD){ bestD=dd; best=p; }
+        });
+        if (best){ selected=best.n.slice(); updatePointInfo(); }
+      }
+    });
+    cv.addEventListener("pointercancel",function(){ drag=null; });
+  }
+  bindDrag(nCanvas,true);
+  bindDrag(cCanvas,false);
+
+  window.addEventListener("resize",function(){ drawChart(); });
+
+  function frame(){
+    if (autoSpin && !drag) yaw+=0.0032;
+    drawNSpace();
+    drawCavity();
+    requestAnimationFrame(frame);
+  }
+  updateStats();
+  drawChart();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
