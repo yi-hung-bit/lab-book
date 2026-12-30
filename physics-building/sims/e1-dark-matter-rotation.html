@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>星系旋轉曲線與暗物質</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070a12;--bg2:#0c111d;--panel:#111726;--panel2:#161d2e;--line:#222c42;--txt:#e8edf6;--muted:#8492aa;--dim:#5b6880;--acc:#43d6ff;--phos:#7dffc4;--amber:#ffcf6b;--red:#ff7a7a;--sec:#5be37d;--pink:#ff5ca8;--org:#ff9f43;--vio:#b49bff}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+html,body{background:var(--bg);color:var(--txt);font-family:"Noto Sans TC",system-ui,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:clip}
+body{padding:clamp(12px,2.2vw,28px);background:radial-gradient(900px 500px at 80% -10%,rgba(180,155,255,.09),transparent 60%),var(--bg)}
+.wrap{max-width:1180px;margin:0 auto}
+.eyebrow{font-size:12.5px;letter-spacing:.06em;color:var(--acc);margin-bottom:6px}
+h1{font-size:clamp(22px,3.2vw,34px);line-height:1.25}
+h2{font-size:18px;margin:26px 0 0;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+h2 small{font-size:13px;color:var(--muted);font-weight:400}
+.lede{color:var(--muted);max-width:82ch;margin-top:6px;font-size:15px}
+.lede strong{color:var(--txt);font-weight:500}
+.grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;margin-top:12px;align-items:start}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:12px;align-items:start}
+@media(max-width:880px){.grid,.grid2{grid-template-columns:minmax(0,1fr)}}
+.stack{display:flex;flex-direction:column;gap:16px;min-width:0}
+.card{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:16px;overflow:hidden;min-width:0}
+.pad{padding:14px 16px}
+.head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;padding:12px 16px 4px}
+.head .t{font-size:12.5px;letter-spacing:.06em;color:var(--dim)}
+.head .n{font-size:12.5px;color:var(--muted)}
+.box{margin:6px 14px 14px;border-radius:10px;overflow:hidden;border:1px solid #1b2336;background:#04060b}
+canvas{display:block;width:100%;touch-action:none}
+#cvGal{height:400px}#cvRot{height:330px}#cvMass{height:260px}
+@media(max-width:560px){#cvGal{height:330px}#cvRot{height:290px}#cvMass{height:230px}}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+button,input[type=number],select{font-family:inherit;font-size:13px;font-weight:500;border:1px solid var(--line);background:var(--panel2);color:var(--txt);padding:8px 11px;border-radius:9px;min-height:38px}
+button{cursor:pointer}
+button:hover{border-color:var(--acc)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button.primary{background:var(--acc);border-color:var(--acc);color:#04121a;font-weight:700}
+.seg button[aria-pressed="true"]{background:var(--vio);border-color:var(--vio);color:#120a26;font-weight:700}
+.lab{font-size:12.5px;color:var(--dim);margin:14px 0 6px;letter-spacing:.06em}
+.ctl{margin-top:10px}
+.ctl .r{display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:5px;gap:8px}
+.ctl .r i{font-style:normal}
+.ctl .r span{font-family:"JetBrains Mono",monospace;color:var(--acc);text-align:right}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;border-radius:4px;outline:none;background:linear-gradient(90deg,#334155,#64748b)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid #0c1322;cursor:pointer}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid #0c1322;cursor:pointer}
+.read{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.read div{background:#0a0f1a;border:1px solid var(--line);border-radius:10px;padding:7px 10px;min-width:0}
+.read small{display:block;font-size:11.5px;color:var(--dim)}
+.read b{font-family:"JetBrains Mono",monospace;font-size:14px;font-weight:700;word-break:break-word}
+.read .c1 b{color:var(--pink)} .read .c2 b{color:var(--acc)} .read .c3 b{color:var(--phos)} .read .c4 b{color:var(--amber)} .read .c5 b{color:var(--vio)} .read .c6 b{color:var(--org)}
+.read .wide{grid-column:1/-1}
+.note{margin-top:12px;padding:11px 13px;background:#0a0f1a;border:1px solid var(--line);border-radius:11px;font-size:13.5px;color:var(--muted)}
+.note b{color:var(--amber);font-weight:500}
+.steps{margin-top:10px;font-family:"JetBrains Mono","Noto Sans TC",monospace;font-size:13px;line-height:1.85;color:var(--muted);background:#0a0f1a;border:1px solid var(--line);border-radius:10px;padding:10px 12px;word-break:break-word}
+.steps b{color:var(--phos)} .steps .am{color:var(--amber)} .steps .no{color:var(--red)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12.5px;color:var(--muted);padding:0 16px 10px}
+.legend i{display:inline-block;width:14px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.fit{height:10px;border-radius:6px;background:#1b2336;overflow:hidden;margin-top:6px}
+.fit i{display:block;height:100%;width:0;background:var(--phos);transition:width .2s}
+footer{margin-top:22px;color:var(--dim);font-size:12.5px;line-height:1.75;max-width:92ch}
+footer b{color:var(--muted);font-weight:500}
+[hidden]{display:none!important}
+.q{border-top:1px solid var(--line);padding:12px 0}.q:first-child{border-top:0;padding-top:0}
+.q p{font-size:14px;margin-bottom:8px}.q .fb{font-size:13px;color:var(--muted);margin-top:8px}.q .fb.ok{color:var(--phos)}.q .fb.no{color:var(--org)}
+.q .tag{display:inline-block;font-size:11.5px;color:var(--amber);border:1px solid #4a3d1d;border-radius:999px;padding:0 8px;margin-right:6px}
+.q .seg button{text-align:left}
+.seg button.good{background:#1e6b46;border-color:var(--phos);color:#eafff5}.seg button.bad{background:#6b2b2b;border-color:var(--red);color:#fff}
+.dim3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.dim3 .ex{background:#0a0f1a;border:1px solid var(--line);border-radius:10px;padding:8px;text-align:center}
+.dim3 .ex small{display:block;color:var(--dim);font-size:12px}
+.dim3 .ex b{display:block;font-family:"JetBrains Mono",monospace;font-size:20px;color:var(--acc);margin:2px 0}
+.dim3 .ex .seg{justify-content:center}
+.dim3 .ex button{min-width:40px;padding:6px 8px}
+.big{font-family:"JetBrains Mono","Noto Sans TC",monospace;font-size:15px;text-align:center;padding:10px;background:#0a0f1a;border:1px solid var(--line);border-radius:10px;margin-top:10px;word-break:break-word}
+.big .ok{color:var(--phos)} .big .no{color:var(--red)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">選修物理一 第 6 章 萬有引力・素養題 看不見的暗物質</div>
+  <h1>星系旋轉曲線與暗物質</h1>
+  <p class="lede">恆星繞星系中心做（近似）等速圓周運動，萬有引力提供向心力：<strong>GM(r)m／r² = mv²／r → v = √(GM(r)／r)</strong>，其中 M(r) 是半徑 r <strong>以內</strong>的總質量。星系可見的恆星多集中在中心，若只有這些質量，遠處的 M(r) 幾乎不再增加，速率應該像行星一樣 <strong>v ∝ 1／√r 下降（克卜勒曲線）</strong>。但薇拉・魯賓在 1970 年代量到外圍恆星的速率<strong>幾乎不變</strong>。加入看不見的暗物質，調整它的多寡與分布，看哪一種能把模型曲線拉到觀測點上。</p>
+
+  <h2>① 星系俯視圖與旋轉曲線 <small>琥珀色點：模擬的「觀測資料」；調整暗物質讓青色曲線通過它們</small></h2>
+  <div class="grid">
+    <div class="stack">
+      <section class="card">
+        <div class="head"><span class="t">星系俯視（恆星依 v(r) 繞中心轉動）</span><span class="n" id="galInfo"></span></div>
+        <div class="box"><canvas id="cvGal" aria-label="星系俯視圖，恆星依照旋轉曲線的速率繞中心運動，紫色光暈代表暗物質"></canvas></div>
+        <div class="legend"><span><i style="background:#ffe9b0"></i>可見恆星</span><span><i style="background:rgba(180,155,255,.55)"></i>暗物質（實際看不見，這裡用紫色表示）</span><span><i style="background:#43d6ff"></i>三顆追蹤恆星</span></div>
+        <div class="pad" style="padding-top:0"><div class="row" style="margin-top:0"><button type="button" class="primary" id="playBtn">暫停</button><button type="button" id="ghostBtn" aria-pressed="false">同時顯示「只有可見物質」的位置</button></div></div>
+      </section>
+      <section class="card">
+        <div class="head"><span class="t">旋轉曲線：軌道速率 v－距星系中心 r</span><span class="n">拖曳圖上任一處移動探針</span></div>
+        <div class="box"><canvas id="cvRot" aria-label="旋轉曲線圖"></canvas></div>
+        <div class="legend"><span><i style="background:#ff5ca8"></i>只有可見物質（克卜勒曲線）</span><span><i style="background:#b49bff"></i>暗物質單獨提供的 v</span><span><i style="background:#43d6ff"></i>模型：可見＋暗物質</span><span><i style="background:#ffcf6b"></i>觀測資料（含誤差）</span></div>
+      </section>
+    </div>
+    <section class="card"><div class="pad">
+      <div class="lab" style="margin-top:0">暗物質的分布</div>
+      <div class="seg" id="dist">
+        <button type="button" data-d="none" aria-pressed="true">沒有暗物質</button>
+        <button type="button" data-d="center" aria-pressed="false">集中在中心</button>
+        <button type="button" data-d="uniform" aria-pressed="false">整個星系均勻</button>
+        <button type="button" data-d="halo" aria-pressed="false">多分布在外圍（暈）</button>
+      </div>
+      <div class="ctl"><div class="r"><i>30 kpc 以內的暗物質質量 M<sub>暗</sub></i><span id="MdV"></span></div><input type="range" id="Md" min="0" max="60" step="0.5" value="0" aria-label="暗物質質量"></div>
+      <div class="lab">可見物質（恆星與氣體）</div>
+      <div class="ctl"><div class="r"><i>可見物質總質量 M<sub>可見</sub></i><span id="MvV"></span></div><input type="range" id="Mv" min="2" max="30" step="0.5" value="10" aria-label="可見物質質量"></div>
+      <div class="ctl"><div class="r">集中程度（特徵半徑 a，愈小愈集中）<span id="aV"></span></div><input type="range" id="a" min="1" max="6" step="0.1" value="3" aria-label="可見物質特徵半徑"></div>
+      <div class="lab">探針位置</div>
+      <div class="ctl"><div class="r">距中心 r<span id="rV"></span></div><input type="range" id="rp" min="0.5" max="30" step="0.1" value="20" aria-label="探針距離"></div>
+      <div class="read">
+        <div class="c1"><small>只有可見物質 v</small><b id="oVv"></b></div>
+        <div class="c2"><small>模型 v = √(GM(r)／r)</small><b id="oVt"></b></div>
+        <div class="c4"><small>觀測 v（內插）</small><b id="oVo"></b></div>
+        <div class="c5"><small>r 以內暗物質佔</small><b id="oFr"></b></div>
+        <div class="c3"><small>r 以內可見質量</small><b id="oMv"></b></div>
+        <div class="c6"><small>r 以內總質量 M(r)</small><b id="oMt"></b></div>
+        <div class="c2 wide"><small>繞一圈的時間 T = 2πr／v</small><b id="oT"></b></div>
+      </div>
+      <div class="lab">模型與觀測的吻合程度</div>
+      <div class="fit"><i id="fitBar"></i></div>
+      <div class="note" id="fitTxt" style="margin-top:8px"></div>
+      <div class="row"><button type="button" id="bestBtn">這種分布的最佳 M<sub>暗</sub></button><button type="button" id="resetBtn">重設</button></div>
+      <div class="note"><b>提示：</b>先選「沒有暗物質」，看外圍的粉紅曲線掉到觀測點下方；再逐一試三種分布並按「最佳 M<sub>暗</sub>」。只有讓<b>外圍</b>的 M(r) 隨 r 繼續增加，才能讓速率維持平坦。</div>
+    </div></section>
+  </div>
+
+  <h2>② 為什麼平坦的曲線代表暗物質在外圍？ <small>包圍質量 M(r) = v²r／G</small></h2>
+  <div class="grid2">
+    <section class="card">
+      <div class="head"><span class="t">r 以內的質量 M(r)</span><span class="n">單位：10¹⁰ 個太陽質量</span></div>
+      <div class="box"><canvas id="cvMass" aria-label="包圍質量對距離的圖"></canvas></div>
+      <div class="legend"><span><i style="background:#7dffc4"></i>可見物質</span><span><i style="background:#b49bff"></i>暗物質</span><span><i style="background:#ff9f43"></i>總質量</span><span><i style="background:#ffcf6b"></i>由觀測速率反推 v²r／G</span></div>
+    </section>
+    <section class="card"><div class="pad">
+      <div class="steps" id="reason"></div>
+      <div class="note"><b>類比：</b>太陽系 99.8 % 的質量在太陽，行星外圍幾乎沒有質量，所以水星到海王星完全符合克卜勒曲線（v ∝ 1／√r）。星系外圍的恆星卻不減速，表示 r 愈大，「r 以內」的質量還在<b>隨 r 成正比增加</b>（M ∝ r，密度 ρ ∝ 1／r²），這些質量不發光，就是暗物質。</div>
+    </div></section>
+  </div>
+
+  <h2><span>③ 素養題 2：用因次分析求 v = (無因次常數) × G<sup>α</sup>ρ<sup>β</sup>r<sup>λ</sup></span> <small>[G] = M⁻¹L³T⁻²、[ρ] = ML⁻³、[r] = L、[v] = LT⁻¹</small></h2>
+  <div class="grid2">
+    <section class="card"><div class="pad">
+      <div class="lab" style="margin-top:0">調整三個指數，讓右邊的因次變成 LT⁻¹</div>
+      <div class="dim3">
+        <div class="ex"><small>α（G 的指數）</small><b id="alV">0</b><div class="seg"><button type="button" data-k="al" data-s="-1">−½</button><button type="button" data-k="al" data-s="1">＋½</button></div></div>
+        <div class="ex"><small>β（ρ 的指數）</small><b id="beV">0</b><div class="seg"><button type="button" data-k="be" data-s="-1">−½</button><button type="button" data-k="be" data-s="1">＋½</button></div></div>
+        <div class="ex"><small>λ（r 的指數）</small><b id="laV">0</b><div class="seg"><button type="button" data-k="la" data-s="-1">−½</button><button type="button" data-k="la" data-s="1">＋½</button></div></div>
+      </div>
+      <div class="big" id="dimOut"></div>
+      <div class="steps" id="dimEq"></div>
+      <div class="row"><button type="button" id="dimAns">顯示解法</button><button type="button" id="dimReset">歸零</button></div>
+    </div></section>
+    <section class="card"><div class="pad">
+      <div class="steps" id="dimSol" hidden></div>
+      <div class="note"><b>物理意義：</b>v ∝ r√(Gρ) 表示在<b>密度均勻</b>的區域，速率與 r 成正比（像整個盤子一起轉的剛體）。這正是旋轉曲線<b>靠近中心那一段直線上升</b>的原因。以均勻球體驗算：M = (4π／3)ρr³，代入 v = √(GM／r) 得 v = √(4π／3) · r√(Gρ) ≈ 2.05 r√(Gρ)，無因次常數 √(4π／3) 因次分析算不出來，要靠完整的物理推導。</div>
+      <div class="read">
+        <div class="c3 wide"><small>目前可見物質的中心密度 ρ₀（換算成均勻球，r ≪ a）</small><b id="rho0"></b></div>
+        <div class="c2"><small>r = 0.5 kpc：2.05 r√(Gρ₀)</small><b id="vLin"></b></div>
+        <div class="c1"><small>r = 0.5 kpc：模型 v（只看可見物質）</small><b id="vMod"></b></div>
+      </div>
+    </div></section>
+  </div>
+
+  <h2>④ 練習 <small>素養題 1 與延伸觀念</small></h2>
+  <section class="card" style="margin-top:12px"><div class="pad" id="quiz"></div></section>
+
+  <footer>
+    <b>模型與數值：</b>距離單位 kpc（1 kpc ≈ 3.086 × 10¹⁹ m ≈ 3260 光年），質量單位 10¹⁰ 個太陽質量，G = 4.30 × 10⁻⁶ kpc·(km/s)²／M<sub>☉</sub>。可見物質用球對稱的 Plummer 分布 M<sub>可見</sub>(r) = M<sub>可見</sub> r³／(r² + a²)<sup>3/2</sup>（實際星系是扁平的盤面加中心核球，這裡簡化成球對稱，才能直接用 v = √(GM(r)／r)）。暗物質三種分布：集中在中心（Plummer，a = 1.5 kpc）、整個星系均勻（半徑 30 kpc 的均勻球）、外圍的暈（等溫球 ρ ∝ 1／(r² + r<sub>c</sub>²)，r<sub>c</sub> = 5 kpc，外圍 M ∝ r）；滑桿 M<sub>暗</sub> 都指 30 kpc 以內的暗物質質量。「觀測資料」是用 M<sub>可見</sub> = 10、a = 3 kpc 加上 M<sub>暗</sub> = 25 的暈算出、再加上約 ±8 km/s 隨機誤差的示意數據，形狀接近銀河系（太陽在約 8 kpc，v ≈ 220～250 km/s，繞一圈約 2 億年）。星系俯視圖的時間大幅加快，恆星大小與數目只是示意。<br>
+    <b>來源：</b>選修物理一 第 6 章 萬有引力：素養題 看不見的暗物質 p.179（克卜勒曲線與觀測結果圖、素養題 1、2）；因次分析參照 第 1 章 1-3 物理量的因次。
+  </footer>
+</div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const G=4.30091e4; // kpc (km/s)^2 per 1e10 Msun
+const RMAX=30, RC_H=5, A_C=1.5;
+const KPC_KM=3.0857e16, MYR_S=3.15576e13;
+const st={dist:"none",Md:0,Mv:10,a:3,rp:20,play:true,ghost:false};
+const fH=x=>x-RC_H*Math.atan(x/RC_H);
+function mVis(r,M=st.Mv,a=st.a){return M*r*r*r/Math.pow(r*r+a*a,1.5);}
+function mDM(r,d=st.dist,Md=st.Md){
+  if(d==="none"||Md<=0)return 0;
+  if(d==="center"){const n=RMAX**3/Math.pow(RMAX*RMAX+A_C*A_C,1.5);return Md*(r**3/Math.pow(r*r+A_C*A_C,1.5))/n;}
+  if(d==="uniform"){return r>=RMAX?Md:Md*(r/RMAX)**3;}
+  return Md*fH(r)/fH(RMAX);
+}
+const vOf=(M,r)=>r>0?Math.sqrt(Math.max(0,G*M/r)):0;
+// observed data (fixed pseudo-random)
+let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
+const gauss=()=>{let u=0,v=0;while(u===0)u=rnd();v=rnd();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);};
+const OBS=[];
+for(let r=1;r<=29.6;r+=1.4){const vt=vOf(mVis(r,10,3)+mDM(r,"halo",25),r);const sig=6+0.12*r;OBS.push({r,v:vt+gauss()*sig*0.8,e:sig});}
+function obsAt(r){if(r<=OBS[0].r)return OBS[0].v*(r/OBS[0].r);for(let i=1;i<OBS.length;i++){if(r<=OBS[i].r){const p=OBS[i-1],q=OBS[i],t=(r-p.r)/(q.r-p.r);return p.v+t*(q.v-p.v);}}return OBS[OBS.length-1].v;}
+function rms(d=st.dist,Md=st.Md){let s=0;for(const o of OBS){const v=vOf(mVis(o.r)+mDM(o.r,d,Md),o.r);s+=((v-o.v)/o.e)**2;}return Math.sqrt(s/OBS.length);}
+function bestMd(d){if(d==="none")return 0;let best=0,bv=1e9;for(let m=0;m<=60;m+=0.5){const e=rms(d,m);if(e<bv){bv=e;best=m;}}return best;}
+
+function setupCanvas(cv){const r=cv.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1);const w=Math.max(10,Math.round(r.width)),h=Math.max(10,Math.round(r.height));if(cv.width!==w*dpr||cv.height!==h*dpr){cv.width=w*dpr;cv.height=h*dpr;}const c=cv.getContext("2d");c.setTransform(dpr,0,0,dpr,0,0);return {c,w,h};}
+const fmt=(x,d=0)=>Number.isFinite(x)?x.toFixed(d):"—";
+const mStr=m=>m<0.095?(m*1e10).toExponential(1).replace("e+"," × 10^")+" M☉":fmt(m,m<10?2:1)+" × 10¹⁰ M☉";
+
+// ---------- stars ----------
+const STARS=[];
+function makeStars(){STARS.length=0;seed=12345;
+  for(let i=0;i<900;i++){let r;do{const u=rnd();r=st.a/Math.sqrt(Math.pow(Math.max(u,1e-6),-2/3)-1);}while(r>RMAX*1.0||r<0.15);
+    const arm=(rnd()<0.55);let th=rnd()*Math.PI*2;if(arm){const k=Math.floor(rnd()*2);th=k*Math.PI+Math.log(r+1)*2.2+(rnd()-0.5)*0.5;}
+    STARS.push({r,th0:th,s:0.6+rnd()*1.3,b:0.45+rnd()*0.55});}
+}
+makeStars();
+const TRACK=[3,10,24];
+let simT=0,last=performance.now();
+const TSCALE=18; // Myr per real second
+function omega(r,withDM=true){const M=mVis(r)+(withDM?mDM(r):0);const v=vOf(M,r);return v/(r*KPC_KM)*MYR_S;} // rad/Myr
+
+function drawGal(){
+  const {c,w,h}=setupCanvas($("cvGal"));c.clearRect(0,0,w,h);
+  const cx=w/2,cy=h/2,R=Math.min(w,h)/2-10,sc=R/RMAX;
+  // DM glow
+  if(st.dist!=="none"&&st.Md>0){
+    const al=Math.min(0.5,st.Md/60*0.55+0.08);
+    let g;
+    if(st.dist==="center"){g=c.createRadialGradient(cx,cy,0,cx,cy,A_C*4*sc);g.addColorStop(0,`rgba(180,155,255,${al*1.6})`);g.addColorStop(1,"rgba(180,155,255,0)");}
+    else if(st.dist==="uniform"){g=c.createRadialGradient(cx,cy,0,cx,cy,R);g.addColorStop(0,`rgba(180,155,255,${al*0.55})`);g.addColorStop(0.97,`rgba(180,155,255,${al*0.55})`);g.addColorStop(1,"rgba(180,155,255,0)");}
+    else{g=c.createRadialGradient(cx,cy,0,cx,cy,R*1.05);g.addColorStop(0,`rgba(180,155,255,${al*0.9})`);g.addColorStop(0.35,`rgba(180,155,255,${al*0.6})`);g.addColorStop(0.8,`rgba(180,155,255,${al*0.42})`);g.addColorStop(1,"rgba(180,155,255,0.05)");}
+    c.fillStyle=g;c.beginPath();c.arc(cx,cy,R*1.05,0,Math.PI*2);c.fill();
+  }
+  // rings
+  c.strokeStyle="#1b2336";c.lineWidth=1;c.font="11px JetBrains Mono, monospace";c.fillStyle="#5b6880";
+  for(const rr of [10,20,30]){c.beginPath();c.arc(cx,cy,rr*sc,0,Math.PI*2);c.stroke();c.fillText(rr+" kpc",cx+rr*sc*0.71+3,cy-rr*sc*0.71-3);}
+  // bulge glow
+  const bg=c.createRadialGradient(cx,cy,0,cx,cy,st.a*2.2*sc);bg.addColorStop(0,"rgba(255,240,200,.75)");bg.addColorStop(1,"rgba(255,220,150,0)");c.fillStyle=bg;c.beginPath();c.arc(cx,cy,st.a*2.2*sc,0,Math.PI*2);c.fill();
+  // stars
+  for(const s of STARS){
+    const th=s.th0+omega(s.r)*simT;const x=cx+s.r*sc*Math.cos(th),y=cy+s.r*sc*Math.sin(th);
+    c.fillStyle=`rgba(255,233,176,${s.b})`;c.fillRect(x-s.s/2,y-s.s/2,s.s,s.s);
+  }
+  // trackers
+  TRACK.forEach((r,i)=>{
+    const th=-Math.PI/2+omega(r)*simT;const x=cx+r*sc*Math.cos(th),y=cy+r*sc*Math.sin(th);
+    if(st.ghost&&st.dist!=="none"&&st.Md>0){const th2=-Math.PI/2+omega(r,false)*simT;const x2=cx+r*sc*Math.cos(th2),y2=cy+r*sc*Math.sin(th2);
+      c.strokeStyle="#ff5ca8";c.lineWidth=2;c.beginPath();c.arc(x2,y2,5,0,Math.PI*2);c.stroke();}
+    c.fillStyle="#43d6ff";c.beginPath();c.arc(x,y,4.5,0,Math.PI*2);c.fill();
+    c.fillStyle="#cfefff";c.font="11px JetBrains Mono, monospace";
+    const v=vOf(mVis(r)+mDM(r),r);c.fillText(fmt(v)+" km/s",x+7,y+4);
+  });
+  $("galInfo").textContent=`已經過 ${fmt(simT,0)} 百萬年`;
+}
+
+// ---------- rotation curve ----------
+const VMAX=400;
+let rotGeom=null;
+function drawRot(){
+  const {c,w,h}=setupCanvas($("cvRot"));c.clearRect(0,0,w,h);
+  const L=52,Rr=12,T=14,B=34,pw=w-L-Rr,ph=h-T-B;rotGeom={L,pw};
+  const X=r=>L+r/RMAX*pw,Y=v=>T+ph-v/VMAX*ph;
+  c.strokeStyle="#1b2336";c.fillStyle="#5b6880";c.font="11px JetBrains Mono, monospace";c.lineWidth=1;
+  for(let v=0;v<=VMAX;v+=100){c.beginPath();c.moveTo(L,Y(v));c.lineTo(L+pw,Y(v));c.stroke();c.fillText(v,20,Y(v)+4);}
+  for(let r=0;r<=RMAX;r+=5){c.beginPath();c.moveTo(X(r),T);c.lineTo(X(r),T+ph);c.stroke();c.fillText(r,X(r)-6,T+ph+14);}
+  c.fillStyle="#8492aa";c.fillText("r (kpc)",L+pw-50,h-4);c.save();c.translate(12,T+ph/2+40);c.rotate(-Math.PI/2);c.fillText("v (km/s)",0,0);c.restore();
+  const line=(f,col,wd,dash)=>{c.strokeStyle=col;c.lineWidth=wd;c.setLineDash(dash||[]);c.beginPath();for(let i=0;i<=300;i++){const r=0.05+i/300*(RMAX-0.05);const v=f(r);const y=Y(Math.min(v,VMAX+20));i?c.lineTo(X(r),y):c.moveTo(X(r),y);}c.stroke();c.setLineDash([]);};
+  line(r=>vOf(mVis(r),r),"#ff5ca8",2.2,[6,5]);
+  if(st.dist!=="none"&&st.Md>0){line(r=>vOf(mDM(r),r),"#b49bff",1.6,[2,4]);}
+  line(r=>vOf(mVis(r)+mDM(r),r),"#43d6ff",2.6);
+  for(const o of OBS){c.strokeStyle="rgba(255,207,107,.6)";c.lineWidth=1;c.beginPath();c.moveTo(X(o.r),Y(o.v-o.e));c.lineTo(X(o.r),Y(o.v+o.e));c.stroke();c.fillStyle="#ffcf6b";c.beginPath();c.arc(X(o.r),Y(o.v),3.2,0,Math.PI*2);c.fill();}
+  // probe
+  const r=st.rp;c.strokeStyle="rgba(232,237,246,.45)";c.setLineDash([3,4]);c.beginPath();c.moveTo(X(r),T);c.lineTo(X(r),T+ph);c.stroke();c.setLineDash([]);
+  const vv=vOf(mVis(r),r),vt=vOf(mVis(r)+mDM(r),r);
+  c.fillStyle="#ff5ca8";c.beginPath();c.arc(X(r),Y(vv),4,0,Math.PI*2);c.fill();
+  c.fillStyle="#43d6ff";c.beginPath();c.arc(X(r),Y(Math.min(vt,VMAX)),4.5,0,Math.PI*2);c.fill();
+}
+function rotPointer(e){if(!rotGeom)return;const rc=$("cvRot").getBoundingClientRect();const x=e.clientX-rc.left;let r=(x-rotGeom.L)/rotGeom.pw*RMAX;r=Math.max(0.5,Math.min(30,r));st.rp=Math.round(r*10)/10;$("rp").value=st.rp;update();}
+let rotDrag=false;
+$("cvRot").addEventListener("pointerdown",e=>{rotDrag=true;$("cvRot").setPointerCapture(e.pointerId);rotPointer(e);});
+$("cvRot").addEventListener("pointermove",e=>{if(rotDrag)rotPointer(e);});
+$("cvRot").addEventListener("pointerup",()=>rotDrag=false);$("cvRot").addEventListener("pointercancel",()=>rotDrag=false);
+
+// ---------- mass ----------
+function drawMass(){
+  const {c,w,h}=setupCanvas($("cvMass"));c.clearRect(0,0,w,h);
+  const L=40,Rr=12,T=14,B=32,pw=w-L-Rr,ph=h-T-B;
+  const tot=r=>mVis(r)+mDM(r);
+  let MM=Math.max(40,tot(RMAX)*1.1,OBS[OBS.length-1].v**2*RMAX/G*1.1);MM=Math.ceil(MM/10)*10;
+  const X=r=>L+r/RMAX*pw,Y=m=>T+ph-m/MM*ph;
+  c.strokeStyle="#1b2336";c.fillStyle="#5b6880";c.font="11px JetBrains Mono, monospace";c.lineWidth=1;
+  const stp=MM>80?20:10;
+  for(let m=0;m<=MM;m+=stp){c.beginPath();c.moveTo(L,Y(m));c.lineTo(L+pw,Y(m));c.stroke();c.fillText(m,6,Y(m)+4);}
+  for(let r=0;r<=RMAX;r+=5){c.fillText(r,X(r)-6,T+ph+14);}
+  c.fillStyle="#8492aa";c.fillText("r (kpc)",L+pw-50,h-4);
+  const line=(f,col,wd,dash)=>{c.strokeStyle=col;c.lineWidth=wd;c.setLineDash(dash||[]);c.beginPath();for(let i=0;i<=200;i++){const r=i/200*RMAX;const y=Y(f(r));i?c.lineTo(X(r),y):c.moveTo(X(r),y);}c.stroke();c.setLineDash([]);};
+  line(mVis,"#7dffc4",2);
+  if(st.dist!=="none"&&st.Md>0)line(r=>mDM(r),"#b49bff",2,[4,4]);
+  line(tot,"#ff9f43",2.4);
+  for(const o of OBS){const m=o.v*o.v*o.r/G;c.fillStyle="#ffcf6b";c.beginPath();c.arc(X(o.r),Y(m),3,0,Math.PI*2);c.fill();}
+}
+
+function reasonText(){
+  const vo=obsAt(st.rp);const Mneed=vo*vo*st.rp/G, Mv=mVis(st.rp);
+  const r1=10,r2=20,r3=30;const vv1=vOf(mVis(r1),r1),vv3=vOf(mVis(r3),r3);
+  $("reason").innerHTML=
+   `<b>只有可見物質：</b>外圍 M(r) ≈ M<sub>可見</sub> 不再增加，v = √(GM／r) ∝ 1／√r。<br>`+
+   `r = 10 → 30 kpc（變 3 倍）：v 由 ${fmt(vv1)} 降到 ${fmt(vv3)} km/s，約 1／√3 = 0.58 倍。<br>`+
+   `<b>觀測：</b>v 幾乎不變 → 由 v² = GM(r)／r 得 <span class="am">M(r) = v²r／G ∝ r</span>。<br>`+
+   `探針 r = ${fmt(st.rp,1)} kpc：觀測 v ≈ ${fmt(vo)} km/s → 需要 M(r) ≈ ${fmt(Mneed,1)}，可見物質只有 ${fmt(Mv,1)}（×10¹⁰ M☉），<span class="am">缺 ${fmt(Math.max(0,Mneed-Mv),1)}</span>。<br>`+
+   `<b>結論：</b>缺少的質量要愈往外愈多 → <b>暗物質多分布在星系外圍</b>（若集中在中心，外圍仍是 ∝ 1／√r；若均勻且有邊界，v 會先一直上升）。`;
+}
+
+function update(){
+  $("MdV").textContent=st.dist==="none"?"—":fmt(st.Md,1)+" × 10¹⁰ M☉";
+  $("Md").disabled=st.dist==="none";
+  $("MvV").textContent=fmt(st.Mv,1)+" × 10¹⁰ M☉";$("aV").textContent=fmt(st.a,1)+" kpc";$("rV").textContent=fmt(st.rp,1)+" kpc";
+  const r=st.rp,mv=mVis(r),md=mDM(r),vt=vOf(mv+md,r);
+  $("oVv").textContent=fmt(vOf(mv,r))+" km/s";$("oVt").textContent=fmt(vt)+" km/s";$("oVo").textContent=fmt(obsAt(r))+" km/s";
+  $("oFr").textContent=fmt(100*md/(mv+md||1),0)+" %";$("oMv").textContent=mStr(mv);$("oMt").textContent=mStr(mv+md);
+  const T=2*Math.PI*r*KPC_KM/vt/MYR_S;$("oT").textContent=vt>0?`${fmt(T,0)} 百萬年（約 ${fmt(T/100,1)} 億年）`:"—";
+  const e=rms();const q=Math.max(0,Math.min(1,1-(e-0.8)/4.2));$("fitBar").style.width=(q*100)+"%";$("fitBar").style.background=e<1.6?"#7dffc4":e<3?"#ffcf6b":"#ff7a7a";
+  const where=[];let below=0,above=0;for(const o of OBS){if(o.r<15)continue;const v=vOf(mVis(o.r)+mDM(o.r),o.r);if(v<o.v-o.e)below++;else if(v>o.v+o.e)above++;}
+  let msg=`平均偏離 ≈ ${fmt(e,1)} 個誤差棒。`;
+  if(e<1.6)msg+=" 模型通過幾乎所有觀測點，外圍曲線平坦。";
+  else{if(below>above&&below>0)msg+=" 外圍（r > 15 kpc）模型速率偏低：外圍的質量不夠。";else if(above>0)msg+=" 外圍模型速率偏高：外圍質量太多或分布不對。";else msg+=" 內側不吻合：試著調整可見物質或暗物質分布。";}
+  $("fitTxt").textContent=msg;
+  // dim section numbers
+  const rho0=3*st.Mv/(4*Math.PI*st.a**3);$("rho0").textContent=`${fmt(rho0,3)} × 10¹⁰ M☉／kpc³（約 ${fmt(rho0*1e10/3.47e10,2)} M☉／光年³）`;
+  const rr=0.5;$("vLin").textContent=fmt(Math.sqrt(4*Math.PI/3)*rr*Math.sqrt(G*rho0),1)+" km/s";$("vMod").textContent=fmt(vOf(mVis(rr),rr),1)+" km/s";
+  reasonText();drawRot();drawMass();if(!st.play)drawGal();
+}
+
+document.querySelectorAll("#dist button").forEach(b=>b.addEventListener("click",()=>{
+  st.dist=b.dataset.d;document.querySelectorAll("#dist button").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));
+  if(st.dist!=="none"&&st.Md===0){st.Md=15;$("Md").value=15;}
+  update();}));
+$("Md").addEventListener("input",e=>{st.Md=+e.target.value;update();});
+$("Mv").addEventListener("input",e=>{st.Mv=+e.target.value;update();});
+$("a").addEventListener("input",e=>{st.a=+e.target.value;makeStars();update();});
+$("rp").addEventListener("input",e=>{st.rp=+e.target.value;update();});
+$("bestBtn").addEventListener("click",()=>{if(st.dist==="none"){$("fitTxt").textContent="先選一種暗物質分布，再找最佳質量。";return;}st.Md=bestMd(st.dist);$("Md").value=st.Md;update();});
+$("resetBtn").addEventListener("click",()=>{Object.assign(st,{dist:"none",Md:0,Mv:10,a:3,rp:20});$("Md").value=0;$("Mv").value=10;$("a").value=3;$("rp").value=20;document.querySelectorAll("#dist button").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.d==="none")));simT=0;makeStars();update();});
+$("playBtn").addEventListener("click",()=>{st.play=!st.play;$("playBtn").textContent=st.play?"暫停":"播放";last=performance.now();if(st.play)requestAnimationFrame(loop);});
+$("ghostBtn").addEventListener("click",()=>{st.ghost=!st.ghost;$("ghostBtn").setAttribute("aria-pressed",String(st.ghost));if(!st.play)drawGal();});
+function loop(now){const dt=Math.min(0.05,(now-last)/1000);last=now;simT+=dt*TSCALE;drawGal();if(st.play)requestAnimationFrame(loop);}
+
+// ---------- dimensional analysis ----------
+const dm={al:0,be:0,la:0};
+const half=n=>{const v=n/2;if(n===0)return"0";const s=n<0?"−":"";const a=Math.abs(n);return a%2===0?s+(a/2):s+a+"/2";};
+function dimUpd(){
+  $("alV").textContent=half(dm.al);$("beV").textContent=half(dm.be);$("laV").textContent=half(dm.la);
+  const al=dm.al/2,be=dm.be/2,la=dm.la/2;
+  const eM=-al+be,eL=3*al-3*be+la,eT=-2*al;
+  const ok=(x,y)=>Math.abs(x-y)<1e-9;
+  const p=(s,e,t)=>`<span class="${ok(e,t)?"ok":"no"}">${s}<sup>${half(Math.round(e*2))}</sup></span>`;
+  $("dimOut").innerHTML=`[G<sup>α</sup>ρ<sup>β</sup>r<sup>λ</sup>] = ${p("M",eM,0)} ${p("L",eL,1)} ${p("T",eT,-1)}　目標 M<sup>0</sup>L<sup>1</sup>T<sup>−1</sup>`+(ok(eM,0)&&ok(eL,1)&&ok(eT,-1)?`<br><span class="ok">✔ 因次相符：v = (常數) × r√(Gρ)</span>`:"");
+  const mk=(lab,e,t)=>`${lab}：${ok(e,t)?"<b>✔</b>":"<span class='no'>✘</span>"} 目前 ${half(Math.round(e*2))}，需要 ${half(t*2)}`;
+  $("dimEq").innerHTML=`${mk("M 的次方 −α + β",eM,0)}<br>${mk("L 的次方 3α − 3β + λ",eL,1)}<br>${mk("T 的次方 −2α",eT,-1)}`;
+}
+document.querySelectorAll("[data-k]").forEach(b=>b.addEventListener("click",()=>{const k=b.dataset.k;dm[k]=Math.max(-4,Math.min(4,dm[k]+(+b.dataset.s)));dimUpd();}));
+$("dimReset").addEventListener("click",()=>{dm.al=dm.be=dm.la=0;$("dimSol").hidden=true;dimUpd();});
+$("dimAns").addEventListener("click",()=>{$("dimSol").hidden=false;$("dimSol").innerHTML=
+ `[v] = [G]<sup>α</sup>[ρ]<sup>β</sup>[r]<sup>λ</sup><br>LT⁻¹ = (M⁻¹L³T⁻²)<sup>α</sup>(ML⁻³)<sup>β</sup>L<sup>λ</sup> = M<sup>−α+β</sup>L<sup>3α−3β+λ</sup>T<sup>−2α</sup><br>`+
+ `T：−2α = −1 → <b>α = 1/2</b><br>M：−α + β = 0 → <b>β = 1/2</b><br>L：3α − 3β + λ = 1 → <b>λ = 1</b><br><span class="am">v = (無因次常數) × G<sup>1/2</sup>ρ<sup>1/2</sup>r = (常數) × r√(Gρ)</span>`;});
+
+// ---------- quiz ----------
+const Mflat=(225**2)*30/G;
+const QZ=[
+ {tag:"素養題 1",p:"天文觀察到恆星的繞行速率，在短距離時與克卜勒曲線吻合，但在長距離時有明顯的差異。若依暗物質的機制來解釋，以下哪個結論最為合理？",o:["(A) 暗物質在整個星系的分布均勻","(B) 暗物質多集中在星系中心","(C) 暗物質多分布在星系外圍","(D) 暗物質受到吸引力，多集中在星系中心","(E) 暗物質具有排斥力，故分布在星系外圍"],a:2,
+  fb:["均勻分布（且有邊界）時，暗物質在內側也有貢獻，曲線會一路上升，與短距離吻合克卜勒曲線不符。到上方選「整個星系均勻」按最佳 M暗 看看。","若集中在中心，它只是讓中心質量變大，外圍仍然 v ∝ 1／√r 下降，無法變平坦。","短距離只有可見物質主導，所以吻合克卜勒曲線；外圍需要 M(r) ∝ r，表示暗物質多分布在外圍。","若集中在中心，外圍仍然下降；而且這和觀測不符。","暗物質和一般物質一樣產生吸引的重力（這正是它影響恆星運動的方式），不是排斥力。"]},
+ {tag:"延伸",p:"某星系外圍在 r = 30 kpc 處恆星速率約 225 km/s。用 M = v²r／G 估計 30 kpc 以內的總質量約為多少個太陽質量？（G = 4.30 × 10⁻⁶ kpc·(km/s)²／M☉）",o:["3.5 × 10⁹","3.5 × 10¹⁰","3.5 × 10¹¹","3.5 × 10¹²"],a:2,
+  fb:["少了 100 倍，檢查 v² = 50625。","少了 10 倍。",`正確：M = 225² × 30 ÷ (4.30 × 10⁻⁶) ≈ ${(Mflat/10).toFixed(2)} × 10¹¹ M☉，遠大於可見物質。`,"多了 10 倍。"]},
+ {tag:"延伸",p:"若旋轉曲線在外圍完全平坦（v 為定值），則 r 以內的質量 M(r) 與 r 的關係為何？",o:["M(r) 為定值","M(r) ∝ √r","M(r) ∝ r","M(r) ∝ r³"],a:2,
+  fb:["M 為定值是克卜勒曲線（v ∝ 1／√r）的情況。","代入 v² = GM／r 會得到 v ∝ r^(−1/4)，仍會下降。","正確：v² = GM(r)／r = 定值 → M(r) ∝ r，對應密度 ρ ∝ 1／r²。","M ∝ r³ 是均勻密度，會得到 v ∝ r，速率一直上升。"]},
+ {tag:"延伸",p:"太陽系的行星速率完全符合克卜勒曲線，最主要的原因是：",o:["行星離太陽太近","太陽系沒有暗物質的影響","太陽系的質量幾乎全部集中在太陽","行星都在同一平面上"],a:2,
+  fb:["行星遠近差很多，海王星仍符合克卜勒曲線。","銀河系的暗物質在太陽系範圍內的總量極小，可以忽略；但關鍵是中心質量主導。","正確：太陽佔太陽系質量約 99.8 %，各行星軌道以內的質量幾乎都是太陽質量 M，所以 v = √(GM／r) ∝ 1／√r。","同一平面與速率－距離關係無關。"]}
+];
+$("quiz").innerHTML=QZ.map((q,i)=>`<div class="q" data-i="${i}"><p><span class="tag">${q.tag}</span>${q.p}</p><div class="seg">${q.o.map((o,j)=>`<button type="button" data-j="${j}">${o}</button>`).join("")}</div><div class="fb"></div></div>`).join("");
+document.querySelectorAll("#quiz .q").forEach(d=>{const q=QZ[+d.dataset.i];d.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{const j=+b.dataset.j;d.querySelectorAll("button").forEach(x=>x.classList.remove("good","bad"));b.classList.add(j===q.a?"good":"bad");const fb=d.querySelector(".fb");fb.className="fb "+(j===q.a?"ok":"no");fb.textContent=q.fb[j];}));});
+
+dimUpd();update();requestAnimationFrame(loop);
+let rt;window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{update();drawGal();},80);});
+</script>
+</body>
+</html>
