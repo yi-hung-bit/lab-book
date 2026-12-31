@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>力矩：力臂與扳手</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070a12;--bg2:#0c111d;--panel:#111726;--panel2:#161d2e;--line:#222c42;--txt:#e8edf6;--muted:#8492aa;--dim:#5b6880;--acc:#43d6ff;--phos:#7dffc4;--amber:#ffcf6b;--red:#ff7a7a;--vio:#b49bff}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--txt);font-family:"Noto Sans TC",system-ui,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
+body{padding:clamp(12px,2.2vw,28px);background:radial-gradient(900px 500px at 80% -10%,rgba(67,214,255,.08),transparent 60%),var(--bg)}
+.wrap{max-width:1180px;margin:0 auto}
+.eyebrow{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.3em;color:var(--acc);text-transform:uppercase;margin-bottom:6px}
+h1{font-size:clamp(23px,3.3vw,36px);line-height:1.2}
+.lede{color:var(--muted);max-width:70ch;margin-top:6px;font-size:15px}
+.modebar{display:flex;flex-wrap:wrap;margin-top:16px;border:1px solid var(--line);border-radius:12px;overflow:hidden;max-width:100%;width:max-content}
+.modebar button{border:0;border-radius:0;padding:9px 14px;background:var(--panel2);font-size:14px;border-right:1px solid var(--line)}
+.modebar button:last-child{border-right:0}
+.modebar button[aria-pressed="true"]{background:var(--acc);color:#04121a;font-weight:700}
+@media(max-width:560px){.modebar{width:100%}.modebar button{flex:1 1 33%;padding:8px 6px;font-size:13px}}
+.grid{display:grid;grid-template-columns:1.6fr 1fr;gap:16px;margin-top:14px}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.card{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:16px;overflow:hidden;min-width:0}
+.pad{padding:14px 16px}
+.head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;padding:12px 16px 4px}
+.head .t{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.16em;color:var(--dim);text-transform:uppercase}
+.head .n{font-size:12.5px;color:var(--muted)}
+.box{margin:6px 14px 12px;border-radius:10px;overflow:hidden;border:1px solid #1b2336;background:#04060b;position:relative}
+canvas{display:block;width:100%;touch-action:none}
+#cv{height:440px}
+@media(max-width:560px){#cv{height:360px}}
+.ro-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border-radius:12px;overflow:hidden;margin-bottom:14px}
+.ro{background:var(--panel2);padding:9px 12px;min-width:0}
+.ro .k{font-size:11.5px;color:var(--muted)}
+.ro .v{font-family:"JetBrains Mono",monospace;font-weight:700;font-size:17px;margin-top:2px;line-height:1.25;overflow-wrap:anywhere}
+.ro .u{font-size:12px;color:var(--dim);font-weight:400}
+.ro.big{grid-column:1/-1;background:linear-gradient(120deg,rgba(125,255,196,.10),rgba(67,214,255,.04))}
+.ro.big .v{font-size:21px;color:var(--phos)}
+.ctl{margin-bottom:12px}
+.ctl .row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:5px;gap:8px}
+.ctl label{font-size:13.5px;font-weight:500}
+.ctl .val{font-family:"JetBrains Mono",monospace;font-size:13.5px;color:var(--acc);text-align:right}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:6px;background:#26314a;border-radius:4px;outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid #0c1322;box-shadow:0 0 0 1px #fff;cursor:pointer}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid #0c1322;cursor:pointer}
+button{font-family:inherit;font-size:13px;font-weight:500;border:1px solid var(--line);background:var(--panel2);color:var(--txt);padding:7px 12px;border-radius:9px;cursor:pointer}
+button:hover{border-color:var(--acc)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}
+.chips button{padding:4px 9px;font-size:12.5px}
+.chips button.on{background:var(--acc);color:#04121a;border-color:var(--acc);font-weight:700}
+button.primary{background:var(--phos);border-color:var(--phos);color:#05140d;font-weight:700}
+.sub{font-size:12px;color:var(--dim);letter-spacing:.12em;margin:6px 0 6px;font-family:"JetBrains Mono",monospace}
+.toggles{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:12px;margin-top:4px}
+.tg{display:flex;align-items:center;gap:9px;font-size:13.5px;color:var(--muted);cursor:pointer}
+.tg input{width:17px;height:17px;accent-color:var(--acc)}
+.note{margin-top:12px;padding:12px 14px;background:#0a0f1a;border:1px solid var(--line);border-radius:11px;font-size:13px;color:var(--muted)}
+.note b{color:var(--amber);font-weight:500}
+.status{margin:0 14px 12px;padding:8px 12px;border-radius:9px;font-size:13px;background:rgba(67,214,255,.08);border:1px solid rgba(67,214,255,.3);color:#cdeffc}
+.status.ok{background:rgba(125,255,196,.1);border-color:rgba(125,255,196,.4);color:#c9ffe6}
+.status.ng{background:rgba(255,122,122,.1);border-color:rgba(255,122,122,.4);color:#ffd0d0}
+.legend{display:flex;flex-wrap:wrap;gap:12px;padding:0 16px 12px;font-size:12.5px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:16px;height:3px;border-radius:2px}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+@media(max-width:760px){.three{grid-template-columns:1fr}}
+.law{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:13px;color:var(--muted)}
+.law h4{color:var(--txt);font-size:14px;margin-bottom:4px}
+.law .f{font-family:"JetBrains Mono",monospace;color:var(--phos)}
+.quiz{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px;align-items:start}
+@media(max-width:860px){.quiz{grid-template-columns:1fr}}
+.q{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:14px;padding:14px 16px;min-width:0}
+.q h4{font-size:14px;color:var(--amber);font-weight:500;margin-bottom:4px}
+.q p{font-size:13.5px;color:var(--txt)}
+.q svg{display:block;width:100%;max-width:330px;height:auto;margin:8px auto;background:#04060b;border:1px solid #1b2336;border-radius:9px}
+.opts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.opts button{padding:5px 10px;font-size:13px}
+.opts button.sel{border-color:var(--acc);background:rgba(67,214,255,.15)}
+.opts button.right{background:rgba(125,255,196,.18);border-color:var(--phos)}
+.opts button.wrong{background:rgba(255,122,122,.15);border-color:var(--red)}
+.ans{display:none;margin-top:10px;padding:10px 12px;border-radius:9px;background:#0a0f1a;border:1px solid var(--line);font-size:13px;color:var(--muted)}
+.ans.show{display:block}
+.ans b{color:var(--phos);font-weight:500}
+.gen{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.gen input{width:110px;font:inherit;font-size:14px;background:var(--panel2);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:5px 8px}
+footer{margin-top:18px;color:var(--dim);font-size:12.5px;line-height:1.7;max-width:86ch}
+footer b{color:var(--muted);font-weight:500}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">選修物理二 1-2 · Torque</div>
+  <h1>力矩：力臂與扳手</h1>
+  <p class="lede">推門時離樞紐愈遠愈省力，扳手愈長愈好轉。拖曳施力點與力的箭頭，看力臂 r<sub>⊥</sub>、垂直分力 F<sub>⊥</sub> 怎麼決定力矩 τ = r<sub>⊥</sub>F = rF<sub>⊥</sub> = rF sin θ，以及逆時針為正、順時針為負。另有單擺的力矩方向、範例 1-3 圓球滾上臺階，以及章末練習題。</p>
+
+  <div class="modebar" role="group" aria-label="模式">
+    <button type="button" data-mode="arm" aria-pressed="true">① 力臂與扳手</button>
+    <button type="button" data-mode="pend" aria-pressed="false">② 單擺的力矩方向</button>
+    <button type="button" data-mode="step" aria-pressed="false">③ 圓球滾上臺階</button>
+    <button type="button" data-mode="quiz" aria-pressed="false">④ 練習題</button>
+  </div>
+
+  <div class="grid" id="simGrid">
+    <section class="card">
+      <div class="head"><span class="t" id="cvTitle">扳手・俯視圖</span><span class="n" id="cvHint">拖曳 P 點或箭頭尖端</span></div>
+      <div class="box"><canvas id="cv"></canvas></div>
+      <div class="status" id="status"></div>
+      <div class="legend" id="legend"></div>
+    </section>
+
+    <section class="card pad" id="side">
+      <!-- 模式 ① -->
+      <div id="pArm">
+        <div class="ro-grid">
+          <div class="ro"><div class="k">位置向量 r</div><div class="v" id="oR">–</div></div>
+          <div class="ro"><div class="k">力 F</div><div class="v" id="oF">–</div></div>
+          <div class="ro"><div class="k">夾角 θ（r 轉到 F）</div><div class="v" id="oTh">–</div></div>
+          <div class="ro"><div class="k">sin θ</div><div class="v" id="oS">–</div></div>
+          <div class="ro"><div class="k">力臂 r⊥ = r sin θ</div><div class="v" id="oArm">–</div></div>
+          <div class="ro"><div class="k">垂直分力 F⊥ = F sin θ</div><div class="v" id="oFp">–</div></div>
+          <div class="ro big"><div class="k">力矩 τ = r⊥F = rF⊥ = rF sin θ</div><div class="v" id="oTau">–</div></div>
+        </div>
+        <div class="ctl"><div class="row"><label for="sR">r（施力點到 O）</label><span class="val" id="vR"></span></div><input type="range" id="sR" min="0" max="2" step="0.01"></div>
+        <div class="ctl"><div class="row"><label for="sF">F（力的量值）</label><span class="val" id="vF"></span></div><input type="range" id="sF" min="0" max="100" step="1"></div>
+        <div class="ctl"><div class="row"><label for="sTh">θ（r 與 F 的夾角）</label><span class="val" id="vTh"></span></div><input type="range" id="sTh" min="-180" max="180" step="1"></div>
+        <div class="sub">情境</div>
+        <div class="chips" id="armPresets">
+          <button type="button" data-p="far">推門：把手（遠）</button>
+          <button type="button" data-p="near">推門：靠近樞紐</button>
+          <button type="button" data-p="axis">推向樞紐 θ = 0</button>
+          <button type="button" data-p="slant">斜推 θ = 30°</button>
+          <button type="button" data-p="cw">順時針（τ &lt; 0）</button>
+          <button type="button" data-p="think">想一想：F₁～F₄</button>
+        </div>
+        <div class="toggles">
+          <label class="tg"><input type="checkbox" id="tArm" checked> 顯示力臂（計算力臂）</label>
+          <label class="tg"><input type="checkbox" id="tDec"> 拆解施力：F⊥ 與 F∥</label>
+          <label class="tg"><input type="checkbox" id="tPar"> 外積：r 與 F 張出的平行四邊形（面積 = |τ|）</label>
+          <label class="tg"><input type="checkbox" id="tSwap"> 交換順序看 F × r = −(r × F)</label>
+        </div>
+        <div class="note"><b>教學提示</b>：同一個力，力臂是「O 到力的作用線」的垂直距離，不是 O 到施力點的距離。把力的方向轉向 O（θ = 0° 或 180°），作用線穿過 O，力臂為零，再大的力也轉不動門。</div>
+      </div>
+
+      <!-- 模式 ② -->
+      <div id="pPend" class="hidden">
+        <div class="ro-grid">
+          <div class="ro"><div class="k">擺角 θ（偏離鉛直）</div><div class="v" id="pTh">–</div></div>
+          <div class="ro"><div class="k">重力的力臂 r sin θ</div><div class="v" id="pArmV">–</div></div>
+          <div class="ro"><div class="k">張力 T 的力臂</div><div class="v" id="pT">0 m</div></div>
+          <div class="ro"><div class="k">方向</div><div class="v" id="pDir">–</div></div>
+          <div class="ro big"><div class="k">重力的力矩 τ = −mgr sin θ（逆時針為正）</div><div class="v" id="pTau">–</div></div>
+        </div>
+        <div class="ctl"><div class="row"><label for="sPm">擺錘質量 m</label><span class="val" id="vPm"></span></div><input type="range" id="sPm" min="0.1" max="2" step="0.1" value="0.5"></div>
+        <div class="ctl"><div class="row"><label for="sPr">擺長 r</label><span class="val" id="vPr"></span></div><input type="range" id="sPr" min="0.3" max="2" step="0.05" value="1"></div>
+        <div class="ctl"><div class="row"><label for="sPa">振幅 θ₀</label><span class="val" id="vPa"></span></div><input type="range" id="sPa" min="5" max="40" step="1" value="25"></div>
+        <div class="chips">
+          <button type="button" id="pPlay" class="primary">暫停</button>
+          <button type="button" id="pLeft">停在左邊</button>
+          <button type="button" id="pRight">停在右邊</button>
+        </div>
+        <div class="note"><b>圖 1-3(2)</b>：張力沿著擺線指向 O，作用線穿過參考點，力臂為零，力矩也是零。重力的力臂是 r sin θ：擺到左邊時力矩垂直<b>穿出</b>紙面 ⊙（逆時針，正），擺到右邊時垂直<b>穿入</b>紙面 ⊗（順時針，負），兩邊都讓擺錘往中間轉回去。</div>
+      </div>
+
+      <!-- 模式 ③ -->
+      <div id="pStep" class="hidden">
+        <div class="ro-grid">
+          <div class="ro"><div class="k">重力的力臂（對臺角）</div><div class="v" id="sDw">–</div></div>
+          <div class="ro"><div class="k">施力的力臂</div><div class="v" id="sDf">–</div></div>
+          <div class="ro"><div class="k">頂端水平力最小值</div><div class="v" id="sF1">–</div></div>
+          <div class="ro"><div class="k">任意方向最小力</div><div class="v" id="sF2">–</div></div>
+          <div class="ro big"><div class="k">目前這個方向需要的最小施力 F = W·d_W ／ d_F</div><div class="v" id="sNeed">–</div></div>
+        </div>
+        <div class="ctl"><div class="row"><label for="sW">球重 W</label><span class="val" id="vW"></span></div><input type="range" id="sW" min="10" max="200" step="1" value="100"></div>
+        <div class="ctl"><div class="row"><label for="sRad">半徑 R</label><span class="val" id="vRad"></span></div><input type="range" id="sRad" min="20" max="100" step="1" value="50"></div>
+        <div class="ctl"><div class="row"><label for="sH">臺階高 h</label><span class="val" id="vH"></span></div><input type="range" id="sH" min="1" max="95" step="1" value="20"></div>
+        <div class="ctl"><div class="row"><label for="sFa">施力 F</label><span class="val" id="vFa"></span></div><input type="range" id="sFa" min="0" max="200" step="1" value="30"></div>
+        <div class="sub">施力方式</div>
+        <div class="chips" id="stepPresets">
+          <button type="button" data-s="top">頂端水平力</button>
+          <button type="button" data-s="center">球心高度水平力</button>
+          <button type="button" data-s="min">最小力（力臂 = 直徑）</button>
+          <button type="button" data-s="ex13">範例 1-3（h = 2R／5）</button>
+          <button type="button" data-s="adv6">進階 6 油桶</button>
+        </div>
+        <div class="chips"><button type="button" id="stepGo" class="primary">施力！</button><button type="button" id="stepReset">放回原位</button></div>
+        <div class="note"><b>分析</b>：以臺角 O 為參考點，施力的順時針力矩 ≥ 重力的逆時針力矩，球才會繞 O 滾上去。重力的力臂 √(R² − (R − h)²) 固定，所以施力的力臂愈大，需要的力愈小；圓上離 O 最遠的點是直徑的另一端，力垂直於這條直徑時力臂 = 2R 最大。</div>
+      </div>
+    </section>
+  </div>
+
+  <!-- 練習題 -->
+  <div id="quizWrap" class="hidden">
+    <div class="quiz" id="quiz"></div>
+  </div>
+
+  <div class="three">
+    <div class="law"><h4>兩種算法</h4><span class="f">τ = r⊥F = (r sin θ)F</span>：先找力臂。<br><span class="f">τ = rF⊥ = r(F sin θ)</span>：先拆施力，只有垂直 r 的分力會轉動物體，F∥ 沿著 r 方向，不產生力矩。（公式 1.3、1.4）</div>
+    <div class="law"><h4>力矩是向量</h4><span class="f">τ = r × F</span>（公式 1.5）。右手四指由 r 轉向 F，拇指就是 τ 的方向；|r × F| = 平行四邊形面積，F × r = −r × F，順序不能交換。</div>
+    <div class="law"><h4>正負號</h4>視線與轉軸平行時，只要用正負號：<span class="f">逆時針 +（⊙ 穿出紙面）</span>、<span class="f">順時針 −（⊗ 穿入紙面）</span>。單位 N·m（或 kgw·m）。</div>
+  </div>
+
+  <footer><b>來源</b>：選修物理二 第 1 章 靜力平衡 1-2 力矩 p.10–12（公式 1.3～1.5、圖 1-3、小百科、範例 1-3）；章末習題 6–8 p.26–27、進階題 6–8 p.28。sin 37° 取 0.6、sin 53° 取 0.8，與課本一致。</footer>
+</div>
+
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const cv=$('cv'),ctx=cv.getContext('2d');
+let W=0,H=0,DPR=1,mode='arm';
+const C={acc:'#43d6ff',phos:'#7dffc4',amber:'#ffcf6b',red:'#ff7a7a',vio:'#b49bff',txt:'#e8edf6',muted:'#8492aa',dim:'#5b6880',line:'#222c42'};
+const fmt=(x,n=2)=>{if(!isFinite(x))return '–';const v=Math.abs(x)<1e-9?0:x;return v.toFixed(n);};
+function resize(){const r=cv.getBoundingClientRect();DPR=Math.min(window.devicePixelRatio||1,2);W=r.width;H=r.height;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);ctx.setTransform(DPR,0,0,DPR,0,0);draw();}
+function arrow(x1,y1,x2,y2,col,w=3,head=11){const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy);if(L<1)return;const ux=dx/L,uy=dy/L;const hl=Math.min(head,L*0.6);ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=w;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2-ux*hl*0.8,y2-uy*hl*0.8);ctx.stroke();ctx.beginPath();ctx.moveTo(x2,y2);ctx.lineTo(x2-ux*hl-uy*hl*0.5,y2-uy*hl+ux*hl*0.5);ctx.lineTo(x2-ux*hl+uy*hl*0.5,y2-uy*hl-ux*hl*0.5);ctx.closePath();ctx.fill();}
+function dashed(x1,y1,x2,y2,col,w=1.5,d=[6,5]){ctx.save();ctx.setLineDash(d);ctx.strokeStyle=col;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.restore();}
+function label(t,x,y,col,size=13,al='left'){ctx.font=`${size}px "Noto Sans TC",system-ui,sans-serif`;ctx.fillStyle=col;ctx.textAlign=al;ctx.textBaseline='middle';ctx.fillText(t,x,y);}
+function dotSym(x,y,out,col){ctx.strokeStyle=col;ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,10,0,7);ctx.stroke();if(out){ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,3,0,7);ctx.fill();}else{ctx.beginPath();ctx.moveTo(x-6,y-6);ctx.lineTo(x+6,y+6);ctx.moveTo(x+6,y-6);ctx.lineTo(x-6,y+6);ctx.stroke();}}
+function rotArrow(cx,cy,rad,sign,col){if(sign===0)return;ctx.strokeStyle=col;ctx.lineWidth=2.5;const a0=-2.4,a1=-0.7;ctx.beginPath();// canvas y down: ccw on screen = decreasing angle
+if(sign>0){ctx.arc(cx,cy,rad,a1,a0,true);}else{ctx.arc(cx,cy,rad,a0,a1,false);}ctx.stroke();const a=sign>0?a0:a1;const ex=cx+rad*Math.cos(a),ey=cy+rad*Math.sin(a);const tx=sign>0?Math.sin(a):-Math.sin(a),ty=sign>0?-Math.cos(a):Math.cos(a);ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(ex+tx*9,ey+ty*9);ctx.lineTo(ex-ty*5,ey+tx*5);ctx.lineTo(ex+ty*5,ey-tx*5);ctx.closePath();ctx.fill();}
+
+/* ========== 模式 ① 力臂 ========== */
+const A={P:{x:1.2,y:0},Fv:{x:0,y:60},think:false,drag:null};
+function armView(){const s=Math.min(W*0.42,H*0.42)/1.5;return{ox:W*0.45,oy:H*0.58,s,fs:Math.min(W,H)*0.36/100};}
+function armDerived(){const P=A.P,F=A.Fv;const r=Math.hypot(P.x,P.y),f=Math.hypot(F.x,F.y);const tau=P.x*F.y-P.y*F.x;const th=Math.atan2(tau,P.x*F.x+P.y*F.y);return{r,f,tau,th};}
+function setFromSliders(){const r=+$('sR').value,f=+$('sF').value,th=+$('sTh').value*Math.PI/180;let phi=Math.atan2(A.P.y,A.P.x);if(Math.hypot(A.P.x,A.P.y)<1e-6)phi=0;A.P={x:r*Math.cos(phi),y:r*Math.sin(phi)};const a=phi+th;A.Fv={x:f*Math.cos(a),y:f*Math.sin(a)};A.think=false;updArm();}
+function syncSliders(){const d=armDerived();$('sR').value=d.r.toFixed(2);$('sF').value=Math.round(d.f);$('sTh').value=Math.round(d.th*180/Math.PI);}
+function updArm(){const d=armDerived();const thd=d.th*180/Math.PI;
+$('vR').textContent=fmt(d.r)+' m';$('vF').textContent=fmt(d.f,0)+' N';$('vTh').textContent=fmt(thd,0)+'°';
+$('oR').innerHTML=fmt(d.r)+' <span class="u">m</span>';$('oF').innerHTML=fmt(d.f,0)+' <span class="u">N</span>';
+$('oTh').innerHTML=fmt(thd,0)+'°';$('oS').textContent=fmt(Math.sin(d.th),3);
+$('oArm').innerHTML=fmt(Math.abs(d.r*Math.sin(d.th)))+' <span class="u">m</span>';$('oFp').innerHTML=fmt(Math.abs(d.f*Math.sin(d.th)),1)+' <span class="u">N</span>';
+const sg=Math.abs(d.tau)<0.05?0:Math.sign(d.tau);
+$('oTau').innerHTML=(sg>0?'+':'')+fmt(d.tau,1)+' <span class="u">N·m　'+(sg>0?'逆時針 ⊙':sg<0?'順時針 ⊗':'不轉動')+'</span>';
+let st;if(A.think){st='四個力都作用在 A 點，箭頭尖端落在同一條與木棒平行的虛線 L 上：垂直木棒的分力 F⊥ 都一樣，所以四個力矩相等。';}
+else if(d.r<0.02)st='施力點就在 O 上：r = 0，力矩為零。';else if(sg===0)st='力的作用線穿過 O（θ = 0° 或 180°）：力臂為零，力矩為零，門推不動。';
+else st=`力臂 ${fmt(Math.abs(d.r*Math.sin(d.th)))} m × ${fmt(d.f,0)} N = ${fmt(Math.abs(d.tau),1)} N·m，物體會${sg>0?'逆時針':'順時針'}轉動。`;
+const s=$('status');s.textContent=st;s.className='status'+(sg===0&&!A.think?' ng':'');
+draw();}
+function drawArm(){const v=armView();const X=x=>v.ox+x*v.s,Y=y=>v.oy-y*v.s;
+// grid
+ctx.strokeStyle='#0f1626';ctx.lineWidth=1;for(let g=-4;g<=4;g++){ctx.beginPath();ctx.moveTo(X(g*0.5),0);ctx.lineTo(X(g*0.5),H);ctx.stroke();ctx.beginPath();ctx.moveTo(0,Y(g*0.5));ctx.lineTo(W,Y(g*0.5));ctx.stroke();}
+const P=A.P,F=A.Fv,d=armDerived();const px=X(P.x),py=Y(P.y);
+// wrench / door bar
+const phi=Math.atan2(P.y,P.x);const ext=Math.max(d.r+0.12,0.3);
+ctx.save();ctx.translate(v.ox,v.oy);ctx.rotate(-phi);ctx.fillStyle='#3a4660';ctx.strokeStyle='#5d6c8c';ctx.lineWidth=1.5;const bw=Math.max(10,v.s*0.07);
+ctx.beginPath();ctx.roundRect?ctx.roundRect(-bw*0.8,-bw/2,ext*v.s+bw*0.8,bw,bw/2):ctx.rect(-bw*0.8,-bw/2,ext*v.s+bw*0.8,bw);ctx.fill();ctx.stroke();
+// nut
+ctx.fillStyle='#8a96ad';ctx.beginPath();for(let k=0;k<6;k++){const a=k*Math.PI/3;ctx.lineTo(bw*1.1*Math.cos(a),bw*1.1*Math.sin(a));}ctx.closePath();ctx.fill();ctx.restore();
+ctx.fillStyle='#04060b';ctx.beginPath();ctx.arc(v.ox,v.oy,4,0,7);ctx.fill();label('O',v.ox-12,v.oy+16,C.txt,14,'center');
+const forces=A.think?thinkForces():[{P,F,name:'F',col:C.amber}];
+if(!A.think){
+// line of action
+const f=d.f;if(f>0.5){const ux=F.x/f,uy=F.y/f;const L=6;dashed(X(P.x-ux*L),Y(P.y-uy*L),X(P.x+ux*L),Y(P.y+uy*L),'#4a5878',1.2);
+if($('tArm').checked&&d.r>0.02){const t=P.x*ux+P.y*uy;const fx=P.x-ux*t,fy=P.y-uy*t;dashed(v.ox,v.oy,X(fx),Y(fy),C.phos,2.5,[4,4]);
+const ar=Math.hypot(fx,fy);if(ar>0.03){// right angle marker
+const nx=-fx/ar,ny=-fy/ar;const m=10;const ax=X(fx)+(ux*m),ay=Y(fy)-(uy*m);const bx=X(fx)+nx*m,by=Y(fy)-ny*m;ctx.strokeStyle=C.phos;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(ax+nx*m,ay-ny*m);ctx.lineTo(bx,by);ctx.stroke();
+label('r⊥ = '+fmt(ar)+' m',(v.ox+X(fx))/2+8,(v.oy+Y(fy))/2-10,C.phos,13);}}}
+// parallelogram
+if($('tPar').checked&&f>0.5){const sc=v.fs/v.s;const Fx=F.x*sc,Fy=F.y*sc;ctx.fillStyle='rgba(180,155,255,.16)';ctx.strokeStyle='rgba(180,155,255,.6)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(v.ox,v.oy);ctx.lineTo(px,py);ctx.lineTo(X(P.x+Fx),Y(P.y+Fy));ctx.lineTo(X(Fx),Y(Fy));ctx.closePath();ctx.fill();ctx.stroke();dashed(v.ox,v.oy,X(Fx),Y(Fy),'rgba(180,155,255,.7)',1.2,[3,4]);label('面積 ∝ |r × F|',X(P.x/2+Fx/2),Y(P.y/2+Fy/2),C.vio,12,'center');}
+}
+// r vector
+if(d.r>0.02){arrow(v.ox,v.oy,px,py,C.acc,2.5,10);label('r',(v.ox+px)/2-10*Math.sin(phi),(v.oy+py)/2-12*Math.cos(phi),C.acc,15,'center');}
+// forces
+for(const fo of forces){const fx=X(fo.P.x)+fo.F.x*v.fs,fy=Y(fo.P.y)-fo.F.y*v.fs;
+if(!A.think&&$('tDec').checked&&d.r>0.02){const rx=P.x/d.r,ry=P.y/d.r;const par=F.x*rx+F.y*ry;const perp=-F.x*ry+F.y*rx;const ex=X(P.x)+par*rx*v.fs,ey=Y(P.y)-par*ry*v.fs;const qx=X(P.x)+perp*(-ry)*v.fs,qy=Y(P.y)-perp*rx*v.fs;dashed(ex,ey,fx,fy,'#556',1);dashed(qx,qy,fx,fy,'#556',1);arrow(X(P.x),Y(P.y),ex,ey,C.muted,2.5,9);arrow(X(P.x),Y(P.y),qx,qy,C.red,3,10);label('F∥',ex+8,ey+12,C.muted,13);label('F⊥',qx+8,qy-10,C.red,13);}
+arrow(X(fo.P.x),Y(fo.P.y),fx,fy,fo.col,3.5,13);label(fo.name,fx+8,fy-8,fo.col,14);
+ctx.fillStyle=fo.col;ctx.globalAlpha=.25;ctx.beginPath();ctx.arc(fx,fy,12,0,7);ctx.fill();ctx.globalAlpha=1;}
+if(A.think){const P0=thinkForces()[0].P;const y=P0.y+55*v.fs/v.s;dashed(X(-0.2),Y(y+0.0)+0,X(1.9),Y(y),C.muted,1.2,[5,5]);label('L（平行木棒）',X(-0.15),Y(y)-12,C.muted,12);
+thinkForces().forEach((fo,i)=>{label(`τ${i+1} = ${fmt(fo.P.x*fo.F.y-fo.P.y*fo.F.x,1)} N·m`,12,18+i*18,fo.col,12.5);});}
+// P handle
+ctx.fillStyle=C.acc;ctx.beginPath();ctx.arc(px,py,7,0,7);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();label(A.think?'A':'P',px+10,py+14,C.txt,14);
+// angle arc
+if(!A.think&&d.r>0.02&&d.f>0.5){const a0=-phi,a1=-(phi+d.th);ctx.strokeStyle=C.amber;ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(px,py,22,a0,a1,d.th>0);ctx.stroke();const am=(a0+a1)/2;label('θ',px+34*Math.cos(am),py+34*Math.sin(am),C.amber,13,'center');dashed(px,py,px+40*Math.cos(phi),py-40*Math.sin(phi),'#3a4660',1,[3,3]);}
+// rotation sign
+const tauT=A.think?thinkForces()[0].P.x*thinkForces()[0].F.y:d.tau;const sg=Math.abs(tauT)<0.05?0:Math.sign(tauT);rotArrow(v.ox,v.oy,30,sg,sg>0?C.phos:C.red);
+if(sg!==0){dotSym(W-26,24,sg>0,sg>0?C.phos:C.red);label(sg>0?'τ 穿出紙面':'τ 穿入紙面',W-42,24,sg>0?C.phos:C.red,12,'right');}
+if($('tSwap').checked&&!A.think){label(`r × F = ${fmt(d.tau,1)}　F × r = ${fmt(-d.tau,1)} N·m`,12,H-16,C.vio,12.5);}
+}
+function thinkForces(){const P={x:1.2,y:0};const cols=[C.vio,C.amber,C.phos,C.red];const tips=[-30,-8,10,35];return tips.map((dx,i)=>({P,F:{x:dx,y:55},name:'F'+(i+1),col:cols[i]}));}
+const armPresets={far:()=>{A.P={x:1.6,y:0};A.Fv={x:0,y:50};},near:()=>{A.P={x:0.3,y:0};A.Fv={x:0,y:50};},axis:()=>{A.P={x:1.4,y:0};A.Fv={x:-60,y:0};},slant:()=>{A.P={x:1.4,y:0};A.Fv={x:60*Math.cos(Math.PI/6),y:60*Math.sin(Math.PI/6)};},cw:()=>{A.P={x:1.2,y:0.3};A.Fv={x:0,y:-60};},think:()=>{A.think=true;A.P={x:1.2,y:0};A.Fv={x:0,y:55};}};
+$('armPresets').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;A.think=false;armPresets[b.dataset.p]();syncSliders();updArm();});
+['sR','sF','sTh'].forEach(id=>$(id).addEventListener('input',setFromSliders));
+['tArm','tDec','tPar','tSwap'].forEach(id=>$(id).addEventListener('change',updArm));
+
+/* ========== 模式 ② 單擺 ========== */
+const Pd={t:0,run:true,hold:null,last:null};
+function pendTheta(){const a=+$('sPa').value*Math.PI/180;if(Pd.hold!==null)return Pd.hold*a;const w=Math.sqrt(9.8/+$('sPr').value);return a*Math.cos(w*Pd.t);}
+function updPend(){const m=+$('sPm').value,r=+$('sPr').value;$('vPm').textContent=m.toFixed(1)+' kg';$('vPr').textContent=r.toFixed(2)+' m';$('vPa').textContent=$('sPa').value+'°';
+const th=pendTheta();// th>0 => bob to the RIGHT
+const tau=-m*9.8*r*Math.sin(th);$('pTh').textContent=fmt(Math.abs(th)*180/Math.PI,1)+'° '+(th>0.002?'右':th<-0.002?'左':'');
+$('pArmV').innerHTML=fmt(Math.abs(r*Math.sin(th)),3)+' <span class="u">m</span>';const sg=Math.abs(tau)<1e-3?0:Math.sign(tau);
+$('pDir').textContent=sg>0?'⊙ 穿出（逆時針）':sg<0?'⊗ 穿入（順時針）':'—';$('pTau').innerHTML=(sg>0?'+':'')+fmt(tau,2)+' <span class="u">N·m</span>';
+const s=$('status');s.className='status';s.textContent=sg>0?'擺錘在左邊：重力的力矩逆時針（穿出紙面），把擺錘往右拉回中間。':sg<0?'擺錘在右邊：重力的力矩順時針（穿入紙面），把擺錘往左拉回中間。':'擺錘在最低點：重力作用線穿過 O，力矩為零。';
+draw();}
+const tauHist=[];
+function drawPend(){const r=+$('sPr').value,m=+$('sPm').value;const gh=Math.min(90,H*0.22);const s=(H-gh-90)/Math.max(1.2,r);const ox=W/2,oy=26;const th=pendTheta();
+ctx.fillStyle='#2a3348';ctx.fillRect(ox-90,oy-12,180,10);ctx.fillStyle='#04060b';ctx.beginPath();ctx.arc(ox,oy,4,0,7);ctx.fill();label('O',ox+10,oy+10,C.txt,13);
+const bx=ox+r*s*Math.sin(th),by=oy+r*s*Math.cos(th);dashed(ox,oy,ox,oy+r*s+20,'#3a4660',1,[3,4]);
+ctx.strokeStyle='#9aa6bd';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(ox,oy);ctx.lineTo(bx,by);ctx.stroke();
+// T along string
+const Tl=Math.min(60,r*s*0.45);arrow(bx,by,bx+(ox-bx)/(r*s)*Tl,by+(oy-by)/(r*s)*Tl,C.phos,3,10);label('T',bx+(ox-bx)/(r*s)*Tl+(th>0?-14:8),by+(oy-by)/(r*s)*Tl,C.phos,14);
+// mg
+const gl=30+m*25;arrow(bx,by,bx,by+gl,C.acc,3,10);label('mg',bx+8,by+gl-4,C.acc,13);
+// arm: horizontal from O to vertical line through bob
+if(Math.abs(th)>0.01){dashed(ox,oy+2,bx,oy+2,C.amber,3,[4,3]);dashed(bx,oy,bx,by,'#4a5878',1,[3,4]);label('r sin θ',(ox+bx)/2,oy+16,C.amber,12,'center');}
+const r0=Math.max(10,9+m*6);ctx.fillStyle='#e06c5a';ctx.beginPath();ctx.arc(bx,by,r0,0,7);ctx.fill();
+const tau=-m*9.8*r*Math.sin(th);const sg=Math.abs(tau)<1e-3?0:Math.sign(tau);if(sg)dotSym(bx+(th>0?r0+18:-r0-18),by,sg>0,sg>0?C.phos:C.red);rotArrow(W-34,64,18,sg,sg>0?C.phos:C.red);label('轉向',W-34,92,C.dim,11,'center');
+// graph
+const gy=H-gh-10,gx=14,gw=W-28;ctx.strokeStyle=C.line;ctx.strokeRect(gx,gy,gw,gh);ctx.strokeStyle='#26314a';ctx.beginPath();ctx.moveTo(gx,gy+gh/2);ctx.lineTo(gx+gw,gy+gh/2);ctx.stroke();label('τ–t（逆時針為正）',gx+6,gy+12,C.muted,11.5);
+const tmax=m*9.8*r*Math.sin(+$('sPa').value*Math.PI/180)||1;ctx.strokeStyle=C.amber;ctx.lineWidth=2;ctx.beginPath();tauHist.forEach((v,i)=>{const x=gx+gw-(tauHist.length-1-i)*2,y=gy+gh/2-v/tmax*(gh/2-8);i?ctx.lineTo(x,y):ctx.moveTo(x,y);});ctx.stroke();}
+$('pPlay').onclick=()=>{Pd.hold=null;Pd.run=!Pd.run;$('pPlay').textContent=Pd.run?'暫停':'播放';updPend();};
+$('pLeft').onclick=()=>{Pd.hold=-1;Pd.run=false;$('pPlay').textContent='播放';tauHist.length=0;updPend();};
+$('pRight').onclick=()=>{Pd.hold=1;Pd.run=false;$('pPlay').textContent='播放';tauHist.length=0;updPend();};
+['sPm','sPr','sPa'].forEach(id=>$(id).addEventListener('input',()=>{tauHist.length=0;updPend();}));
+
+/* ========== 模式 ③ 圓球上臺階 ========== */
+// world units: cm, ball center at (0,R), step corner at (d,h). Q on circle at angle alpha (from center), force dir beta.
+const S={alpha:Math.PI/2,beta:0,roll:0,anim:null,drag:null,preset:'top'};
+function stepGeom(){const R=+$('sRad').value,h=Math.min(+$('sH').value,R*0.95);const d=Math.sqrt(R*R-(R-h)*(R-h));return{R,h,d,Wt:+$('sW').value};}
+function stepCalc(){const g=stepGeom();const Qx=g.R*Math.cos(S.alpha),Qy=g.R+g.R*Math.sin(S.alpha);const ux=Math.cos(S.beta),uy=Math.sin(S.beta);
+// torque about corner of unit force at Q (ccw +). Ball must rotate clockwise (up over corner, which is on the right) => need negative torque
+const rx=Qx-g.d,ry=Qy-g.h;const tU=rx*uy-ry*ux;const dW=g.d;// weight torque about corner: r=(0-d, R-h), F=(0,-W) => tz=(−d)(−W)=+dW (ccw)
+const need=tU<-1e-9?g.Wt*dW/(-tU):Infinity;return{...g,Qx,Qy,dF:Math.abs(tU),tU,dW,need,F1:g.Wt*g.d/(2*g.R-g.h),F2:g.Wt*g.d/(2*g.R)};}
+function setStepPreset(p){const g=stepGeom();S.preset=p;S.roll=0;
+if(p==='top'){S.alpha=Math.PI/2;S.beta=0;}else if(p==='center'){S.alpha=Math.PI;S.beta=0;}else if(p==='min'){const a=Math.atan2(g.R-g.h,-g.d);S.alpha=a;/* Q opposite to corner from center */S.beta=Math.atan2(Math.sin(a-Math.PI/2),Math.cos(a-Math.PI/2));
+// direction perpendicular to diameter corner->Q, choose the one giving clockwise torque
+const c=stepCalc();if(c.tU>0)S.beta+=Math.PI;}
+else if(p==='ex13'){$('sW').value=100;$('sRad').value=50;$('sH').value=20;S.alpha=Math.PI/2;S.beta=0;}
+else if(p==='adv6'){$('sW').value=120;$('sRad').value=50;$('sH').value=10;S.alpha=Math.PI/2;S.beta=0;}
+document.querySelectorAll('#stepPresets button').forEach(b=>b.classList.toggle('on',b.dataset.s===p));updStep();}
+function updStep(){const c=stepCalc();$('vW').textContent=c.Wt+' kgw';$('vRad').textContent=c.R+' cm';$('vH').textContent=fmt(c.h,0)+' cm（'+fmt(c.h/c.R,2)+'R）';$('vFa').textContent=$('sFa').value+' kgw';
+$('sDw').innerHTML=fmt(c.dW,1)+' <span class="u">cm</span>';$('sDf').innerHTML=fmt(c.dF,1)+' <span class="u">cm</span>';$('sF1').innerHTML=fmt(c.F1,1)+' <span class="u">kgw</span>';$('sF2').innerHTML=fmt(c.F2,1)+' <span class="u">kgw</span>';
+$('sNeed').innerHTML=isFinite(c.need)?fmt(c.need,1)+' <span class="u">kgw</span>':'<span class="u">這個方向的力矩是逆時針，推不上去</span>';
+const F=+$('sFa').value;const s=$('status');
+if(!isFinite(c.need)){s.className='status ng';s.textContent='施力對臺角的力矩是逆時針（或為零），和重力同方向，球不可能滾上臺階。換個方向或施力點。';}
+else if(F>=c.need-1e-6){s.className='status ok';s.textContent=`施力的順時針力矩 ${fmt(F*c.dF,0)} ≥ 重力的逆時針力矩 ${fmt(c.Wt*c.dW,0)}（kgw·cm），按「施力！」球會繞臺角滾上去。`;}
+else{s.className='status';s.textContent=`施力的順時針力矩 ${fmt(F*c.dF,0)} < 重力的逆時針力矩 ${fmt(c.Wt*c.dW,0)}（kgw·cm），還推不動：至少要 ${fmt(c.need,1)} kgw。`;}
+draw();}
+function stepView(c){const s=Math.min(W*0.8/(2.6*c.R),(H-40)/(2.5*c.R));return{s,gx:W*0.42,gy:H-30};}
+function drawStep(){const c=stepCalc();const v=stepView(c);const X=x=>v.gx+x*v.s,Y=y=>v.gy-y*v.s;
+// ground and step
+ctx.fillStyle='#1c2436';ctx.fillRect(0,v.gy,W,30);ctx.fillRect(X(c.d),Y(c.h),W,c.h*v.s+1);ctx.strokeStyle='#33405c';ctx.beginPath();ctx.moveTo(0,v.gy);ctx.lineTo(X(c.d),v.gy);ctx.lineTo(X(c.d),Y(c.h));ctx.lineTo(W,Y(c.h));ctx.stroke();
+label('h = '+fmt(c.h,0)+' cm',X(c.d)+8,(v.gy+Y(c.h))/2,C.muted,12);
+// rotate everything about corner by roll (clockwise)
+const rot=(x,y)=>{const a=-S.roll;const dx=x-c.d,dy=y-c.h;return{x:c.d+dx*Math.cos(a)-dy*Math.sin(a),y:c.h+dx*Math.sin(a)+dy*Math.cos(a)};};
+const cen=rot(0,c.R);ctx.fillStyle='rgba(180,170,255,.35)';ctx.strokeStyle='#b49bff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(X(cen.x),Y(cen.y),c.R*v.s,0,7);ctx.fill();ctx.stroke();
+// spoke for rotation visibility
+const sp=rot(0,2*c.R);dashed(X(cen.x),Y(cen.y),X(sp.x),Y(sp.y),'rgba(180,155,255,.6)',1,[3,3]);
+const Wt=c.Wt;// weight arrow
+const wl=Math.min(70,30+Wt*0.25);arrow(X(cen.x),Y(cen.y),X(cen.x),Y(cen.y)+wl,C.acc,3,10);label('W',X(cen.x)+8,Y(cen.y)+wl-6,C.acc,14);
+ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(X(c.d),Y(c.h),4,0,7);ctx.fill();label('O',X(c.d)+8,Y(c.h)-12,C.txt,14);
+if(S.roll===0){// weight arm
+dashed(X(0),Y(c.h),X(c.d),Y(c.h),C.acc,2.5,[4,3]);label('d_W',X(c.d/2),Y(c.h)+12,C.acc,12,'center');
+// force
+const Q={x:c.Qx,y:c.Qy};const ux=Math.cos(S.beta),uy=Math.sin(S.beta);const L=70;const fx=X(Q.x)+ux*L,fy=Y(Q.y)-uy*L;
+dashed(X(Q.x)-ux*900,Y(Q.y)+uy*900,X(Q.x)+ux*900,Y(Q.y)-uy*900,'#4a5878',1,[5,5]);
+// arm from corner to line
+const rx=c.d-Q.x,ry=c.h-Q.y;const t=rx*ux+ry*uy;const ft={x:Q.x+ux*t,y:Q.y+uy*t};dashed(X(c.d),Y(c.h),X(ft.x),Y(ft.y),C.phos,2.5,[4,3]);label('d_F',(X(c.d)+X(ft.x))/2+8,(Y(c.h)+Y(ft.y))/2,C.phos,12);
+arrow(X(Q.x),Y(Q.y),fx,fy,C.amber,3.5,13);label('F',fx+8,fy-8,C.amber,15);ctx.fillStyle=C.amber;ctx.globalAlpha=.25;ctx.beginPath();ctx.arc(fx,fy,12,0,7);ctx.fill();ctx.globalAlpha=1;
+ctx.fillStyle=C.amber;ctx.beginPath();ctx.arc(X(Q.x),Y(Q.y),7,0,7);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();}
+label('拖曳黃點（施力點）與箭頭（方向）',10,16,C.dim,12);}
+function stepGo(){const c=stepCalc();const F=+$('sFa').value;if(!(F>=c.need-1e-6)){updStep();return;}const target=Math.atan2(c.d,c.R-c.h)+0.25;const t0=performance.now();cancelAnimationFrame(S.anim);
+const tick=now=>{const k=Math.min(1,(now-t0)/1400);S.roll=target*(1-Math.pow(1-k,2));draw();if(k<1)S.anim=requestAnimationFrame(tick);else{ $('status').className='status ok';$('status').textContent='球繞臺角 O 轉上了臺階。按「放回原位」再試別的方向。';}};S.anim=requestAnimationFrame(tick);}
+$('stepPresets').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setStepPreset(b.dataset.s);});
+$('stepGo').onclick=stepGo;$('stepReset').onclick=()=>{cancelAnimationFrame(S.anim);S.roll=0;updStep();};
+['sW','sRad','sH','sFa'].forEach(id=>$(id).addEventListener('input',()=>{cancelAnimationFrame(S.anim);S.roll=0;if(id!=='sFa'&&S.preset==='min')setStepPreset('min');else updStep();}));
+
+/* ========== 拖曳 ========== */
+function ptr(e){const r=cv.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};}
+cv.addEventListener('pointerdown',e=>{const p=ptr(e);
+if(mode==='arm'){const v=armView();const px=v.ox+A.P.x*v.s,py=v.oy-A.P.y*v.s;const fx=px+A.Fv.x*v.fs,fy=py-A.Fv.y*v.fs;const dF=Math.hypot(p.x-fx,p.y-fy),dP=Math.hypot(p.x-px,p.y-py);
+if(dF<26&&dF<=dP)A.drag='F';else if(dP<26)A.drag='P';else return;if(A.think){A.think=false;}cv.setPointerCapture(e.pointerId);}
+else if(mode==='step'&&S.roll===0){const c=stepCalc();const v=stepView(c);const qx=v.gx+c.Qx*v.s,qy=v.gy-c.Qy*v.s;const fx=qx+Math.cos(S.beta)*70,fy=qy-Math.sin(S.beta)*70;const dF=Math.hypot(p.x-fx,p.y-fy),dQ=Math.hypot(p.x-qx,p.y-qy);
+if(dF<26&&dF<=dQ)S.drag='F';else if(dQ<26)S.drag='Q';else return;S.preset='';document.querySelectorAll('#stepPresets button').forEach(b=>b.classList.remove('on'));cv.setPointerCapture(e.pointerId);}
+e.preventDefault();});
+cv.addEventListener('pointermove',e=>{const p=ptr(e);
+if(mode==='arm'&&A.drag){const v=armView();let wx=(p.x-v.ox)/v.s,wy=(v.oy-p.y)/v.s;if(A.drag==='P'){const r=Math.hypot(wx,wy);if(r>2){wx*=2/r;wy*=2/r;}A.P={x:wx,y:wy};}else{const px=v.ox+A.P.x*v.s,py=v.oy-A.P.y*v.s;let fx=(p.x-px)/v.fs,fy=(py-p.y)/v.fs;const f=Math.hypot(fx,fy);if(f>100){fx*=100/f;fy*=100/f;}A.Fv={x:fx,y:fy};}syncSliders();updArm();}
+else if(mode==='step'&&S.drag){const c=stepCalc();const v=stepView(c);if(S.drag==='Q'){const wx=(p.x-v.gx)/v.s,wy=(v.gy-p.y)/v.s-c.R;S.alpha=Math.atan2(wy,wx);}else{const qx=v.gx+c.Qx*v.s,qy=v.gy-c.Qy*v.s;S.beta=Math.atan2(qy-p.y,p.x-qx);}updStep();}});
+const up=()=>{A.drag=null;S.drag=null;};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+
+/* ========== 練習題 ========== */
+const svgA=`<svg viewBox="0 0 320 150"><rect x="268" y="20" width="12" height="120" fill="#5b6880"/><rect x="40" y="96" width="230" height="8" fill="#b07a4a"/><circle cx="268" cy="100" r="6" fill="#ccd"/><line x1="40" y1="100" x2="105" y2="13" stroke="#ffcf6b" stroke-width="3"/><polygon points="112,4 108.8,16.6 100.8,10.6" fill="#ffcf6b"/><text x="60" y="92" fill="#e8edf6" font-size="12">53°</text><text x="100" y="40" fill="#ffcf6b" font-size="13">F = 20 kgw</text><circle cx="155" cy="100" r="3" fill="#43d6ff"/><line x1="155" y1="100" x2="155" y2="138" stroke="#43d6ff" stroke-width="2.5"/><text x="162" y="134" fill="#43d6ff" font-size="12">W = 40 kgw</text><text x="130" y="122" fill="#8492aa" font-size="11">10 m</text></svg>`;
+const svgB=`<svg viewBox="0 0 320 130"><rect x="60" y="60" width="200" height="8" fill="#b07a4a"/><circle cx="160" cy="64" r="4" fill="#e8edf6"/><text x="155" y="86" fill="#e8edf6" font-size="12">O</text><line x1="60" y1="120" x2="60" y2="72" stroke="#b49bff" stroke-width="3"/><polygon points="60,64 54,76 66,76" fill="#b49bff"/><text x="40" y="66" fill="#e8edf6" font-size="12">A</text><text x="68" y="118" fill="#b49bff" font-size="12">30 N</text><line x1="260" y1="10" x2="260" y2="52" stroke="#b49bff" stroke-width="3"/><polygon points="260,60 254,48 266,48" fill="#b49bff"/><text x="268" y="70" fill="#e8edf6" font-size="12">B</text><text x="268" y="24" fill="#b49bff" font-size="12">30 N</text><text x="150" y="40" fill="#8492aa" font-size="11">2 m</text></svg>`;
+function gridSvg(){const s=34,ox=20,oy=230;const X=x=>ox+x*s,Y=y=>oy-y*s;let g='';for(let i=0;i<=7;i++)g+=`<line x1="${X(i)}" y1="${Y(0)}" x2="${X(i)}" y2="${Y(6)}" stroke="#222c42"/>`;for(let j=0;j<=6;j++)g+=`<line x1="${X(0)}" y1="${Y(j)}" x2="${X(7)}" y2="${Y(j)}" stroke="#222c42"/>`;
+const ar=(a,b,c,d,col,n)=>{const dx=c-a,dy=d-b,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L;const ex=X(c),ey=Y(d);return `<line x1="${X(a)}" y1="${Y(b)}" x2="${ex-ux*8}" y2="${ey+uy*8}" stroke="${col}" stroke-width="2.5"/><polygon points="${ex},${ey} ${ex-ux*11-uy*5},${ey+uy*11-ux*5} ${ex-ux*11+uy*5},${ey+uy*11+ux*5}" fill="${col}"/><text x="${ex+4}" y="${ey-4}" fill="${col}" font-size="12">${n}</text>`;};
+g+=`<line x1="${X(2)}" y1="${Y(0)}" x2="${X(5)}" y2="${Y(3)}" stroke="#b07a4a" stroke-width="4"/><circle cx="${X(2)}" cy="${Y(0)}" r="4" fill="#e8edf6"/><text x="${X(2)-4}" y="${Y(0)+16}" fill="#e8edf6" font-size="12">O</text><text x="${X(3)+6}" y="${Y(1)+12}" fill="#e8edf6" font-size="12">A</text><text x="${X(5)+6}" y="${Y(3)+14}" fill="#e8edf6" font-size="12">B</text>`;
+g+=ar(5,3,7,3,'#ffcf6b','F₁')+ar(5,3,5,6,'#7dffc4','F₂')+ar(5,3,3,5,'#43d6ff','F₃')+ar(3,1,0,4,'#ff7a7a','F₄');return `<svg viewBox="0 0 280 250">${g}</svg>`;}
+const Q=[
+{h:'想一想（p.10）',p:'木棒一端固定於 O 點，在另一端 A 點施力 F₁～F₄，四個箭頭尖端都落在與木棒平行的虛線 L 上。哪個力對 O 點的力矩最大？',o:['F₁','F₂','F₃','F₄','都相等'],a:[4],e:'四個力的作用點相同（r 相同），尖端都在平行木棒的 L 上，表示<b>垂直木棒的分力 F⊥ 都一樣</b>，τ = rF⊥ 相同。可在模式 ① 按「想一想：F₁～F₄」看四個力矩。'},
+{h:'習題 6',p:'均勻細木板長 10 m、重 W = 40 kgw，右端以樞紐固定在牆壁，左端施 20 kgw 的力 F（與木板夾 53°）使木棒成水平。以樞紐處為參考點，F 造成的力矩量值為多少 kgw·m？',svg:svgA,o:['20','40','60','80','160'],a:[4],e:'τ = rF sin θ = 10 × 20 × sin 53° = 10 × 20 × 0.8 = <b>160 kgw·m</b>（順時針）。'},
+{h:'習題 7',p:'承上題，F 和重量 W 對木板造成的總力矩量值為多少 kgw·m？',svg:svgA,o:['20','40','60','80','160'],a:[1],e:'W 作用在中點，力臂 5 m：5 × 40 = 200 kgw·m（逆時針）；F 為 160 kgw·m（順時針）。總力矩 = 200 − 160 = <b>40 kgw·m</b>（逆時針）。F 的水平分量沿木板穿過樞紐，力矩為零。'},
+{h:'習題 8（多選）',p:'不計質量、長 2 m 的木棍，A 端施 30 N 向上、B 端施 30 N 向下。下列何者正確？',svg:svgB,o:['(A) 以 O 為軸，合力矩 60 N·m','(B) 以 O 為軸，合力矩 120 N·m','(C) 以 A 為軸，合力矩 30 N·m','(D) 以 A 為軸，合力矩 60 N·m','(E) 以 B 為軸，右側 30 N 的力矩 30 N·m'],a:[0,3],multi:true,e:'對 O：30 × 1 + 30 × 1 = <b>60</b>；對 A：A 的力穿過 A 不算，30 × 2 = <b>60</b>；對 B：B 的力穿過 B，力矩為 0。答案 (A)(D)。這一對等值反向、不共線的力（力偶）對任何參考點的力矩都一樣。'},
+{h:'進階 6',p:'重 W = 120 kgw、半徑 R = 50 cm 的均勻圓柱形油桶，置於高度差 10 cm 的臺階底部。工人以通過油桶頂端邊緣的水平拉力把油桶拉上臺階，此水平拉力最小為多少 kgw？',o:['20','30','40','60','80'],a:[2],e:'以臺角為參考點：重力力臂 √(50² − 40²) = 30 cm；頂端水平力的力臂 = 2R − h = 90 cm。F × 90 = 120 × 30 → <b>F = 40 kgw</b>。模式 ③ 按「進階 6 油桶」驗證。'},
+{h:'進階 7',p:'每一方格邊長 d，木棒一端固定於 O，在 A、B 兩處施 F₁～F₄，箭頭長度代表力的量值。對 O 點的力矩何者最大？',svg:gridSvg(),o:['F₁','F₂','F₃','F₄','相等'],a:[2],e:'用 τ = xF_y − yF_x（以格為單位）：F₁ 在 B(3,3) 為 (2,0) → |τ| = 6；F₂ (0,3) → 9；F₃ (−2,2) → 3·2 + 3·2 = <b>12</b>；F₄ 在 A(1,1) 為 (−3,3) → 6。F₃ 垂直木棒、作用點又最遠，力矩最大。'},
+{h:'進階 8（105 指考）',p:'輪軸外輪半徑 R 為內軸半徑 r 的 2 倍。施定力 F 於外輪細繩，使內軸下懸掛的質量 m 以 0.2g 向上加速。懸掛物體的繩子張力對軸心 O 的力矩為何？',o:['0','0.6mgR','1.2mgR','1.6mgR','2.0mgR'],a:[1],e:'對 m：T − mg = m(0.2g) → T = 1.2mg。張力掛在內軸，力臂 r = R／2：τ = 1.2mg × R／2 = <b>0.6mgR</b>。'}
+];
+function buildQuiz(){const q=$('quiz');q.innerHTML='';Q.forEach((it,qi)=>{const d=document.createElement('div');d.className='q';d.innerHTML=`<h4>${it.h}</h4><p>${it.p}</p>${it.svg||''}<div class="opts">${it.o.map((o,i)=>`<button type="button" data-i="${i}">${it.multi?o:String.fromCharCode(65+i)+'. '+o}</button>`).join('')}</div>${it.multi?'<div class="opts"><button type="button" class="primary chk">確定</button></div>':''}<div class="ans">${it.e}</div>`;q.appendChild(d);
+const btns=[...d.querySelectorAll('.opts button[data-i]')];const show=sel=>{btns.forEach((b,i)=>{b.classList.remove('sel');if(it.a.includes(i))b.classList.add('right');else if(sel.includes(i))b.classList.add('wrong');});d.querySelector('.ans').classList.add('show');};
+btns.forEach(b=>b.onclick=()=>{if(it.multi){b.classList.toggle('sel');}else show([+b.dataset.i]);});
+if(it.multi)d.querySelector('.chk').onclick=()=>show(btns.filter(b=>b.classList.contains('sel')).map(b=>+b.dataset.i));});
+// generator
+const g=document.createElement('div');g.className='q';g.innerHTML=`<h4>換數字練習：力臂與力矩</h4><p id="gq"></p><div class="gen"><input id="gin" type="number" step="any" placeholder="τ（N·m）"><button type="button" class="primary" id="gchk">對答案</button><button type="button" id="gnew">換一題</button></div><div class="ans" id="gans"></div>`;q.appendChild(g);newGen();$('gchk').onclick=chkGen;$('gnew').onclick=newGen;}
+let G={};function newGen(){const angs=[30,37,53,90,150,127];const L=[0.2,0.25,0.3,0.4,0.5,0.6][Math.floor(Math.random()*6)];const F=[20,25,40,50,60,80][Math.floor(Math.random()*6)];const th=angs[Math.floor(Math.random()*angs.length)];const sn={30:0.5,37:0.6,53:0.8,90:1,150:0.5,127:0.8}[th];G={L,F,th,tau:L*F*sn};$('gq').textContent=`用長 ${L} m 的扳手轉螺帽，在扳手末端施力 ${F} N，力與扳手的夾角為 ${th}°（sin 37° = 0.6、sin 53° = 0.8）。力矩量值是多少 N·m？`;$('gin').value='';$('gans').classList.remove('show');}
+function chkGen(){const v=parseFloat($('gin').value);const ok=Math.abs(v-G.tau)<=Math.max(0.01,G.tau*0.02);const a=$('gans');a.innerHTML=(ok?'<b>正確！</b> ':'再想想。')+`τ = rF sin θ = ${G.L} × ${G.F} × sin ${G.th}° = <b>${+G.tau.toFixed(3)} N·m</b>。力臂 r⊥ = ${G.L} × sin ${G.th}° = ${+(G.tau/G.F).toFixed(3)} m。`;a.classList.add('show');}
+
+/* ========== 模式切換與繪圖 ========== */
+const legends={arm:[[C.acc,'位置向量 r'],[C.amber,'力 F'],[C.phos,'力臂 r⊥'],[C.red,'垂直分力 F⊥'],['#4a5878','作用線']],pend:[[C.phos,'張力 T（力臂 0）'],[C.acc,'重力 mg'],[C.amber,'力臂 r sin θ']],step:[[C.acc,'重力 W 與力臂 d_W'],[C.amber,'施力 F'],[C.phos,'施力力臂 d_F']]};
+function setMode(m){mode=m;document.querySelectorAll('.modebar button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===m));
+$('simGrid').classList.toggle('hidden',m==='quiz');$('quizWrap').classList.toggle('hidden',m!=='quiz');
+$('pArm').classList.toggle('hidden',m!=='arm');$('pPend').classList.toggle('hidden',m!=='pend');$('pStep').classList.toggle('hidden',m!=='step');
+$('cvTitle').textContent={arm:'扳手・俯視圖',pend:'單擺・側視圖',step:'範例 1-3・圓球與臺階'}[m]||'';$('cvHint').textContent={arm:'拖曳 P 點或箭頭尖端',pend:'逆時針為正',step:'拖曳黃點與箭頭'}[m]||'';
+if(legends[m])$('legend').innerHTML=legends[m].map(([c,t])=>`<span><i style="background:${c}"></i>${t}</span>`).join('');
+if(m==='quiz')return;resize();if(m==='arm')updArm();if(m==='pend')updPend();if(m==='step')updStep();}
+document.querySelectorAll('.modebar button').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
+function draw(){if(!W)return;ctx.clearRect(0,0,W,H);if(mode==='arm')drawArm();else if(mode==='pend')drawPend();else if(mode==='step')drawStep();}
+function loop(now){if(mode==='pend'&&Pd.run){const dt=Pd.last?Math.min(0.05,(now-Pd.last)/1000):0;Pd.t+=dt;const m=+$('sPm').value,r=+$('sPr').value;tauHist.push(-m*9.8*r*Math.sin(pendTheta()));if(tauHist.length>Math.max(50,(W-28)/2))tauHist.shift();updPend();}Pd.last=now;requestAnimationFrame(loop);}
+window.addEventListener('resize',resize);
+buildQuiz();syncSliders();setMode('arm');setStepPreset('top');setMode('arm');requestAnimationFrame(loop);
+window.__torque={armDerived,stepCalc,setStepPreset,armPresets,A,S};
+})();
+</script>
+</body>
+</html>

@@ -1,5 +1,5 @@
 // 物理大樓 離線快取。更新內容時把 VERSION 加 1，學生下次開啟就會拿到新版。
-const VERSION="v151";
+const VERSION="v152";
 const CACHE="physics-building-"+VERSION;
 const FILES=[
  "./",
@@ -93,6 +93,7 @@ const FILES=[
  "sims/e2-orbit.html",
  "sims/e2-semicircle.html",
  "sims/e2-shuffle-entropy.html",
+ "sims/e2-torque.html",
  "sims/e3-air-column.html",
  "sims/e3-beats.html",
  "sims/e3-ripple.html",
