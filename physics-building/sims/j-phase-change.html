@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>三態變化與加熱曲線</title>
+<meta name="claude:search" content="國中自然三態變化互動模擬。一大氣壓下穩定加熱冰，即時畫溫度–加熱時間圖：固體升溫、0 ℃ 熔化固液共存、液體升溫、100 ℃ 沸騰液氣共存、氣體升溫；可改成冷卻看凝結與凝固；粒子觀點、蒸發與沸騰、昇華與凝華。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070a12;--bg2:#0c111d;--panel:#111726;--panel2:#161d2e;--line:#222c42;--txt:#e8edf6;--muted:#8492aa;--dim:#5b6880;--acc:#ffd166;--phos:#7dffc4;--cyan:#43d6ff;--red:#ff7a7a;--pink:#ff8fd0;--hot:#ff9a5c;--cold:#6fb8ff;--ice:#bfe6ff;--water:#3d8bff;--gas:#e9f2ff}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
+html,body{background:var(--bg);color:var(--txt);font-family:"Noto Sans TC",system-ui,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
+body{padding:clamp(12px,2.2vw,28px);background:radial-gradient(900px 500px at 80% -10%,rgba(111,184,255,.09),transparent 60%),var(--bg)}
+.wrap{max-width:1180px;margin:0 auto}
+.eyebrow{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.3em;color:var(--acc);text-transform:uppercase;margin-bottom:6px}
+h1{font-size:clamp(23px,3.3vw,36px);line-height:1.2}
+.lede{color:var(--muted);max-width:78ch;margin-top:6px;font-size:15px}
+.lede b{color:var(--acc);font-weight:500}
+.modebar{display:flex;flex-wrap:wrap;margin-top:16px;border:1px solid var(--line);border-radius:12px;overflow:hidden;width:max-content;max-width:100%}
+.modebar button{border:0;border-radius:0;padding:9px 16px;background:var(--panel2);font-size:14px}
+.modebar button[aria-pressed="true"]{background:var(--acc);color:#231a02;font-weight:700}
+.card{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:16px;overflow:hidden;min-width:0;margin-top:14px}
+.pad{padding:14px 16px}
+.head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;padding:12px 16px 4px}
+.head .t{font-family:"JetBrains Mono",monospace;font-size:12px;letter-spacing:.16em;color:var(--dim);text-transform:uppercase}
+.head .n{font-size:12.5px;color:var(--muted)}
+.box{margin:6px 14px 12px;border-radius:10px;overflow:hidden;border:1px solid #1b2336;background:#04060b}
+canvas{display:block;width:100%;touch-action:pan-y}
+#cv{height:520px}
+#gv{height:300px;cursor:crosshair}
+@media(max-width:560px){#cv{height:560px}#gv{height:250px}.modebar button{padding:8px 10px;font-size:13.5px}}
+.grid{display:grid;grid-template-columns:1.25fr 1fr;gap:16px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:860px){.grid,.grid2{grid-template-columns:1fr}}
+.lab{font-size:13px;color:var(--muted);margin:10px 0 6px}
+.lab:first-child{margin-top:0}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+button{font-family:inherit;font-size:13px;font-weight:500;border:1px solid var(--line);background:var(--panel2);color:var(--txt);padding:7px 12px;border-radius:9px;cursor:pointer}
+button:hover{border-color:var(--acc)}
+button.primary{background:var(--acc);border-color:var(--acc);color:#231a02;font-weight:700}
+.seg button[aria-pressed="true"]{border-color:var(--acc);color:var(--acc)}
+.sl{display:flex;align-items:center;gap:10px;margin-top:2px}
+.sl span{font-size:13.5px;min-width:64px}
+.sl input[type=range]{flex:1;accent-color:var(--acc);min-width:0}
+.sl b{font-family:"JetBrains Mono",monospace;font-size:13px;color:var(--muted);min-width:86px;text-align:right}
+.stat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 14px;margin-top:6px}
+@media(max-width:420px){.stat{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stat div{font-size:12.5px;color:var(--muted)}
+.stat b{display:block;font-family:"JetBrains Mono",monospace;font-size:16px;color:var(--phos);font-weight:700}
+.stat b.w{color:#fff}.stat b.c{color:var(--cyan)}.stat b.a{color:var(--acc)}.stat b.h{color:var(--hot)}.stat b.k{color:var(--cold)}
+.stat b.s{font-family:"Noto Sans TC",sans-serif;font-size:15px}
+.bar3{display:flex;height:12px;border-radius:6px;overflow:hidden;border:1px solid var(--line);margin-top:8px;background:#0a0f1a}
+.bar3 i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--muted);margin-top:4px}
+.chip{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.note{margin-top:12px;padding:12px 14px;background:#0a0f1a;border:1px solid var(--line);border-radius:11px;font-size:13.5px;color:var(--muted)}
+.note:first-child{margin-top:0}
+.note b{color:var(--acc);font-weight:500}
+.note p+p{margin-top:6px}
+.note ul{padding-left:1.3em}
+.now{font-size:14.5px;color:var(--txt);min-height:3.2em}
+.now b{color:var(--acc)}
+label.ck{display:flex;align-items:center;gap:6px;font-size:13.5px;cursor:pointer;margin-top:8px}
+.tri{width:100%;max-width:420px;display:block;margin:0 auto}
+.tri text{font-family:"Noto Sans TC",sans-serif}
+.tri .node circle{fill:#0b101c;stroke:#2b3753;stroke-width:2}
+.tri .node text{fill:var(--txt);font-size:17px;font-weight:700;text-anchor:middle;dominant-baseline:middle}
+.tri .arr path{fill:none;stroke:#34405c;stroke-width:3;marker-end:url(#ah)}
+.tri .arr text{fill:var(--dim);font-size:13.5px;text-anchor:middle;dominant-baseline:middle}
+.tri .arr.on path{stroke:var(--acc);marker-end:url(#ahOn)}
+.tri .arr.on text{fill:var(--acc);font-weight:700}
+.tri .arr.soft path{stroke:#6b7fa8}
+.tri .arr.soft text{fill:#a9b7d3}
+.ex{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
+.ex button{text-align:left;font-size:13px;line-height:1.45}
+.ex button[aria-pressed="true"]{border-color:var(--acc);color:var(--acc)}
+.q{border-top:1px dashed var(--line);padding:10px 0}
+.q:first-child{border-top:0;padding-top:0}
+.q p{font-size:14px;margin-bottom:6px}
+.fb{margin-top:6px;font-size:13.5px;min-height:1.6em;color:var(--muted)}
+.fb.ok{color:#bff5dc}.fb.bad{color:#ffc9c9}
+.q button{margin:2px 0}
+.q button.ok{border-color:#1f6f55;background:#071a14}
+.q button.bad{border-color:#7a2a2a;background:#1a0808}
+footer{margin-top:18px;color:var(--dim);font-size:12.5px;line-height:1.7;max-width:84ch}
+footer b{color:var(--muted);font-weight:500}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="eyebrow">2上 5-3 ② · 熱與物質的三態變化</div>
+<h1>三態變化與加熱曲線</h1>
+<p class="lede">在一大氣壓下用穩定的熱源加熱冰塊，看溫度怎麼隨加熱時間改變。<b>溫度停住不動的兩段</b>，就是物質正在改變狀態的時候：熱量被用來改變粒子的排列，而不是讓溫度上升。也可以改成冷卻，看水蒸氣凝結、水凝固。</p>
+
+<div class="modebar" role="group" aria-label="模式">
+  <button id="mHeat" aria-pressed="true">加熱（吸熱）</button>
+  <button id="mCool" aria-pressed="false">冷卻（放熱）</button>
+</div>
+
+<div class="grid">
+  <div class="card">
+    <div class="head"><span class="t">Beaker · Particles</span><span class="n" id="hdrNote">燒杯畫面與粒子觀點同步</span></div>
+    <div class="box"><canvas id="cv"></canvas></div>
+  </div>
+  <div class="card"><div class="pad">
+    <div class="seg">
+      <button class="primary" id="bPlay">▶ 開始</button>
+      <button id="bReset">↺ 重來</button>
+    </div>
+    <div class="lab">播放速度</div>
+    <div class="seg" id="spd">
+      <button data-v="1">慢</button><button data-v="3" aria-pressed="true">中</button><button data-v="8">快</button>
+    </div>
+    <div class="lab" id="lbP">熱源強度（每分鐘供給的熱量）</div>
+    <div class="sl"><span>熱源</span><input type="range" id="sP" min="500" max="4000" step="100" value="2000"><b id="vP"></b></div>
+    <div class="lab">物質質量</div>
+    <div class="sl"><span>質量</span><input type="range" id="sM" min="50" max="200" step="10" value="100"><b id="vM"></b></div>
+    <div class="lab" id="lbT0">開始時冰的溫度</div>
+    <div class="sl"><span>初溫</span><input type="range" id="sT0" min="-30" max="-5" step="1" value="-20"><b id="vT0"></b></div>
+    <label class="ck"><input type="checkbox" id="ckGhost" checked>改變設定時保留上一條曲線比較</label>
+
+    <div class="stat" style="margin-top:14px">
+      <div>加熱時間<b class="w" id="oT">0.0 分</b></div>
+      <div>溫度<b class="h" id="oTemp">−20.0 ℃</b></div>
+      <div>狀態<b class="s a" id="oState">固體</b></div>
+      <div>固體<b class="c" id="oFs">100 %</b></div>
+      <div>液體<b class="k" id="oFl">0 %</b></div>
+      <div>氣體<b class="w" id="oFg">0 %</b></div>
+    </div>
+    <div class="bar3"><i id="bFs" style="background:var(--ice)"></i><i id="bFl" style="background:var(--water)"></i><i id="bFg" style="background:#d9e4f5"></i></div>
+    <div class="legend"><span><i class="chip" style="background:var(--ice)"></i>固體（冰）</span><span><i class="chip" style="background:var(--water)"></i>液體（水）</span><span><i class="chip" style="background:#d9e4f5"></i>氣體（水蒸氣）</span></div>
+    <div class="stat"><div style="grid-column:1/-1">累積<span id="lbH">吸收</span>的熱量<b class="a" id="oH">0 卡</b></div></div>
+    <div class="note now" id="oNow"></div>
+  </div></div>
+</div>
+
+<div class="card">
+  <div class="head"><span class="t">Temperature – Time</span><span class="n">溫度變化–加熱時間圖（圖 5-13）· 點或拖曳圖上任一點可跳到那個時刻</span></div>
+  <div class="box"><canvas id="gv"></canvas></div>
+</div>
+
+<div class="grid2">
+  <div class="card"><div class="pad">
+    <div class="lab" style="margin-top:0">三態變化的名稱（亮起的是現在正在發生的變化）</div>
+    <svg class="tri" viewBox="0 0 420 330" aria-label="三態變化圖">
+      <defs>
+        <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#34405c"/></marker>
+        <marker id="ahOn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ffd166"/></marker>
+      </defs>
+      <g class="arr" id="aMelt"><path d="M88 238 Q210 205 332 238"/><text x="210" y="208">熔化（吸熱）</text></g>
+      <g class="arr" id="aFreeze"><path d="M332 268 Q210 300 88 268"/><text x="210" y="300">凝固（放熱）</text></g>
+      <g class="arr" id="aVap"><path d="M345 218 Q330 135 240 72"/><text x="352" y="128">汽化（吸熱）</text><text x="352" y="148" style="font-size:11.5px">蒸發、沸騰</text></g>
+      <g class="arr" id="aCond"><path d="M222 82 Q290 140 312 222"/><text x="246" y="150">凝結（放熱）</text></g>
+      <g class="arr" id="aSub"><path d="M78 218 Q90 135 180 72"/><text x="68" y="128">昇華（吸熱）</text></g>
+      <g class="arr" id="aDep"><path d="M198 82 Q130 140 108 222"/><text x="174" y="150">凝華（放熱）</text></g>
+      <g class="node"><circle cx="210" cy="55" r="32"/><text x="210" y="55">氣體</text></g>
+      <g class="node"><circle cx="65" cy="252" r="32"/><text x="65" y="252">固體</text></g>
+      <g class="node"><circle cx="355" cy="252" r="32"/><text x="355" y="252">液體</text></g>
+    </svg>
+    <div class="note"><p><b>熔點 = 凝固點</b>：純水都是 0 ℃。<b>沸點 = 凝結點</b>：一大氣壓下都是 100 ℃。</p><p>改變狀態時溫度不變；固液共存時溫度是 0 ℃，液氣共存（沸騰）時是 100 ℃。</p></div>
+  </div></div>
+  <div class="card"><div class="pad">
+    <div class="lab" style="margin-top:0">固體直接變氣體、氣體直接變固體（圖 5-14）</div>
+    <div class="ex" id="exs">
+      <button data-k="ice">乾冰在室溫下冒「白煙」</button>
+      <button data-k="moth">衣櫃裡的樟腦丸越來越小</button>
+      <button data-k="frost">寒冷的早晨窗上結霜</button>
+      <button data-k="evap">晾在室溫的衣服變乾</button>
+    </div>
+    <div class="note" id="exNote">點一個例子，看它屬於哪一種三態變化，左邊的圖會亮起來。</div>
+  </div></div>
+</div>
+
+<div class="card"><div class="pad">
+  <div class="lab" style="margin-top:0">想一想</div>
+  <div id="quiz"></div>
+</div></div>
+
+<footer><b>說明：</b>以一大氣壓下的純水計算，冰的比熱 0.5 卡／(克·℃)、水 1 卡／(克·℃)、水蒸氣約 0.48 卡／(克·℃)；1 克 0 ℃ 的冰熔化成 0 ℃ 的水約吸收 80 卡，1 克 100 ℃ 的水變成 100 ℃ 的水蒸氣約吸收 540 卡（這兩個數字高中才會學到，在這裡用來畫出正確比例的圖）。所以沸騰那一段比熔化那一段長很多。假設熱源穩定、熱量全部被物質吸收，容器加蓋讓水蒸氣不會跑掉，也忽略過冷等現象；粒子畫面只是示意，粒子數與大小不代表真實比例。</footer>
+</div>
+
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const C_ICE=0.5,C_W=1,C_ST=0.48,LF=80,LV=540;
+const TMIN=-30,TMAX=130;
+// 以「每克焓」e 描述狀態（以 0 ℃ 的冰為 0）
+function eOfT(T){ if(T<=0) return C_ICE*T; if(T<=100) return LF+C_W*T; return LF+100*C_W+LV+C_ST*(T-100); }
+const E1=LF, E2=LF+100*C_W, E3=E2+LV;
+function stateOf(e){
+  if(e<=0) return {T:e/C_ICE,fs:1,fl:0,fg:0,ph:0};
+  if(e<E1) return {T:0,fs:1-e/LF,fl:e/LF,fg:0,ph:1};
+  if(e<=E2) return {T:(e-E1)/C_W,fs:0,fl:1,fg:0,ph:2};
+  if(e<E3) return {T:100,fs:0,fl:1-(e-E2)/LV,fg:(e-E2)/LV,ph:3};
+  return {T:100+(e-E3)/C_ST,fs:0,fl:0,fg:1,ph:4};
+}
+let mode='heat', P=2000, M=100, T0=-20, T0cool=120, t=0, playing=false, speed=3;
+let ghost=null; // 上一條曲線 {pts, label}
+function eStart(){ return mode==='heat'?eOfT(T0):eOfT(T0cool); }
+function eEnd(){ return mode==='heat'?eOfT(TMAX):eOfT(TMIN); }
+function tTotal(){ return Math.abs(eEnd()-eStart())*M/P; }
+function eAt(tt){ const s=eStart(), d=P*tt/M; return mode==='heat'?Math.min(s+d,eEnd()):Math.max(s-d,eEnd()); }
+function curvePts(){ const n=600, tt=tTotal(), a=[]; for(let i=0;i<=n;i++){ const x=tt*i/n; a.push([x,stateOf(eAt(x)).T]); } return a; }
+function label(){ return (mode==='heat'?'加熱 ':'冷卻 ')+M+' g、'+P+' 卡/分'; }
+function keepGhost(){ if($('ckGhost').checked && t>0.01){ ghost={pts:curvePts(),label:label(),mode}; } }
+
+// ---------- 介面 ----------
+const fmt=(x,d=1)=>(x<0?'−':'')+Math.abs(x).toFixed(d);
+function syncLabels(){
+  $('vP').textContent=P+' 卡/分';
+  $('vM').textContent=M+' g';
+  if(mode==='heat'){ $('sT0').min=-30;$('sT0').max=-5;$('sT0').value=T0; $('vT0').textContent=fmt(T0,0)+' ℃'; $('lbT0').textContent='開始時冰的溫度'; $('lbP').textContent='熱源強度（每分鐘供給的熱量）'; $('lbH').textContent='吸收'; }
+  else { $('sT0').min=105;$('sT0').max=130;$('sT0').value=T0cool; $('vT0').textContent=fmt(T0cool,0)+' ℃'; $('lbT0').textContent='開始時水蒸氣的溫度'; $('lbP').textContent='冷卻強度（每分鐘帶走的熱量）'; $('lbH').textContent='放出'; }
+}
+$('sP').oninput=e=>{ keepGhost(); P=+e.target.value; t=0; playing=false; syncLabels(); upd(); };
+$('sM').oninput=e=>{ keepGhost(); M=+e.target.value; t=0; playing=false; syncLabels(); upd(); };
+$('sT0').oninput=e=>{ keepGhost(); if(mode==='heat') T0=+e.target.value; else T0cool=+e.target.value; t=0; playing=false; syncLabels(); upd(); };
+function setMode(m){ if(m===mode) return; mode=m; ghost=null; t=0; playing=false; $('mHeat').setAttribute('aria-pressed',m==='heat'); $('mCool').setAttribute('aria-pressed',m==='cool'); syncLabels(); resetParticles(); upd(); }
+$('mHeat').onclick=()=>setMode('heat'); $('mCool').onclick=()=>setMode('cool');
+$('bPlay').onclick=()=>{ if(t>=tTotal()-1e-9) t=0; playing=!playing; upd(); };
+$('bReset').onclick=()=>{ t=0; playing=false; resetParticles(); upd(); };
+document.querySelectorAll('#spd button').forEach(b=>b.onclick=()=>{ speed=+b.dataset.v; document.querySelectorAll('#spd button').forEach(x=>x.setAttribute('aria-pressed',x===b)); });
+
+const PH_NAME=['固體','固液共存','液體','液氣共存','氣體'];
+function nowText(s){
+  const T=s.T;
+  if(mode==='heat'){
+    return [
+      `<b>固體升溫</b>：冰吸收熱量，溫度上升；粒子在固定位置附近振動得越來越劇烈，排列仍然整齊。`,
+      `<b>熔化</b>（0 ℃，固液共存）：繼續吸熱但溫度停在 0 ℃，熱量用來讓粒子離開整齊的排列，冰慢慢變成水。這個溫度叫<b>熔點</b>。`,
+      `<b>液體升溫</b>：冰全部熔化後溫度才開始上升。粒子可以到處移動，但仍靠在一起。水面上一直有少量水分子跑出去，這是<b>蒸發</b>，任何溫度都會發生。`,
+      `<b>沸騰</b>（100 ℃，液氣共存）：水的內部和表面同時大量汽化，冒出大氣泡；繼續吸熱但溫度停在 100 ℃，這個溫度叫<b>沸點</b>。`,
+      `<b>氣體升溫</b>：水全部變成水蒸氣後溫度才又上升。粒子之間距離最大，運動最快，會充滿整個容器。`
+    ][s.ph];
+  }
+  return [
+    `<b>固體降溫</b>：冰繼續放熱，溫度下降，粒子振動變小。`,
+    `<b>凝固</b>（0 ℃，固液共存）：水放熱但溫度停在 0 ℃，粒子重新排列整齊變成冰。<b>凝固點 = 熔點 = 0 ℃</b>。`,
+    `<b>液體降溫</b>：水蒸氣全部凝結成水後，溫度才開始下降，粒子移動變慢。`,
+    `<b>凝結</b>（100 ℃，液氣共存）：水蒸氣放熱但溫度停在 100 ℃，粒子靠在一起變成小水滴。<b>凝結點 = 沸點 = 100 ℃</b>。`,
+    `<b>氣體降溫</b>：水蒸氣放出熱量，溫度下降，粒子運動變慢。`
+  ][s.ph];
+}
+function setArrows(s){
+  const on={aMelt:0,aFreeze:0,aVap:0,aCond:0,aSub:0,aDep:0}, soft={};
+  if(exKey){ const map={ice:'aSub',moth:'aSub',frost:'aDep',evap:'aVap'}; on[map[exKey]]=1; }
+  else if(mode==='heat'){ if(s.ph===1) on.aMelt=1; if(s.ph===3) on.aVap=1; if(s.ph===2) soft.aVap=1; }
+  else { if(s.ph===1) on.aFreeze=1; if(s.ph===3) on.aCond=1; }
+  for(const k in on){ const g=$(k); g.classList.toggle('on',!!on[k]); g.classList.toggle('soft',!on[k]&&!!soft[k]); }
+}
+let exKey=null;
+const EX={
+  ice:'<b>昇華</b>：乾冰是固態二氧化碳，一大氣壓下約 −78.5 ℃ 就直接由固體變成氣體，不經過液體，所以叫「乾」冰。看到的「白煙」是周圍空氣中的水蒸氣遇冷凝結成的小水滴。',
+  moth:'<b>昇華</b>：樟腦丸（萘或樟腦）在室溫下會慢慢由固體直接變成氣體，所以越放越小，衣櫃裡也聞得到味道。',
+  frost:'<b>凝華</b>：空氣中的水蒸氣遇到溫度低於 0 ℃ 的玻璃，直接由氣體變成固體的冰晶，就是霜。凝華會放熱。',
+  evap:'<b>蒸發</b>（汽化的一種）：沒有達到 100 ℃，衣服上的水也會從表面慢慢變成水蒸氣。溫度越高、通風越好、攤得越開，乾得越快。'
+};
+document.querySelectorAll('#exs button').forEach(b=>b.onclick=()=>{
+  exKey = exKey===b.dataset.k?null:b.dataset.k;
+  document.querySelectorAll('#exs button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.k===exKey));
+  $('exNote').innerHTML=exKey?EX[exKey]+'<br><span style="color:var(--dim)">再點一次取消，回到加熱曲線的狀態。</span>':'點一個例子，看它屬於哪一種三態變化，左邊的圖會亮起來。';
+  setArrows(stateOf(eAt(t)));
+});
+
+function upd(){
+  const s=stateOf(eAt(t));
+  $('bPlay').textContent=playing?'❚❚ 暫停':(t>0&&t<tTotal()-1e-9?'▶ 繼續':'▶ 開始');
+  $('oT').textContent=t.toFixed(1)+' 分';
+  $('oTemp').textContent=fmt(s.T,1)+' ℃';
+  $('oState').textContent=PH_NAME[s.ph];
+  const pc=x=>Math.round(x*100)+' %';
+  $('oFs').textContent=pc(s.fs); $('oFl').textContent=pc(s.fl); $('oFg').textContent=pc(s.fg);
+  $('bFs').style.width=s.fs*100+'%'; $('bFl').style.width=s.fl*100+'%'; $('bFg').style.width=s.fg*100+'%';
+  $('oH').textContent=Math.round(P*t).toLocaleString()+' 卡';
+  $('oNow').innerHTML=nowText(s);
+  setArrows(s);
+}
+
+// ---------- 畫布 ----------
+function fit(c){ const r=c.getBoundingClientRect(), d=window.devicePixelRatio||1; if(c.width!==Math.round(r.width*d)||c.height!==Math.round(r.height*d)){ c.width=Math.round(r.width*d); c.height=Math.round(r.height*d);} const g=c.getContext('2d'); g.setTransform(d,0,0,d,0,0); return [g,r.width,r.height]; }
+const cv=$('cv'), gv=$('gv');
+
+// 粒子
+const N=60, COLS=10;
+let parts=[];
+function resetParticles(){
+  parts=[];
+  for(let i=0;i<N;i++){ const col=i%COLS,row=Math.floor(i/COLS); const hx=0.5+(col-(COLS-1)/2)*0.082, hy=0.955-row*0.082; parts.push({hx,hy,x:hx,y:hy,vx:0,vy:0,st:0}); }
+}
+resetParticles();
+const D=0.074; // 粒子直徑（相對盒子）
+function stepParticles(s,dt){
+  const ns=Math.round(s.fs*N), ng=Math.round(s.fg*N);
+  const Tk=s.T+273;
+  for(let i=0;i<N;i++){
+    const p=parts[i], st= i<ns?0:(i>=N-ng?2:1);
+    if(st!==p.st){ if(st===2){ p.vy=-1.2; p.vx=(Math.random()-.5)*1.6; } if(p.st===2&&st===1){ p.vx*=.3; p.vy*=.3; } p.st=st; }
+  }
+  const vL=0.15*Math.sqrt(Tk/300), vG=0.75*Math.sqrt(Tk/373);
+  const sub=3, h=dt/sub;
+  for(let k=0;k<sub;k++){
+    for(const p of parts){
+      if(p.st===0){ const amp=0.0016+0.004*Math.max(0,(Tk-243))/30; p.x=p.hx+(Math.random()-.5)*amp; p.y=p.hy+(Math.random()-.5)*amp; continue; }
+      if(p.st===1){ p.vy+=3.2*h; p.vx+=(Math.random()-.5)*vL*1.6; p.vy+=(Math.random()-.5)*vL*1.6; }
+      p.x+=p.vx*h; p.y+=p.vy*h;
+    }
+    // 碰撞（斥力）
+    for(let i=0;i<N;i++){ const a=parts[i];
+      for(let j=i+1;j<N;j++){ const b=parts[j]; if(a.st===0&&b.st===0) continue;
+        let dx=b.x-a.x, dy=b.y-a.y; const d2=dx*dx+dy*dy; if(d2>=D*D||d2<1e-10) continue;
+        const d=Math.sqrt(d2), ov=(D-d)/d; dx*=ov; dy*=ov;
+        if(a.st===0){ b.x+=dx; b.y+=dy; const vn=(b.vx*dx+b.vy*dy); if(vn<0){ const l2=dx*dx+dy*dy; b.vx-=1.6*vn*dx/l2; b.vy-=1.6*vn*dy/l2; } }
+        else if(b.st===0){ a.x-=dx; a.y-=dy; const vn=(a.vx*dx+a.vy*dy); if(vn>0){ const l2=dx*dx+dy*dy; a.vx-=1.6*vn*dx/l2; a.vy-=1.6*vn*dy/l2; } }
+        else { a.x-=dx/2; a.y-=dy/2; b.x+=dx/2; b.y+=dy/2; const ux=dx,uy=dy,l2=ux*ux+uy*uy; const rv=((b.vx-a.vx)*ux+(b.vy-a.vy)*uy)/l2; if(rv<0){ a.vx+=rv*ux; a.vy+=rv*uy; b.vx-=rv*ux; b.vy-=rv*uy; } }
+      }
+    }
+    for(const p of parts){ if(p.st===0) continue; const r=D/2;
+      if(p.x<r){p.x=r;p.vx=Math.abs(p.vx);} if(p.x>1-r){p.x=1-r;p.vx=-Math.abs(p.vx);}
+      if(p.y<r){p.y=r;p.vy=Math.abs(p.vy);} if(p.y>1-r){p.y=1-r;p.vy=-Math.abs(p.vy)*(p.st===1?.3:1);}
+    }
+  }
+  // 調整速率（溫度）
+  for(const p of parts){ if(p.st===0) continue; const v=Math.hypot(p.vx,p.vy)||1e-6, tgt=p.st===1?vL:vG; const f=1+(tgt/v-1)*Math.min(1,dt*(p.st===1?6:3)); p.vx*=f; p.vy*=f; }
+}
+
+let bubbles=[], wisps=[], clock=0;
+function drawScene(s){
+  const [g,W,H]=fit(cv); g.clearRect(0,0,W,H);
+  const narrow=W<520;
+  let bx,by,bw,bh, px,py,ps;
+  if(!narrow){ bx=W*0.04; bw=W*0.44; by=Math.max(26,(H-420)/2); bh=Math.min(H-52,400); ps=Math.min(W*0.42,H-60); px=W*0.54; py=(H-ps)/2+6; }
+  else { bw=Math.min(W*0.7,250); bx=(W-bw)/2-14; by=18; bh=H*0.42; py=by+bh+50; ps=Math.min(W-40,H-py-30); px=(W-ps)/2; }
+  // ---------- 燒杯 ----------
+  const cx=bx+bw/2, vw=bw*0.62, vh=bh*0.62, vx=cx-vw/2, vy=by+bh*0.12, vb=vy+vh;
+  // 熱源 / 冷卻
+  const fy=vb+10;
+  if(mode==='heat'){
+    const fl=8+P/4000*30, flick=Math.sin(clock*17)*2;
+    if(t<tTotal()-1e-9 && (playing||t>0)){ const gr=g.createRadialGradient(cx,fy+fl*.9,2,cx,fy+fl*.6,fl); gr.addColorStop(0,'rgba(255,240,180,.95)'); gr.addColorStop(.5,'rgba(255,140,60,.8)'); gr.addColorStop(1,'rgba(255,80,40,0)');
+      g.fillStyle=gr; g.beginPath(); g.moveTo(cx-fl*.45,fy+fl); g.quadraticCurveTo(cx-fl*.5,fy+fl*.3,cx,fy-flick); g.quadraticCurveTo(cx+fl*.5,fy+fl*.3,cx+fl*.45,fy+fl); g.closePath(); g.fill(); }
+    g.fillStyle='#3a4560'; g.fillRect(cx-22,fy+fl+2,44,6);
+  } else {
+    g.fillStyle='rgba(111,184,255,.25)'; g.strokeStyle='#6fb8ff'; g.lineWidth=1.5; g.beginPath(); g.roundRect(vx-10,vb+4,vw+20,16,5); g.fill(); g.stroke();
+    g.fillStyle='#bfe0ff'; g.font='12px "Noto Sans TC"'; g.textAlign='center'; g.fillText('冷卻裝置',cx,vb+36);
+  }
+  // 容器內容
+  g.save(); g.beginPath(); g.rect(vx+2,vy,vw-4,vh-2); g.clip();
+  // 水蒸氣
+  if(s.fg>0){ g.fillStyle=`rgba(225,236,255,${0.08+0.22*s.fg})`; g.fillRect(vx,vy,vw,vh); }
+  // 水
+  const totalVol= (s.fs*1.09+s.fl); // 冰的體積比水大約 9 %
+  const waterH = vh*0.62*s.fl;
+  const wTop=vb-waterH;
+  if(s.fl>0){ const gr=g.createLinearGradient(0,wTop,0,vb); gr.addColorStop(0,'rgba(80,150,255,.75)'); gr.addColorStop(1,'rgba(40,90,220,.85)'); g.fillStyle=gr; g.fillRect(vx,wTop,vw,waterH); }
+  // 冰
+  if(s.fs>0){
+    if(s.fl<0.02){ const ih=vh*0.62*1.09*s.fs; g.fillStyle='rgba(200,235,255,.9)'; g.fillRect(vx+4,vb-ih,vw-8,ih); g.strokeStyle='rgba(255,255,255,.6)'; g.lineWidth=1; for(let i=1;i<4;i++){ g.beginPath(); g.moveTo(vx+4+i*(vw-8)/4,vb-ih); g.lineTo(vx+4+i*(vw-8)/4-6,vb); g.stroke(); } }
+    else { const n=Math.max(1,Math.ceil(s.fs*8)); const side=Math.max(8,vw*0.2*Math.cbrt(s.fs*8/n)); for(let i=0;i<n;i++){ const xx=vx+8+((i*0.37+0.1)%1)*(vw-16-side); const yy=wTop-side*0.12+ (i%2)*side*0.35 + Math.sin(clock*1.5+i)*1.2; g.fillStyle='rgba(215,240,255,.92)'; g.strokeStyle='#fff'; g.lineWidth=1; g.save(); g.translate(xx+side/2,yy+side/2); g.rotate(((i*53)%20-10)*Math.PI/180); g.beginPath(); g.roundRect(-side/2,-side/2,side,side,3); g.fill(); g.stroke(); g.restore(); } }
+  }
+  // 沸騰氣泡
+  if(s.ph===3 && s.fl>0){ if(Math.random()<0.6) bubbles.push({x:vx+10+Math.random()*(vw-20),y:vb-3,r:1.5+Math.random()*2.5}); }
+  bubbles=bubbles.filter(b=>{ b.y-=1.6+b.r*0.5; b.r+=0.05; if(b.y<wTop+2||s.ph!==3) return false; g.strokeStyle='rgba(235,245,255,.85)'; g.lineWidth=1.2; g.beginPath(); g.arc(b.x,b.y,b.r,0,7); g.stroke(); return true; });
+  // 蒸發（液體，表面少量）
+  if(s.ph===2 && mode==='heat'){ const rate=0.03+0.25*(s.T/100)**2; if(Math.random()<rate) wisps.push({x:vx+8+Math.random()*(vw-16),y:wTop-2,a:1}); }
+  wisps=wisps.filter(w=>{ w.y-=0.6; w.x+=Math.sin(w.y*0.15)*0.4; w.a-=0.012; if(w.a<=0) return false; g.fillStyle=`rgba(220,235,255,${w.a*0.7})`; g.beginPath(); g.arc(w.x,w.y,1.8,0,7); g.fill(); return true; });
+  g.restore();
+  // 容器外框 + 蓋子
+  g.strokeStyle='#c7d3ea'; g.lineWidth=2; g.beginPath(); g.moveTo(vx,vy-4); g.lineTo(vx,vb); g.lineTo(vx+vw,vb); g.lineTo(vx+vw,vy-4); g.stroke();
+  g.fillStyle='#2b3753'; g.fillRect(vx-6,vy-10,vw+12,7);
+  // 溫度計
+  const tx=vx+vw-16, ty0=vy-bh*0.1, ty1=vb-10;
+  g.fillStyle='#0b101c'; g.strokeStyle='#9fb0cf'; g.lineWidth=1.2; g.beginPath(); g.roundRect(tx-4,ty0,8,ty1-ty0,4); g.fill(); g.stroke();
+  g.beginPath(); g.arc(tx,ty1,6,0,7); g.fillStyle='#ff6060'; g.fill();
+  const frac=(s.T-TMIN)/(TMAX-TMIN), colTop=ty1-6-(ty1-ty0-14)*frac;
+  g.fillStyle='#ff6060'; g.fillRect(tx-1.8,colTop,3.6,ty1-colTop);
+  g.fillStyle='#fff'; g.font='bold 15px "JetBrains Mono"'; g.textAlign='left';
+  const lblx=tx+12;
+  g.fillText(fmt(s.T,1)+' ℃', lblx, ty0+14);
+  g.font='12.5px "Noto Sans TC"'; g.fillStyle='#ffd166'; g.fillText(PH_NAME[s.ph], lblx, ty0+34);
+  g.fillStyle='#8492aa'; g.font='11.5px "Noto Sans TC"'; g.textAlign='center';
+  g.fillText(M+' g 的水（加蓋，一大氣壓）', cx, by+bh+ (narrow?14:18));
+
+  // ---------- 粒子觀點 ----------
+  g.save();
+  g.fillStyle='#0a0f1a'; g.strokeStyle='#2b3753'; g.lineWidth=1.5; g.beginPath(); g.roundRect(px,py,ps,ps,12); g.fill(); g.stroke();
+  g.fillStyle='#8492aa'; g.font='12.5px "Noto Sans TC"'; g.textAlign='left'; g.fillText('粒子觀點（放大示意）',px+2,py-8);
+  g.beginPath(); g.roundRect(px+1,py+1,ps-2,ps-2,11); g.clip();
+  const r=ps*D/2*0.92;
+  for(const p of parts){ const x=px+p.x*ps, y=py+p.y*ps;
+    g.fillStyle=p.st===0?'#bfe6ff':(p.st===1?'#4b93ff':'#e9f2ff'); g.globalAlpha=p.st===2?0.85:1;
+    g.beginPath(); g.arc(x,y,r,0,7); g.fill(); }
+  g.globalAlpha=1;
+  g.restore();
+  const desc=['固體：粒子排列整齊，只在原處振動','固液共存：部分粒子離開整齊排列','液體：粒子靠在一起，可以到處移動','液氣共存：部分粒子脫離液體跑到空中','氣體：粒子間距離最大，運動最快'][s.ph];
+  g.fillStyle='#cdd7ea'; g.font='12.5px "Noto Sans TC"'; g.textAlign='center'; g.fillText(desc,px+ps/2,py+ps+18);
+}
+
+// ---------- 溫度–時間圖 ----------
+let gMap=null;
+function drawGraph(){
+  const [g,W,H]=fit(gv); g.clearRect(0,0,W,H);
+  const L=W<520?44:56, R=14, T=16, B=40, w=W-L-R, h=H-T-B;
+  const tt=tTotal(); let xmax=tt; if(ghost&&ghost.mode===mode) xmax=Math.max(xmax,ghost.pts[ghost.pts.length-1][0]);
+  // 刻度間距
+  const steps=[1,2,5,10,20,25,50,100,200]; let dx=steps.find(s=>xmax/s<=(W<520?6:10))||200; xmax=Math.ceil(xmax/dx)*dx;
+  const X=x=>L+x/xmax*w, Y=v=>T+(TMAX-v)/(TMAX-TMIN)*h;
+  gMap={L,w,xmax};
+  g.strokeStyle='#1b2336'; g.lineWidth=1; g.fillStyle='#5b6880'; g.font='11.5px "JetBrains Mono"';
+  g.textAlign='center';
+  for(let x=0;x<=xmax+1e-9;x+=dx){ g.beginPath(); g.moveTo(X(x),T); g.lineTo(X(x),T+h); g.stroke(); g.fillText(x,X(x),T+h+15); }
+  g.textAlign='right';
+  for(let v=-20;v<=120;v+=20){ g.beginPath(); g.moveTo(L,Y(v)); g.lineTo(L+w,Y(v)); g.stroke(); g.fillText(v,L-6,Y(v)+4); }
+  g.fillStyle='#8492aa'; g.font='12px "Noto Sans TC"'; g.textAlign='center'; g.fillText(mode==='heat'?'加熱時間（分）':'冷卻時間（分）',L+w/2,H-6);
+  g.save(); g.translate(13,T+h/2); g.rotate(-Math.PI/2); g.fillText('溫度（℃）',0,0); g.restore();
+  // 0 與 100
+  g.setLineDash([5,4]); g.strokeStyle='rgba(255,209,102,.45)';
+  [0,100].forEach(v=>{ g.beginPath(); g.moveTo(L,Y(v)); g.lineTo(L+w,Y(v)); g.stroke(); });
+  g.setLineDash([]);
+  g.fillStyle='rgba(255,209,102,.8)'; g.font='11.5px "Noto Sans TC"'; g.textAlign='right';
+  g.fillText(mode==='heat'?'熔點 0 ℃':'凝固點 0 ℃',L+w-4,Y(0)+14);
+  g.fillText(mode==='heat'?'沸點 100 ℃':'凝結點 100 ℃',L+w-4,Y(100)-6);
+  // 上一條
+  if(ghost&&ghost.mode===mode){ g.strokeStyle='rgba(255,143,208,.55)'; g.lineWidth=2; g.setLineDash([6,4]); g.beginPath(); ghost.pts.forEach((p,i)=>i?g.lineTo(X(p[0]),Y(p[1])):g.moveTo(X(p[0]),Y(p[1]))); g.stroke(); g.setLineDash([]);
+    g.fillStyle='rgba(255,143,208,.85)'; g.textAlign='left'; g.font='11.5px "Noto Sans TC"'; g.fillText('上一條：'+ghost.label,L+6,T+12); }
+  // 完整曲線（淡）
+  const pts=curvePts();
+  g.strokeStyle='rgba(125,255,196,.16)'; g.lineWidth=2; g.beginPath(); pts.forEach((p,i)=>i?g.lineTo(X(p[0]),Y(p[1])):g.moveTo(X(p[0]),Y(p[1]))); g.stroke();
+  // 已走過
+  g.strokeStyle='#7dffc4'; g.lineWidth=3; g.beginPath(); let started=false;
+  for(const p of pts){ if(p[0]>t) break; started?g.lineTo(X(p[0]),Y(p[1])):g.moveTo(X(p[0]),Y(p[1])); started=true; }
+  const s=stateOf(eAt(t)); if(started) g.lineTo(X(t),Y(s.T)); g.stroke();
+  // 段落標示
+  const segs=[]; let last=-1, st0=0;
+  for(const p of pts){ const ph=stateOf(eAt(p[0])).ph; if(ph!==last){ if(last>=0) segs.push([last,st0,p[0]]); last=ph; st0=p[0]; } }
+  segs.push([last,st0,tt]);
+  const nm= mode==='heat'?['固體升溫','熔化','液體升溫','沸騰','氣體升溫']:['固體降溫','凝固','液體降溫','凝結','氣體降溫'];
+  g.font='12px "Noto Sans TC"'; g.textAlign='center';
+  for(const [ph,a,b] of segs){ const xm=(X(a)+X(b))/2, wpx=X(b)-X(a); if(wpx<30) continue; const tm=stateOf(eAt((a+b)/2)).T;
+    const passed = t>=(a+b)/2; g.fillStyle=passed?'#ffd166':'#5b6880';
+    const yy = (ph===1||ph===3)? Y(tm)+ (mode==='heat'?-8:18) : Y(tm)+(mode==='heat'?-10:-10);
+    const extra = (ph===1||ph===3)? (ph===1?'（固液共存）':'（液氣共存）') : '';
+    g.fillText(nm[ph]+(wpx>110?extra:''), Math.max(L+28,Math.min(L+w-28,xm)), ph===1||ph===3? yy : Math.max(T+24,Math.min(T+h-6,yy-14))); }
+  // 目前點
+  g.fillStyle='#fff'; g.beginPath(); g.arc(X(t),Y(s.T),5,0,7); g.fill(); g.strokeStyle='#7dffc4'; g.lineWidth=2; g.stroke();
+}
+function scrub(ev){ if(!gMap) return; const r=gv.getBoundingClientRect(); const x=ev.clientX-r.left; const tt=Math.max(0,Math.min(tTotal(),(x-gMap.L)/gMap.w*gMap.xmax)); t=tt; playing=false; upd(); }
+let drag=false;
+gv.addEventListener('pointerdown',e=>{ drag=true; scrub(e); });
+window.addEventListener('pointermove',e=>{ if(drag) scrub(e); });
+window.addEventListener('pointerup',()=>drag=false);
+
+// ---------- 想一想 ----------
+const QS=[
+  {q:'冰在熔化的過程中（固液共存），繼續加熱，溫度會怎樣？',o:['持續上升','保持 0 ℃ 不變','先下降再上升'],a:1,e:'熔化時吸收的熱量用來改變粒子的排列，溫度停在熔點 0 ℃，直到冰全部熔化。'},
+  {q:'把加熱的冰塊從 100 g 改成 200 g（熱源不變），圖上哪裡會改變？',o:['平坦段的溫度變成 0 ℃ 和 200 ℃','平坦段的溫度不變，但每一段都變長','曲線完全一樣'],a:1,e:'熔點、沸點和質量無關；質量加倍，需要的熱量加倍，每一段花的時間都變成 2 倍。試著拉質量滑桿比較。'},
+  {q:'加熱曲線中，哪一段的時間最長？',o:['熔化','液體升溫','沸騰'],a:2,e:'1 克的水沸騰變成水蒸氣需要的熱量，大約是 1 克冰熔化的 6.75 倍，也比把水從 0 ℃ 加熱到 100 ℃ 多。'},
+  {q:'一杯 25 ℃ 的水放在桌上幾天後變少了，這是什麼現象？',o:['沸騰','蒸發','昇華'],a:1,e:'蒸發在任何溫度都會發生，只發生在液體表面；沸騰則是在沸點時液體內部和表面同時汽化。'},
+  {q:'水蒸氣冷卻到 100 ℃ 時開始變成水，這個變化叫什麼？過程中吸熱還是放熱？',o:['凝結，放熱','凝固，放熱','汽化，吸熱'],a:0,e:'氣體變液體叫凝結，會放出熱量。凝結點 = 沸點 = 100 ℃（一大氣壓）。'},
+  {q:'哪一種狀態的粒子之間距離最大、運動最快？',o:['固體','液體','氣體'],a:2,e:'氣體粒子距離最大、運動最快，會充滿整個容器；固體粒子排列整齊只在原處振動；液體粒子靠在一起但可以移動。'}
+];
+const qz=$('quiz');
+QS.forEach((q,i)=>{ const d=document.createElement('div'); d.className='q';
+  d.innerHTML=`<p>${i+1}. ${q.q}</p><div class="seg">${q.o.map((o,j)=>`<button data-j="${j}">${'ABC'[j]}　${o}</button>`).join('')}</div><div class="fb"></div>`;
+  d.querySelectorAll('button').forEach(b=>b.onclick=()=>{ const j=+b.dataset.j, ok=j===q.a; d.querySelectorAll('button').forEach(x=>x.classList.remove('ok','bad')); b.classList.add(ok?'ok':'bad'); const fb=d.querySelector('.fb'); fb.className='fb '+(ok?'ok':'bad'); fb.textContent=(ok?'答對了！':'再想想：')+q.e; });
+  qz.appendChild(d); });
+
+// ---------- 主迴圈 ----------
+syncLabels(); upd();
+let lastTs=performance.now(), lastUI=0;
+function frame(ts){
+  const dt=Math.min(0.05,(ts-lastTs)/1000); lastTs=ts; clock+=dt;
+  if(playing){ t+=dt*speed; if(t>=tTotal()){ t=tTotal(); playing=false; } }
+  const s=stateOf(eAt(t));
+  stepParticles(s,dt);
+  drawScene(s); drawGraph();
+  if(playing||ts-lastUI>250){ upd(); lastUI=ts; }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
